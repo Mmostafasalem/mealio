@@ -46,38 +46,26 @@ struct CalorieSummaryCard: View {
                 .tourTarget(.insights)
             }
 
-            Button { showCalorieDetail.toggle() } label: {
-                NutritionRingsView(rings: [
-                    .init(id: "kcal", fraction: Self.fraction(Double(vm.consumed), Double(vm.goal)), color: .ringCalories),
-                    .init(id: "protein", fraction: Self.fraction(vm.proteinCurrent, vm.proteinGoal), color: .ringProtein),
-                    .init(id: "carbs", fraction: Self.fraction(vm.carbsCurrent, vm.carbsGoal), color: .ringCarbs),
-                    .init(id: "fat", fraction: Self.fraction(vm.fatCurrent, vm.fatGoal), color: .ringFat)
-                ])
-            }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("home.calorieDetails")
-                .popover(isPresented: $showCalorieDetail, attachmentAnchor: .point(.center), arrowEdge: .top) {
-                    CalorieDetailPopover(vm: vm)
+            // Rings beside their figures (owner, 28 Nov 2026: "make this smaller, it's taking
+            // a lot of space"); stacked only when the text is very large.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.lg))
+            layout {
+                rings
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    figure(label: "Calories", value: "\(vm.consumed)/\(vm.goal)", unit: "kcal", color: .ringCalories,
+                           spoken: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", tooltip: nil)
+                    macroFigure(label: "Protein", current: vm.proteinCurrent, goal: vm.proteinGoal, color: .ringProtein,
+                                tooltip: "Protein builds and repairs muscle. Your target is \(Self.grams(vm.proteinGoal)) g a day: 30% of your daily calories (25% on a keto diet).")
+                    macroFigure(label: "Carbs", current: vm.carbsCurrent, goal: vm.carbsGoal, color: .ringCarbs,
+                                tooltip: "Carbohydrates are your body's primary fuel. Choose complex sources like oats, rice, and legumes.")
+                    macroFigure(label: "Fat", current: vm.fatCurrent, goal: vm.fatGoal, color: .ringFat,
+                                tooltip: "Healthy fats support hormones and brain function. Include olive oil, nuts, and fatty fish.")
                 }
-                .accessibilityLabel("Calories: \(vm.consumed) of \(vm.goal) kilocalories" as String)
-                .accessibilityHint("Tap for calorie breakdown")
-
-            // Two columns of figures, each marked with its ring's colour; one column when text is very large.
-            let columns = dynamicTypeSize.isAccessibilitySize
-                ? [GridItem(.flexible(), alignment: .leading)]
-                : [GridItem(.flexible(), spacing: Spacing.lg, alignment: .leading), GridItem(.flexible(), alignment: .leading)]
-            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.md) {
-                figure(label: "Calories", value: "\(vm.consumed)/\(vm.goal)", unit: "kcal", color: .ringCalories,
-                       spoken: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", tooltip: nil)
-                macroFigure(label: "Protein", current: vm.proteinCurrent, goal: vm.proteinGoal, color: .ringProtein,
-                            tooltip: "Protein builds and repairs muscle. Your target is \(Self.grams(vm.proteinGoal)) g a day: 30% of your daily calories (25% on a keto diet).")
-                macroFigure(label: "Carbs", current: vm.carbsCurrent, goal: vm.carbsGoal, color: .ringCarbs,
-                            tooltip: "Carbohydrates are your body's primary fuel. Choose complex sources like oats, rice, and legumes.")
-                macroFigure(label: "Fat", current: vm.fatCurrent, goal: vm.fatGoal, color: .ringFat,
-                            tooltip: "Healthy fats support hormones and brain function. Include olive oil, nuts, and fatty fish.")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(reduceMotion ? nil : .snappyValue, value: vm.consumed)
             }
-            .animation(reduceMotion ? nil : .snappyValue, value: vm.consumed)
 
             // The last seven days against the target; tap for the full history.
             NavigationLink { CalorieInsightsView() } label: {
@@ -91,9 +79,10 @@ struct CalorieSummaryCard: View {
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                             .foregroundStyle(Color.labelTertiary)
                     }
-                    WeekCaloriesMiniChart(insights: week)
+                    WeekCaloriesMiniChart(insights: week, height: 44)
                 }
-                .padding(Spacing.md)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
                 .background(Color.surfaceSecondary.opacity(0.7), in: RoundedRectangle(cornerRadius: Radius.chip + 4, style: .continuous))
                 .contentShape(Rectangle())
             }
@@ -134,6 +123,24 @@ struct CalorieSummaryCard: View {
         .tourTarget(.calories)
     }
 
+    private var rings: some View {
+        Button { showCalorieDetail.toggle() } label: {
+            NutritionRingsView(rings: [
+                .init(id: "kcal", fraction: Self.fraction(Double(vm.consumed), Double(vm.goal)), color: .ringCalories),
+                .init(id: "protein", fraction: Self.fraction(vm.proteinCurrent, vm.proteinGoal), color: .ringProtein),
+                .init(id: "carbs", fraction: Self.fraction(vm.carbsCurrent, vm.carbsGoal), color: .ringCarbs),
+                .init(id: "fat", fraction: Self.fraction(vm.fatCurrent, vm.fatGoal), color: .ringFat)
+            ], size: 112, lineWidth: 9, gap: 2.5)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.calorieDetails")
+        .popover(isPresented: $showCalorieDetail, attachmentAnchor: .point(.center), arrowEdge: .top) {
+            CalorieDetailPopover(vm: vm)
+        }
+        .accessibilityLabel("Calories: \(vm.consumed) of \(vm.goal) kilocalories" as String)
+        .accessibilityHint("Tap for calorie breakdown")
+    }
+
     static func fraction(_ current: Double, _ goal: Double) -> Double {
         goal > 0 && current.isFinite ? current / goal : 0
     }
@@ -156,29 +163,29 @@ struct CalorieSummaryCard: View {
                spoken: Self.macroAccessibilityText(label: label, current: current, goal: goal), tooltip: tooltip)
     }
 
-    /// A name over its "eaten/goal" figure; the ring's colour is only a dot beside the name.
+    /// One line: the ring's colour as a dot, the name, then "eaten/goal" at the trailing end.
     private func figure(label: String, value: String, unit: String, color: Color,
                         spoken: String, tooltip: String?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 0) {
-                Circle().fill(color)
-                    .frame(width: 8, height: 8)
-                    .padding(.trailing, 6)
-                    .accessibilityHidden(true)
-                Text(label)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Color.labelPrimary)
-                    .accessibilityHidden(true)
-                if let tooltip {
-                    // Keeps its 44pt tap target without stretching the row.
-                    InfoTooltip(text: tooltip)
-                        .padding(.leading, -8)
-                        .frame(height: 20)
-                }
+        HStack(spacing: 0) {
+            Circle().fill(color)
+                .frame(width: 8, height: 8)
+                .padding(.trailing, 6)
+                .accessibilityHidden(true)
+            Text(label)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.labelSecondary)
+                .lineLimit(1)
+                .accessibilityHidden(true)
+            if let tooltip {
+                // Keeps its 44pt tap target without stretching the row.
+                InfoTooltip(text: tooltip)
+                    .padding(.leading, -8)
+                    .frame(height: 20)
             }
+            Spacer(minLength: 4)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.system(.headline, design: .rounded).weight(.bold).monospacedDigit())
+                    .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
                     .foregroundStyle(Color.labelPrimary)
                     .contentTransition(.numericText())
                 Text(unit)
@@ -187,6 +194,7 @@ struct CalorieSummaryCard: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+            .layoutPriority(1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
         }

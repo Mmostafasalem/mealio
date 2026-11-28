@@ -320,6 +320,7 @@ struct CalorieInsightsView: View {
 /// The last 7 days as small bars with the target line, for the calorie card on Home.
 struct WeekCaloriesMiniChart: View {
     let insights: CalorieInsights
+    var height: CGFloat = 64
 
     var body: some View {
         Chart {
@@ -339,7 +340,7 @@ struct WeekCaloriesMiniChart: View {
         }
         .chartYAxis(.hidden)
         .chartYScale(domain: 0...max(Double(insights.target) * 1.2, Double(insights.days.map(\.kcal).max() ?? 0)))
-        .frame(height: 64)
+        .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Last 7 days")
         .accessibilityValue(insights.averageKcal.map { "Average \($0) kilocalories a day, target \(insights.target)" } ?? "Nothing logged yet")
