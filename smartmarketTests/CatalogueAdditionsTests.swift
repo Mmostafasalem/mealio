@@ -47,7 +47,7 @@ final class CatalogueAdditionsTests: XCTestCase {
         XCTAssertTrue(Set(CatalogItem.additionPrices.keys).isSubset(of: Set(CatalogItem.additions.map(\.id))))
     }
 
-    func testEveryPinnedRecordExistsAndEveryPlanFoodHasOne() throws {
+    func testEveryPinnedRecordExistsAndEveryPlanFoodHasOne() {
         _ = NutritionCatalogService.shared
         for (id, name) in CatalogItem.additionRecords {
             XCTAssertNotNil(CatalogItem.byID[id], "record for a food that isn't there: \(id)")
@@ -56,11 +56,15 @@ final class CatalogueAdditionsTests: XCTestCase {
         for (id, name) in CartStockLink.pinned where CatalogItem.byID[id] != nil {
             XCTAssertNotNil(CartStockLink.record(named: name), "\(id): \(name)")
         }
+        var missing: [String] = []
         for item in CatalogItem.all where FallbackData.planRole(name: item.name, category: item.category.rawValue) != nil {
-            let food = try XCTUnwrap(CartStockLink.food(for: item), "\(item.name) has a part in the plan but no food record")
+            guard let food = CartStockLink.food(for: item) else { missing.append(item.name); continue }
             let pack = CartStockLink.packAmount(for: item, food: food)
             XCTAssertTrue((20...3000).contains(pack), "\(item.name) pack \(pack)")
         }
+        XCTAssertEqual(missing, [], "these have a part in the plan but no food record")
+        // A food with no record gets none (no made-up nutrition).
+        for id in CatalogItem.additionsWithoutRecord { XCTAssertNil(CartStockLink.food(for: CatalogItem.byID[id]!), id) }
         // Every added food names its pack (the category's usual one is rarely right).
         for item in CatalogItem.additions {
             XCTAssertNotNil(CatalogItem.additionPacks[item.id], "no pack for \(item.id)")
@@ -92,6 +96,9 @@ final class CatalogueAdditionsTests: XCTestCase {
         XCTAssertEqual(group("ginger-ale"), "Soft drinks")
         XCTAssertEqual(group("frozen-vegetable-lasagne"), "Ready meals")
         XCTAssertEqual(group("tonic-water"), "Soft drinks")
+        XCTAssertEqual(group("goat-milk"), "Milk", "goat milk isn't oat milk")
+        XCTAssertEqual(group("goat-cheese"), "Cheese")
+        XCTAssertEqual(group("acorn-squash"), "Tomatoes, peppers and squash", "an acorn isn't corn")
     }
 
     func testPlanRolesOfTheNewFoods() {
@@ -112,11 +119,45 @@ final class CatalogueAdditionsTests: XCTestCase {
         XCTAssertEqual(role("papaya"), "fruits")
         XCTAssertEqual(role("brazil-nuts"), "nuts")
         XCTAssertEqual(role("quail-eggs"), "eggs")
+        XCTAssertEqual(role("seitan"), "legumes", "a plant protein")
+        XCTAssertEqual(role("soy-mince-tvp"), "legumes", "not meat")
+        XCTAssertEqual(role("vegan-sausages"), "legumes")
+        XCTAssertEqual(role("swordfish-steak"), "seafood")
+        XCTAssertEqual(role("sprats-in-oil"), "seafood")
+        XCTAssertEqual(role("tuna-in-olive-oil"), "seafood")
+        XCTAssertEqual(role("frozen-calamari"), "seafood")
+        XCTAssertEqual(role("lamb-s-lettuce"), "vegetables", "not lamb")
+        XCTAssertEqual(role("bitter-melon"), "vegetables")
+        XCTAssertEqual(role("spaghetti-squash"), "vegetables")
+        XCTAssertEqual(role("cauliflower-rice"), "vegetables")
+        XCTAssertEqual(role("bean-sprouts"), "vegetables")
+        XCTAssertEqual(role("sugar-snap-peas"), "vegetables")
+        XCTAssertEqual(role("canned-corn"), "vegetables")
+        XCTAssertEqual(role("frozen-strawberries"), "fruits")
+        XCTAssertEqual(role("fruit-salad"), "fruits")
+        XCTAssertEqual(role("wheat-berries"), "grains")
+        XCTAssertEqual(role("fresh-egg-pasta"), "grains", "pasta, not the protein")
+        XCTAssertEqual(role("lentil-pasta"), "grains")
+        XCTAssertEqual(role("burger-buns"), "grains")
+        XCTAssertEqual(role("wheat-biscuits-cereal"), "grains")
+        XCTAssertEqual(role("cassava"), "grains", "a starchy root is the plate's carb")
+        XCTAssertEqual(role("butter-beans"), "legumes")
+        XCTAssertEqual(role("black-eyed-peas"), "legumes")
+        XCTAssertEqual(role("yellow-split-peas"), "legumes")
+        XCTAssertEqual(role("coconut-milk-drink"), "dairy", "a plant milk")
+        XCTAssertEqual(role("goat-milk"), "dairy")
+        XCTAssertEqual(role("ayran"), "dairy")
         // Sweets, sauces, drinks, seasonings, fats and cheese play no part.
         for id in ["baklava", "gummy-sweets", "teriyaki-sauce", "tzatziki", "cola", "za-atar", "duck-fat", "halloumi", "fruit-yogurt",
                    "chocolate-milk", "condensed-milk", "rice-pudding", "frozen-lasagne", "doughnuts", "jam", "lemon-juice",
                    "fresh-parsley", "ginger", "protein-pudding", "curd-snack-bar-surelis", "ice-lollies", "sorbet", "hot-chocolate-mix",
-                   "peanut-oil", "chestnut-puree", "liver-pate", "seitan", "fish-fingers", "chicken-noodle-soup", "instant-noodles"] {
+                   "peanut-oil", "chestnut-puree", "liver-pate", "fish-fingers", "chicken-noodle-soup", "instant-noodles",
+                   "vanilla-yogurt", "frozen-yogurt", "evaporated-milk", "croissants", "brioche", "pancakes", "blueberry-muffins",
+                   "pizza-base", "puff-pastry", "kibinai-meat-pastry", "tomato-soup", "lentil-soup", "frozen-chicken-curry-with-rice",
+                   "frozen-vegetable-spring-rolls", "frozen-potato-dumplings", "frozen-chicken-nuggets", "frozen-breaded-fish",
+                   "frozen-sweet-potato-fries", "surimi-salad", "horseradish", "fresh-basil", "cumin-seeds", "nigella-seeds",
+                   "poppy-seeds", "nut-bars", "candied-nuts", "vegan-egg-substitute", "hummus", "ramen-noodles", "honey-hoops-cereal",
+                   "coconut-milk", "chocolate-cereal"] {
             XCTAssertNil(role(id), id)
         }
     }

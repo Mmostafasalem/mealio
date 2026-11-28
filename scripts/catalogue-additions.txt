@@ -13,6 +13,9 @@ meat | Halal Chicken Breast | 6.49 | 500 | chicken breast skinless boneless raw
 meat | Halal Chicken Thighs | 4.99 | 500 | chicken thigh meat only raw
 meat | Halal Ground Beef | 7.49 | 500 | beef ground 85% raw
 meat | Halal Lamb Mince | 10.99 | 500 | lamb ground raw
+meat | Kosher Chicken Breast | 7.49 | 500 | =Chicken, breast, boneless, skinless, raw
+meat | Kosher Chicken Thighs | 5.49 | 500 | chicken thigh meat only raw
+meat | Kosher Ground Beef | 8.49 | 500 | beef ground 85% raw
 meat | Pork Shoulder | 5.49 | 1000 | pork shoulder whole lean fat raw
 meat | Pork Loin | 6.49 | 800 | pork loin whole lean fat raw
 meat | Pork Neck | 5.99 | 800 | pork shoulder blade boston lean fat raw
@@ -156,7 +159,7 @@ dairy | Vegan Cheese | 3.49 | 200 | =Imitation cheese
 dairy | Low-fat Cottage Cheese | 1.49 | 250 | cheese cottage lowfat 2%
 dairy | Protein Yogurt | 1.29 | 200 | yogurt greek plain nonfat
 dairy | Protein Pudding | 1.49 | 200 | puddings chocolate ready-to-eat
-dairy | Rice Pudding | 0.99 | 200 | =Puddings, chocolate, ready-to-eat
+dairy | Rice Pudding | 0.99 | 200 | =Puddings, rice, ready-to-eat
 
 # ── Eggs ────────────────────────────────────────────────────────────────────
 eggs | Organic Eggs | 3.79 | 550 | =Egg, whole, raw, fresh
@@ -164,7 +167,7 @@ eggs | Quail Eggs | 2.49 | 180 | egg quail whole fresh raw
 eggs | Duck Eggs | 3.49 | 420 | egg duck whole fresh raw
 eggs | Liquid Egg Whites | 2.49 | 500 | egg white raw fresh
 eggs | Boiled Eggs | 1.99 | 300 | egg whole cooked hard-boiled
-eggs | Vegan Egg Substitute | 3.99 | 300 | egg substitute liquid
+eggs | Vegan Egg Substitute | 3.99 | 300 | -
 
 # ── Bread & Bakery ──────────────────────────────────────────────────────────
 bread | Whole Wheat Bread | 1.79 | 500 | bread whole-wheat commercially
@@ -394,8 +397,8 @@ grains | Instant Noodles | 0.59 | 70 | ramen noodle any flavor dry
 grains | Glass Noodles | 1.79 | 200 | noodles chinese cellophane long rice mung dehydrated
 grains | Rice Vermicelli | 1.49 | 250 | rice noodles dry
 grains | Rice Paper | 1.99 | 200 | rice paper
-grains | Lentil Pasta | 2.49 | 250 | =Pasta, gluten-free, corn, dry
-grains | Chickpea Pasta | 2.49 | 250 | =Pasta, gluten-free, corn, dry
+grains | Lentil Pasta | 2.49 | 250 | =Lentils, pink or red, raw
+grains | Chickpea Pasta | 2.49 | 250 | =Chickpea flour (besan)
 
 # ── Legumes and plant proteins ──────────────────────────────────────────────
 legumes | Tofu | 1.99 | 300 | tofu raw regular prepared calcium sulfate
@@ -474,6 +477,7 @@ canned | Instant Mashed Potato | 1.29 | 200 | potatoes mashed dehydrated flakes 
 # ── Frozen and ready meals ──────────────────────────────────────────────────
 frozen | Frozen Green Beans | 1.49 | 450 | beans snap green frozen all styles unprepared
 frozen | Frozen Cauliflower | 1.49 | 450 | cauliflower frozen unprepared
+frozen | Cauliflower Rice | 2.29 | 400 | =Cauliflower, frozen, unprepared
 frozen | Frozen Brussels Sprouts | 1.79 | 450 | brussels sprouts frozen unprepared
 frozen | Frozen Carrots | 1.19 | 450 | carrots frozen unprepared
 frozen | Frozen Stir-fry Vegetables | 1.99 | 450 | vegetables mixed frozen unprepared

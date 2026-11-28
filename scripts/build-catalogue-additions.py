@@ -149,6 +149,12 @@ def write_swift(items):
     for i in items:
         if i["record"]:
             lines.append(f"        {swift_string(i['id'])}: {swift_string(i['record'])},")
+    lines += ["    ]", "",
+              "    /// Added foods with no USDA record (a spice mix, a paste): they get no made-up nutrition.",
+              "    static let additionsWithoutRecord: Set<String> = ["]
+    for i in items:
+        if not i["record"]:
+            lines.append(f"        {swift_string(i['id'])},")
     lines += ["    ]", "}", ""]
     OUT.write_text("\n".join(lines))
 

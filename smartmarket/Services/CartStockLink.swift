@@ -119,7 +119,14 @@ enum CartStockLink {
         "chickpeas-dried": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
         "sesame-seeds": "Seeds, sesame seeds, whole, dried", "potato": "Potatoes, flesh and skin, raw",
         "sausages": "Sausage, Italian, pork, mild, raw", "bread-rolls": "Rolls, dinner, wheat",
+        // Searches that land on the wrong food (chocolate milk for a bar, coconut milk for its water, fresh herbs for dried).
+        "milk-chocolate": "Candies, milk chocolate", "coconut-water": "Beverages, Coconut water, ready-to-drink, unsweetened",
+        "basil": "Spices, basil, dried", "thyme": "Spices, thyme, dried", "rosemary": "Spices, rosemary, dried",
+        "dill": "Spices, dill weed, dried", "instant-coffee": "Beverages, coffee, instant, regular, powder",
     ]
+
+    /// First-catalogue foods whose searches only find something else.
+    static let withoutRecord: Set<String> = ["coffee-beans", "ground-coffee"]
 
     /// USDA records by their exact name (the pins name them), read once.
     private static var recordsByName: [String: NutritionFood] = [:]
@@ -135,6 +142,8 @@ enum CartStockLink {
     /// name ("Spaghetti" is never spaghetti squash, "Milk 2.5%" never a dessert topping).
     static func food(for item: CatalogItem) -> NutritionFood? {
         let catalog = NutritionCatalogService.shared
+        // No record fits (a spice mix, coffee beans): better none than a made-up one.
+        if CatalogItem.additionsWithoutRecord.contains(item.id) || withoutRecord.contains(item.id) { return nil }
         if let exact = pinned[item.id] ?? CatalogItem.additionRecords[item.id] {
             return record(named: exact) ?? catalog.searchLocal(exact).first { $0.name == exact }
         }
@@ -186,5 +195,10 @@ enum CartStockLink {
         "white-rice": 1000, "brown-rice": 1000, "basmati-rice": 1000, "oats": 500, "instant-oats": 500, "buckwheat": 800,
         "bacon": 200, "ham": 200, "salami": 150, "smoked-salmon": 150, "canned-tuna": 160, "canned-sardines": 120,
         "whole-chicken": 1500, "tofu": 300,
+        "anchovies": 50, "smoked-mackerel": 300, "milk-chocolate": 100, "dark-chocolate": 100, "cocoa-powder": 250,
+        "green-tea": 40, "black-tea": 40, "herbal-tea": 40, "instant-coffee": 100, "coffee-beans": 500,
+        "red-wine": 750, "white-wine": 750, "sparkling-wine": 750, "beer": 500, "kombucha": 330, "energy-drink": 250,
+        "coconut-water": 330, "protein-shake": 330, "orange-juice": 1000, "apple-juice": 1000, "grapefruit-juice": 1000,
+        "tomato-juice": 1000, "baking-powder": 100, "baking-soda": 100, "yeast": 100,
     ]
 }

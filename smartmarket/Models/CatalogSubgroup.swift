@@ -73,7 +73,8 @@ enum CatalogSubgroups {
             Rule(title: "Fish", words: ["fillet", "pollock", "tilapia", "bass", "tuna", "herring", "mackerel"]),
         ],
         .dairy: [
-            Rule(title: "Plant-based", words: ["oat ", "almond", "soy", "rice milk", "coconut", "cashew", "hazelnut", "pea milk", "vegan", "plant-based"]),
+            Rule(title: "Plant-based", words: ["oat ", "almond", "soy", "rice milk", "coconut", "cashew", "hazelnut", "pea milk", "vegan", "plant-based"],
+                 except: ["goat"]),
             Rule(title: "Curd and cottage cheese", words: ["cottage", "curd", "quark"]),
             Rule(title: "Cheese", words: ["cheese", "ricotta", "gouda", "edam", "cheddar", "mozzarella", "feta", "parmesan", "brie", "dziugas",
                                           "halloumi", "paneer", "camembert", "emmental", "gruyere", "provolone", "pecorino", "manchego",
@@ -103,7 +104,7 @@ enum CatalogSubgroups {
             Rule(title: "Leafy greens", words: ["spinach", "kale", "lettuce", "arugula", "salad", "chard", "collard", "watercress", "endive",
                                                 "radicchio", "sorrel", "greens", "molokhia", "vine leaves"]),
             Rule(title: "Mushrooms", words: ["mushroom", "champignon", "chanterelle", "porcini"]),
-            Rule(title: "Peas, beans and corn", words: ["peas", "beans", "corn", "okra", "sprouts"]),
+            Rule(title: "Peas, beans and corn", words: ["peas", "beans", "corn", "okra", "sprouts"], except: ["acorn"]),
             Rule(title: "Tomatoes, peppers and squash", words: ["tomato", "pepper", "cucumber", "zucchini", "eggplant", "pumpkin", "squash",
                                                                 "jalapeno", "chayote", "bitter melon"]),
         ],
