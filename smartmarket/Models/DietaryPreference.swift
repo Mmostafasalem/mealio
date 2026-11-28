@@ -139,9 +139,9 @@ nonisolated enum DietaryPreference: String, Codable, CaseIterable, Identifiable 
         case .vegan:            return "No meat, fish, eggs, dairy or honey."
         case .vegetarian:       return "No meat or fish. Eggs and dairy are fine."
         case .keto:             return "Very low carb: no grains, sugar, potatoes or most fruit. Fat makes up most calories."
-        case .paleo:            return "No grains, beans or dairy."
+        case .paleo:            return "No grains, beans, dairy or white potatoes."
         case .nutAllergy:       return "No peanuts or tree nuts, and nothing that often contains them."
-        case .shellfishAllergy: return "No prawns, crab, mussels, squid or other seafood."
+        case .shellfishAllergy: return "No prawns, crab, lobster, mussels, squid or other shellfish, and nothing made with them. Fish stays."
         case .halal:            return "No pork or alcohol. Meat is suggested only when it is labelled halal."
         case .noPork:           return "No pork, bacon, ham or pork sausages."
         case .pescatarian:      return "No meat or poultry. Fish, eggs and dairy are fine."
@@ -213,7 +213,9 @@ nonisolated enum DietaryPreference: String, Codable, CaseIterable, Identifiable 
     private static let baseDiets: Set<DietaryPreference> =
         [.vegan, .vegetarian, .ovoVegetarian, .lactoVegetarian, .pescatarian, .flexitarian, .carnivore]
 
-    /// Choosing this turns these off: they contradict it, or it already covers them.
+    /// Choosing this turns these off: they contradict it (vegan and pescatarian, keto and
+    /// low-fat). Allergies never turn each other off: a nut allergy with a peanut allergy,
+    /// or gluten-free with a wheat allergy, simply keeps both rules.
     var incompatible: Set<DietaryPreference> {
         var out: Set<DietaryPreference> = []
         if Self.baseDiets.contains(self) { out.formUnion(Self.baseDiets) }
@@ -223,12 +225,6 @@ nonisolated enum DietaryPreference: String, Codable, CaseIterable, Identifiable 
         case .keto:           out.formUnion([.lowCarb, .lowFat])
         case .lowCarb:        out.formUnion([.keto, .lowFat, .carnivore])
         case .lowFat:         out.formUnion([.keto, .lowCarb, .carnivore])
-        case .lactoseFree:    out.insert(.dairyFree)
-        case .dairyFree:      out.insert(.lactoseFree)
-        case .nutAllergy:     out.formUnion([.peanutAllergy, .treeNutAllergy])
-        case .peanutAllergy, .treeNutAllergy: out.insert(.nutAllergy)
-        case .glutenFree:     out.insert(.wheatAllergy)
-        case .wheatAllergy:   out.insert(.glutenFree)
         default: break
         }
         out.remove(self)
@@ -246,10 +242,14 @@ extension Set where Element == DietaryPreference {
     }
 
     /// Stored raw values as diets. Unknown values (from a newer version) are dropped, and
-    /// a saved set that holds two choices that can't go together keeps the first of them.
+    /// a saved set that holds two choices that can't go together keeps the stricter one
+    /// (an earlier version let vegan and vegetarian be on together: vegan stays).
     static func decoded(_ raw: [String]) -> Set<DietaryPreference> {
+        let stored = Set(raw.compactMap { DietaryPreference(rawValue: $0) })
+        let strictFirst: [DietaryPreference] = [.vegan, .ovoVegetarian, .lactoVegetarian, .vegetarian, .pescatarian, .carnivore, .flexitarian]
         var out: Set<DietaryPreference> = []
-        for pref in raw.compactMap({ DietaryPreference(rawValue: $0) }) where out.isDisjoint(with: pref.incompatible) {
+        for pref in strictFirst + DietaryPreference.allCases.filter({ !strictFirst.contains($0) })
+        where stored.contains(pref) && out.isDisjoint(with: pref.incompatible) {
             out.insert(pref)
         }
         return out
@@ -294,16 +294,29 @@ nonisolated extension DietaryPreference {
 nonisolated private struct FoodText {
     let text: String
     let tokens: Set<String>
+    /// The name and ingredient words without the shop category ("nuts" on the shelf isn't in the food).
+    let nameTokens: Set<String>
+    /// The same as text, without the shop category.
+    let nameText: String
+    /// The name alone, folded ("soy" and "milk" in the ingredients don't make a soy milk).
+    let plainName: String
     let cat: String
     private typealias K = DietKeywords
 
     init(name: String, category: String, allergens: [String]) {
-        var folded = ([name, category] + allergens).joined(separator: " ").lowercased()
-            .folding(options: .diacriticInsensitive, locale: nil)
-        // Names whose words mislead: a cherry tomato isn't a cherry, a rice cake isn't a cake.
-        for (phrase, plain) in K.misleading { folded = folded.replacingOccurrences(of: phrase, with: plain) }
-        text = folded
-        tokens = Set(text.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
+        func folded(_ parts: [String]) -> String {
+            var out = parts.joined(separator: " ").lowercased().folding(options: .diacriticInsensitive, locale: nil)
+                .replacingOccurrences(of: "\u{2019}", with: "'")
+            // Names whose words mislead: a cherry tomato isn't a cherry, a rice cake isn't a cake.
+            for (phrase, plain) in K.misleading { out = out.replacingOccurrences(of: phrase, with: plain) }
+            return out
+        }
+        func words(_ text: String) -> Set<String> { Set(text.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }) }
+        text = folded([name, category] + allergens)
+        tokens = words(text)
+        nameText = folded([name] + allergens)
+        nameTokens = words(nameText)
+        plainName = folded([name])
         cat = category.lowercased()
     }
 
@@ -317,19 +330,31 @@ nonisolated private struct FoodText {
     }
     /// Letters anywhere in the text (the two first allergies are this strict).
     func anywhere(_ words: [String]) -> Bool { words.contains { text.contains($0) } }
+    /// Letters anywhere in the name and ingredients (not the shop category: "seafood" on the shelf isn't shellfish).
+    func anywhereNamed(_ words: [String]) -> Bool { words.contains { nameText.contains($0) } }
+    /// Whole words of the name and ingredients only (not the shop category).
+    func named(_ words: [String]) -> Bool {
+        words.contains { k in
+            if k.contains(where: { !$0.isLetter }) { return nameText.contains(k) }
+            if K.stems.contains(k) { return nameTokens.contains { $0.hasPrefix(k) } }
+            return nameTokens.contains(k) || nameTokens.contains(k + "s") || nameTokens.contains(k + "es")
+        }
+    }
     func inCategory(_ list: [String]) -> Bool { list.contains(cat) }
 
     // MARK: What the food is
 
     var greenBeans: Bool { tokens.contains("green") && (tokens.contains("beans") || tokens.contains("bean")) }
     /// Sold as made without animal products: "Vegan Sausages", "Veggie Burgers".
-    var meatless: Bool { has(["vegan", "veggie", "vegetarian", "meatless", "plant-based", "meat-free"]) }
+    var meatless: Bool { has(["vegan", "veggie", "vegetarian", "meatless", "plant-based", "meat-free", "tvp", "soy mince", "seitan"]) }
     /// A plant milk, yogurt, cream or cheese (sold next to dairy, contains none).
     var plantDairy: Bool {
         if has(["vegan", "plant-based", "dairy-free"]) { return true }
-        // "Oat milk", "coconut yogurt": the plant and the product side by side.
+        // "Oat milk", "coconut yogurt": the plant and the product side by side in the name.
+        // Whole words: goat milk isn't oat milk.
+        let padded = " " + plainName
         return K.plantSources.contains { source in
-            K.plantProducts.contains { text.contains(source + " " + $0) }
+            K.plantProducts.contains { padded.contains(" " + source + " " + $0) }
         }
     }
     /// Nut and seed butters, butter beans and cream of tartar aren't dairy.
@@ -347,7 +372,7 @@ nonisolated private struct FoodText {
         if plantDairy { return false }
         if cat == "dairy" { return true }
         if notReallyDairy && !has(K.dairy.filter { $0 != "butter" && $0 != "cream" }) { return false }
-        return has(K.dairy) || (tokens.contains("chocolate") && !tokens.contains("dark"))
+        return has(K.dairy) || (tokens.contains("chocolate") && !tokens.contains("dark") && !text.contains("baking chocolate"))
     }
     /// Ordinary dairy with its lactose (not labelled lactose-free).
     var lactose: Bool { dairy && !has(["lactose-free", "lactose free"]) }
@@ -378,7 +403,7 @@ nonisolated private struct FoodText {
         if has(K.fish) || shellfish { return has(K.landAnimals) }
         return has(K.meat)
     }
-    var shellfish: Bool { has(K.shellfish) }
+    var shellfish: Bool { named(K.shellfish) }
     var fish: Bool { has(K.fish) || inCategory(["fish", "seafood"]) }
     var animalFlesh: Bool { meat || fish || shellfish || has(["gelatin"]) }
     var alcohol: Bool {
@@ -440,17 +465,23 @@ nonisolated private struct FoodText {
     func conflicts(with diet: DietaryPreference, owned: Bool) -> Bool {
         switch diet {
         case .nutAllergy:
-            return anywhere(K.nuts) || inCategory(["nuts", "snacks", "bakery"])
+            // Peanuts and tree nuts, the whole nuts and seeds shelf, and sweets, bars and bakes that often hold nuts.
+            if conflicts(with: .peanutAllergy, owned: owned) || conflicts(with: .treeNutAllergy, owned: owned) { return true }
+            if named(K.nuts) || inCategory(["nuts", "bakery"]) { return true }
+            return inCategory(["snacks"]) && has(["chocolate", "bar", "mix", "granola", "muesli", "cereal", "biscuit", "cookie", "cake",
+                                                  "brownie", "wafer", "nougat", "praline", "turkish delight", "halva", "shortbread"])
         case .treeNutAllergy:
-            if has(K.treeNuts) { return true }
+            if named(K.treeNuts) { return true }
             // The nuts shelf, unless it is plainly peanuts or seeds.
             return cat == "nuts" && !(has(["peanut", "seed", "linseed", "coconut", "psyllium"]) && !has(["mix", "mixed", "trail"]))
         case .peanutAllergy:
             return has(K.peanuts)
         case .shellfishAllergy:
-            return anywhere(K.shellfish) || cat == "seafood"
+            // Prawns, crab, mussels, squid… and anything sold as mixed seafood; plain fish is fine.
+            return anywhereNamed(K.shellfish) || named(K.shellfishHidden)
         case .fishAllergy:
-            return fish || has(K.fishHidden)
+            // Fish, and what is made from it; prawns and mussels are shellfish (their own allergy).
+            return named(K.fish) || named(K.fishHidden) || (inCategory(["seafood", "fish"]) && !shellfish)
         case .eggAllergy:
             return eggAny
         case .soyAllergy:
@@ -462,7 +493,8 @@ nonisolated private struct FoodText {
         case .wheatAllergy:
             if has(["gluten-free", "gluten free"]) { return false }
             // Plain oats, rye and barley hold no wheat; bread and bakes made from them usually do.
-            if cat == "grains" && has(["oat", "oats", "rye", "barley"]) && !has(["wheat", "cereal", "granola", "muesli", "biscuit"]) { return false }
+            if !inCategory(["bread", "bakery", "snacks", "baking"]) && has(["oat", "oats", "rye", "barley"])
+                && !has(["wheat", "cereal", "granola", "muesli", "biscuit", "bar", "cookie", "bread", "cracker"]) { return false }
             if cat == "baking" && has(["rye flour", "oat flour"]) { return false }
             return gluten
         case .lactoseFree:
@@ -489,12 +521,14 @@ nonisolated private struct FoodText {
             if treat || sweetener || sugaryFood { return true }
             // Tofu and tempeh are low in carbs, whatever shelf they are on.
             if has(["tofu", "tempeh"]) { return false }
-            return (has(K.highCarb + K.gluten) && !greenBeans)
+            return (has(K.highCarb + K.gluten + K.starchyVeg) && !greenBeans)
                 || inCategory(["grains", "pasta", "bread", "bakery", "rice", "legumes", "baking"])
                 || (["fruit", "fruits"].contains(cat) && !has(K.ketoFruit))
         case .lowCarb:
             return treat || sweetener || sugaryFood || starchy
         case .paleo:
+            // Sweet potatoes are paleo; grains, beans, dairy and white potatoes aren't.
+            if has(["sweet potato", "sweet potatoes"]) && !has(["fries"]) { return false }
             return (has(K.gluten + K.glutenFreeGrains + K.legumes + K.dairy) && !(greenBeans && !has(K.gluten + K.dairy)))
                 || inCategory(["grains", "pasta", "bread", "bakery", "rice", "legumes", "dairy", "baking"])
         case .whole30:
@@ -537,14 +571,18 @@ nonisolated private struct FoodText {
 
     /// Meat, fish, eggs and dairy, animal fats, salt, water and broth; nothing from plants.
     private var animalOnly: Bool {
+        // Bakes, ready meals, sweets and anything with flour are made from plants too (a croissant's butter doesn't make it animal food).
+        let made = ["breaded", "nugget", "finger", "patty", "ring", "curry", "lasagne", "lasagna", "paella", "burrito", "dumpling",
+                    "stick", "salad", "pastry", "soup", "sauce", "seasoning", "pizza", "ravioli", "stew", "chili", "spring roll",
+                    "chocolate", "fruit", "vanilla", "pudding", "snack bar", "rice", "ice cream", "sorbet", "substitute",
+                    "croissant", "brioche", "scone", "danish", "cinnamon", "cookie", "biscuit", "cake", "baklava", "garlic bread",
+                    "kibinai", "dough"]
+        let flour = K.gluten.filter { !["burger", "sausage", "hot dog", "frankfurter", "luncheon"].contains($0) }
+        if has(made) || has(flour) || treat || sweetener || sugaryFood || has(["condensed"]) { return false }
         if has(["water"]) && cat == "beverages" && !has(["coconut", "flavoured", "tonic"]) { return true }
         if tokens.contains("salt") && !has(["sticks", "crisps", "nuts", "peanuts"]) { return true }
         if has(["lard", "tallow", "ghee", "duck fat"]) || (tokens.contains("butter") && dairy) { return true }
         if meatless || plantDairy { return false }
-        let made = ["breaded", "nugget", "finger", "patty", "ring", "curry", "lasagne", "lasagna", "paella", "burrito", "dumpling",
-                    "stick", "salad", "pastry", "soup", "sauce", "seasoning", "pizza", "ravioli", "stew", "chili", "spring roll",
-                    "chocolate", "fruit", "vanilla", "pudding", "snack bar", "rice", "ice cream", "sorbet", "substitute"]
-        if has(made) || has(K.gluten) { return false }
         if inCategory(["meat", "poultry", "fish", "seafood", "eggs", "dairy"]) { return true }
         // Frozen and tinned meat and fish, and foods with no shop category (My Stock): by their words.
         guard inCategory(["", "frozen", "canned"]) else { return false }
@@ -581,6 +619,10 @@ nonisolated private enum DietKeywords {
     static let misleading: [(String, String)] = [
         ("cherry tomato", "small tomato"), ("plum tomato", "long tomato"), ("sugar snap", "snap"),
         ("rice cake", "rice round"), ("fish cake", "fish patty"), ("crab cake", "crab patty"),
+        ("lamb's lettuce", "cornsalad"), ("lambs lettuce", "cornsalad"), ("oyster mushroom", "pleurotus mushroom"),
+        ("cream of tartar", "tartaric raising agent"), ("wheat biscuits cereal", "shredded wheat cereal"),
+        ("sushi rice", "short-grain rice"), ("lasagna sheets", "pasta sheets"), ("lasagne sheets", "pasta sheets"),
+        ("water chestnut", "water caltrop"), ("butter beans", "lima beans"), ("butter bean", "lima bean"),
     ]
     static let plantSources = ["oat", "almond", "soy", "soya", "rice", "coconut", "cashew", "hazelnut", "pea"]
     static let plantProducts = ["milk", "yogurt", "yoghurt", "drink", "cream"]
@@ -611,7 +653,10 @@ nonisolated private enum DietKeywords {
     static let fish = ["fish", "salmon", "tuna", "cod", "hake", "pollock", "tilapia", "bass", "trout", "mackerel", "herring",
                        "sardine", "anchov", "caesar", "haddock", "halibut", "sole", "pangasius", "catfish", "carp", "perch",
                        "bream", "swordfish", "sprat", "monkfish", "mullet", "eel", "roe", "caviar"]
-    static let fishHidden = ["worcestershire", "surimi", "crab stick", "paella", "sushi", "seafood", "tartar", "omega"]
+    static let fishHidden = ["worcestershire", "surimi", "crab stick", "paella", "sushi", "seafood", "tartar sauce", "omega", "fish sauce",
+                             "caesar", "anchov", "kimchi", "curry paste", "oyster sauce"]
+    /// Often made with shellfish: Thai curry pastes (shrimp paste), kimchi (salted shrimp), mixed seafood.
+    static let shellfishHidden = ["curry paste", "kimchi", "seafood", "paella", "fish sauce", "oyster sauce", "surimi", "crab stick", "bouillabaisse"]
     static let notKosher = ["rabbit", "eel", "catfish", "pangasius", "swordfish", "monkfish", "sturgeon", "caviar", "shark", "lard"]
     static let dairy = ["milk", "yogurt", "yoghurt", "cheese", "cottage", "feta", "mozzarella", "cheddar", "parmesan", "butter",
                         "cream", "kefir", "whey", "curd", "caesar", "pancake", "latte", "buttermilk", "ghee", "skyr", "quark",
@@ -621,11 +666,11 @@ nonisolated private enum DietKeywords {
                         "tikka masala", "naan", "scone", "danish", "pain au chocolat", "doughnut", "baklava", "sakotis",
                         "protein shake", "protein powder", "malted", "pizza", "lasagne", "lasagna", "cinnamon roll", "tortellini",
                         "ravioli", "pesto", "garlic bread", "kibinai", "blueberry muffin", "horchata", "sponge cake", "brownie",
-                        "puff pastry", "shortcrust", "wafer", "milk chocolate", "white chocolate"]
+                        "puff pastry", "shortcrust", "wafer", "milk chocolate", "white chocolate", "meal replacement"]
     static let cheese = ["cheese", "feta", "mozzarella", "cheddar", "parmesan", "halloumi", "paneer", "mascarpone", "burrata",
                          "gouda", "edam", "brie", "camembert", "emmental", "gruyere", "provolone", "pecorino", "manchego",
                          "tilsit", "dziugas"]
-    static let eggs = ["egg", "omelette", "omelet", "mayonnaise", "mayo", "pancake", "caesar", "aioli", "tartar", "brioche",
+    static let eggs = ["egg", "omelette", "omelet", "mayonnaise", "mayo", "pancake", "caesar", "aioli", "tartar sauce", "brioche",
                        "custard", "mousse", "meringue", "waffle", "carbonara", "thousand island"]
     /// Usually made with egg: an allergy counts them, a diet's whole-word rule doesn't need to.
     static let eggsHidden = ["cake", "cheesecake", "brownie", "cookie", "doughnut", "muffin", "tortellini", "ravioli", "gnocchi",
@@ -652,9 +697,12 @@ nonisolated private enum DietKeywords {
                          "baklava", "sakotis", "soy sauce", "teriyaki", "hoisin", "beer", "kvass", "malted", "bagel", "muffin",
                          "scone", "naan", "lavash", "chapati", "pita", "focaccia", "brioche", "baguette", "ciabatta",
                          "pumpernickel", "crumpet", "tortilla", "taco", "burrito", "ramen", "udon", "bran", "oatcake",
-                         "digestive", "gravy", "seitan", "bombay mix", "garlic bread", "kepta duona", "onion ring", "tempura"]
+                         "digestive", "gravy", "seitan", "bombay mix", "garlic bread", "kepta duona", "onion ring", "tempura",
+                         // Made with wheat or barley malt more often than not: a coeliac checks the label first.
+                         "malt", "cornflakes", "salted sticks", "liquorice", "licorice", "wasabi peas", "bouillon", "stock cube",
+                         "worcestershire", "miso", "sausage", "hot dog", "frankfurter", "protein bar", "meal replacement", "luncheon"]
     static let glutenFreeGrains = ["rice", "buckwheat", "quinoa", "corn", "millet", "amaranth", "potato", "cornmeal", "polenta",
-                                   "teff", "sorghum", "grits", "cornflakes", "glass noodles", "tapioca"]
+                                   "teff", "sorghum", "grits", "glass noodles", "tapioca"]
     static let grainWords = ["rice", "buckwheat", "quinoa", "corn", "millet", "amaranth", "cornmeal", "polenta", "teff", "sorghum",
                              "grits", "cornflakes", "popcorn", "nachos", "tortilla", "cornstarch", "starch"]
     static let wholeGrains = ["whole", "wholegrain", "multigrain", "seeded", "rye", "oat", "oats", "quinoa", "buckwheat", "brown",
@@ -675,6 +723,9 @@ nonisolated private enum DietKeywords {
                            "hummus", "honey", "sugar", "juice", "jam", "oat", "muesli", "fries", "wedges", "cassava", "yam",
                            "plantain", "taro", "millet", "polenta", "cornmeal", "dal", "falafel", "raisin", "sultana", "dates",
                            "prune", "nectar", "smoothie", "cola", "soda", "lemonade", "popcorn", "chips", "crisps"]
+    /// Starchy vegetables and peas keto leaves out (carrots and pumpkin stay).
+    static let starchyVeg = ["parsnip", "beetroot", "jerusalem", "fresh peas", "frozen peas", "green peas", "canned peas",
+                             "peas and carrots", "chestnut", "sweetcorn", "baby corn"]
     static let ketoFruit = ["berr", "strawberr", "raspberr", "blackberr", "avocado", "lemon", "olive", "coconut", "lime"]
     static let alcohol = ["wine", "beer", "rum", "vodka", "liqueur", "brandy", "whisky", "whiskey", "gin", "cider", "mirin",
                           "kvass", "sake", "champagne", "prosecco"]

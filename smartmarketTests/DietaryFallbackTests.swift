@@ -43,9 +43,16 @@ final class DietaryFallbackTests: XCTestCase {
         }
     }
 
+    /// As many choices at once as can go together (vegan and carnivore can't).
+    private var everyCompatibleChoice: Set<DietaryPreference> {
+        var set: Set<DietaryPreference> = []
+        for pref in DietaryPreference.allCases where set.isDisjoint(with: pref.incompatible) { set.insert(pref) }
+        return set
+    }
+
     func testGenericPlanRespectsEveryPreferenceAloneAndCombined() {
         var cases = DietaryPreference.allCases.map { Set([$0]) }
-        cases.append(Set(DietaryPreference.allCases))
+        cases.append(everyCompatibleChoice)
         for prefs in cases {
             assertNoConflicts(FallbackData.mealPlan(targetKcal: 2000, pantry: [], preferences: prefs), prefs)
         }
@@ -54,7 +61,7 @@ final class DietaryFallbackTests: XCTestCase {
     func testPantryPlanSubstitutesConflictingFoodsAndDefaults() {
         var cases = DietaryPreference.allCases.map { Set([$0]) }
         cases.append([.vegan, .nutAllergy, .glutenFree])
-        cases.append(Set(DietaryPreference.allCases))
+        cases.append(everyCompatibleChoice)
         for prefs in cases {
             assertNoConflicts(FallbackData.mealPlan(targetKcal: 2000, pantry: FallbackData.deals,
                                                     preferences: prefs), prefs)
