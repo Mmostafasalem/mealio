@@ -18,6 +18,7 @@ the drawing's own muscle outlines.
   scripts/build-exercise-frames.py /tmp/wg-repo                 # writes the resource
   scripts/build-exercise-frames.py /tmp/wg-repo --sheets DIR    # numbered-area sheets for marking
   scripts/build-exercise-frames.py /tmp/wg-repo --check DIR     # the result, red under the lines
+  scripts/build-exercise-frames.py --patch                      # re-apply the exercise mapping only
 
 Needs numpy, opencv-python-headless, pillow and svgelements.
 """
@@ -26,7 +27,10 @@ from pathlib import Path
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFont
-from svgelements import Path as SVGPath, Move, Line, CubicBezier, QuadraticBezier, Arc, Close
+try:  # only the full build needs it; --patch does not
+    from svgelements import Path as SVGPath, Move, Line, CubicBezier, QuadraticBezier, Arc, Close
+except ImportError:
+    SVGPath = None
 
 ROOT = Path(__file__).resolve().parent.parent
 # Raw deflate (no zlib header), which is what Apple's `NSData.decompressed(using: .zlib)` reads.
@@ -117,6 +121,23 @@ DRAWING = {
     "squat-thrust": "squat-thrust", "fast-feet": "fast-feet", "sprawl": "sprawl", "seal-jack": "seal-jack",
     "leg-swings-stretch": "leg-swings-stretch", "seated-forward-fold-stretch": "seated-forward-fold-stretch", "wall-calf-stretch": "wall-calf-stretch",
 }
+# The 29 Nov 2026 audit (every exercise checked on rendered sheets): exercises whose own drawing
+# shows another movement or is broken, pointed at the drawing of the same movement, and
+# exercises without a drawing given the drawing of the same movement.
+DRAWING.update({
+    "skater-squat": "shrimp-squat",                 # its own drawing is a lateral lunge; a shrimp squat is the skater squat
+    "seal-jack": "jumping-jack",                    # its own drawing sits on a machine; the jumping jack is the same jump (arms differ)
+    "single-dumbbell-skullcrusher": "dumbbell-skull-crusher",  # its own frames 2 and 3 have the body traced twice
+    "hiking": "treadmill-incline-walk",             # its own drawing is a stepper machine; hiking is walking uphill
+    "long-run": "running", "sandbag-lunge": "walking-lunge",
+    "pilates-shoulder-bridge": "glute-bridge", "pilates-criss-cross": "bicycle-crunch", "pilates-teaser": "v-up",
+    "pilates-side-kick-series": "side-lying-leg-raise", "pilates-swimming": "superman",
+    "pilates-spine-stretch-forward": "seated-forward-fold-stretch",
+})
+# Drawn, but not the exercise: a forward toe touch (its first frame broken) for the windmill, which
+# twists to the opposite foot; it shows its captured movement instead. ("leg-extension-crunch" and
+# "thoracic-rotation" are left out in the app, `ExerciseDrawings.mismatched`.)
+UNUSED_FOR = {"windmill-toe-touch"}
 
 SIZE = 512
 
@@ -321,7 +342,7 @@ def build(repo):
         "credit": "Drawings: Workout Guide by Bryl Lim, based on Everkinetic · CC BY-SA 4.0",
         "link": "https://github.com/bryllim/workout-guide",
         "size": SIZE,
-        "byExercise": DRAWING,
+        "byExercise": {k: v for k, v in DRAWING.items() if k not in UNUSED_FOR},
         "drawings": drawings,
     }
     packer = zlib.compressobj(9, zlib.DEFLATED, -15)
@@ -387,7 +408,16 @@ def check(repo, folder, only=None):
             d.text((4, r * T + 2), slug, fill=(0, 0, 0), font=font)
         sheet.save(folder / f"check-{n // 4:02d}.png")
 
+def patch():
+    """Re-apply the mapping above to the built resource, without the source drawings."""
+    data = json.loads(zlib.decompress(OUT.read_bytes(), -15))
+    data["byExercise"] = {k: v for k, v in DRAWING.items() if k not in UNUSED_FOR and v in data["drawings"]}
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    OUT.write_bytes(packer.compress(json.dumps(data, separators=(",", ":")).encode()) + packer.flush())
+    print(f"{OUT.relative_to(ROOT)}: {len(data['byExercise'])} exercises mapped to {len(data['drawings'])} drawings")
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--patch": patch(); sys.exit()
     if len(sys.argv) < 2: sys.exit(__doc__)
     repo = sys.argv[1]
     if len(sys.argv) > 3 and sys.argv[2] == "--sheets": sheets(repo, sys.argv[3], sys.argv[4:] or None)
