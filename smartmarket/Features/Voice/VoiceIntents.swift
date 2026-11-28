@@ -118,6 +118,7 @@ struct VoiceIntentWords {
     /// "a quarter of an hour": phrases worth 15 minutes.
     var quarterHourPhrases: [String] = []
     var calorieCues: [String] = []
+    var exerciseNoise: Set<String> = []
     /// Words are run together ("Thunfischsandwich"): an unknown word is tried as two known ones.
     var joinsWords = false
 
@@ -143,7 +144,10 @@ extension VoiceRuleBook {
     /// The text a pattern is matched against: as cleaned, or without spaces for
     /// languages written that way.
     private static func surface(_ text: String, _ lexicon: VoiceLexicon) -> String {
-        lexicon.segmenter == nil ? text : text.replacingOccurrences(of: " ", with: "")
+        guard lexicon.segmenter != nil else { return text }
+        // The whole sentence is read as it was written; a part of it, from its words.
+        if text == lexicon.spokenWords, let whole = lexicon.spokenWhole { return whole }
+        return text.replacingOccurrences(of: " ", with: "")
     }
 
     private static func found(_ patterns: [String], in text: String, _ lexicon: VoiceLexicon) -> Bool {
@@ -259,15 +263,15 @@ extension VoiceRuleBook {
             let names = foodPhrases(items, lexicon, translated: translated).map(\.name).filter { !$0.isEmpty }
             return names.isEmpty ? nil : names
         }
-        if let items = captured(lexicon.intents.removeFromCart, in: text, lexicon) {
-            return names(items, translated: true).map(VoiceCommand.removeFromCart)
+        if let items = captured(lexicon.intents.removeFromChecklist, in: text, lexicon) {
+            // The checklist holds the person's own words.
+            return names(items, translated: false).map(VoiceCommand.removeFromChecklist)
         }
         if let items = captured(lexicon.intents.removeFromStock, in: text, lexicon) {
             return names(items, translated: true).map(VoiceCommand.removeFromStock)
         }
-        if let items = captured(lexicon.intents.removeFromChecklist, in: text, lexicon) {
-            // The checklist holds the person's own words.
-            return names(items, translated: false).map(VoiceCommand.removeFromChecklist)
+        if let items = captured(lexicon.intents.removeFromCart, in: text, lexicon) {
+            return names(items, translated: true).map(VoiceCommand.removeFromCart)
         }
         return nil
     }
@@ -327,12 +331,7 @@ extension VoiceRuleBook {
         }
         var hour: Int?
         var minute = 0
-        for (word, minutes) in intents.clockWords where numbered.range(of: lexicon.segmenter == nil ? #"(?:^| )"# + word + #"(?= |$)"# : word, options: .regularExpression) != nil {
-            hour = minutes / 60
-            minute = minutes % 60
-            break
-        }
-        if hour == nil {
+        do {
             for half in intents.halfClock {
                 guard let regex = try? NSRegularExpression(pattern: half.pattern),
                       let match = regex.firstMatch(in: numbered, range: NSRange(numbered.startIndex..., in: numbered)),
@@ -349,6 +348,13 @@ extension VoiceRuleBook {
                       let range = Range(match.range(at: 1), in: numbered), let named = Int(numbered[range]) else { continue }
                 hour = named
                 if match.numberOfRanges > 2, let minutes = Range(match.range(at: 2), in: numbered) { minute = Int(numbered[minutes]) ?? 0 }
+                break
+            }
+        }
+        if hour == nil {
+            for (word, minutes) in intents.clockWords where numbered.range(of: lexicon.segmenter == nil ? #"(?:^| )"# + word + #"(?= |$)"# : word, options: .regularExpression) != nil {
+                hour = minutes / 60
+                minute = minutes % 60
                 break
             }
         }

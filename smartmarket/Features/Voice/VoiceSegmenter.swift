@@ -24,8 +24,10 @@ nonisolated struct VoiceSegmenter {
     ]
     static let multipliers: [Character: Int] = ["十": 10, "百": 100, "千": 1000]
 
-    func segment(_ text: String, vocabulary: Set<String>) -> String {
-        let longest = vocabulary.map(\.count).max() ?? 1
+    /// `preferred` words win over longer `vocabulary` ones starting at the same place:
+    /// the hand lexicon's "鸡蛋" before the dictionary's "鸡蛋面", so "鸡蛋面包" is egg and bread.
+    func segment(_ text: String, vocabulary: Set<String>, preferred: Set<String> = []) -> String {
+        let longest = max(vocabulary.map(\.count).max() ?? 1, preferred.map(\.count).max() ?? 1)
         let chars = Array(text)
         var tokens: [String] = []
         var unknown = ""
@@ -53,11 +55,13 @@ nonisolated struct VoiceSegmenter {
             // A counter counts as a word only right after a number ("2個").
             let afterNumber = unknown.isEmpty && tokens.last.flatMap(Double.init) != nil
             var word: String?
-            for length in stride(from: min(max(longest, 2), chars.count - index), through: 1, by: -1) {
-                let candidate = String(chars[index..<(index + length)])
-                if vocabulary.contains(candidate) || dropped.contains(candidate) || (afterNumber && counters.contains(candidate)) {
-                    word = candidate
-                    break
+            for words in [preferred, vocabulary] where word == nil && !(words.isEmpty && !preferred.isEmpty) {
+                for length in stride(from: min(max(longest, 2), chars.count - index), through: 1, by: -1) {
+                    let candidate = String(chars[index..<(index + length)])
+                    if words.contains(candidate) || dropped.contains(candidate) || (afterNumber && counters.contains(candidate)) {
+                        word = candidate
+                        break
+                    }
                 }
             }
             let numeral = Self.numeralRun(chars, from: index)
