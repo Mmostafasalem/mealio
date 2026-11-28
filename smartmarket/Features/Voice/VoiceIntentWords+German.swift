@@ -229,6 +229,7 @@ extension VoiceIntentWords {
         halfHourPhrases: ["halbe stunde", "halben stunde", "halbstunde"],
         quarterHourPhrases: ["viertelstunde", "viertel stunde"],
         calorieCues: ["übrig", "offen", "frei", "drin"],
-        joinsWords: true
+        joinsWords: true,
+        withWords: ["mit", "mit einem", "mit einer", "mit einen"]
     )
 }

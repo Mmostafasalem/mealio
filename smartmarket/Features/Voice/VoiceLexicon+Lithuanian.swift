@@ -96,7 +96,7 @@ extension VoiceLexicon {
             "l": .litre, "litras": .litre, "litra": .litre, "litru": .litre, "litro": .litre, "litrai": .litre, "litrus": .litre,
             "puodelis": .cup, "puodeli": .cup, "puodeliai": .cup, "puodelius": .cup, "puodeliu": .cup, "puodelio": .cup,
             "saukstas": .tablespoon, "sauksta": .tablespoon, "saukstai": .tablespoon, "saukstus": .tablespoon, "sauksto": .tablespoon, "saukstu": .tablespoon,
-            "saukstelis": .teaspoon, "sauksteli": .teaspoon, "sauksteliai": .teaspoon, "saukstelius": .teaspoon, "saukstelio": .teaspoon, "saukteliu": .teaspoon,
+            "saukstelis": .teaspoon, "sauksteliais": .teaspoon, "saukstais": .tablespoon, "sauksteli": .teaspoon, "sauksteliai": .teaspoon, "saukstelius": .teaspoon, "saukstelio": .teaspoon, "saukteliu": .teaspoon,
             "stikline": .glass, "stiklines": .glass, "stikliniu": .glass,
             "dubuo": .bowl, "dubeni": .bowl, "dubenelis": .bowl, "dubeneli": .bowl, "dubenys": .bowl, "lekste": .bowl, "lekstes": .bowl,
             "skardine": .can, "skardines": .can, "skardiniu": .can,
@@ -112,7 +112,7 @@ extension VoiceLexicon {
         leadingNoise: ["apie", "mano", "mazdaug", "maždaug", "dar", "tik"],
         trailingNoise: ["prasau", "siandien", "dabar", "irgi", "aciu", "taip", "pat"],
         numbers: [
-            "nulis": 0, "vienas": 1, "viena": 1, "vieno": 1, "vienu": 1, "vienos": 1, "dvieju": 2, "triju": 3, "keturiu": 4, "penkiu": 5, "du": 2, "dvi": 2, "trys": 3, "tris": 3, "keturi": 4, "keturis": 4, "keturios": 4, "keturias": 4,
+            "nulis": 0, "vienas": 1, "viena": 1, "vieno": 1, "vienu": 1, "vienos": 1, "dvieju": 2, "dviem": 2, "triju": 3, "trimis": 3, "keturiu": 4, "penkiu": 5, "du": 2, "dvi": 2, "trys": 3, "tris": 3, "keturi": 4, "keturis": 4, "keturios": 4, "keturias": 4,
             "penki": 5, "penkis": 5, "penkios": 5, "penkias": 5, "sesi": 6, "sesis": 6, "sesios": 6, "sesias": 6,
             "septyni": 7, "septynis": 7, "septynios": 7, "astuoni": 8, "astuonis": 8, "astuonios": 8, "devyni": 9, "devynis": 9, "devynios": 9,
             "desimt": 10, "vienuolika": 11, "dvylika": 12, "trylika": 13, "keturiolika": 14, "penkiolika": 15, "sesiolika": 16,

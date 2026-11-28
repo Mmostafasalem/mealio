@@ -123,6 +123,13 @@ struct VoiceIntentWords {
     var joinsWords = false
     /// The verb closes the sentence (Japanese), so a closing verb makes a clause a command of its own.
     var verbLast = false
+    /// A unit worth a fixed amount of another ("斤": 500 g).
+    var scaledUnits: [String: (unit: VoiceUnit, count: Double)] = [:]
+    /// The word for "with" between a dish and what is in it ("sumuštinis su sūriu"):
+    /// a sandwich, soup or stew said that way is one food ("cheese sandwich").
+    var withWords: Set<String> = []
+    /// The word for a piece is the one said for a slice of pizza or cake ("кусок", "块", "切れ").
+    var piecesAreSlices = false
 
     static func words(for language: VoiceLanguage) -> VoiceIntentWords {
         switch language {
@@ -212,7 +219,9 @@ extension VoiceRuleBook {
             return entry.question
         }
         if found(lexicon.intents.planned, in: text, lexicon) {
+            // The meal, or a time of day that names it ("what are we eating tonight").
             let slot = lexicon.meals.first { meal in meal.names.contains { text.range(of: $0, options: .regularExpression) != nil } }?.slot
+                ?? lexicon.intents.timeSlots.first { $0.phrases.contains { wholeWords($0, in: text) != nil } }?.slot
             return .planned(slot)
         }
         return nil

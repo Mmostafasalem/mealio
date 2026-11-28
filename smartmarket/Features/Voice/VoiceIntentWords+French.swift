@@ -26,7 +26,7 @@ extension VoiceIntentWords {
             (.fat, [#"combien de (?:lipides|gras|matieres grasses|graisses)"#, #"(?:lipides|gras) (?:aujourd|j'en suis|j'ai)"#]),
             (.water, [#"combien de eau"#, #"combien de verres de eau"#, #"eau (?:j'ai bu|aujourd)"#, #"j'ai assez bu"#, #"j'ai bu combien"#, #"combien j'ai bu"#]),
             (.weight, [#"(?:combien|qu'est ce que) je pese"#, #"quel est mon poids"#, #"je pese combien"#, #"mon poids (?:actuel|c'est quoi)"#]),
-            (.streak, [#"serie"#, #"streak"#, #"combien de jours (?:de suite|d'affilee|consecutifs|a la suite)"#]),
+            (.streak, [#"serie"#, #"streak"#, #"combien de jours (?:de suite|d'affilee|de affilee|consecutifs|a la suite)"#, #"jours de? ?affilee"#]),
             (.cartTotal, [#"(?:combien|ca fait combien) (?:coute|fait|vaut|pour|il y a dans|j'ai dans|ca fait)? ?(?:mon |le |ma )?(?:panier|caddie|chariot|courses|commande)"#, #"(?:total|montant|prix) (?:de mon|du|de ma|de le|de) (?:panier|caddie|chariot|courses)"#,
                           #"(?:mon |le )?(?:panier|caddie) (?:coute|fait|est a|revient a|s'eleve a|j'en suis a|en est a) combien"#, #"(?:a combien|combien) (?:est|s'eleve|se monte|revient) (?:mon |le )?(?:panier|caddie)"#,
                           #"qu'est ce (?:que j'ai|qu'il y a) dans (?:mon |le )?(?:panier|caddie)"#, #"j'en suis a combien dans (?:mon |le )?(?:panier|caddie)"#]),
@@ -40,7 +40,7 @@ extension VoiceIntentWords {
             #"quel est (?:mon|le) prochain repas"#, #"(?:qu'est ce qui est|c'est quoi qui est) prevu"#, #"(?:le |mon )?(?:diner|dejeuner|petit dejeuner|gouter|repas) (?:de ce soir |de ce midi )?c'est quoi"#,
         ],
         weight: [
-            #"^(?:je pese|je fais|je suis a|je pesais|mon poids est de|mon poids est|mon poids c'est|mon poids|poids|note mon poids|enregistre mon poids|mets mon poids a|la balance (?:affiche|dit|indique)|ce matin je pese|ce matin je pesais|aujourd'hui je pese|je pese maintenant|je me suis pese je fais|je me suis pesee je fais|j'ai pese|ma pesee)(?: maintenant| aujourd'hui| ce matin| de| a)? (\d.*|\p{L}+ .*(?:kilos?|kg|kilogrammes?|livres?).*)$"#,
+            #"^(?:je pese|je fais|je suis a|je pesais|mon poids est de|mon poids est|mon poids c'est|mon poids|poids|note mon poids|enregistre mon poids|mets mon poids a|la balance (?:affiche|dit|indique)|ce matin je pese|ce matin je pesais|aujourd'hui je pese|je pese maintenant|je me suis pese je fais|je me suis pesee je fais|j'ai pese|ma pesee|je faisais|ce matin je faisais|ce matin je fais)(?: maintenant| aujourd'hui| ce matin| de| a)? (\d.*|\p{L}+ .*(?:kilos?|kg|kilogrammes?|livres?).*)$"#,
         ],
         poundWords: "lbs|lb|livres|livre|pounds|pound",
         removeFromCart: [
@@ -150,8 +150,8 @@ extension VoiceIntentWords {
         closingVerbs: [],
         separators: "avec un peu de|avec du|avec de la|avec des|avec de|avec un|avec une|accompagne de|accompagnee de|suivi de|suivie de|et en dessert|en dessert|puis un|puis une|a cote|et du|et de la|et des|et un|et une|et deux|sur",
         amountRewrites: [
-            (#"\bcuilleres? a soupe\b"#, "cas"), (#"\bcuilleres? a cafe\b"#, "cac"), (#"\bcuilleres? a the\b"#, "cac"),
-            (#"\b(?:un|une|1) (\p{L}+) et demie?\b"#, "1.5 $1"), (#"\b(\d+) (\p{L}+) et demie?\b"#, "$1.5 $2"), (#"\b(\d+) et demie?\b"#, "$1.5"), (#"\bla moitie de (?:un|une)\b"#, "0.5"), (#"\b(?:un |une )?demie?[ -](?=\p{L})"#, "0.5 "), (#"\bla moitie de (?:un |une |le |la )?"#, "0.5 "), (#"\bune? moitie de\b"#, "0.5"),
+            (#"\bcuilleres? a soupe\b"#, "cas"), (#"\bcafe au lait\b"#, "cafe avec du lait"), (#"\bcuilleres? a cafe\b"#, "cac"), (#"\bcuilleres? a the\b"#, "cac"),
+            (#"\b(?:un|une|1) (\p{L}+) et demie?\b"#, "1.5 $1"), (#"\b(\d+) (\p{L}+) et demie?\b"#, "$1.5 $2"), (#"\b(\d+) et demie?\b"#, "$1.5"), (#"\bla moitie de (?:un|une|1)\b"#, "0.5"), (#"\b(?:un |une )?demie?[ -](?=\p{L})"#, "0.5 "), (#"\bla moitie de (?:un |une |le |la )?"#, "0.5 "), (#"\bune? moitie de\b"#, "0.5"),
             (#"\b(?:un|une) (?:couple|paire) de\b"#, "2"), (#"\bquelques\b"#, "3"), (#"\bplusieurs\b"#, "3"), (#"\b(?:un|1) quart de\b"#, "0.25"), (#"\b(?:un|1) tiers de\b"#, "0.33"),
             (#"\btrois quarts de\b"#, "0.75"), (#"\b3 quarts de\b"#, "0.75"), (#"\b(\d+) virgule (\d)\b"#, "$1.$2"), (#"\bune? douzaine de\b"#, "12"), (#"\bune? demi douzaine de\b"#, "6"),
             (#"\b(?:un peu|un petit peu|un chouia) de\b"#, ""), (#"\b(\d+) centilitres?\b"#, "$1\\0 ml"), (#"\b(\d+) cl\b"#, "$1\\0 ml"),
@@ -171,6 +171,8 @@ extension VoiceIntentWords {
         leadingNoise: ["le", "la", "les", "du", "de", "des", "mon", "ma", "mes", "me", "moi", "a peu pres", "genre", "a", "au", "aux", "en", "y", "ce", "cette", "ces", "que", "quelques", "autre", "autres", "encore", "juste", "bon", "bonne", "petit", "petite", "gros", "grosse", "grand", "grande", "delicieux", "delicieuse"],
         trailingNoise: ["en vitesse", "vite", "hier", "deja", "aussi", "quoi", "voila", "en plus", "du coup", "en tout", "au total", "entier", "entiere", "nature", "a cote", "avec", "dedans", "dessus"],
         foods: [
+            VoiceTranslation("plain yogurt", "yaourt nature", "yaourts nature", "yogourt nature"), VoiceTranslation("hard boiled egg", "oeufs durs", "oeuf dur"), VoiceTranslation("dark chocolate", "chocolat noir"),
+            VoiceTranslation("camembert", "camembert"), VoiceTranslation("roast chicken", "poulet roti", "poulet rotis"), VoiceTranslation("walnuts", "noix", "cerneaux de noix"),
             VoiceTranslation("toast", "pain grille", "toast", "toasts", "tartine grillee", "tartines grillees"), VoiceTranslation("toast", "tartine beurree", "tartines beurrees", "tartine de beurre"),
             VoiceTranslation("bread", "pain", "baguette", "tartine", "tartines", "bout de pain", "pain blanc"), VoiceTranslation("whole wheat bread", "pain complet", "pain aux cereales", "pain integral"),
             VoiceTranslation("sandwich bread", "pain de mie"), VoiceTranslation("chocolate croissant", "pain au chocolat", "pains au chocolat", "chocolatine", "chocolatines"), VoiceTranslation("raisin bread", "pain aux raisins"),
@@ -199,7 +201,7 @@ extension VoiceIntentWords {
             VoiceTranslation("ice cream", "glace", "glaces", "creme glacee", "sorbet"), VoiceTranslation("creme brulee", "creme brulee"), VoiceTranslation("chocolate mousse", "mousse au chocolat"),
             VoiceTranslation("fruit salad", "salade de fruits"), VoiceTranslation("applesauce", "compote", "compote de pommes", "compotes"), VoiceTranslation("apple", "pomme", "pommes"),
             VoiceTranslation("banana", "banane", "bananes"), VoiceTranslation("strawberries", "fraises", "fraise"), VoiceTranslation("grapes", "raisin", "raisins"), VoiceTranslation("peach", "peche", "peches"),
-            VoiceTranslation("almonds", "amandes", "amande"), VoiceTranslation("nuts", "noix", "fruits secs"), VoiceTranslation("oatmeal", "flocons de avoine", "porridge", "avoine", "flocons d avoine"),
+            VoiceTranslation("almonds", "amandes", "amande"), VoiceTranslation("nuts", "fruits secs"), VoiceTranslation("oatmeal", "flocons de avoine", "porridge", "avoine", "flocons d avoine"),
             VoiceTranslation("cereal", "cereales", "cereale", "corn flakes", "cornflakes"), VoiceTranslation("granola", "muesli", "granola"), VoiceTranslation("almond milk", "lait de amande", "lait d amande"),
             VoiceTranslation("milk", "lait", "lait demi ecreme", "lait entier", "lait ecreme"), VoiceTranslation("sugar", "sucre", "sucres"), VoiceTranslation("cream", "creme", "creme fraiche"),
             VoiceTranslation("pizza", "pizza", "pizzas"), VoiceTranslation("burger", "burger", "hamburger", "hamburgers"), VoiceTranslation("kofta", "kebab", "grec"), VoiceTranslation("couscous", "couscous", "semoule"),
@@ -213,7 +215,7 @@ extension VoiceIntentWords {
             VoiceTranslation("bicep curl", "curl biceps", "curl de biceps"), VoiceTranslation("shoulder press", "developpe militaire", "developpe epaules"), VoiceTranslation("jumping jacks", "jumping jacks", "ecarts sautes"),
         ],
         exercisePatterns: [
-            #"^(?:explique|explique moi|montre|montre moi) (?:les |le |la |un |une )(.+)$"#, #"^c'est quoi la bonne (?:position|posture|technique|facon) pour (?:le |la |les |faire )?(.+)$"#, #"^(?:montre|montre moi|explique|explique moi|dis moi|apprends moi)(?: moi)? comment (?:on fait|faire|je fais|realiser|bien faire|executer)(?: bien| correctement)? (?:le |la |les |un |une |des |du )?(.+)$"#,
+            #"^(?:explique|explique moi|montre|montre moi) (?:les |le |la |un |une )(?!.*(?:menu|liste|panier|historique|profil|courses|repas|plan|recette|stock|reglage|parametre|progres|statistique))(.+)$"#, #"^c'est quoi la bonne (?:position|posture|technique|facon) pour (?:le |la |les |faire )?(.+)$"#, #"^(?:montre|montre moi|explique|explique moi|dis moi|apprends moi)(?: moi)? comment (?:on fait|faire|je fais|realiser|bien faire|executer)(?: bien| correctement)? (?:le |la |les |un |une |des |du )?(.+)$"#,
             #"^comment (?:on fait|faire|je fais|realiser|bien faire|executer|se fait|se font)(?: bien| correctement)? (?:le |la |les |un |une |des |du )?(.+)$"#,
             #"^(?:montre|montre moi|ouvre|affiche)(?: moi)? (?:le |la )?(?:exercice|technique|mouvement) (?:de |du |de la |des )?(.+)$"#,
             #"^(?:le |la |les |un |une |des )?(.+?) (?:ca se fait comment|on fait comment|comment on fait|comment ca se fait)$"#,
@@ -242,6 +244,7 @@ extension VoiceIntentWords {
         screenNoise: ["ecran", "page", "onglet", "section", "rubrique", "le", "de", "du"],
         halfHourPhrases: ["demi heure", "demie heure", "une demi heure", "30 min"],
         quarterHourPhrases: ["un quart de heure", "quart de heure", "un quart d heure", "quart d heure"],
-        calorieCues: ["reste", "restent", "restantes", "encore manger", "droit", "disponibles", "peux manger"]
+        calorieCues: ["reste", "restent", "restantes", "encore manger", "droit", "disponibles", "peux manger"],
+        withWords: ["avec", "avec du", "avec de la", "avec des", "avec de", "avec un", "avec une"]
     )
 }

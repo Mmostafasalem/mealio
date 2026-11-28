@@ -83,7 +83,7 @@ extension VoiceLexicon {
         separators: #" (?:和|跟|还有|以及|与|配|再加|加上|再来) "#,
         amountRewrites: [],
         units: [
-            "克": .gram, "g": .gram, "千克": .kilogram, "公斤": .kilogram, "kg": .kilogram, "斤": .serving,
+            "克": .gram, "g": .gram, "千克": .kilogram, "公斤": .kilogram, "kg": .kilogram,
             "毫升": .millilitre, "ml": .millilitre, "升": .litre,
             "杯": .glass, "碗": .bowl, "盘": .bowl, "片": .slice, "块": .piece, "罐": .can, "听": .can, "瓶": .bottle,
             "勺": .tablespoon, "汤匙": .tablespoon, "茶匙": .teaspoon, "小勺": .teaspoon, "份": .serving,

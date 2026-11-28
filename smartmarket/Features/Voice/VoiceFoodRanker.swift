@@ -19,6 +19,9 @@ enum VoiceFoodRanker {
         "pb": "peanut butter", "protein shake": "high protein shake ready-to-drink", "spaghetti": "spaghetti cooked",
         "black coffee": "coffee brewed", "salad": "lettuce salad", "green salad": "lettuce salad", "burger": "hamburger", "chicken": "chicken breast", "turkey": "turkey breast", "cheddar": "cheese cheddar", "chocolate": "milk chocolate candy", "mozzarella": "cheese mozzarella",
         "cereal": "cereal ready-to-eat", "buckwheat": "buckwheat groats cooked", "omelet": "egg omelet", "omelette": "egg omelet", "latte": "coffee latte", "feta": "cheese feta", "parmesan": "cheese parmesan", "halloumi": "cheese halloumi", "tea": "tea hot leaf black", "steak": "beef steak",
+        // Dishes the catalogue has no entry for, by what they are made of.
+        "udon": "noodles cooked", "onigiri": "rice cooked", "rice ball": "rice cooked", "baozi": "bao bun", "hamburger steak": "salisbury steak",
+        "baguette": "bread french or vienna", "french bread": "bread french or vienna", "blini": "crepe",
     ]
 
     /// What people say, for the rule book's list of known names.

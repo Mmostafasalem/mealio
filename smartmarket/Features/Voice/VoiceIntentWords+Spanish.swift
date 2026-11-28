@@ -235,6 +235,7 @@ extension VoiceIntentWords {
         screenNoise: ["pantalla", "pagina", "pestana", "seccion", "apartado"],
         halfHourPhrases: ["media hora", "media horita"],
         quarterHourPhrases: ["un cuarto de hora", "cuarto de hora"],
-        calorieCues: ["quedan", "queda", "restan", "puedo comer", "me faltan", "libres", "disponibles"]
+        calorieCues: ["quedan", "queda", "restan", "puedo comer", "me faltan", "libres", "disponibles"],
+        withWords: ["con", "con un", "con una", "con unos", "con unas"]
     )
 }

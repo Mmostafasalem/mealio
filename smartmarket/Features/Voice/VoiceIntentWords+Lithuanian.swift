@@ -13,6 +13,7 @@ extension VoiceIntentWords {
             #"^(?:cia|tai) (?:buvo )?klaida(?: istrink| pasalink)?(?: tai)?$"#, #"^(?:as )?to nevalgiau$"#, #"^suklydau (?:istrink|pasalink|atsauk)(?: tai)?$"#, #"^pamirsk(?: tai)?$"#,
         ],
         amend: [
+            #"^(?:ne )+(?:turejo buti|turi buti|buvo|tai buvo) (.+)$"#,
             #"^(?:ne |oi |atsiprasau |palauk |tiksliau |is tikruju |geriau |gerai )*(?:tegul buna|tegu buna|padaryk|pakeisk i|pakeisk|pataisyk i|irasyk|nustatyk|uzrasyk) (.+)$"#,
             #"^(?:ne |oi |atsiprasau |palauk |tiksliau |gerai )*(?:is tikruju |vis delto |visgi )?(?:buvo|tai buvo|ten buvo|cia buvo) (?:is tikruju |tik |visgi )*(\d.*|(?:vien|du|dvi|trys|tris|keturi|penki|sesi|septyn|astuon|devyn|desimt|puse|pusantr).*)$"#,
             #"^(?:ne |oi |atsiprasau |palauk |tiksliau )+(?:tik |geriau |visgi )*(\d.*|(?:vien|du|dvi|trys|tris|keturi|penki|sesi|septyn|astuon|devyn|desimt|puse|pusantr).*)$"#,
@@ -50,6 +51,7 @@ extension VoiceIntentWords {
             #"^(?:man |mums )?(?:jau |nebe)?(?:nebereikia|nereikia) pirkti (.+)$"#, #"^(?:as |mes )?jau (?:nupirkau|nupirkome|turiu) (.+?) (?:isbrauk|pasalink|istrink)(?: is saraso)?$"#,
         ],
         removeFromStock: [
+            #"^(.+?) (?:nebeturiu|nebeturim|nebeturime|baigesi)(?: ,)? (?:pasalink|isimk|istrink|nuimk|isbrauk) (?:is|nuo) (?:mano )?(?:atsargu|saldytuvo|sandeliuko)$"#,
             #"^(?:pasalink|pasalinti|isimk|isimti|istrink|istrinti|ismesk|nuimk|isbrauk|nurasyk) (.+?) is (?:mano )?(?:atsargu|saldytuvo|sandeliuko|spinteles|virtuves|namu atsargu)$"#,
             #"^(?:baigesi|pasibaige|nebeliko|nebeturiu|nebera) (.+?) (?:pasalink|istrink|isimk|nurasyk)(?: ji| ja| juos| jas)? is (?:atsargu|saldytuvo)$"#,
             #"^(.+?) (?:baigesi|pasibaige|sugedo|nebeliko) (?:pasalink|istrink|isimk|nurasyk)(?: ji| ja| juos| jas)? is (?:atsargu|saldytuvo)$"#, #"^(?:ismeciau|ismetem|ismeteme) (.+)$"#,
@@ -122,9 +124,9 @@ extension VoiceIntentWords {
         describersLead: true,
         sizeWords: ["didelis", "dideli", "didele", "didelę", "mazas", "maza", "mazą", "mazoji", "pilnas", "pilna", "visas", "visa", "valgomasis", "valgomaji", "valgomuosius", "valgomuju", "arbatinis", "arbatini", "arbatinius", "arbatiniu", "nedidelis", "nedideli", "nedidele", "kupinas", "kupina"],
         timeSlots: [
-            (.breakfast, ["siandien ryte", "si ryta", "ryte", "is ryto", "rytas", "atsikeles", "atsikelusi"]),
+            (.breakfast, ["siryt", "si ryt", "siandien ryte", "si ryta", "ryte", "is ryto", "rytas", "atsikeles", "atsikelusi"]),
             (.lunch, ["per pietus", "vidurdieni", "dienos metu", "diena"]),
-            (.dinner, ["siandien vakare", "si vakara", "vakare", "vakar vakare", "nakti", "pries miega"]),
+            (.dinner, ["sivakar", "si vakar", "siandien vakare", "si vakara", "vakare", "vakar vakare", "nakti", "pries miega"]),
             (.snack, ["tarp valgiu", "popiet", "po pietu", "uzkandai"]),
         ],
         timeNoise: ["vakar", "ka tik", "neseniai", "dabar", "pries minute", "jau", "siandien", "kaip tik", "greitai", "greitomis", "stai", "dar", "kol kas", "beje"],
@@ -133,6 +135,7 @@ extension VoiceIntentWords {
             #"^(?:prasau|prasom|gal gali|gal galetum|ar gali|ar galetum|noreciau kad|noriu kad|man reikia kad|noreciau|as noriu|noriu) "#,
         ],
         foodVerbs: [
+            "susveiciau", "sušveičiau", "nu dar susveiciau", "dar susveiciau",
             "ka tik pavalgiau", "ka tik uzkandau", "ka tik papusryciavau", "papusryciavau", "papietavau", "pavakarieniavau", "uzkandau", "uzvalgiau", "pavalgiau", "prisivalgiau",
             "sukirtau", "sutaisiau", "sukramtau", "sugrauziau", "surijau", "sumusiau", "isgeriau", "isgeriu", "atsigeriau", "gurkstelejau", "pasiemiau", "paemiau", "emiau",
             "as turejau", "turejau", "buvo", "man buvo", "pusryciams buvo", "valgiau", "as valgiau", "suvalgiau", "as suvalgiau", "valgem", "suvalgem", "suvalgeme", "valgeme", "geriau", "geriu", "valgau",
@@ -167,6 +170,8 @@ extension VoiceIntentWords {
                        "naminius", "namines", "sviezia", "sviezias", "sviezio", "sviezius", "vienas", "viena", "vieną", "kazkiek", "ten"],
         trailingNoise: ["vakar", "jau", "irgi", "dar", "stai", "ten", "trumpai", "viso", "is viso", "suvalgiau", "isgeriau", "irasyk", "pridek", "mazdaug", "kazkur"],
         foods: [
+            VoiceTranslation("grapes", "vynuog*"), VoiceTranslation("french fries", "bulvyt*", "gruzdint* bulv*"), VoiceTranslation("pork steak", "kiaulienos kepsn*", "kiaulienos steik*"),
+            VoiceTranslation("chicken stew", "vistienos troskin*"), VoiceTranslation("pickles", "raugint* agurk*", "marinuot* agurk*"),
             VoiceTranslation("cepelinai", "cepelin*", "didzkukul*"), VoiceTranslation("saltibarsciai", "saltibarsc*"), VoiceTranslation("kugelis", "kugel*", "bulviu plokstain*"), VoiceTranslation("kibinai", "kibin*"),
             VoiceTranslation("potato pancakes", "bulvini* blyn*", "bulviu blyn*", "tarkuot* bulv* blyn*"), VoiceTranslation("dumplings", "koldun*", "virtin*", "pelmen*"), VoiceTranslation("cabbage rolls", "balandel*"),
             VoiceTranslation("curd cheese pancakes", "varskec*", "varsketuk*"), VoiceTranslation("crepes", "lietini*", "blyneli*"), VoiceTranslation("pancakes", "blyn*"), VoiceTranslation("fried bread", "kept* duon*"),
@@ -178,7 +183,7 @@ extension VoiceIntentWords {
             VoiceTranslation("sandwich", "sumustin*", "sumustuk*"), VoiceTranslation("cheese sandwich", "sumustin* su suriu"), VoiceTranslation("ham sandwich", "sumustin* su kumpiu"),
             VoiceTranslation("scrambled eggs", "kiausinien*", "plakt* kiausin*"), VoiceTranslation("omelet", "omlet*"), VoiceTranslation("boiled egg", "virt* kiausin*"), VoiceTranslation("fried egg", "kept* kiausin*"),
             VoiceTranslation("egg", "kiausin*"), VoiceTranslation("mashed potatoes", "bulviu kos*", "bulviu piur*", "piur*"), VoiceTranslation("boiled potatoes", "virt* bulv*"), VoiceTranslation("fried potatoes", "kept* bulv*"),
-            VoiceTranslation("potatoes", "bulv*", "bulvyt*"), VoiceTranslation("pasta", "makaron*"), VoiceTranslation("rice", "ryz*"), VoiceTranslation("chicken breast", "vistienos krutinel*", "vistos krutinel*", "vistienos file", "krutinel*"),
+            VoiceTranslation("potatoes", "bulv*"), VoiceTranslation("pasta", "makaron*"), VoiceTranslation("rice", "ryz*"), VoiceTranslation("chicken breast", "vistienos krutinel*", "vistos krutinel*", "vistienos file", "krutinel*"),
             VoiceTranslation("chicken", "vistien*", "vista", "vistos", "visciuk*"), VoiceTranslation("pork", "kiaulien*"), VoiceTranslation("beef", "jautien*"), VoiceTranslation("fish", "zuv*"), VoiceTranslation("salmon", "lasis*"),
             VoiceTranslation("herring", "silk*"), VoiceTranslation("salad", "salot*", "misrain*"), VoiceTranslation("cucumber and tomato salad", "agurku ir pomidoru salot*", "darzoviu salot*"),
             VoiceTranslation("tea", "arbat*"), VoiceTranslation("coffee", "kava", "kavos", "kavą", "kavute", "kavutes", "kavyte"), VoiceTranslation("latte", "late", "kava su pienu", "kapucin*", "latte"),
@@ -195,6 +200,7 @@ extension VoiceIntentWords {
             VoiceTranslation("bun", "bandel*", "bandut*", "spurg*"), VoiceTranslation("curd cake", "varskes pyrag*", "varskes apkep*", "apkep*"), VoiceTranslation("tomato sauce", "pomidoru padaz*"), VoiceTranslation("sauce", "padaz*"),
         ],
         exercises: [
+            VoiceTranslation("lunge", "itupst*", "ispaud* i prieki"),
             VoiceTranslation("deadlift", "mirties trauk*", "atkelt*"), VoiceTranslation("squat", "pritupim*", "pritup*"), VoiceTranslation("push up", "atsispaudim*"), VoiceTranslation("plank", "lenta", "lentos", "lentą", "lentele", "planka", "plank*"),
             VoiceTranslation("lunge", "ipuol*", "izingsni*"), VoiceTranslation("pull up", "prisitraukim*"), VoiceTranslation("bench press", "stumim* gulint", "spaudim* gulint", "stangos spaudim*"), VoiceTranslation("burpee", "burpi*", "burpe*"),
             VoiceTranslation("crunch", "atsilenkim*", "pilvo pres*"), VoiceTranslation("bicep curl", "bicepso lenkim*"), VoiceTranslation("shoulder press", "peciu spaudim*"), VoiceTranslation("jumping jacks", "suoliuk* i sonus", "suoliuk*"),
@@ -209,12 +215,13 @@ extension VoiceIntentWords {
         workoutNouns: ["treniruot*", "sesij*", "pratim*", "program*", "mankst*", "sport*", "begim*", "uzsiemim*", "tempim*", "apsilim*", "kompleks*"],
         workoutVerbs: ["pradek", "pradeti", "pradekim", "pradedam", "paleisk", "startuok", "sukurk", "sudaryk", "padaryk", "suplanuok", "noriu", "reikia", "nauja", "naujos", "duok", "parink", "varom", "pirmyn", "irasyk", "uzregistruok", "ijunk", "suorganizuok", "darom"],
         workoutKinds: [
-            (.cardio, ["kardio", "begim*", "begti", "begioti", "pabegioti", "prabegim*", "bego", "istverm*", "dvirat*", "plaukim*", "plaukti", "ejim*", "vaiksciojim*", "pasivaiksciojim*", "sokdyn*", "hiit", "elipsin*", "mynim*"]),
+            (.cardio, ["kardio", "dvirac*", "vaziavim*", "begim*", "begti", "begioti", "pabegioti", "prabegim*", "bego", "istverm*", "dvirat*", "plaukim*", "plaukti", "ejim*", "vaiksciojim*", "pasivaiksciojim*", "sokdyn*", "hiit", "elipsin*", "mynim*"]),
             (.mobility, ["tempim*", "joga", "jogos", "joga", "mobilum*", "lankstum*", "atsistatym*", "apsilim*", "prasitempti", "pasitempti"]),
             (.gym, ["sale", "saleje", "sales", "sporto sale", "sporto klub*", "svori*", "jegos", "jega", "svarmen*", "stang*", "hanteli*", "treniruokl*"]),
             (.home, ["namu", "namie", "namuose", "be irangos", "be inventoriaus", "savo svoriu"]),
         ],
         cartPatterns: [
+            #"^i (?:mano )?(?:pirkiniu )?(?:krepseli|krepsi|vezimeli) (?:dar )?(?:idek|pridek|imesk|padek|itrauk|mesk) (.+)$"#,
             #"^(?:idek|pridek|imesk|padek|itrauk|ikrauk|mesk|imesti|ideti|prideti) (.+?) i (?:mano )?(?:pirkiniu )?(?:krepseli|krepsi|vezimeli)$"#,
             #"^i (?:mano )?(?:pirkiniu )?krepseli (?:idek|pridek|imesk|itrauk) (.+)$"#,
         ],
@@ -231,6 +238,7 @@ extension VoiceIntentWords {
         screenNoise: ["puslapi", "puslapis", "ekrana", "ekranas", "skilti", "skiltis", "skyriu", "langa"],
         halfHourPhrases: ["pusvaland", "puse valandos", "pusei valandos", "pusvalandzio", "pusvalandi"],
         quarterHourPhrases: ["ketvirti valandos", "ketvirtis valandos", "ketvircio valandos"],
-        calorieCues: ["liko", "like", "lieka", "dar galiu", "likutis", "galiu suvalgyti", "atsargoje"]
+        calorieCues: ["liko", "like", "lieka", "dar galiu", "likutis", "galiu suvalgyti", "atsargoje"],
+        withWords: ["su"]
     )
 }
