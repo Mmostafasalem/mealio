@@ -195,9 +195,14 @@ struct CalorieSummaryCard: View {
                     .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
                     .foregroundStyle(Color.labelPrimary)
                     .contentTransition(.numericText())
-                Text(unit)
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(Color.labelSecondary)
+                // Every unit gets the width of the widest one ("kcal"), so the
+                // numbers of all four rows end on one line.
+                ZStack(alignment: .leading) {
+                    Text("kcal").hidden()
+                    Text(unit)
+                }
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(Color.labelSecondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
