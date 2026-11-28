@@ -387,12 +387,19 @@ private struct KindTile: View {
     let isSelected: Bool
     let onTap: () -> Void
 
+    /// Side of the square every kind's symbol sits in.
+    static let iconBox: CGFloat = 28
+
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
+                // One fixed box for every symbol, so the titles of side-by-side tiles
+                // start at the same height whatever the glyph's own size.
                 Image(systemName: kind.symbol)
                     .font(.title3)
                     .foregroundStyle(Color.labelPrimary)
+                    .frame(width: KindTile.iconBox, height: KindTile.iconBox, alignment: .leading)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title).font(.headline).foregroundStyle(Color.labelPrimary)
                     Text(kind.detail)
