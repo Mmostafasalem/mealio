@@ -722,7 +722,7 @@ struct ServingDetailView: View {
     /// Reads the typed amount; anything unreadable goes back to the current amount.
     private func commitTypedAmount() {
         if let amount = PortionInput.amount(amountText, for: food) { setAmount(amount) }
-        amountText = formatAmount(grams)
+        amountText = amountNumber(grams)
     }
 
     private func setAmount(_ amount: Double) {
@@ -736,6 +736,32 @@ struct ServingDetailView: View {
         if isStocking { return food.basis == .serving ? "Servings in the package" : "Total in the package, in " + unit }
         return food.basis == .serving ? "Number of servings" : "Amount in " + unit
     }
+    /// Minus and plus move by 10 g or ml (a quarter serving); exact amounts are typed.
+    private var amountButtonSteps: Int { food.basis == .serving ? 1 : 10 }
+
+    /// The number alone ("150", "1.5"); the unit is written once, beside the field.
+    private func amountNumber(_ amount: Double) -> String {
+        amount.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    private func amountStepButton(_ symbol: String, label: String, id: String, enabled: Bool,
+                                  action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(Color.labelPrimary.opacity(enabled ? 1 : 0.35))
+                .frame(width: 52, height: 52)
+                .background(Color.surfaceSecondary, in: Circle())
+                .overlay(Circle().strokeBorder(Color.hairline, lineWidth: 1))
+                .contentShape(Circle())
+        }
+        .buttonStyle(ScalePressStyle())
+        .buttonRepeatBehavior(.enabled)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+
     private func formatAmount(_ amount: Double) -> String {
         let number = amount.formatted(.number.precision(.fractionLength(0...2)))
         // Servings say "1×" so the number fits beside the stepper ("1 serving" didn't).
@@ -808,46 +834,51 @@ struct ServingDetailView: View {
 
                 // Serving stepper
                 VStack(spacing: 12) {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(isStocking ? "Amount in package" : "Portion").font(.headline)
-                            Text(amountLabel)
-                                .font(.caption).foregroundStyle(Color.labelSecondary)
-                        }
-                        Spacer(minLength: 8)
-                        SpringStepper(
-                            value: amountSteps,
-                            in: amountStepRange,
-                            format: { formatAmount(Double($0) * amountStep) },
-                            label: amountLabel,
-                            decrementLabel: "Less",
-                            incrementLabel: "More",
-                            font: .system(.headline, design: .rounded).weight(.bold),
-                            onTapNumber: { typingField = .amount; showEntry = true }
-                        )
-                        .accessibilityIdentifier("logFood.amount")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(isStocking ? "Amount in package" : "Portion").font(.headline)
+                        Text(amountLabel)
+                            .font(.caption).foregroundStyle(Color.labelSecondary)
                     }
-                    // Type the amount straight in (no ruler).
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // One amount, typed or stepped, with its unit said once (owner, 28 Nov
+                    // 2026: "why there are 2 g"): minus, the number, the unit, plus.
                     HStack(spacing: 10) {
-                        TextField(formatAmount(grams), text: $amountText)
-                            .keyboardType(.decimalPad)
-                            .focused($amountFocused)
-                            .font(.system(.title2, design: .rounded).weight(.bold))
-                            .monospacedDigit()
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                                .strokeBorder(amountFocused ? Color.progress : Color.clear, lineWidth: 2))
-                            .accessibilityLabel("Amount in " + (food.basis == .serving ? "servings" : food.basis.rawValue))
-                            .accessibilityIdentifier("logFood.amount.field")
-                            .onSubmit { commitTypedAmount() }
-                            .onChange(of: amountFocused) { _, focused in if !focused { commitTypedAmount() } }
-                        Text(food.basis == .serving ? "servings" : food.basis.rawValue)
-                            .font(.headline).foregroundStyle(Color.labelSecondary)
+                        amountStepButton("minus", label: "Less", id: "logFood.amount.less",
+                                         enabled: amountSteps.wrappedValue > amountStepRange.lowerBound) {
+                            amountSteps.wrappedValue = max(amountStepRange.lowerBound, amountSteps.wrappedValue - amountButtonSteps)
+                        }
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            TextField(amountNumber(grams), text: $amountText)
+                                .keyboardType(.decimalPad)
+                                .focused($amountFocused)
+                                .font(.system(.title2, design: .rounded).weight(.bold))
+                                .monospacedDigit()
+                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .frame(minWidth: 44)
+                                .accessibilityLabel("Amount in " + (food.basis == .serving ? "servings" : food.basis.rawValue))
+                                .accessibilityIdentifier("logFood.amount.field")
+                                .onSubmit { commitTypedAmount() }
+                                .onChange(of: amountFocused) { _, focused in if !focused { commitTypedAmount() } }
+                            Text(food.basis == .serving ? (grams == 1 ? "serving" : "servings") : food.basis.rawValue)
+                                .font(.headline).foregroundStyle(Color.labelSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
+                            .strokeBorder(amountFocused ? Color.progress : Color.hairline, lineWidth: amountFocused ? 2 : 1))
+                        .contentShape(Rectangle())
+                        .onTapGesture { amountFocused = true }
+                        amountStepButton("plus", label: "More", id: "logFood.amount.more",
+                                         enabled: amountSteps.wrappedValue < amountStepRange.upperBound) {
+                            amountSteps.wrappedValue = min(amountStepRange.upperBound, amountSteps.wrappedValue + amountButtonSteps)
+                        }
                     }
-                    .onAppear { amountText = formatAmount(grams) }
-                    .onChange(of: grams) { _, new in if !amountFocused { amountText = formatAmount(new) } }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("logFood.amount")
+                    .onAppear { amountText = amountNumber(grams) }
+                    .onChange(of: grams) { _, new in if !amountFocused { amountText = amountNumber(new) } }
                     .toolbar {
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
@@ -877,7 +908,8 @@ struct ServingDetailView: View {
                                 .font(.caption).fontWeight(.semibold)
                                 .lineLimit(1)
                                 .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(Color.surfaceElevated, in: Capsule())
+                                .background(Color.surfaceSecondary, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                         }
@@ -1041,11 +1073,9 @@ struct ServingDetailView: View {
                 .accessibilityIdentifier("logFood.piecesInPackage")
             }
             if piecesInPackage != nil {
-                Picker("A piece is a", selection: $pieceWord) {
-                    ForEach(Self.pieceWords(including: pieceWord), id: \.self) { Text($0).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("logFood.pieceWord")
+                FlapSelect(title: "A piece is a", selection: $pieceWord,
+                           options: Self.pieceWords(including: pieceWord), label: { $0 },
+                           accessibilityIdentifier: "logFood.pieceWord")
             }
         }
         .padding(16)
@@ -1087,20 +1117,17 @@ struct ServingDetailView: View {
         .premiumCard()
     }
 
-    /// Which meal this serving goes to. Replaces a plain picker with the spring dropdown;
-    /// it sits above the cards below so its menu can drop over them.
+    /// Which meal this serving goes to: the flap board, opening in place under its plate.
     private var mealPicker: some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Meal").font(.headline)
                 Text("Choose where this serving is logged")
                     .font(.caption).foregroundStyle(Color.labelSecondary)
             }
-            Spacer(minLength: 8)
-            SpringDropdown(title: "Meal", selection: $slot, options: MealSlot.allCases,
-                           label: \.title, systemImage: \.sfSymbol,
-                           accessibilityIdentifier: "logFood.mealSlot")
-                .frame(maxWidth: 200)
+            FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases,
+                       label: \.title, showsTitle: false,
+                       accessibilityIdentifier: "logFood.mealSlot")
         }
         .padding(16)
         .premiumCard()

@@ -70,7 +70,8 @@ struct HomeCardTitle: View {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color.labelPrimary)
-                .frame(width: HomeGrid.icon)
+                // On the card's leading edge, in line with what sits under the title.
+                .frame(width: HomeGrid.icon, alignment: .leading)
                 .accessibilityHidden(true)
             Text(title)
                 .font(.headline)

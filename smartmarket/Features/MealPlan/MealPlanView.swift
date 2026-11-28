@@ -247,7 +247,6 @@ private struct DayStrip: View {
     @Binding var selected: Int
     let marker: (Int) -> Marker
 
-    @Namespace private var highlight
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -283,10 +282,10 @@ private struct DayStrip: View {
                 Text(day, format: .dateTime.weekday(.narrow))
                     .font(.caption2.weight(.semibold))
                     .opacity(isSelected ? 0.8 : 1)
-                    .foregroundStyle(isSelected ? Color.surface : Color.labelSecondary)
+                    .foregroundStyle(Color.labelSecondary)
                 Text(day, format: .dateTime.day())
                     .font(.headline.monospacedDigit())
-                    .foregroundStyle(isSelected ? Color.surface : Color.labelPrimary)
+                    .foregroundStyle(Color.labelPrimary)
                 HStack(spacing: 3) {
                     Circle().fill(Color.ringProtein).frame(width: 5, height: 5).opacity(mark.logged ? 1 : 0)
                     Circle().fill(Color.progress).frame(width: 5, height: 5).opacity(mark.missing ? 1 : 0)
@@ -296,20 +295,18 @@ private struct DayStrip: View {
             .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity)
             .frame(minWidth: typeSize.isAccessibilitySize ? 72 : 44, minHeight: 62)
             .padding(.vertical, 4)
+            // The chosen day's accent outline draws itself round it; today, unchosen,
+            // keeps a plain ring so it can still be found.
             .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.brandPrimary)
-                        .matchedGeometryEffect(id: "selectedDay", in: highlight)
-                } else {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.surface.opacity(0.85))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(isToday ? Color.brandPrimary : Color.hairline, lineWidth: isToday ? 1.5 : 1)
-                        }
-                }
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.surface.opacity(0.85))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(isToday && !isSelected ? Color.labelSecondary : Color.hairline,
+                                          lineWidth: isToday && !isSelected ? 1.5 : 1)
+                    }
             }
+            .selectionOutline(isSelected, cornerRadius: 16, showsResting: false)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(ScalePressStyle())

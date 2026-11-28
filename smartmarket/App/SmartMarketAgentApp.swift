@@ -59,6 +59,8 @@ struct SmartMarketAgentApp: App {
             .foregroundStyle(Color.labelPrimary)
             .environment(appState)
             .tint(Color.brandPrimary)
+            // Every spinner is Nourlo's fruit slice, in the theme's colour.
+            .progressViewStyle(FruitProgressStyle())
             // The colour theme (Profile › Appearance): SwiftUI views follow it through the
             // observed Color tokens; UIKit's window tint is set here.
             .onChange(of: ThemeStore.shared.theme, initial: true) { ThemeStore.shared.applyWindowTint() }

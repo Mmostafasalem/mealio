@@ -39,8 +39,9 @@ struct DailyQuestCard: View {
                 }
             }
 
+            // Across the whole card, so the week sits centred under the quests.
             WeekDots(days: state.week)
-                .padding(.leading, HomeGrid.textInset)
+                .padding(.top, Spacing.xs)
         }
         .padding(Spacing.lg)
         .premiumCard()
@@ -115,6 +116,10 @@ private struct QuestRow: View {
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(quest.isDone ? Color.labelPrimary : Color.labelSecondary)
                         .contentTransition(.numericText())
+                    // On the title's line in every row, with or without a progress bar under it.
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.labelSecondary.opacity(0.6))
                 }
                 if quest.goal > 1 {
                     GeometryReader { geo in
@@ -126,9 +131,6 @@ private struct QuestRow: View {
                     .frame(height: 5)
                 }
             }
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.labelSecondary.opacity(0.6))
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())

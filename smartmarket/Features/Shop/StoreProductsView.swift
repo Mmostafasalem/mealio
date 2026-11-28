@@ -235,13 +235,14 @@ private struct FilterChip: View {
                 .font(.subheadline)
                 .padding(.horizontal, 14).padding(.vertical, 6)
                 .frame(minHeight: 44)
-                .background(isSelected ? Color.dullPink : Color.surfaceSecondary)
-                .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
-                .clipShape(Capsule())
+                .fontWeight(isSelected ? .semibold : .regular)
+                .background(Color.surfaceSecondary, in: Capsule())
+                .foregroundStyle(Color.labelPrimary)
+                .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .animation(reduceMotion ? .none : .snappyValue, value: isSelected)
     }
 }
 

@@ -403,10 +403,8 @@ private struct KindTile: View {
             }
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
             .padding(Spacing.md)
-            .background(isSelected ? Color.brandLight : Color.surface,
-                        in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                .strokeBorder(isSelected ? Color.progress : Color.hairline, lineWidth: isSelected ? 1.5 : 1))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .selectionOutline(isSelected, cornerRadius: Radius.tile)
             .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         }
         .buttonStyle(ScalePressStyle())
@@ -428,12 +426,13 @@ struct ChoiceChip: View {
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .background(isSelected ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-                .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
+                .fontWeight(isSelected ? .semibold : .medium)
+                .background(Color.surfaceSecondary, in: Capsule())
+                .foregroundStyle(Color.labelPrimary)
+                .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

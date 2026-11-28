@@ -340,18 +340,28 @@ struct GuidedTourOverlay: View {
     @State private var bubbleHeight: CGFloat = 190
     /// True from a step change until its part has been found and lit.
     @State private var moving = false
+    /// The step the bubble is showing. It changes at the moment the light opens on the
+    /// new part, never before (owner, 28 Nov 2026: the words changed while the light was
+    /// still on the last part, "it's confusing because it's not seamless").
+    @State private var shown: GuidedTourStep?
+    /// The lit part the bubble sits beside; the light itself (`hole`) closes and opens around it.
+    @State private var anchor: CGRect?
+    @State private var ringShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
-        if let step = tour.current, let index = tour.index {
+        if let live = tour.current, let liveIndex = tour.index {
+            // What is on screen: the last step until the light has reached the new one.
+            let step = shown ?? live
+            let index = tour.steps.firstIndex(of: step) ?? liveIndex
             GeometryReader { geometry in
                 let size = geometry.size
                 let origin = geometry.frame(in: .global).origin
                 let insets = Self.windowInsets
-                let layout = BubbleLayout(hole: hole, size: size, bubbleHeight: bubbleHeight,
+                let layout = BubbleLayout(hole: anchor, size: size, bubbleHeight: bubbleHeight,
                                           safeTop: insets.top, safeBottom: insets.bottom)
                 ZStack(alignment: .topLeading) {
                     SpotlightShape(hole: hole ?? CGRect(x: size.width / 2, y: size.height / 2, width: 0, height: 0), radius: radius(for: step, hole))
@@ -365,6 +375,7 @@ struct GuidedTourOverlay: View {
                             .shadow(color: Color.dullPink.opacity(0.6), radius: 8)
                             .frame(width: hole.width, height: hole.height)
                             .position(x: hole.midX, y: hole.midY)
+                            .opacity(ringShown ? 1 : 0)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }
@@ -375,13 +386,22 @@ struct GuidedTourOverlay: View {
                         .id(reduceMotion ? step.id : "bubble")
                         .transition(.opacity)
                 }
-                .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.82), value: hole)
-                .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.82), value: bubbleHeight)
+                .animation(reduceMotion ? nil : Self.glide, value: bubbleHeight)
                 .animation(reduceMotion ? .easeInOut(duration: 0.25) : nil, value: step.id)
-                .task(id: step.id) { await follow(step, origin: origin, size: size) }
+                .task(id: live.id) { await follow(live, origin: origin, size: size) }
                 .onChange(of: tour.framesRevision) { _, _ in
                     guard !moving else { return }
-                    hole = lit(step, origin: origin, size: size)
+                    let now = lit(live, origin: origin, size: size)
+                    // The light follows small shifts; the box only moves for a real change,
+                    // so it never drifts under a finger about to press Next.
+                    let far: Bool = {
+                        guard let now, let anchor else { return (now == nil) != (anchor == nil) }
+                        return abs(now.minY - anchor.minY) > 24 || abs(now.height - anchor.height) > 24
+                    }()
+                    withAnimation(reduceMotion ? nil : Self.glide) {
+                        hole = now
+                        if far { anchor = now }
+                    }
                 }
             }
             .ignoresSafeArea()
@@ -391,7 +411,7 @@ struct GuidedTourOverlay: View {
                 rig.reduceMotion = reduceMotion
                 rig.setActive(true)
             }
-            .onDisappear { rig.setActive(false); hole = nil }
+            .onDisappear { rig.setActive(false); hole = nil; anchor = nil; shown = nil; ringShown = false }
             .onChange(of: scenePhase) { _, phase in rig.setActive(phase == .active) }
         }
     }
@@ -400,14 +420,31 @@ struct GuidedTourOverlay: View {
 
     /// Waits for the step's part to be laid out (a tab switch, a scroll, a card
     /// opening), then moves the light and Nourlo there.
+    private static let glide = Animation.spring(response: 0.46, dampingFraction: 0.86)
+
+    private static func point(_ rect: CGRect) -> CGRect {
+        CGRect(x: rect.midX, y: rect.midY, width: 0, height: 0)
+    }
+
+    /// One movement per step: the light closes where it is, the page behind scrolls or
+    /// changes, then the light opens on the new part while the bubble glides beside it
+    /// and its words change. Nothing is lit, and no words change, in between.
     private func follow(_ step: GuidedTourStep, origin: CGPoint, size: CGSize) async {
         moving = true
         if !reduceMotion { rig.walk(speed: 1) }
+        if let open = hole, shown != nil, shown != step {
+            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.16)) {
+                hole = Self.point(open)
+                ringShown = false
+            }
+        }
         // Read the part's frame until it holds still.
         var last: CGRect?
         var steady = 0
-        for _ in 0..<16 {
-            try? await Task.sleep(for: .milliseconds(110))
+        // By the clock, not by count: on a busy phone each wait runs long.
+        let deadline = ContinuousClock.now + .milliseconds(1500)
+        while ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(70))
             if Task.isCancelled { return }
             let now = lit(step, origin: origin, size: size)
             if let now, let last, abs(now.minY - last.minY) < 0.5, abs(now.height - last.height) < 0.5 {
@@ -418,7 +455,19 @@ struct GuidedTourOverlay: View {
             }
             last = now
         }
-        hole = lit(step, origin: origin, size: size)
+        let target = lit(step, origin: origin, size: size)
+        if let target, !reduceMotion {
+            // Start the light as a point at the new part's centre, without animating there.
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { hole = Self.point(target) }
+        }
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : Self.glide) {
+            hole = target
+            anchor = target
+            shown = step
+            ringShown = target != nil
+        }
         moving = false
         try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 420))
         rig.walk(speed: 0)
@@ -493,6 +542,8 @@ struct GuidedTourOverlay: View {
                 .foregroundStyle(Color.labelSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        // The words fade from one step's to the next as the bubble moves.
+        .contentTransition(.opacity)
         return VStack(alignment: .leading, spacing: Spacing.md) {
             if stacked {
                 speaker
@@ -651,3 +702,4 @@ private struct SpotlightShape: Shape {
         return path
     }
 }
+

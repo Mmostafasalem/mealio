@@ -110,7 +110,7 @@ private struct StockItemSheet: View {
                     Text("\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available" as String)
                     TextField("Amount in \(item.food.basis.rawValue)", text: $amount).keyboardType(.decimalPad)
                         .accessibilityIdentifier("stock.amount")
-                    Picker("Meal", selection: $slot) { ForEach(MealSlot.allCases) { Text($0.title).tag($0) } }
+                    FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
                     Button("Log portion eaten") {
                         perform {
                             try store.consume(id: item.id, amount: value ?? 0, slot: slot)

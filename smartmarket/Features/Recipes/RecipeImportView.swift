@@ -482,7 +482,7 @@ struct RecipeReviewView: View {
                     }
                 }
                 Section {
-                    Picker("Meal", selection: $slot) { ForEach(MealSlot.allCases) { Text($0.title).tag($0) } }
+                    FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
                     Toggle("Take the ingredients out of My Stock", isOn: $takeFromStock)
                         .toggleStyle(.spring)
                         .accessibilityIdentifier("recipe.useStock")
@@ -578,9 +578,10 @@ struct RecipeReviewView: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? Color.onAccent : Color.labelPrimary)
+                .foregroundStyle(Color.labelPrimary)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(selected ? Color.progress : Color.surfaceSecondary, in: Capsule())
+                .background(Color.surfaceSecondary, in: Capsule())
+                .selectionOutline(selected, cornerRadius: .infinity, showsResting: false)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }

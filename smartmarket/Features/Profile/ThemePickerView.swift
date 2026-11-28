@@ -45,7 +45,7 @@ struct ThemePickerView: View {
                 }
                 .frame(width: side, height: side)
                 .padding(3)
-                .overlay(Circle().strokeBorder(chosen ? Color.labelPrimary : .clear, lineWidth: 2))
+                .selectionOutline(chosen, cornerRadius: .infinity, showsResting: false)
                 Text(theme.name)
                     .font(.caption2)
                     .foregroundStyle(chosen ? Color.labelPrimary : Color.labelSecondary)

@@ -134,7 +134,7 @@ struct PromptBox: View {
                     .frame(width: button * 0.32, height: button * 0.32)
                     .scaleEffect(max(0, m))
                 if isLoading && onStop == nil {
-                    ProgressView().tint(Color.surface)
+                    FruitLoader(color: Color.surface, size: 20)
                 }
             }
             .foregroundStyle(ready ? Color.surface : Color.labelSecondary)

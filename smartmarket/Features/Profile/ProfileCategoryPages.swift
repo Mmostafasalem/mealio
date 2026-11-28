@@ -85,10 +85,10 @@ struct FoodDietPage: View {
 
     private var weekSection: some View {
         Section {
-            Picker("Week starts on", selection: $weekStartDay) {
-                ForEach(WeeklyReset.dayNames, id: \.day) { Text($0.name).tag($0.day) }
-            }
-            .accessibilityIdentifier("profile.weekStart")
+            FlapSelect(title: "Week starts on", selection: $weekStartDay,
+                       options: WeeklyReset.dayNames.map(\.day),
+                       label: { day in WeeklyReset.dayNames.first { $0.day == day }?.name ?? "" },
+                       accessibilityIdentifier: "profile.weekStart")
             .onChange(of: weekStartDay) { _, _ in WeeklyReset.startDayChanged() }
             NavigationLink { MealSplitView() } label: {
                 let split = (try? JSONDecoder().decode(MealSplit.self, from: mealSplitData)).flatMap { $0.isValid ? $0 : nil } ?? .balanced

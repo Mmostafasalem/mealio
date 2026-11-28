@@ -179,14 +179,9 @@ struct OnboardingOptionRow: View {
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
             .frame(minHeight: 68)
-            // No tick: a chosen row is the highlighted one (tinted fill, accent border).
-            .background(Color.progress.opacity(isSelected ? 0.16 : 0),
-                        in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            // No tick: a chosen row is the one whose accent outline draws itself round it.
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                    .strokeBorder(isSelected ? Color.progress : Color.hairline, lineWidth: isSelected ? 2 : 1)
-            )
+            .selectionOutline(isSelected, cornerRadius: Radius.card)
             .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(ScalePressStyle())

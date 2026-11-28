@@ -112,22 +112,34 @@ struct ClarifyMealSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                // The photo on its own, edge to edge with round corners; the meal picker
+                // is a card of its own below (it used to hang off the photo's row).
                 Section {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         if let image {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: .infinity, maxHeight: 260)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            Color.surfaceSecondary
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 230)
+                                .overlay {
+                                    Image(uiImage: image)
+                                        .resizable()
+                                        .scaledToFill()
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                                .accessibilityElement()
                                 .accessibilityLabel("Your meal photo")
                         }
                         Label("Taken \(PendingMealRow.when(meal.takenAt).lowercased())" as String, systemImage: "clock")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
+                            .padding(.horizontal, 4)
                     }
+                    .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
-                    Picker("Meal", selection: $slot) { ForEach(MealSlot.allCases) { Text($0.title).tag($0) } }
-                        .accessibilityIdentifier("clarify.slot")
+                    .listRowSeparator(.hidden)
+                }
+                Section {
+                    FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title,
+                               accessibilityIdentifier: "clarify.slot")
                 }
 
                 if let logged {

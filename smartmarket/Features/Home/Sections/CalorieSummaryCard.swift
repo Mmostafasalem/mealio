@@ -14,7 +14,7 @@ struct CalorieSummaryCard: View {
     private let logFoodTip = LogFoodTip()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+        VStack(alignment: .leading, spacing: Spacing.lg) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Calories today", symbol: "flame.fill")
@@ -53,7 +53,8 @@ struct CalorieSummaryCard: View {
                 : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.lg))
             layout {
                 rings
-                VStack(alignment: .leading, spacing: Spacing.sm) {
+                // Four equal rows, together exactly as tall as the rings beside them.
+                VStack(alignment: .leading, spacing: 0) {
                     figure(label: "Calories", value: "\(vm.consumed)/\(vm.goal)", unit: "kcal", color: .ringCalories,
                            spoken: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", tooltip: nil)
                     macroFigure(label: "Protein", current: vm.proteinCurrent, goal: vm.proteinGoal, color: .ringProtein,
@@ -79,10 +80,14 @@ struct CalorieSummaryCard: View {
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                             .foregroundStyle(Color.labelTertiary)
                     }
-                    WeekCaloriesMiniChart(insights: week, height: 44)
+                    // Nothing logged in the week: the line alone, not an empty chart.
+                    if week.averageKcal != nil {
+                        WeekCaloriesMiniChart(insights: week, height: 44)
+                    }
                 }
                 .padding(.horizontal, Spacing.md)
-                .padding(.vertical, Spacing.sm)
+                .padding(.vertical, Spacing.md)
+                .frame(minHeight: 44)
                 .background(Color.surfaceSecondary.opacity(0.7), in: RoundedRectangle(cornerRadius: Radius.chip + 4, style: .continuous))
                 .contentShape(Rectangle())
             }
@@ -123,6 +128,8 @@ struct CalorieSummaryCard: View {
         .tourTarget(.calories)
     }
 
+    private static let ringSize: CGFloat = 112
+
     private var rings: some View {
         Button { showCalorieDetail.toggle() } label: {
             NutritionRingsView(rings: [
@@ -130,7 +137,7 @@ struct CalorieSummaryCard: View {
                 .init(id: "protein", fraction: Self.fraction(vm.proteinCurrent, vm.proteinGoal), color: .ringProtein),
                 .init(id: "carbs", fraction: Self.fraction(vm.carbsCurrent, vm.carbsGoal), color: .ringCarbs),
                 .init(id: "fat", fraction: Self.fraction(vm.fatCurrent, vm.fatGoal), color: .ringFat)
-            ], size: 112, lineWidth: 9, gap: 2.5)
+            ], size: Self.ringSize, lineWidth: 9, gap: 2.5)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.calorieDetails")
@@ -198,6 +205,7 @@ struct CalorieSummaryCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
         }
+        .frame(minHeight: Self.ringSize / 4)
     }
 }
 

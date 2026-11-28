@@ -357,7 +357,7 @@ struct CookedRecipeSheet: View {
                         Text("You ate \(eaten.formatted(.number.grouping(.never))) serving\(eaten == 1 ? "" : "s")" as String)
                     }
                     .accessibilityIdentifier("cookbook.eaten")
-                    Picker("Meal", selection: $slot) { ForEach(MealSlot.allCases) { Text($0.title).tag($0) } }
+                    FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
                     Text("\(Int((recipe.perServing.kcal * eaten).rounded())) kcal · \(Int((recipe.perServing.protein * eaten).rounded())) g protein" as String)
                         .font(.footnote).foregroundStyle(.secondary)
                 } header: { Text("Log what you ate") }

@@ -262,9 +262,8 @@ private struct BuilderItemEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Measured by", selection: $item.tracking) {
-                        ForEach(ExerciseTracking.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
+                    FlapSelect(title: "Measured by", selection: $item.tracking,
+                               options: ExerciseTracking.allCases, label: \.title)
                 }
                 Section {
                     Stepper("Sets: \(item.sets)" as String, value: $item.sets, in: 1...20)
@@ -461,9 +460,8 @@ private struct NewExerciseView: View {
                     TextField("Name, e.g. Sled push", text: $name).accessibilityIdentifier("newExercise.name")
                     if existing == nil {
                         TextField("Muscles (optional)", text: $muscles)
-                        Picker("Measured by", selection: $tracking) {
-                            ForEach(ExerciseTracking.allCases, id: \.self) { Text($0.title).tag($0) }
-                        }
+                        FlapSelect(title: "Measured by", selection: $tracking,
+                                   options: ExerciseTracking.allCases, label: \.title)
                     }
                 } footer: {
                     if let existing {

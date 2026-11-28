@@ -263,7 +263,7 @@ private struct AlertChip: View {
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 40)
             .background(Color.surfaceSecondary, in: Capsule())
-            .overlay(Capsule().strokeBorder(isOn ? Color.progress : Color.clear, lineWidth: 2))
+            .selectionOutline(isOn, cornerRadius: .infinity, showsResting: false)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

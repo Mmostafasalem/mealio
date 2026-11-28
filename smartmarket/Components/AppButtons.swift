@@ -33,7 +33,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
                 if isLoading {
-                    ProgressView().tint(Color.onAccent)
+                    FruitLoader(color: Color.onAccent, size: 20)
                 } else if let systemImage {
                     Image(systemName: systemImage)
                 }

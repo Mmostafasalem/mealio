@@ -121,10 +121,17 @@ final class HomeLayoutUITests: XCTestCase {
                 sleep(1)
                 capture("b6-tour-step-\(step)")
             }
+            // The next step (or the end of the tour) before reading its title. The words
+            // change when the light reaches the next part, so give it a moment; a tap that
+            // lands while the bubble is still gliding can miss, so tap once more if nothing moved.
+            let moved = NSPredicate(format: "exists == false OR label != %@", label)
             app.buttons["tour.next"].tap()
-            // The next step (or the end of the tour) before reading its title.
-            let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false OR label != %@", label), object: title)
-            XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed)
+            if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moved, object: title)], timeout: 8) != .completed {
+                let next = app.buttons["tour.next"]
+                if next.exists, title.exists, title.label == label { next.tap() }
+                XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moved, object: title)], timeout: 20),
+                               .completed, "stuck on step \(step): \(label)")
+            }
         }
         XCTAssertEqual(titles.first, "Hi, I'm Nourlo!")
         XCTAssertEqual(titles.last, "That's everything!")

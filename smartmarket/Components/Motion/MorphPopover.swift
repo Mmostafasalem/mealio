@@ -211,7 +211,7 @@ private struct PanelBody: View {
                     .disabled(sending)
                 Button(action: send) {
                     HStack(spacing: 6) {
-                        if sending { ProgressView().controlSize(.mini).tint(Color.surfaceElevated) }
+                        if sending { FruitLoader(color: Color.surfaceElevated, size: 14) }
                         Text(sending ? "Sending" : "Send")
                     }
                     .font(.footnote.weight(.semibold))
