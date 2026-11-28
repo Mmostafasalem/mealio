@@ -37,7 +37,8 @@ struct StoreProductsView: View {
         .navigationTitle("Catalogue")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(false)
-        .searchable(text: $searchQuery, prompt: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products")
+        .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { CartView() } label: { CartBadge(count: cart.itemCount) }

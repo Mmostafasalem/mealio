@@ -137,6 +137,12 @@ struct FavoriteFoodsView: View {
                     chips(group.items)
                 }
             }
+        }
+    }
+
+    /// "Select more foods", pinned under an open section: a section of the bigger catalogue
+    /// is long, and the way back to the others stays in reach.
+    private var selectMoreButton: some View {
             Button { open(nil) } label: {
                 Label("Select more foods", systemImage: "square.grid.2x2")
                     .font(.subheadline.weight(.semibold))
@@ -148,10 +154,11 @@ struct FavoriteFoodsView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(ScalePressStyle())
-            .padding(.top, Spacing.sm)
             .accessibilityHint("Goes back to every section")
             .accessibilityIdentifier("favorites.selectMore")
-        }
+            .padding(.horizontal, Spacing.xl)
+            .padding(.vertical, Spacing.sm)
+            .background(Color.surfaceGrouped)
     }
 
     private func subgroupHeader(_ title: String, items: [CatalogItem]) -> some View {
@@ -252,6 +259,11 @@ struct FavoriteFoodsView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .accessibilityIdentifier("favorites.list")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if vm.editingFoods, vm.foodSearchQuery.isEmpty, let open = openSection, vm.foodSections.contains(where: { $0.id == open.id }) {
+                selectMoreButton
+            }
+        }
     }
 
     /// What the diet took out, said plainly, with a way to see those foods anyway.
