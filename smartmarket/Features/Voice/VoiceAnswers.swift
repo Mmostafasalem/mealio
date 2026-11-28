@@ -317,13 +317,20 @@ struct VoiceAnswerWords {
 /// Off while VoiceOver runs (it reads the card itself) and under UI tests; a
 /// switch in Profile › Voice turns it off for good.
 @MainActor
-final class VoiceSpeaker {
+final class VoiceSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = VoiceSpeaker()
     static let storageKey = "voiceSpeaksAnswers_v1"
 
     private let synthesizer = AVSpeechSynthesizer()
     /// What was last handed to the synthesizer (tests read it).
     private(set) var lastSpoken: String?
+    /// True while the audio session is active because of an answer being read.
+    private(set) var holdsAudioSession = false
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
 
     /// On unless the person turned it off.
     static var isOn: Bool {
@@ -342,6 +349,7 @@ final class VoiceSpeaker {
         // Over whatever is playing, quietly ducking it, and without taking the microphone.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        holdsAudioSession = true
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: language.locale.identifier) ?? AVSpeechSynthesisVoice(language: language.rawValue)
         synthesizer.speak(utterance)
@@ -349,5 +357,25 @@ final class VoiceSpeaker {
 
     func stop() {
         synthesizer.stopSpeaking(at: .immediate)
+        releaseAudioSession()
+    }
+
+    /// Gives the audio back once the answer is read, so music or a podcast the
+    /// person was playing comes back to full volume. Left alone when listening has
+    /// taken the session over since (it sets its own recording category).
+    func releaseAudioSession() {
+        guard holdsAudioSession, !synthesizer.isSpeaking else { return }
+        holdsAudioSession = false
+        let session = AVAudioSession.sharedInstance()
+        guard session.category == .playback else { return }
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.releaseAudioSession() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.releaseAudioSession() }
     }
 }

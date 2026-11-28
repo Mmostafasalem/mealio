@@ -328,7 +328,7 @@ final class VoiceCorpusTests: XCTestCase {
     }
 
     /// The pass rate for every language and category. Prints a table; the floor
-    /// each language must stay above is in `minimumOverall` / `minimumCovered`.
+    /// each language must stay above is in `floors`.
     func testCorpusPassRates() throws {
         var table = "\nVoice corpus (rules only, no AI, no network)\n"
         table += "lang  overall          everyday foods   " + Self.categories.joined(separator: " ") + "\n"
@@ -356,12 +356,16 @@ final class VoiceCorpusTests: XCTestCase {
         print(table)
         try? table.write(to: URL(fileURLWithPath: "/tmp/voice-corpus/summary.txt"), atomically: true, encoding: .utf8)
         for (language, report) in reports {
-            XCTAssertGreaterThanOrEqual(report.overall.rate, Self.minimumOverall, "\(language.rawValue) overall: \(report.overall.text)")
-            XCTAssertGreaterThanOrEqual(report.covered.rate, Self.minimumCovered, "\(language.rawValue) everyday foods: \(report.covered.text)")
+            let floor = Self.floors[language] ?? (0.8, 0.9)
+            XCTAssertGreaterThanOrEqual(report.overall.rate, floor.overall, "\(language.rawValue) overall: \(report.overall.text)")
+            XCTAssertGreaterThanOrEqual(report.covered.rate, floor.covered, "\(language.rawValue) everyday foods: \(report.covered.text)")
         }
     }
 
-    /// The floors. The baseline (before the voice work of November 2026) is recorded in CLAUDE.md.
-    static let minimumOverall = 0.0
-    static let minimumCovered = 0.0
+    /// The floors, just under the rates of 28 Nov 2026 (overall, everyday foods), so
+    /// a change that loses understood sentences fails. Raise them when the rates rise.
+    static let floors: [VoiceLanguage: (overall: Double, covered: Double)] = [
+        .english: (0.94, 0.95), .german: (0.87, 0.92), .spanish: (0.86, 0.91), .french: (0.89, 0.92), .russian: (0.95, 0.96),
+        .lithuanian: (0.95, 0.97), .arabic: (0.92, 0.93), .chinese: (0.93, 0.97), .japanese: (0.95, 0.98),
+    ]
 }

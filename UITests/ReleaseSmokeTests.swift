@@ -790,7 +790,7 @@ final class ReleaseSmokeTests: XCTestCase {
         tap("home.voice", in: app)
         XCTAssertTrue(app.buttons["voice.confirm"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["voice.slot"].exists)
-        XCTAssertFalse(app.staticTexts["voice.missing"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "voice.missing").firstMatch.exists)
         capture("voice-review")
         tap("voice.confirm", in: app)
         let result = app.staticTexts["voice.result"]
@@ -810,7 +810,7 @@ final class ReleaseSmokeTests: XCTestCase {
         launchForTesting(app)
         tap("home.voice", in: app)
         XCTAssertTrue(app.buttons["voice.confirm"].waitForExistence(timeout: 15))
-        XCTAssertFalse(app.staticTexts["voice.missing"].exists, "nothing is missing")
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "voice.missing").firstMatch.exists, "nothing is missing")
         capture("voice-review-lithuanian")
     }
 

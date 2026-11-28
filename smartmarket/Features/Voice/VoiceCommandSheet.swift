@@ -224,7 +224,7 @@ struct VoiceCommandSheet: View {
                         .fill(Color.progress)
                         .frame(width: 84, height: 84)
                     if model.phase == .thinking || model.phase == .starting || model.phase == .preparing {
-                        ProgressView().tint(Color.onAccent)
+                        FruitLoader(color: Color.onAccent, size: 24)
                     } else {
                         Image(systemName: "mic.fill")
                             .font(.system(size: 30, weight: .semibold))
@@ -253,6 +253,7 @@ struct VoiceCommandSheet: View {
                         Text("\u{201C}\(example)\u{201D}" as String)
                             .font(.subheadline)
                             .foregroundStyle(Color.labelSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Button("What can I say?") { showHelp = true }
                         .font(.footnote.weight(.semibold))
@@ -476,27 +477,8 @@ struct VoiceCommandSheet: View {
 
     private func foodReview(_ matches: [VoiceFoodMatch], missing: [String], slot: MealSlot) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack {
-                Text("Log to")
-                    .font(.headline)
-                Menu {
-                    Picker("Meal", selection: Binding(get: { slot }, set: { model.setSlot($0) })) {
-                        ForEach(MealSlot.allCases) { Text($0.title).tag($0) }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(slot.title.lowercased()).font(.headline)
-                        Image(systemName: "chevron.down").font(.caption.weight(.bold))
-                    }
-                    .foregroundStyle(Color.labelPrimary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Meal")
-                .accessibilityValue(slot.title)
-                .accessibilityIdentifier("voice.slot")
-                Spacer(minLength: 0)
-            }
+            FlapSelect(title: "Log to", selection: Binding(get: { slot }, set: { model.setSlot($0) }),
+                       options: MealSlot.allCases, label: \.title, accessibilityIdentifier: "voice.slot")
             ForEach(matches) { match in
                 foodRow(match)
             }
@@ -561,30 +543,22 @@ struct VoiceCommandSheet: View {
     private func foodRow(_ match: VoiceFoodMatch, showsStock: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(alignment: .top, spacing: Spacing.sm) {
-                // Tap the name to pick another food the words could mean.
-                Menu {
-                    Picker("Food", selection: Binding(get: { match.food.id }, set: { id in
+                // Open the name to pick another food the words could mean.
+                if match.alternatives.count > 1 {
+                    FlapSelect(title: "Food", selection: Binding(get: { match.food.id }, set: { id in
                         if let food = match.alternatives.first(where: { $0.id == id }) { model.choose(food, for: match) }
-                    })) {
-                        ForEach(match.alternatives) { Text($0.name).tag($0.id) }
-                    }
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(match.food.name)
-                            .font(.subheadline.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if match.alternatives.count > 1 {
-                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
-                        }
-                    }
-                    .foregroundStyle(Color.labelPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                    .contentShape(Rectangle())
+                    }), options: match.alternatives.map(\.id),
+                    label: { id in match.alternatives.first { $0.id == id }?.name ?? match.food.name },
+                    showsTitle: false, accessibilityIdentifier: "voice.food.choice")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(match.food.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                 }
-                .disabled(match.alternatives.count <= 1)
-                .accessibilityLabel(match.food.name)
-                .accessibilityHint(match.alternatives.count > 1 ? "Choose a different food" : "")
                 Button { model.remove(match) } label: {
                     Image(systemName: "xmark")
                         .font(.caption.weight(.bold))

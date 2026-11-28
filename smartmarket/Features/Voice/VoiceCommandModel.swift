@@ -131,6 +131,11 @@ final class VoiceCommandModel {
             return
         }
         phase = .starting
+        // UI tests: `-NourloVoiceTestListening YES` shows the listening screen without a microphone.
+        if NourloTips.isUITesting(), UserDefaults.standard.bool(forKey: "NourloVoiceTestListening") {
+            phase = .listening
+            return
+        }
         if let phrase = Self.testPhrase {
             transcript = phrase
             understand(phrase)

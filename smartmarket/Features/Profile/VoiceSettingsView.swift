@@ -51,10 +51,8 @@ struct VoiceSettingsView: View {
 
     private var languageSection: some View {
         Section {
-            Picker("Language", selection: $languageCode) {
-                ForEach(VoiceLanguage.allCases) { Text($0.name).tag($0.rawValue) }
-            }
-            .accessibilityIdentifier("voice.language")
+            FlapSelect(title: "Language", selection: $languageCode, options: VoiceLanguage.allCases.map(\.rawValue),
+                       label: { VoiceLanguage(rawValue: $0)?.name ?? $0 }, accessibilityIdentifier: "voice.language")
             if let route {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Listens with")
@@ -220,9 +218,8 @@ struct VoiceSettingsView: View {
                     .foregroundStyle(Color.labelSecondary)
                     .accessibilityIdentifier("voice.key.signInFirst")
             } else {
-                Picker("Provider", selection: $provider) {
-                    ForEach(VoiceAIKeyStore.Provider.allCases) { Text($0.name).tag($0) }
-                }
+                FlapSelect(title: "Provider", selection: $provider, options: VoiceAIKeyStore.Provider.allCases, label: \.name,
+                           accessibilityIdentifier: "voice.key.provider")
                 .onChange(of: provider) { _, new in
                     model = new.defaultModel
                     address = new.defaultBaseURL
