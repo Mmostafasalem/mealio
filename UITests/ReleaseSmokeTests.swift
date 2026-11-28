@@ -599,9 +599,10 @@ final class ReleaseSmokeTests: XCTestCase {
         capture("favourites-grouped")
         chicken.tap()
         let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Clear Chicken'"), object: chicken)
-        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "all six chicken foods picked")
-        let count = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '6 selected'"), object: toggle)
-        XCTAssertEqual(XCTWaiter.wait(for: [count], timeout: 5), .completed, "six selected")
+        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "every chicken food picked")
+        // The bigger catalogue has 18 chicken foods (breast, thighs … halal and kosher ones).
+        let count = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '18 selected'"), object: toggle)
+        XCTAssertEqual(XCTWaiter.wait(for: [count], timeout: 5), .completed, "eighteen selected")
         chicken.tap()
         let selectAgain = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Select Chicken'"), object: chicken)
         XCTAssertEqual(XCTWaiter.wait(for: [selectAgain], timeout: 5), .completed)

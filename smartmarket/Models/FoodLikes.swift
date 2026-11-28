@@ -65,7 +65,7 @@ enum FoodLikes {
         FoodLike(id: "roastedVeg", title: "Roasted veg", symbol: "carrot.fill", kind: .taste,
                  foods: ["broccoli", "carrot", "zucchini", "bell-pepper", "cauliflower", "eggplant", "pumpkin", "mushrooms",
                          "butternut-squash", "brussels-sprouts"]),
-        FoodLike(id: "fruit", title: "Fruit", symbol: "apple.logo", kind: .taste,
+        FoodLike(id: "fruit", title: "Fruit", symbol: "basket.fill", kind: .taste,
                  foods: ["banana", "apple", "orange", "strawberries", "blueberries", "grapes-green", "pear", "mango", "frozen-berries",
                          "raspberries", "avocado", "lemon"]),
         FoodLike(id: "nuts", title: "Nuts & seeds", symbol: "oval.portrait.fill", kind: .taste,
