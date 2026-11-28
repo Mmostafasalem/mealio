@@ -34,13 +34,23 @@ struct WeeklyGroceryCard: View {
     var body: some View {
         let plan = plan
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(alignment: .firstTextBaseline) {
-                Label("This week's groceries", systemImage: "list.bullet.clipboard").font(.headline)
-                Spacer()
-                Text(Money.format(eur: plan.total) + " of " + Money.format(eur: plan.available))
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(Color.labelSecondary)
-                    .contentTransition(.numericText())
+            // Title and total on one line when both fit unbroken; otherwise the total goes
+            // under the title, still on one line, instead of wrapping both.
+            let title = Label("This week's groceries", systemImage: "list.bullet.clipboard").font(.headline)
+            let total = Text(Money.format(eur: plan.total) + " of " + Money.format(eur: plan.available))
+                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(Color.labelSecondary)
+                .contentTransition(.numericText())
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    title.fixedSize()
+                    Spacer(minLength: Spacing.sm)
+                    total.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    title
+                    total.lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
             if plan.lines.isEmpty {
                 Text(Self.emptyMessage(plan, removedAny: !removed.isEmpty))
