@@ -125,13 +125,46 @@ enum FallbackData {
         let plateCarbs = carbs.filter { c in !grains.contains { $0.name == c.name } }
         let carbPool    = pool(plateCarbs, [suggested("Brown rice", "grains", 123, "brown-rice"), suggested("Potatoes", "vegetables", 87, "potato")])
         let vegPool     = pool(veg, [suggested("Broccoli", "vegetables", 34, "broccoli"), suggested("Mixed vegetables", "vegetables", 42, "frozen-veg-mix")])
-        let fruitPool   = pool(fruits, [suggested("Banana", "fruits", 89, "banana"), suggested("Apple", "fruits", 52, "apple")])
+        let fruitPool   = pool(fruits, [suggested("Banana", "fruits", 89, "banana"), suggested("Apple", "fruits", 52, "apple"),
+                                        suggested("Strawberries", "fruits", 32, "strawberries")])
         let grainPool   = pool(grains, [suggested("Oats", "grains", 389, "oats"), suggested("Buckwheat", "grains", 343, "buckwheat")])
         let dairyPool   = pool(dairy, [suggested("Greek yogurt", "dairy", 97, "greek-yogurt"), suggested("Kefir", "dairy", 52, "kefir"),
                                        suggested("Oat milk", "dairy", 46, "oat-milk")])
         let nutPool     = pool(nuts, [suggested("Almonds", "nuts", 579, "almonds"), suggested("Pumpkin seeds", "nuts", 559, "pumpkin-seeds")])
 
         func at(_ list: [StockFood], _ i: Int) -> StockFood? { list.isEmpty ? nil : list[i % list.count] }
+
+        // Flexitarian: meat on two plates a week; Mediterranean and DASH: red meat on one.
+        // The other plates take the plants, eggs, fish (and, for red meat, poultry) the
+        // person has, else a suggestion the diet allows.
+        func isMeat(_ f: StockFood) -> Bool { ["meat", "poultry"].contains(f.category) }
+        func isRedMeat(_ f: StockFood) -> Bool {
+            let words = Set((f.key ?? f.name).lowercased().components(separatedBy: CharacterSet.letters.inverted))
+            return isMeat(f) && !words.isDisjoint(with: ["beef", "pork", "lamb", "veal", "steak", "mince", "minced", "bacon", "ham",
+                                                         "sausage", "sausages", "salami", "venison", "mutton", "burger", "burgers", "ribs"])
+        }
+        let limited: ((StockFood) -> Bool)? = preferences.limitsMeat ? isMeat : (preferences.limitsRedMeat ? isRedMeat : nil)
+        /// Plate numbers (0–13, lunch then dinner each day) that may take the limited meat.
+        let limitedPlates: Set<Int> = preferences.limitsMeat ? [5, 11] : [9]
+        let otherProteins: [StockFood] = {
+            guard let limited else { return proteinPool }
+            let owned = proteinPool.filter { !limited($0) }
+            if !owned.isEmpty { return owned }
+            let options = [suggested("Red lentils", "legumes", 116, "red-lentils"), suggested("Salmon fillet", "seafood", 208, "salmon-fillet"),
+                           suggested("Eggs", "eggs", 155, "free-range-eggs"), suggested("Chickpeas", "legumes", 139, "chickpeas-canned"),
+                           suggested("Chicken breast", "meat", 165, "chicken-breast")]
+            return options.filter { !limited($0) && $0.isAllowed(by: preferences) }.prefix(2).map { $0 }
+        }()
+        let limitedProteins = limited.map { rule in proteinPool.filter(rule) } ?? []
+        func plateProtein(_ day: Int, _ offset: Int) -> StockFood? {
+            let plateNumber = day * 2 + offset
+            if limited != nil, limitedPlates.contains(plateNumber), let meat = at(limitedProteins, plateNumber / 6 + s) { return meat }
+            return at(otherProteins.isEmpty ? proteinPool : otherProteins, day + offset + s)
+        }
+        // No grain is allowed (keto, paleo, carnivore, Whole30): eggs make breakfast instead.
+        let eggBreakfast: StockFood? = grainPool.isEmpty
+            ? (proteins.first { $0.category == "eggs" } ?? [suggested("Eggs", "eggs", 155, "free-range-eggs")].first { $0.isAllowed(by: preferences) })
+            : nil
 
         typealias Component = (food: StockFood, base: Int, maxG: Int, label: String)
         let capScale = max(1, Double(kcal) / 2000)
@@ -206,14 +239,15 @@ enum FallbackData {
         let t = split.targets(for: kcal)
         func day(_ i: Int) -> DayPlan {
             let breakfast = compose([
-                at(grainPool, i + s).map { ($0, grainSize($0).0, grainSize($0).1, "1 bowl") },
+                at(grainPool, i + s).map { ($0, grainSize($0).0, grainSize($0).1, "1 bowl") }
+                    ?? eggBreakfast.map { ($0, 110, 180, "2 eggs") },
                 at(fruitPool, i + 2 * s).map { ($0, 120, 160, "1 piece") },
                 at(dairyPool, i + 3 * s).map { ($0, 150, 250, "½ cup") },
             ], target: t.breakfast)
             func plate(_ offset: Int, carbShare: Int, target: Int) -> MealItem? {
                 let v = at(vegPool, i + offset + 3 * s)
                 return compose([
-                    at(proteinPool, i + offset + s).map { ($0, proteinSize($0).0, proteinSize($0).1, "½ plate") },
+                    plateProtein(i, offset).map { ($0, proteinSize($0).0, proteinSize($0).1, "½ plate") },
                     at(carbPool, i + offset + 2 * s).map { ($0, carbSize($0).0 * carbShare / 100, carbSize($0).1, "¼ plate") },
                     v.map { ($0, 120, 200, "¼ plate") },
                 ], target: target) { foods in
@@ -335,43 +369,87 @@ enum FallbackData {
         let words = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
             .components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
         let set = Set(words)
+        // "Tuna in Olive Oil", "Chopped Tomatoes with Herbs": what follows "in"/"with" is how it is
+        // packed, not what it is (a USDA "…, canned in oil" too).
+        let head = Array(words.prefix { !["in", "with"].contains($0) })
         func word(_ keys: [String]) -> Bool { words.contains { w in keys.contains { w == $0 || w == $0 + "s" || w == $0 + "es" } } }
         func prefix(_ keys: [String]) -> Bool { words.contains { w in keys.contains { w.hasPrefix($0) } } }
-        // Never a plan component, whatever the category says.
-        let excluded = ["onion", "onions", "shallot", "shallots", "chili", "chilli", "lemon", "lemons", "lime", "limes", "coconut",
-                        "croissant", "croissants", "crumbs", "broth", "paste", "puree", "coffee", "tea", "garlic", "ginger", "herb", "herbs", "seasoning", "cocoa", "butter", "ghee", "margarine", "cream", "oil", "sauce", "ketchup", "mayonnaise", "mayo", "dressing", "jam", "honey",
-                        "syrup", "sugar", "salt", "flour", "spice", "spices", "chips", "crisps", "chocolate", "candy", "cookie", "cookies",
-                        "biscuit", "biscuits", "cake", "doughnut", "donut", "nutella", "nutmeg", "peppermint", "graham", "crackers",
-                        "juice", "soda", "cola", "stock", "bouillon", "vinegar", "mustard", "gelatin", "yeast", "powder"]
+        let cat = category.lowercased()
         let peanutButter = set.contains("peanut") && set.contains("butter")
-        if !peanutButter && words.contains(where: excluded.contains) && !set.contains("cottage") { return nil }
-        // Seasonings, drinks, sauces and baking goods by shop category play no part either.
-        if ["spices", "beverages", "condiments", "oils", "baking", "snacks"].contains(category) && !peanutButter && !word(["nut", "almond", "seed"]) { return nil }
+        let butterBeans = set.contains("butter") && word(["bean"])
+        let plantDairy = cat == "dairy" && word(["milk", "yogurt", "yoghurt"])
+        // Never a plan component, whatever the category says: fats, sweets, sauces, seasonings,
+        // drinks, and ready-made dishes (a soup, a pizza, fish fingers) that aren't one part of a plate.
+        let excluded: Set<String> = [
+            "onion", "onions", "shallot", "shallots", "chili", "chilli", "lemon", "lemons", "lime", "limes", "coconut",
+            "croissant", "croissants", "crumbs", "breadcrumbs", "broth", "paste", "puree", "coffee", "tea", "garlic", "ginger",
+            "herb", "herbs", "seasoning", "cocoa", "butter", "ghee", "margarine", "cream", "oil", "sauce", "ketchup", "mayonnaise",
+            "mayo", "dressing", "jam", "honey", "syrup", "sugar", "salt", "flour", "spice", "spices", "chips", "crisps",
+            "chocolate", "candy", "cookie", "cookies", "biscuit", "biscuits", "cake", "cakes", "doughnut", "doughnuts", "donut",
+            "donuts", "nutella", "nutmeg", "peppermint", "graham", "crackers", "juice", "soda", "cola", "stock", "bouillon",
+            "vinegar", "mustard", "gelatin", "yeast", "powder",
+            // fresh herbs are seasoning
+            "parsley", "dill", "basil", "coriander", "cilantro", "mint", "chives", "thyme", "rosemary", "lemongrass", "sage",
+            "tarragon", "marjoram", "oregano", "horseradish",
+            // sweet bakes, puddings and sweetened dairy
+            "brioche", "scone", "scones", "danish", "pastry", "pastries", "pancake", "pancakes", "waffle", "waffles", "pudding",
+            "puddings", "condensed", "evaporated", "custard", "dessert", "candied", "snack", "sorbet", "lollies",
+            // ready-made dishes and breaded or fried things
+            "soup", "soups", "stew", "pizza", "lasagne", "curry", "paella", "burrito", "burritos", "dumpling", "dumplings",
+            "gyoza", "samosa", "samosas", "kibinai", "koldunai", "pate", "fingers", "nuggets", "nugget", "fries", "wedges",
+            "hash", "ramen", "surimi", "substitute", "hummus", "base", "breaded",
+        ]
+        let fruitYogurt = word(["yogurt", "yoghurt"]) && !set.isDisjoint(with: ["fruit", "vanilla", "frozen", "chocolate"])
+        let sweetMuffin = word(["muffin"]) && !set.contains("english")
+        let instantNoodles = set.contains("instant") && word(["noodle"])
+        let sweetCereal = set.contains("cereal") && !set.isDisjoint(with: ["chocolate", "honey"])
+        let readyRolls = set.contains("spring") && word(["roll"]) || set.contains("cinnamon") || set.contains("pain")
+        let frozenYogurt = set.contains("frozen") && word(["yogurt"])
+        let lasagnaDish = set.contains("lasagna") && !set.contains("sheets")
+        let exempt = peanutButter || butterBeans || (plantDairy && set.contains("coconut")) || set.contains("snap")
+            || (set.contains("cereal") && !sweetCereal) || set.contains("cottage")
+        if !exempt && head.contains(where: excluded.contains) { return nil }
+        if fruitYogurt || sweetMuffin || instantNoodles || sweetCereal || readyRolls || frozenYogurt || lasagnaDish { return nil }
+        // Seasonings, drinks, sauces, baking goods and snacks by shop category play no part either.
+        if ["spices", "beverages", "condiments", "oils", "baking", "snacks"].contains(cat) && !peanutButter { return nil }
         // Ground pepper is a spice; bell and sweet peppers are vegetables.
         if word(["pepper", "peppercorn"]) && !set.isDisjoint(with: ["black", "white", "cayenne", "ground", "peppercorn", "peppercorns"]) { return nil }
-        if set.contains("eggplant") || set.contains("aubergine") { return "vegetables" }
-        if word(["noodle"]) { return "grains" }      // egg noodles are pasta, not eggs
+        // Names whose words mislead: lamb's lettuce, bitter melon, spaghetti squash, wheat berries.
+        if set.contains("eggplant") || set.contains("aubergine") || set.contains("lettuce") || set.contains("bitter")
+            || set.contains("cauliflower") || word(["squash", "sprout"]) { return "vegetables" }
+        if word(["bun"]) { return "grains" }  // burger buns aren't burgers
+        if word(["noodle", "pasta"]) || (set.contains("wheat") && word(["berry", "berrie"])) { return "grains" }  // egg noodles and lentil pasta are pasta
         if word(["tomato"]) { return "vegetables" }  // cherry tomatoes aren't cherries
+        // Plant proteins sold as sausages, mince or burgers are still plants.
+        if !set.isDisjoint(with: ["vegan", "veggie", "meatless", "tvp", "seitan"]) || (set.contains("soy") && set.contains("mince")) {
+            return cat == "legumes" || cat.isEmpty ? "legumes" : nil
+        }
         if word(["egg"]) { return "eggs" }
-        if word(["salmon", "tuna", "cod", "fish", "shrimp", "prawn", "trout", "mackerel", "herring", "sardine", "hake", "pollock", "tilapia", "bass", "seafood"]) { return "seafood" }
-        if word(["chicken", "turkey", "beef", "pork", "lamb", "ham", "veal", "duck", "steak", "mince", "sausage", "meatball"]) { return "meat" }
-        if word(["lentil", "chickpea", "tofu", "tempeh", "edamame"]) || (word(["bean"]) && !set.contains("green")) { return "legumes" }
+        if cat == "seafood" || cat == "fish" { return "seafood" }
+        if word(["salmon", "tuna", "cod", "fish", "shrimp", "prawn", "trout", "mackerel", "herring", "sardine", "hake", "pollock", "tilapia",
+                 "bass", "seafood", "anchovy", "anchovie", "sprat", "squid", "calamari", "mussel", "clam", "oyster", "scallop", "crab",
+                 "lobster", "crayfish", "octopus", "haddock", "halibut", "swordfish", "eel", "mollusk", "crustacean"]) { return "seafood" }
+        if word(["chicken", "turkey", "beef", "pork", "lamb", "ham", "veal", "duck", "steak", "mince", "sausage", "meatball", "burger"]) { return "meat" }
+        if word(["lentil", "chickpea", "tofu", "tempeh", "edamame", "dal", "lupin"]) || (word(["bean"]) && !set.contains("green"))
+            || (word(["pea"]) && !set.isDisjoint(with: ["split", "eyed"])) { return "legumes" }
         if peanutButter || word(["almond", "walnut", "cashew", "peanut", "hazelnut", "pistachio", "pecan", "nut", "seed"]) && !set.contains("milk") { return "nuts" }
         // Cheese is a topping here, not a breakfast bowl; cottage cheese and quark are.
-        if word(["yogurt", "yoghurt", "kefir", "milk", "quark", "skyr", "curd", "cottage", "buttermilk"]) { return "dairy" }
+        if word(["yogurt", "yoghurt", "kefir", "milk", "quark", "skyr", "curd", "cottage", "buttermilk", "ayran", "labneh"]) { return "dairy" }
         if set.contains("cheese") || word(["feta", "mozzarella", "cheddar", "parmesan", "gouda", "edam", "brie"]) { return nil }
-        if word(["potato", "yam"]) { return "grains" }
+        if word(["potato", "yam", "cassava", "plantain", "taro"]) { return "grains" }
         if prefix(["oat"]) || word(["rice", "pasta", "spaghetti", "penne", "fusilli", "bread", "buckwheat", "quinoa", "couscous", "noodle",
-                                    "bulgur", "barley", "millet", "rigatoni", "tagliatelle", "macaroni", "tortilla", "wrap", "bagel", "granola", "muesli"]) { return "grains" }
-        if prefix(["berr"]) || word(["apple", "banana", "berry", "orange", "pear", "grape", "kiwi", "mango", "peach", "plum", "melon",
-                                    "cherry", "cherrie", "apricot", "pineapple", "strawberr", "raspberr", "blueberr", "lemon", "lime", "fig", "date"]) { return "fruits" }
-        if word(["broccoli", "spinach", "carrot", "tomato", "cucumber", "pepper", "zucchini", "courgette", "cabbage", "onion", "lettuce", "kale",
-                 "cauliflower", "pea", "beet", "beetroot", "mushroom", "squash", "vegetable", "veg", "asparagus", "celery", "leek", "radish", "salad"])
+                                    "bulgur", "barley", "millet", "rigatoni", "tagliatelle", "macaroni", "tortilla", "wrap", "bagel", "granola",
+                                    "muesli", "cereal", "grits", "polenta", "cornmeal", "semolina", "wheat"]) { return "grains" }
+        if word(["fruit"]) || prefix(["berr"]) || words.contains(where: { $0.hasSuffix("berry") || $0.hasSuffix("berries") })
+            || word(["apple", "banana", "berry", "orange", "pear", "grape", "kiwi", "mango", "peach", "plum", "melon",
+                     "cherry", "cherrie", "apricot", "pineapple", "fig", "date"]) { return "fruits" }
+        if word(["broccoli", "spinach", "carrot", "tomato", "cucumber", "pepper", "zucchini", "courgette", "cabbage", "lettuce", "kale",
+                 "cauliflower", "pea", "beet", "beetroot", "mushroom", "vegetable", "veg", "asparagus", "celery", "leek", "radish",
+                 "salad", "corn", "pumpkin"])
             || (set.contains("green") && word(["bean"])) { return "vegetables" }
         // Nothing in the name: trust the shop's category for the clear cases only.
-        switch category {
+        switch cat {
         case "meat", "poultry": return "meat"
-        case "seafood", "fish": return "seafood"
         case "eggs": return "eggs"
         case "legumes": return "legumes"
         case "vegetables": return "vegetables"
