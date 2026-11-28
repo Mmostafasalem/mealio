@@ -16,6 +16,12 @@ struct StoreProductsView: View {
     @State private var minPrice: Double?
     @State private var maxPrice: Double?
     @State private var priceBounds: ClosedRange<Double> = 0...1
+    /// The person's diets, and the foods they hide (the food picker's rule): hidden here too
+    /// until "Show all", then marked.
+    @State private var diets: Set<DietaryPreference> = []
+    @State private var hidden = HiddenFoods(sections: [], items: [])
+    @State private var hiddenIDs: Set<String> = []
+    @State private var showsHidden = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Slider step: ten cents.
@@ -31,7 +37,7 @@ struct StoreProductsView: View {
         .navigationTitle("Catalogue")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(false)
-        .searchable(text: $searchQuery, prompt: "Search products…")
+        .searchable(text: $searchQuery, prompt: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { CartView() } label: { CartBadge(count: cart.itemCount) }
@@ -43,7 +49,16 @@ struct StoreProductsView: View {
         .onChange(of: maxPrice)         { _, _ in scheduleFilter() }
         // A price correction moves the product within (or out of) the price range.
         .onChange(of: cart.priceOverrides) { _, _ in scheduleFilter() }
-        .onAppear { scheduleFilter() }
+        .onChange(of: showsHidden) { _, _ in scheduleFilter() }
+        .onAppear {
+            let now = Set<DietaryPreference>.load()
+            if now != diets {
+                diets = now
+                hidden = FoodChoices.hidden(diets: now)
+                hiddenIDs = Set(hidden.items.map(\.id))
+            }
+            scheduleFilter()
+        }
     }
 
     // MARK: - Category strip
@@ -169,6 +184,7 @@ struct StoreProductsView: View {
     @ViewBuilder
     private var productList: some View {
         List {
+            if !hidden.isEmpty { hiddenLine }
             if displayItems.isEmpty && !searchQuery.isEmpty {
                 ContentUnavailableView.search(text: searchQuery)
                     .listRowBackground(Color.clear)
@@ -183,7 +199,8 @@ struct StoreProductsView: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayItems) { item in
-                    ProductShopRow(item: item, store: store)
+                    ProductShopRow(item: item, store: store,
+                                   hiddenFor: hiddenIDs.contains(item.id) ? diets.conflicting(item, owned: true) : [])
                 }
             }
         }
@@ -191,6 +208,31 @@ struct StoreProductsView: View {
         .scrollDismissesKeyboard(.immediately)
         // Floats over the list; the inset lets the last rows scroll clear of it.
         .safeAreaInset(edge: .bottom, spacing: 0) { CartToast() }
+    }
+
+    /// "Hidden for your diet: 152 foods · Show all", as in the food picker.
+    private var hiddenLine: some View {
+        HStack(spacing: Spacing.sm) {
+            Label {
+                Text(showsHidden ? "Showing foods your diet hides, marked." : "Hidden for your diet: \(hidden.summary)")
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: showsHidden ? "eye" : "eye.slash")
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.labelSecondary)
+            .accessibilityIdentifier("shop.hiddenLine")
+            Spacer(minLength: Spacing.sm)
+            Button(showsHidden ? "Hide them" : "Show all") {
+                withAnimation(reduceMotion ? nil : .snappy) { showsHidden.toggle() }
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.progress)
+            .buttonStyle(.borderless)
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("shop.showHidden")
+        }
+        .listRowBackground(Color.surfaceSecondary)
     }
 
     // MARK: - Filtering
@@ -202,10 +244,10 @@ struct StoreProductsView: View {
             guard !Task.isCancelled else { return }
             let bounds = computePriceBounds()
             if bounds != priceBounds { priceBounds = bounds }
-            var base = CatalogItem.all
+            var base = showsHidden || hiddenIDs.isEmpty ? CatalogItem.all : CatalogItem.all.filter { !hiddenIDs.contains($0.id) }
             if let cat = selectedCategory { base = base.filter { $0.category == cat } }
             let q = searchQuery.lowercased()
-            if !q.isEmpty { base = base.filter { $0.name.lowercased().contains(q) } }
+            if !q.isEmpty { base = CatalogSearch.filter(base, query: q) }
             matchingCount = base.count
             if minPrice != nil || maxPrice != nil {
                 let lo = minPrice ?? -.infinity, hi = maxPrice ?? .infinity
@@ -251,6 +293,8 @@ private struct FilterChip: View {
 struct ProductShopRow: View {
     let item: CatalogItem
     let store: ShopStore
+    /// The person's diets that hide this food (shown after "Show all").
+    var hiddenFor: [DietaryPreference] = []
     @State private var cart = ShoppingCartService.shared
     @State private var showPriceEditor = false
     @State private var priceInput = ""
@@ -284,6 +328,7 @@ struct ProductShopRow: View {
                         .font(.subheadline).fontWeight(.medium)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if !hiddenFor.isEmpty { FoodDietBadge(diets: hiddenFor) }
 
                 // Price row — tap to enter the real price you paid
                 Button {

@@ -141,7 +141,7 @@ struct EditFavoriteFoodsView: View {
                 // Only the foods picked, grouped like the full list.
                 ForEach(sections) { sec in
                     let items = sec.items.filter { chosen.contains($0.id) }
-                        .filter { query.isEmpty || $0.name.lowercased().contains(query.lowercased()) }
+                        .filter { CatalogSearch.matches($0, readings: CatalogSearch.readings(of: query)) }
                     if !items.isEmpty { categorySection(sec, items: items) }
                 }
             } else if displayItems.isEmpty {
@@ -261,7 +261,7 @@ struct EditFavoriteFoodsView: View {
             var base = offered
             if let id = selectedCategory { base = sections.first { $0.id == id }?.items ?? [] }
             let q = query.lowercased()
-            if !q.isEmpty { base = base.filter { $0.name.lowercased().contains(q) } }
+            if !q.isEmpty { base = CatalogSearch.filter(base, query: q) }
             displayItems = base
         }
     }

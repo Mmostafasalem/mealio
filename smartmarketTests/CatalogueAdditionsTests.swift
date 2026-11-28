@@ -162,6 +162,22 @@ final class CatalogueAdditionsTests: XCTestCase {
         }
     }
 
+    func testSearchKnowsOtherNamesForFoods() {
+        func found(_ q: String) -> Set<String> { Set(CatalogSearch.filter(CatalogItem.all, query: q).map(\.id)) }
+        XCTAssertTrue(found("courgette").contains("zucchini"))
+        XCTAssertTrue(found("Aubergine").contains("eggplant"))
+        XCTAssertTrue(found("beef mince").contains("ground-beef"))
+        XCTAssertTrue(found("mince").contains("ground-turkey"))
+        XCTAssertTrue(found("prawns").contains("shrimp"))
+        XCTAssertTrue(found("yoghurt").contains("greek-yogurt"))
+        XCTAssertTrue(found("rocket").contains("arugula"))
+        XCTAssertTrue(found("garbanzo").contains("chickpeas-canned"))
+        XCTAssertTrue(found("varske").contains("curd-cheese-varske"), "accents don't matter")
+        XCTAssertTrue(found("CHICKEN").contains("chicken-breast"))
+        XCTAssertEqual(found("").count, CatalogItem.all.count)
+        XCTAssertTrue(found("zzzz").isEmpty)
+    }
+
     /// Writes every food with its subgroup, plan role, record, pack and price to /tmp for a read-through.
     func testWritesTheReviewTable() throws {
         _ = NutritionCatalogService.shared

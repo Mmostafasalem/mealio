@@ -192,7 +192,7 @@ final class OnboardingViewModel {
             let q    = foodSearchQuery.lowercased()
             var base = showsHiddenFoods ? CatalogItem.all : offeredItems
             if let cat = selectedCategory { base = base.filter { $0.category == cat } }
-            if !q.isEmpty { base = base.filter { $0.name.lowercased().contains(q) } }
+            if !q.isEmpty { base = CatalogSearch.filter(base, query: q) }
             filteredItems = base
         }
     }
