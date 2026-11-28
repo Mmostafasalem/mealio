@@ -133,7 +133,9 @@ struct CalorieInsightsView: View {
     private func summary(_ insights: CalorieInsights) -> some View {
         let logged = insights.loggedDays.count
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.md) { tiles(insights, logged: logged) }
+            // Top-aligned and stretched to one height, so the three numbers sit on one line.
+            HStack(alignment: .top, spacing: Spacing.md) { tiles(insights, logged: logged) }
+                .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: Spacing.md) { tiles(insights, logged: logged) }
         }
     }
@@ -160,12 +162,16 @@ struct CalorieInsightsView: View {
                 .frame(width: 28, height: 28)
                 .background(Color.progress, in: Circle())
             Text(label).font(.caption.weight(.semibold)).foregroundStyle(Color.labelSecondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
                 .foregroundStyle(Color.labelPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
             Text(unit).font(.caption).foregroundStyle(Color.labelSecondary)
+                .lineLimit(2, reservesSpace: true)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(Spacing.md)
         .premiumCard()
         .accessibilityElement(children: .ignore)
