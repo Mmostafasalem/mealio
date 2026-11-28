@@ -278,9 +278,9 @@ private struct CategoryChip: View {
             Text(label)
                 .font(.subheadline)
                 .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(isSelected ? Color.dullPink : Color(.tertiarySystemFill))
-                .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
-                .clipShape(Capsule())
+                .background(Color(.tertiarySystemFill), in: Capsule())
+                .foregroundStyle(Color.labelPrimary)
+                .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
                 // The chip stays small; the tap area is 44 pt.
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -321,7 +321,6 @@ private struct ItemRow: View {
     var hiddenBy: [DietaryPreference] = []
     let onTap: () -> Void
     let onStar: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         HStack(spacing: 14) {
             Button(action: onTap) {
@@ -355,18 +354,11 @@ private struct ItemRow: View {
             .buttonStyle(.borderless)
             .accessibilityHidden(true)
             .accessibilityIdentifier("favorites.star.\(item.id)")
-            Button(action: onTap) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(isSelected ? Color.dullPink : Color(.tertiaryLabel))
-                    .contentTransition(.symbolEffect(.replace))
-                    .animation(reduceMotion ? .none : .snappyValue, value: isSelected)
-                    .frame(minWidth: 32, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityHidden(true)
         }
+        // No tick: a picked food gets the app's drawn outline.
+        .padding(.leading, 8)
+        .padding(.vertical, 2)
+        .selectionOutline(isSelected, cornerRadius: Radius.chip, showsResting: false)
         .sensoryFeedback(.selection, trigger: isSelected)
     }
 }

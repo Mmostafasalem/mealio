@@ -109,9 +109,9 @@ private struct LikeChip: View {
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 52)
-            .background(isSelected ? Color.dullPink : Color.surface, in: Capsule())
-            .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
-            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.hairline, lineWidth: 1))
+            .background(Color.surface, in: Capsule())
+            .foregroundStyle(Color.labelPrimary)
+            .selectionOutline(isSelected, cornerRadius: .infinity)
             .contentShape(Capsule())
         }
         .buttonStyle(ScalePressStyle())

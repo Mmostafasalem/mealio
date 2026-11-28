@@ -451,10 +451,12 @@ private struct FoodChip: View {
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(isSelected ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-            .foregroundStyle(isSelected ? Color.onAccent : (hiddenBy.isEmpty ? Color.labelPrimary : Color.labelSecondary))
-            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color(.separator),
-                                            style: StrokeStyle(lineWidth: hiddenBy.isEmpty ? 0.5 : 1, dash: hiddenBy.isEmpty ? [] : [4, 3])))
+            .background(Color.surfaceSecondary, in: Capsule())
+            .foregroundStyle(hiddenBy.isEmpty || isSelected ? Color.labelPrimary : Color.labelSecondary)
+            // A food the diet hides keeps a dashed edge until it is added.
+            .overlay(Capsule().strokeBorder(Color(.separator), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .opacity(hiddenBy.isEmpty || isSelected ? 0 : 1))
+            .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: hiddenBy.isEmpty)
             .opacity(hiddenBy.isEmpty || isSelected ? 1 : 0.7)
             .contentShape(Capsule())
         }
@@ -509,9 +511,9 @@ private struct ListChip: View {
             .accessibilityHint(isSelected ? "Takes it off your list" : "Puts it back on your list")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
-        .foregroundStyle(isSelected ? Color.onAccent : Color.labelSecondary)
-        .background(isSelected ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-        .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color(.separator), lineWidth: 0.5))
+        .foregroundStyle(isSelected ? Color.labelPrimary : Color.labelSecondary)
+        .background(Color.surfaceSecondary, in: Capsule())
+        .selectionOutline(isSelected, cornerRadius: .infinity)
         .sensoryFeedback(.selection, trigger: isSelected)
         .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
         .animation(.snappy, value: isStarred)

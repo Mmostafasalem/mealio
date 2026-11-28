@@ -134,9 +134,9 @@ struct DietPickerList: View {
             HStack(alignment: .top, spacing: Spacing.md) {
                 Image(systemName: pref.sfSymbol)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(isOn ? Color.onAccent : Color.labelPrimary)
+                    .foregroundStyle(isOn ? Color.progress : Color.labelPrimary)
                     .frame(width: 32, height: 32)
-                    .background(isOn ? Color.dullPink : Color.surfaceSecondary, in: Circle())
+                    .background(Color.surfaceSecondary, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(pref.displayName)
                         .font(.body.weight(.semibold))
@@ -152,13 +152,10 @@ struct DietPickerList: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, 10)
             .frame(minHeight: 56)
-            // No tick: a chosen row is highlighted with a tint and an accent border.
-            .background(isOn ? Color.dullPink.opacity(0.16) : Color.surface,
-                        in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                .strokeBorder(isOn ? Color.progress : Color.hairline, lineWidth: isOn ? 2 : 1))
+            // No tick: a chosen row gets the app's drawn outline over a faint accent wash.
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .selectionOutline(isOn, cornerRadius: Radius.chip)
             .contentShape(Rectangle())
-            .animation(.snappyValue, value: isOn)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isOn)

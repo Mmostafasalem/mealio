@@ -17,8 +17,8 @@ struct FoodLike: Identifiable, Hashable {
     let kind: Kind
     /// Catalogue ids, most typical first.
     let foods: [String]
-    /// How many of its foods go on the starting list.
-    var take: Int { kind == .cuisine ? 6 : 4 }
+    /// How many of its foods go on the starting list (eggs: two, not three kinds of the same egg).
+    var take: Int { kind == .cuisine ? 6 : (id == "eggs" ? 2 : 4) }
 }
 
 enum FoodLikes {
@@ -52,7 +52,7 @@ enum FoodLikes {
         FoodLike(id: "pasta", title: "Pasta & noodles", symbol: "line.3.horizontal", kind: .taste,
                  foods: ["spaghetti", "penne", "whole-wheat-spaghetti", "egg-noodles", "rice-noodles", "fusilli", "gluten-free-pasta",
                          "lentil-pasta"]),
-        FoodLike(id: "bread", title: "Bread", symbol: "birthday.cake.fill", kind: .taste,
+        FoodLike(id: "bread", title: "Bread", symbol: "rectangle.roundedtop.fill", kind: .taste,
                  foods: ["whole-grain-bread", "rye-bread", "sourdough-bread", "pita-bread", "tortillas", "gluten-free-bread", "corn-tortillas"]),
         FoodLike(id: "potatoes", title: "Potatoes", symbol: "circle.hexagongrid.fill", kind: .taste,
                  foods: ["potato", "sweet-potato", "baby-potatoes", "red-potatoes"]),

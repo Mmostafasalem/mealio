@@ -48,8 +48,10 @@ final class FoodChoiceShotsTests: XCTestCase {
         shot("diet-1-top")
         // Choosing vegan turns vegetarian off, and says so.
         vegan.tap()
+        let off = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == false"),
+                                            object: app.buttons["onboarding.diet.vegetarian"].firstMatch)
+        XCTAssertEqual(XCTWaiter.wait(for: [off], timeout: 10), .completed, "vegan turns vegetarian off")
         settle()
-        XCTAssertFalse(app.buttons["onboarding.diet.vegetarian"].firstMatch.isSelected)
         shot("diet-2-vegan-turns-vegetarian-off")
         app.swipeUp(velocity: .slow)
         settle()
@@ -110,11 +112,13 @@ final class FoodChoiceShotsTests: XCTestCase {
         let app = open("favorites", diets: "vegan", edit: true)
         XCTAssertTrue(app.buttons["onboarding.favorites.finish"].waitForExistence(timeout: 30))
         let line = app.descendants(matching: .any)["favorites.hiddenLine"].firstMatch
+        let list = app.scrollViews["favorites.list"]
+        for _ in 0..<8 where !(line.exists && line.isHittable) { list.swipeUp(velocity: .slow) }
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         settle()
         shot("hidden-1-line")
         tapWhenThere(app.buttons["favorites.showHidden"].firstMatch, "Show anyway")
-        settle()
+        settle(3)
         shot("hidden-2-shown")
         // A section of the bigger catalogue.
         let veg = app.buttons["favorites.section.vegetables"].firstMatch
@@ -145,8 +149,11 @@ final class FoodChoiceShotsTests: XCTestCase {
         tapWhenThere(app.buttons["shop.showHidden"].firstMatch, "Show all")
         settle()
         shot("shop-2-show-all")
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("courgette")
+        let search = app.searchFields.firstMatch
+        search.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { search.tap() }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "the search field takes typing")
+        search.typeText("courgette")
         settle(1)
         XCTAssertTrue(app.staticTexts["Zucchini"].waitForExistence(timeout: 10), "another name finds it")
         shot("shop-3-search-courgette")
