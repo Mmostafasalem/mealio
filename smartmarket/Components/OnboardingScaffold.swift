@@ -128,7 +128,7 @@ struct OnboardingNextButton: View {
 // MARK: - Option row
 
 /// A choice card: icon tile, title and optional detail. For a single choice the
-/// outline alone shows it; `multiSelect` (several can be on) adds a check box.
+/// outline alone shows it; `multiSelect` rows (several can be on) look the same: highlighted, no tick.
 struct OnboardingOptionRow: View {
     let symbol: String
     let title: String
@@ -175,11 +175,13 @@ struct OnboardingOptionRow: View {
                         .layoutPriority(1)
                 }
 
-                if multiSelect { checkBox }
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
             .frame(minHeight: 68)
+            // No tick: a chosen row is the highlighted one (tinted fill, accent border).
+            .background(Color.progress.opacity(isSelected ? 0.16 : 0),
+                        in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
@@ -191,24 +193,6 @@ struct OnboardingOptionRow: View {
         .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    /// A rounded check box: filled with a white tick when on, an empty outline when off.
-    private var checkBox: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(isSelected ? Color.progress : Color.labelTertiary, lineWidth: 1.5)
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(Color.progress)
-                .opacity(isSelected ? 1 : 0)
-            Image(systemName: "checkmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Color.onAccent)
-                .scaleEffect(isSelected ? 1 : 0.4)
-                .opacity(isSelected ? 1 : 0)
-        }
-        .frame(width: 24, height: 24)
-        .accessibilityHidden(true)
     }
 }
 
