@@ -136,4 +136,21 @@ final class HomeLayoutUITests: XCTestCase {
         let again = launch(["-NourloShowTour", "YES"])
         XCTAssertFalse(again.staticTexts["tour.title"].waitForExistence(timeout: 4), "shown once")
     }
+
+    /// Home only scrolls up and down: a sideways drag must not move the page.
+    func testHomeDoesNotSlideSideways() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-NourloUITesting", "YES",
+                               "-aiSharingConsent_v1", "NO", "-enabledFeatures_v1", "tracking,meals,groceries,workouts"]
+        app.launch()
+        let insights = app.buttons["home.insights"]
+        XCTAssertTrue(insights.waitForExistence(timeout: 20))
+        let before = insights.frame.minX
+        for (from, to) in [(0.8, 0.2), (0.2, 0.8)] {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: from, dy: 0.45))
+            let b = app.coordinate(withNormalizedOffset: CGVector(dx: to, dy: 0.47))
+            a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.4)
+            XCTAssertEqual(insights.frame.minX, before, accuracy: 1, "the page moved sideways")
+        }
+    }
 }
