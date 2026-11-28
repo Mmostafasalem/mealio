@@ -1,0 +1,121 @@
+# Russian voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | я съел банан | log: banana
+log1 | запиши яблоко | log: apple
+log1 | добавь творог | log: cottage cheese
+log1 | я только что съела бутерброд с сыром | log: cheese sandwich
+log1 | эм я поела овсянку | log: oatmeal
+log1 | привет нурло запиши кусок пиццы | log: pizza*1slice
+log1 | пью протеиновый коктейль | log: protein shake
+log1 | запиши пожалуйста куриный суп | log: chicken soup
+log1 | съел йогурт | log: yogurt
+logN | на завтрак съел два яйца хлеб с маслом и кофе с молоком | log: egg*2, bread, butter, coffee, milk @breakfast
+logN | запиши на обед куриную грудку рис и огурцы | log: chicken breast, rice, cucumber @lunch
+logN | я съела банан мандарин и горсть орехов | log: banana, tangerine, nuts*1handful
+logN | на ужин была рыба с картошкой и капуста | log: fish, potatoes, cabbage @dinner
+logN | выпил чай с сахаром и лимоном и съел 3 печенья | log: tea, sugar, lemon, cookie*3
+logN | только что поел макароны с сосисками и стакан томатного сока | log: pasta, sausage, tomato juice*1glass
+logN | я ела омлет с сыром и ветчиной | log: omelette, cheese, ham
+logN | добавь курицу с рисом и свежий помидор | log: chicken, rice, tomato
+amount | запиши 200 грамм куриной грудки | log: chicken breast*200g
+amount | я съел сто пятьдесят грамм творога | log: cottage cheese*150g
+amount | выпила 250 миллилитров кефира | log: kefir*250ml
+amount | добавь две столовые ложки сметаны | log: sour cream*2tbsp
+amount | чайная ложка мёда | log: honey*1tsp
+amount | съел пол авокадо | log: avocado*0.5
+amount | три ломтика чёрного хлеба | log: rye bread*3slice
+amount | съела тарелку куриного супа | log: chicken soup*1bowl
+amount | стакан молока и горсть миндаля | log: milk*1glass, almonds*1handful
+amount | я съел полторы чашки риса | log: rice*1.5cup
+amount | триста грамм картофельного пюре | log: mashed potatoes*300g
+amount | запиши пару печенек и 2 конфеты | log: cookie*2, candy*2
+amount | банка тунца | log: tuna*1can
+amount | выпил пол литра молока | log: milk*0.5l
+regional | съел тарелку борща со сметаной | log: borscht*1bowl, sour cream
+regional | запиши пельмени 300 грамм | log: pelmeni*300g
+regional | на завтрак были сырники с вареньем | log: syrniki, jam @breakfast | rare
+regional | я поел гречку с котлетой | log: buckwheat, cutlet
+regional | три блина с творогом | log: blini*3, cottage cheese
+regional | добавь салат оливье | log: olivier salad | rare
+regional | в обед ела окрошку | log: okroshka @lunch | rare
+regional | съел 2 голубца | log: cabbage roll*2
+regional | на ужин был плов | log: pilaf @dinner
+regional | тарелка щей с чёрным хлебом | log: shchi*1bowl, rye bread | rare
+colloquial | только что схомячил бургер с картошкой фри | log: burger, fries
+colloquial | перехватил шаурму по дороге | log: shawarma
+colloquial | выпил пару бутылок пива | log: beer*2bottle
+colloquial | навернул тарелку хлопьев с молоком | log: cereal*1bowl, milk
+colloquial | умял три куска пиццы | log: pizza*3slice
+colloquial | пожевала виноград | log: grapes
+colloquial | заточил два хот-дога | log: hot dog*2
+slot | утром ела яичницу | log: fried eggs @breakfast
+slot | в обед съел суп с фрикадельками | log: meatball soup @lunch
+slot | на перекус было яблоко | log: apple @snack
+slot | сегодня вечером ел курицу с овощами | log: chicken, vegetables @dinner
+slot | вчера ел салат цезарь | log: caesar salad
+slot | добавь к завтраку бутерброд с ветчиной | log: ham sandwich @breakfast
+slot | на полдник выпил кефир | log: kefir @snack
+correct | нет давай три | amend: 3
+correct | вообще-то там было 200 грамм | amend: 200g
+correct | удали последнее что я записал | undo
+correct | отмени это | undo
+correct | не не полторы чашки | amend: 1.5cup
+cart | добавь молоко в корзину | cart: milk
+cart | положи в корзину яйца хлеб и масло | cart: eggs, bread, butter
+cart | мне надо купить помидоры и лук | list: tomatoes, onions
+cart | у нас закончился кофе | list: coffee
+cart | добавь гречку в список покупок | list: buckwheat
+cart | я купил килограмм риса добавь в мои запасы | stock: rice*1kg
+cart | добавь в запасы десяток яиц и 2 литра молока | stock: egg*10, milk*2l
+cart | кончилась сметана и сыр | list: sour cream, cheese
+remove | убери молоко из корзины | uncart: milk
+remove | вычеркни хлеб из списка покупок | unlist: bread
+remove | удали яйца из запасов | unstock: eggs
+remove | бананы в корзине мне уже не нужны | uncart: bananas
+remove | сахар из списка убери | unlist: sugar
+question | сколько калорий у меня осталось | ask: caloriesLeft
+question | сколько белка я съел сегодня | ask: protein
+question | что у меня на ужин | ask: planned@dinner
+question | сколько калорий я сегодня съела | ask: caloriesEaten
+question | на сколько у меня в корзине | ask: cartTotal
+question | сколько осталось от бюджета | ask: budgetLeft
+question | сколько дней подряд я уже держусь | ask: streak
+question | сколько воды я выпил за сегодня | ask: water
+question | что у меня есть в запасах | ask: stock
+question | что запланировано на завтрак | ask: planned@breakfast
+question | сколько жиров набралось за день | ask: fat
+workout | начни пробежку на 20 минут | workout: cardio 20
+workout | сегодня день ног | workout: legs
+workout | запиши тридцать минут на велосипеде | workout: cardio 30
+workout | хочу тренировку в зале на 45 минут | workout: gym 45
+workout | сделай мне короткую растяжку | workout: mobility
+workout | домашняя тренировка на полчаса | workout: home 30
+workout | давай тренировку на пресс на пятнадцать минут | workout: core 15
+workout | запусти тренировку на верх тела | workout: upper
+workout | начать тренировку | workout:
+nav | открой мои запасы | open: stock
+nav | покажи план питания | open: meals
+nav | перейди в магазин | open: shop
+nav | что можно приготовить из того что есть | open: cook
+nav | открой настройки | open: profile
+nav | покажи мой прогресс в тренировках | open: progress
+nav | открой список покупок | open: checklist
+nav | хочу отсканировать штрихкод | open: scan
+body | выпил два стакана воды | water: 500
+body | выпила полтора литра воды | water: 1500
+body | запиши ещё бутылку воды | water: 500
+body | я вешу 82 килограмма | weight: 82
+body | сегодня на весах шестьдесят семь с половиной кило | weight: 67.5
+exercise | как правильно делать отжимания | exercise: push up
+exercise | покажи как делать становую тягу | exercise: deadlift
+exercise | покажи упражнение планка | exercise: plank
+exercise | как делать приседания | exercise: squat
+chat | рис это полезно | chat
+chat | расскажи анекдот | chat
+chat | почему мне вечером всё время хочется есть | chat
+multi | запиши банан и добавь молоко в корзину | multi: log: banana ;; cart: milk
+multi | на завтрак съел два яйца и выпил стакан воды | multi: log: egg*2 @breakfast ;; water: 250
+multi | убери масло из корзины и открой список покупок | multi: uncart: butter ;; open: checklist
+multi | я вешу 90 кило и сколько калорий мне осталось | multi: weight: 90 ;; ask: caloriesLeft
+other | напомни записать ужин в полвосьмого | remind: 19:30
+other | составь новый план питания | regen
+other | найди рецепт с грибами | recipe: mushrooms

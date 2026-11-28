@@ -1,0 +1,126 @@
+# Arabic voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | أكلت موزة | log: banana
+log1 | سجل تفاحة | log: apple
+log1 | اكلت ساندويتش جبنة | log: cheese sandwich
+log1 | أضف زبادي يوناني | log: greek yogurt
+log1 | انا بشرب بروتين شيك | log: protein shake
+log1 | يعني أكلت شوية شوفان | log: oatmeal
+log1 | يا نورلو سجل شريحة بيتزا | log: pizza*1slice
+log1 | لو سمحت ضيف برجر بالجبنة | log: cheeseburger
+log1 | تناولت بيضة مسلوقة | log: boiled egg
+logN | فطرت بيضتين وخبز مع زبدة وقهوة بحليب | log: egg*2, bread, butter, coffee, milk @breakfast
+logN | سجل صدر دجاج ورز وبروكلي للغداء | log: chicken breast, rice, broccoli @lunch
+logN | أكلت موزة وتفاحة وحفنة لوز | log: banana, apple, almonds*1handful
+logN | على العشاء أكلت سمك وبطاطس وسلطة | log: fish, potatoes, salad @dinner
+logN | شربت شاي بحليب وملعقتين صغار سكر | log: tea, milk, sugar*2tsp
+logN | أكلت مكرونة بصلصة الطماطم وكوب عصير برتقال | log: pasta, tomato sauce, orange juice*1cup
+logN | ضيف خبز وجبنة فيتا وخيار وطماطم | log: bread, feta cheese, cucumber, tomato
+logN | أكلت دجاج مشوي مع أرز وفاصوليا خضراء | log: grilled chicken, rice, green beans
+amount | سجل 200 جرام صدر دجاج | log: chicken breast*200g
+amount | أكلت كوب أرز | log: rice*1cup
+amount | أضف ملعقتين كبيرتين زبدة الفول السوداني | log: peanut butter*2tbsp
+amount | شربت 250 مل حليب | log: milk*250ml
+amount | أكلت نص حبة أفوكادو | log: avocado*0.5
+amount | سجل ثلاث شرائح خبز أسمر | log: whole wheat bread*3slice
+amount | أكلت صحن شوربة عدس | log: lentil soup*1bowl
+amount | ضيف مئة وخمسين غرام جبنة قريش | log: cottage cheese*150g
+amount | أكلت كوب ونص مكرونة | log: pasta*1.5cup
+amount | سجل حبتين بسكويت وملعقة صغيرة عسل | log: cookie*2, honey*1tsp
+amount | مئتان وخمسون جرام زبادي | log: yogurt*250g
+amount | اكلت 5 حبات تمر | log: dates*5
+amount | أكلت نصف كيلو عنب | log: grapes*0.5kg
+regional | فطرت فول مدمس وطعمية | log: ful medames, falafel @breakfast
+regional | أكلت صحن حمص مع خبز عربي | log: hummus*1bowl, pita bread
+regional | أكلت كشري على الغدا | log: koshari @lunch | rare
+regional | سجل ساندويتش شاورما دجاج | log: chicken shawarma
+regional | أكلت تبولة وثلاث قطع فلافل | log: tabbouleh, falafel*3piece
+regional | فطوري كان لبنة وزيت زيتون وزعتر | log: labneh, olive oil, zaatar @breakfast | rare
+regional | تعشيت ملوخية بالأرز | log: molokhia, rice @dinner | rare
+regional | أكلت كبسة لحم | log: kabsa | rare
+regional | اكلت ورق عنب ومتبل | log: stuffed grape leaves, baba ghanoush
+regional | شربت كاسة عيران | log: ayran*1glass | rare
+regional | اكلت مجدره مع سلطه | log: mujaddara, salad | rare
+colloquial | لسه واكل برجر وبطاطس محمرة | log: burger, fries
+colloquial | اخدت قهوة وكرواسون | log: coffee, croissant
+colloquial | بدي اسجل منسف | log: mansaf | rare
+colloquial | توني ماكل صحن كورن فليكس بحليب | log: cereal*1bowl, milk
+colloquial | ضربت تلات حتت بيتزا | log: pizza*3piece
+colloquial | تسليت بشوية عنب | log: grapes
+colloquial | عايز اسجل علبة تونة | log: tuna*1can
+colloquial | حط لي كاسة عصير برتقال | log: orange juice*1glass
+slot | الصبح أكلت بيض مقلي | log: fried egg @breakfast
+slot | على الغداء أكلت ساندويتش تونة | log: tuna sandwich @lunch
+slot | أكلت تفاحة كوجبة خفيفة | log: apple @snack
+slot | الليلة أكلت دجاج بالكاري مع أرز | log: chicken curry, rice @dinner
+slot | امبارح اكلت سلطة | log: salad
+slot | أضف زبادي إلى الفطور | log: yogurt @breakfast
+slot | تعشيت شوربة خضار وخبز | log: vegetable soup, bread @dinner
+correct | لا خليها ثلاثة | amend: 3
+correct | في الحقيقة كانت 200 جرام | amend: 200g
+correct | احذف آخر شيء سجلته | undo
+correct | تراجع عن ذلك | undo
+correct | لا لا امسح اللي سجلته دلوقتي | undo
+cart | أضف حليب إلى السلة | cart: milk
+cart | حط بيض وخبز وزبدة في السلة | cart: eggs, bread, butter
+cart | محتاج اشتري طماطم وبصل | list: tomatoes, onions
+cart | خلصت القهوة | list: coffee
+cart | أضف زيت زيتون إلى قائمة التسوق | list: olive oil
+cart | اشتريت كيلو رز ضيفه للمخزون | stock: rice*1kg
+cart | أضف عشر بيضات ولترين حليب إلى مخزوني | stock: egg*10, milk*2l
+cart | ضيف لبنة وخيار لعربة التسوق | cart: labneh, cucumber
+cart | اشتريت 2 كيلو دجاج حطهم في المخزون | stock: chicken*2kg
+remove | احذف الحليب من السلة | uncart: milk
+remove | شيل الخبز من قائمة المشتريات | unlist: bread
+remove | امسح البيض من المخزون | unstock: eggs
+remove | ما عدت أحتاج الموز اللي في السلة | uncart: bananas
+question | كم سعرة حرارية باقي لي | ask: caloriesLeft
+question | كم بروتين أكلت اليوم | ask: protein
+question | ما هو العشاء اليوم | ask: planned@dinner
+question | كم سعرة حرارية أكلت اليوم | ask: caloriesEaten
+question | كم مجموع السلة | ask: cartTotal
+question | كم باقي من الميزانية | ask: budgetLeft
+question | كم يوم متتالي سجلت | ask: streak
+question | كم شربت ماء اليوم | ask: water
+question | ايش عندي في المخزون | ask: stock
+question | فاضل لي كام كالوري | ask: caloriesLeft
+question | شو الغدا اليوم | ask: planned@lunch
+question | كم وزني الان | ask: weight
+question | كم دهون اكلت اليوم | ask: fat
+workout | ابدأ جري لمدة 20 دقيقة | workout: cardio 20
+workout | اليوم يوم الأرجل | workout: legs
+workout | سجل ثلاثين دقيقة دراجة | workout: cardio 30
+workout | أريد تمرين في الجيم لمدة 45 دقيقة | workout: gym 45
+workout | ابدأ تمرين دفع | workout: push
+workout | اعطني تمارين اطالة سريعة | workout: mobility
+workout | عايز تمرين للجسم كله في البيت نص ساعة | workout: fullBody 30
+workout | بدي تمرين بطن عشر دقايق | workout: core 10
+workout | ابدأ تمرين | workout:
+nav | افتح مخزوني | open: stock
+nav | اعرض خطة الوجبات | open: meals
+nav | روح على المتجر | open: shop
+nav | ماذا يمكنني أن أطبخ | open: cook
+nav | افتح الإعدادات | open: profile
+nav | وريني تقدمي في التمارين | open: progress
+nav | افتح السله | open: cart
+nav | افتح التذكيرات | open: reminders
+nav | ابغى اصور الباركود | open: scan
+body | شربت كاستين مي | water: 500
+body | سجل زجاجة مياه | water: 500
+body | شربت لتر ونص ماء | water: 1500
+body | وزني 82 كيلو | weight: 82
+body | وزني اليوم 180 باوند | weight: 81.6
+body | انا وزني خمسة وسبعين كيلو ونص | weight: 75.5
+exercise | كيف أعمل تمرين الضغط | exercise: push up
+exercise | وريني ازاي اعمل سكوات | exercise: squat
+exercise | اعرض تمرين البلانك | exercise: plank
+chat | هل الأرز صحي | chat
+chat | قل لي نكتة | chat
+chat | ليش دايما بجوع بالليل | chat
+multi | سجل موزة وأضف حليب إلى السلة | multi: log: banana ;; cart: milk
+multi | فطرت بيضتين وشربت كاسة ماء | multi: log: egg*2 @breakfast ;; water: 250
+multi | أضف خبز إلى قائمة التسوق وافتح السلة | multi: list: bread ;; open: cart
+multi | وزني 70 كيلو وابدأ جري 30 دقيقة | multi: weight: 70 ;; workout: cardio 30
+other | ذكرني أسجل العشاء الساعة سبعة | remind: 19:00
+other | اعمل لي خطة وجبات جديدة | regen
+other | ابحث عن وصفة بالدجاج | recipe: chicken
+other | ذكرني اسجل الغدا الساعة 2 الظهر | remind: 14:00

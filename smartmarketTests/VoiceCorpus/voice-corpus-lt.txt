@@ -1,0 +1,126 @@
+# Lithuanian voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | suvalgiau bananą | log: banana
+log1 | įrašyk obuolį | log: apple
+log1 | ką tik suvalgiau sumuštinį su sūriu | log: cheese sandwich
+log1 | pridėk graikišką jogurtą | log: greek yogurt
+log1 | geriu baltyminį kokteilį | log: protein shake
+log1 | nu suvalgiau avižinės košės | log: oatmeal
+log1 | labas nourlo užrašyk vieną riekę batono | log: white bread*1slice
+log1 | prašau pridėk virtą kiaušinį | log: boiled egg
+log1 | isgeriau juodos kavos | log: black coffee
+logN | pusryčiams valgiau du kiaušinius duoną su sviestu ir kavą su pienu | log: egg*2, bread, butter, coffee, milk @breakfast
+logN | įrašyk vištienos krūtinėlę ryžius ir brokolius pietums | log: chicken breast, rice, broccoli @lunch
+logN | suvalgiau bananą obuolį ir saują migdolų | log: banana, apple, almonds*1handful
+logN | vakarienei valgiau lašišą bulves ir salotas | log: salmon, potatoes, salad @dinner
+logN | išgėriau arbatos su citrina ir dviem šaukšteliais cukraus | log: tea, lemon, sugar*2tsp
+logN | valgiau grikius su vištiena ir dar agurką | log: buckwheat, chicken, cucumber
+logN | pridėk sumuštinį su kumpiu ir puodelį arbatos | log: ham sandwich, tea*1cup
+logN | suvalgiau kiaulienos kepsnį su bulvių koše ir raugintais kopūstais | log: pork steak, mashed potatoes, sauerkraut
+logN | valgiau varskes su grietine ir uogiene | log: cottage cheese, sour cream, jam
+amount | įrašyk 200 gramų vištienos krūtinėlės | log: chicken breast*200g
+amount | suvalgiau puodelį ryžių | log: rice*1cup
+amount | pridėk du šaukštus žemės riešutų sviesto | log: peanut butter*2tbsp
+amount | išgėriau 250 mililitrų kefyro | log: kefir*250ml
+amount | suvalgiau pusę avokado | log: avocado*0.5
+amount | įrašyk tris riekes juodos duonos | log: rye bread*3slice
+amount | suvalgiau dubenėlį vištienos sriubos | log: chicken soup*1bowl
+amount | pridėk šimtą penkiasdešimt gramų varškės | log: cottage cheese*150g
+amount | išgėriau pusantros stiklinės pieno | log: milk*1.5glass
+amount | įrašyk porą sausainių ir šaukštelį medaus | log: cookie*2, honey*1tsp
+amount | du šimtai penkiasdešimt gramų jogurto | log: yogurt*250g
+amount | suvalgiau 3 gabalėlius šokolado | log: chocolate*3piece
+amount | suvalgiau 0,5 kilogramo braškių | log: strawberries*0.5kg
+regional | pietums valgiau cepelinus su grietine | log: cepelinai, sour cream @lunch
+regional | suvalgiau dubenį šaltibarščių su bulvėmis | log: saltibarsciai*1bowl, potatoes
+regional | įrašyk gabalą kugelio su grietine | log: kugelis*1piece, sour cream | rare
+regional | suvalgiau du kibinus | log: kibinai*2 | rare
+regional | valgiau bulvinius blynus su grietine | log: potato pancakes, sour cream
+regional | pusryčiams valgiau lietinius su varške | log: crepes, cottage cheese @breakfast
+regional | suvalgiau koldūnų su sviestu | log: dumplings, butter
+regional | išgėriau stiklinę giros | log: kvass*1glass | rare
+regional | vakarienei buvo balandėliai su bulvėmis | log: cabbage rolls, potatoes @dinner
+regional | suvalgiau silkes su svogunais ir raugintu agurku | log: herring, onion, pickle
+regional | prie alaus suvalgiau keptos duonos su sūriu | log: fried bread, cheese | rare
+colloquial | ką tik sukirtau burgerį su bulvytėmis | log: burger, fries
+colloquial | pasiėmiau kavos ir bandelę | log: coffee, bun
+colloquial | išgėriau porą alaus | log: beer*2
+colloquial | ka tik suvalgiau dubeneli dribsniu su pienu | log: cereal*1bowl, milk
+colloquial | surijau kebabą | log: kebab
+colloquial | užkandau vynuogėmis | log: grapes
+colloquial | nu dar sušveičiau porciją ledų | log: ice cream*1serving
+slot | šįryt valgiau omletą | log: omelette @breakfast
+slot | pietums valgiau sumuštinį su tunu | log: tuna sandwich @lunch
+slot | užkandžiui suvalgiau obuolį | log: apple @snack
+slot | šįvakar valgiau vištienos troškinį su ryžiais | log: chicken stew, rice @dinner
+slot | vakar valgiau salotas | log: salad
+slot | pridėk jogurtą prie pusryčių | log: yogurt @breakfast
+slot | per pietus suvalgiau barščių su duona | log: borscht, bread @lunch
+correct | ne turėjo būti trys | amend: 3
+correct | tiksliau buvo 200 gramų | amend: 200g
+correct | ištrink paskutinį įrašą | undo
+correct | atšauk tai | undo
+correct | ne ne pataisyk į du šaukštus | amend: 2tbsp
+cart | įdėk pieno į krepšelį | cart: milk
+cart | idek kiausiniu duonos ir sviesto i krepseli | cart: eggs, bread, butter
+cart | man reikia nupirkti pomidorų ir svogūnų | list: tomatoes, onions
+cart | baigėsi kava | list: coffee
+cart | įtrauk alyvuogių aliejų į pirkinių sąrašą | list: olive oil
+cart | nupirkau kilogramą grikių įdėk į mano atsargas | stock: buckwheat*1kg
+cart | pridėk dešimt kiaušinių ir 2 litrus pieno į atsargas | stock: egg*10, milk*2l
+cart | į krepšelį dar įmesk grietinės ir varškės | cart: sour cream, cottage cheese
+remove | išimk pieną iš krepšelio | uncart: milk
+remove | išbrauk duoną iš pirkinių sąrašo | unlist: bread
+remove | pašalink kiaušinius iš atsargų | unstock: eggs
+remove | bananų krepšelyje man nebereikia | uncart: bananas
+remove | sviesto nebeturiu isimk is atsargu | unstock: butter
+question | kiek kalorijų man dar liko | ask: caloriesLeft
+question | kiek baltymų šiandien suvalgiau | ask: protein
+question | kas šiandien vakarienei | ask: planned@dinner
+question | kiek kalorijų šiandien suvalgiau | ask: caloriesEaten
+question | kiek kainuoja mano krepšelis | ask: cartTotal
+question | kiek biudžeto man liko | ask: budgetLeft
+question | kiek dienų iš eilės jau žymiu | ask: streak
+question | kiek vandens šiandien išgėriau | ask: water
+question | ką turiu atsargose | ask: stock
+question | kiek angliavandeniu siandien gavau | ask: carbs
+question | ka siandien valgysiu pusryciams | ask: planned@breakfast
+question | kiek aš dabar sveriu | ask: weight
+workout | pradėk 20 minučių bėgimą | workout: cardio 20
+workout | šiandien kojų diena | workout: legs
+workout | įrašyk trisdešimt minučių važiavimo dviračiu | workout: cardio 30
+workout | noriu 45 minučių treniruotės sporto salėje | workout: gym 45
+workout | padaryk man trumpą tempimo treniruotę | workout: mobility
+workout | pusvalandžio viso kūno treniruotė namie | workout: fullBody 30
+workout | noriu pilateso keturiasdešimt minučių | workout: pilates 40
+workout | pilvo preso treniruotė 15 minučių | workout: core 15
+workout | pradek treniruote | workout:
+nav | atidaryk mano atsargas | open: stock
+nav | parodyk mitybos planą | open: meals
+nav | atidaryk parduotuvę | open: shop
+nav | ką galiu pasigaminti | open: cook
+nav | atidaryk nustatymus | open: profile
+nav | parodyk mano treniruočių pažangą | open: progress
+nav | atidaryk krepšelį | open: cart
+nav | parodyk treniruociu istorija | open: history
+nav | noriu nuskenuoti brūkšninį kodą | open: scan
+body | išgėriau dvi stiklines vandens | water: 500
+body | įrašyk buteliuką vandens | water: 500
+body | išgėriau pusantro litro vandens | water: 1500
+body | isgeriau 3 stiklines vandens | water: 750
+body | sveriu 82 kilogramus | weight: 82
+body | mano svoris šiandien septyniasdešimt keturi su puse kilogramo | weight: 74.5
+exercise | kaip daryti atsispaudimus | exercise: push up
+exercise | parodyk kaip daryti pritūpimus | exercise: squat
+exercise | parodyk lentos pratimą | exercise: plank
+exercise | kaip teisingai daryti įtūpstus | exercise: lunge
+chat | ar grikiai sveika | chat
+chat | papasakok anekdotą | chat
+chat | kodėl vakarais visada noriu saldumynų | chat
+multi | įrašyk bananą ir įdėk pieno į krepšelį | multi: log: banana ;; cart: milk
+multi | pusryčiams suvalgiau du kiaušinius ir išgėriau stiklinę vandens | multi: log: egg*2 @breakfast ;; water: 250
+multi | įtrauk duoną į pirkinių sąrašą ir atidaryk krepšelį | multi: list: bread ;; open: cart
+multi | sveriu 68 kilogramus ir pradėk 20 minučių bėgimą | multi: weight: 68 ;; workout: cardio 20
+other | primink man įrašyti vakarienę septintą | remind: 19:00
+other | sudaryk naują mitybos planą | regen
+other | surask receptą su vištiena | recipe: chicken
+other | primink 8 ryto užrašyti pusryčius | remind: 08:00

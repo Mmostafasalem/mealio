@@ -1,0 +1,123 @@
+# Chinese (Mandarin, simplified) voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | 我吃了个苹果 | log: apple
+log1 | 记录一根香蕉 | log: banana*1
+log1 | 刚吃了鸡肉三明治 | log: chicken sandwich
+log1 | 加酸奶 | log: yogurt
+log1 | 嗯我喝了杯豆浆 | log: soy milk*1glass
+log1 | 帮我记一下燕麦粥 | log: oatmeal
+log1 | 我在吃汉堡 | log: hamburger
+log1 | 你好nourlo记一块披萨 | log: pizza*1slice
+log1 | 吃了点花生 | log: peanuts
+logN | 早饭吃了两个鸡蛋一片吐司还有一杯牛奶 | log: egg*2, toast*1slice, milk*1glass @breakfast
+logN | 午饭吃的鸡胸肉米饭和西兰花 | log: chicken breast, rice, broccoli @lunch
+logN | 我吃了一根香蕉一个橙子还有一把杏仁 | log: banana*1, orange*1, almonds*1handful
+logN | 晚饭吃了三文鱼、土豆和沙拉 | log: salmon, potatoes, salad @dinner
+logN | 喝了咖啡加牛奶还吃了2块饼干 | log: coffee, milk, cookie*2
+logN | 刚吃了牛排配薯条外加一杯可乐 | log: steak, fries, cola*1glass
+logN | 记一下面包抹花生酱再加一杯拿铁 | log: bread, peanut butter, latte*1glass
+logN | 我吃了鸡腿，玉米和黄瓜 | log: chicken leg, corn, cucumber
+amount | 记录200克鸡胸肉 | log: chicken breast*200g
+amount | 我吃了一碗米饭 | log: rice*1bowl
+amount | 加两汤匙花生酱 | log: peanut butter*2tbsp
+amount | 喝了250毫升牛奶 | log: milk*250ml
+amount | 吃了半个牛油果 | log: avocado*0.5
+amount | 记三片全麦面包 | log: whole wheat bread*3slice
+amount | 一百五十克豆腐 | log: tofu*150g
+amount | 我吃了一碗半面条 | log: noodles*1.5bowl
+amount | 喝了杯茶加了一小勺蜂蜜 | log: tea*1glass, honey*1tsp
+amount | 吃了一把核桃 | log: walnuts*1handful
+amount | 两百五十克酸奶 | log: yogurt*250g
+amount | 那个我喝了一罐可乐 | log: cola*1can
+amount | 我吃了半斤草莓 | log: strawberries*250g
+regional | 早上喝了一碗白粥配咸菜 | log: congee*1bowl, pickled vegetables @breakfast
+regional | 我吃了两个包子 | log: baozi*2
+regional | 中午吃了麻婆豆腐和一碗米饭 | log: mapo tofu, rice*1bowl @lunch
+regional | 吃了十二个饺子 | log: dumplings*12
+regional | 我吃了番茄炒蛋 | log: tomato scrambled eggs | rare
+regional | 喝了杯豆浆吃了根油条 | log: soy milk*1glass, youtiao | rare
+regional | 来一碗牛肉面 | log: beef noodle soup*1bowl
+regional | 晚上吃的宫保鸡丁配米饭 | log: kung pao chicken, rice @dinner
+regional | 吃了个茶叶蛋 | log: tea egg | rare
+regional | 吃了一份蛋炒饭 | log: egg fried rice*1serving
+regional | 吃了3个小笼包 | log: xiaolongbao*3 | rare
+regional | 喝了一碗小米粥还吃了个馒头 | log: millet porridge*1bowl, mantou | rare
+colloquial | 刚干掉一个汉堡加一份薯条 | log: hamburger*1, fries*1serving
+colloquial | 顺手买了杯奶茶喝了 | log: milk tea*1glass
+colloquial | 整了两瓶啤酒 | log: beer*2bottle
+colloquial | 刚炫了一碗麦片加牛奶 | log: cereal*1bowl, milk
+colloquial | 一口气吃了三块披萨 | log: pizza*3slice
+colloquial | 嘴馋吃了点葡萄 | log: grapes
+colloquial | 撸了十串羊肉串 | log: lamb skewers*10 | rare
+slot | 今天早上吃了炒鸡蛋 | log: scrambled eggs @breakfast
+slot | 午饭吃了个金枪鱼三明治 | log: tuna sandwich @lunch
+slot | 下午加餐吃了一个苹果 | log: apple*1 @snack
+slot | 今晚吃的咖喱鸡配米饭 | log: chicken curry, rice @dinner
+slot | 昨天吃了沙拉 | log: salad
+slot | 把酸奶加到早餐里 | log: yogurt @breakfast
+slot | 当零食吃了一把坚果 | log: nuts*1handful @snack
+correct | 不对改成三个 | amend: 3
+correct | 其实是200克 | amend: 200g
+correct | 删掉刚才记的那个 | undo
+correct | 撤销 | undo
+correct | 不是两碗是一碗 | amend: 1bowl
+cart | 把牛奶加到购物车 | cart: milk
+cart | 购物车里放鸡蛋面包和黄油 | cart: eggs, bread, butter
+cart | 我要买西红柿和洋葱 | list: tomatoes, onions
+cart | 家里没酱油了 | list: soy sauce
+cart | 把橄榄油加到购物清单 | list: olive oil
+cart | 我买了一公斤大米放进库存 | stock: rice*1kg
+cart | 库存里加十个鸡蛋和2升牛奶 | stock: egg*10, milk*2l
+cart | 买了5斤土豆存到我的库存里 | stock: potatoes*2.5kg
+remove | 把牛奶从购物车里删掉 | uncart: milk
+remove | 购物清单里的面包不要了 | unlist: bread
+remove | 从库存里删除鸡蛋 | unstock: eggs
+remove | 购物车里的香蕉不需要了 | uncart: bananas
+remove | 把大米从库存里拿掉 | unstock: rice
+question | 我还能吃多少卡路里 | ask: caloriesLeft
+question | 今天吃了多少蛋白质 | ask: protein
+question | 晚饭吃什么 | ask: planned@dinner
+question | 今天一共摄入了多少热量 | ask: caloriesEaten
+question | 购物车一共多少钱 | ask: cartTotal
+question | 预算还剩多少 | ask: budgetLeft
+question | 我连续打卡几天了 | ask: streak
+question | 今天喝了多少水 | ask: water
+question | 库存里还有什么 | ask: stock
+question | 我现在体重多少 | ask: weight
+question | 今天碳水吃了多少 | ask: carbs
+question | 早饭安排的是什么 | ask: planned@breakfast
+workout | 开始跑步20分钟 | workout: cardio 20
+workout | 今天练腿 | workout: legs
+workout | 记录骑车三十分钟 | workout: cardio 30
+workout | 来一个45分钟的健身房训练 | workout: gym 45
+workout | 开始上肢训练 | workout: upper
+workout | 帮我安排个拉伸 | workout: mobility
+workout | 在家做半小时全身训练 | workout: fullBody 30
+workout | 做15分钟瑜伽 | workout: mobility 15
+workout | 练核心十分钟 | workout: core 10
+nav | 打开我的库存 | open: stock
+nav | 看看饮食计划 | open: meals
+nav | 去商店 | open: shop
+nav | 我能做什么菜 | open: cook
+nav | 打开设置 | open: profile
+nav | 看一下我的训练进度 | open: progress
+nav | 打开购物车 | open: cart
+nav | 我要扫条形码 | open: scan
+body | 我喝了两杯水 | water: 500
+body | 记一瓶水 | water: 500
+body | 喝了1.5升水 | water: 1500
+body | 我现在体重68公斤 | weight: 68
+body | 我一百三十斤 | weight: 65
+body | 今天称了一下72.5公斤 | weight: 72.5
+exercise | 俯卧撑怎么做 | exercise: push up
+exercise | 教我怎么做硬拉 | exercise: deadlift
+exercise | 平板支撑的动作给我看一下 | exercise: plank
+exercise | 深蹲怎么做才标准 | exercise: squat
+chat | 米饭健康吗 | chat
+chat | 给我讲个笑话 | chat
+chat | 为什么我晚上老是饿 | chat
+multi | 记一根香蕉然后把牛奶加到购物车 | multi: log: banana*1 ;; cart: milk
+multi | 早饭吃了两个鸡蛋还喝了一杯水 | multi: log: egg*2 @breakfast ;; water: 250
+multi | 把面包加到购物清单再打开购物车 | multi: list: bread ;; open: cart
+other | 晚上七点提醒我记录晚饭 | remind: 19:00
+other | 重新生成一个饮食计划 | regen
+other | 找个用鸡肉做的菜谱 | recipe: chicken
