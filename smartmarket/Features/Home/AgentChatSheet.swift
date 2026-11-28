@@ -5,6 +5,8 @@ import UIKit
 /// `@State` buffer so background model tasks never disturb the text field.
 struct AgentChatSheet: View {
     @Bindable var vm: HomeViewModel
+    /// A question handed over by a voice command: put in the box, sent only when the person taps send.
+    var seed: String? = nil
     @Environment(\.dismiss) private var dismiss
     @FocusState private var inputFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -115,6 +117,7 @@ struct AgentChatSheet: View {
             // One surface for the whole popup: Nourlo, conversation and composer.
             .background(Color.surfaceGrouped.ignoresSafeArea())
         .presentationDetents([.medium, .large], selection: $detent)
+        .onAppear { if let seed, localInput.isEmpty { localInput = seed } }
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(Radius.sheet)
         .presentationBackground(Color.surfaceGrouped)

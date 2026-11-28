@@ -107,6 +107,7 @@ struct TrainView: View {
         // "Start a cardio workout" from Siri or Shortcuts preselects that kind.
         .onAppear { applyRequestedKind() }
         .onChange(of: AppRouter.shared.workoutKind) { _, _ in applyRequestedKind() }
+        .onChange(of: AppRouter.shared.workoutRequests) { _, _ in applyRequestedKind() }
     }
 
     /// "12 workouts · 3 records", or what Progress will show once there's something.
@@ -121,6 +122,9 @@ struct TrainView: View {
     private func applyRequestedKind() {
         if let kind = AppRouter.shared.consumeWorkoutKind() { vm.kind = kind }
         if let minutes = AppRouter.shared.consumeWorkoutMinutes() { vm.minutes = Double(minutes) }
+        if let focus = AppRouter.shared.consumeWorkoutFocus() { vm.focus = focus }
+        // "Leg day": that day of the programme, ready to start.
+        if let day = AppRouter.shared.consumeProgramDay() { programDay = day }
     }
 
     // MARK: Exercise browser

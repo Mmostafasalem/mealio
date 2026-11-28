@@ -50,6 +50,10 @@ final class VoiceCommandModel {
     private(set) var level: Double = 0
     private(set) var plan: VoicePlan?
     private(set) var message = ""
+    /// The answer to a question (or the day's water after adding some), shown as a card.
+    private(set) var answer: VoiceAnswer?
+    /// Catalogue foods a word that wasn't found might mean, by the word (the review card's chips).
+    private(set) var suggestions: [String: [NutritionFood]] = [:]
     /// A voice has been heard (engines without live text report this instead of words).
     private(set) var hasSpoken = false
     /// False while the offline model listens: its text only arrives at the end.
@@ -106,6 +110,9 @@ final class VoiceCommandModel {
         transcript = ""
         plan = nil
         message = ""
+        answer = nil
+        suggestions = [:]
+        VoiceSpeaker.shared.stop()
         level = 0
         canUndo = false
         undo = nil
@@ -279,6 +286,7 @@ final class VoiceCommandModel {
 
     private func present(_ plan: VoicePlan) {
         self.plan = plan
+        refreshSuggestions()
         if plan.needsConfirmation {
             phase = .review
             // A model's reading, or one that allowed for misheard words, is shown for a tap;
@@ -286,6 +294,22 @@ final class VoiceCommandModel {
             if plan.isComplete, helper == nil, !fromPhoto, !guessed, !plan.isGuessed { startCountdown() }
         } else {
             run(plan)
+        }
+    }
+
+    /// For each word that found no food, the three catalogue foods closest to it.
+    private func refreshSuggestions() {
+        guard let plan else { return }
+        for name in Self.missingFoods(in: plan) where suggestions[name] == nil {
+            suggestions[name] = VoiceFoodRanker.suggestions(for: name)
+        }
+    }
+
+    private static func missingFoods(in plan: VoicePlan) -> [String] {
+        switch plan {
+        case .food(_, let missing, _), .stock(_, let missing): return missing
+        case .several(let plans): return plans.flatMap(missingFoods)
+        default: return []
         }
     }
 
@@ -364,8 +388,10 @@ final class VoiceCommandModel {
     static func needsHelp(_ plan: VoicePlan) -> Bool {
         switch plan {
         case .notUnderstood: return true
-        case .food(_, let missing, _), .cart(_, let missing): return !missing.isEmpty
-        default: return false
+        // A question the rules can't answer goes to chat only if no model on the phone can place it.
+        case .chat: return true
+        case .several(let plans): return plans.contains(where: needsHelp)
+        default: return !plan.missing.isEmpty
         }
     }
 
@@ -374,8 +400,10 @@ final class VoiceCommandModel {
         func unplaced(_ plan: VoicePlan) -> Int {
             switch plan {
             case .notUnderstood: return .max
-            case .food(let matches, let missing, _): return matches.isEmpty ? .max : missing.count
-            case .cart(let items, let missing): return items.isEmpty ? .max : missing.count
+            // A hand-off to chat beats nothing, and anything concrete beats it.
+            case .chat: return .max - 1
+            case .food, .stock, .cart, .removeCart, .removeChecklist, .removeStock, .several:
+                return plan.hasSomethingToDo ? plan.missing.count : .max
             default: return 0
             }
         }
@@ -409,9 +437,89 @@ final class VoiceCommandModel {
     // MARK: Review edits
 
     func setSlot(_ slot: MealSlot) {
-        guard case .food(let matches, let missing, _) = plan else { return }
+        guard let plan else { return }
         holdCountdown()
-        plan = .food(matches: matches, missing: missing, slot: slot)
+        self.plan = Self.mapSteps(plan) { step in
+            if case .food(let matches, let missing, _) = step { return .food(matches: matches, missing: missing, slot: slot) }
+            return step
+        }
+    }
+
+    /// Applies `change` to every step of the plan (the plan itself when it has only one).
+    private static func mapSteps(_ plan: VoicePlan, _ change: (VoicePlan) -> VoicePlan) -> VoicePlan {
+        if case .several(let plans) = plan { return .several(plans.map(change)) }
+        return change(plan)
+    }
+
+    /// Changes the foods of the step that holds them (a food log or a My Stock list).
+    private func editFoods(where holds: (_ matches: [VoiceFoodMatch], _ missing: [String]) -> Bool,
+                           _ change: (inout [VoiceFoodMatch], inout [String]) -> Void) {
+        guard let plan else { return }
+        holdCountdown()
+        var done = false
+        self.plan = Self.mapSteps(plan) { step in
+            guard !done else { return step }
+            switch step {
+            case .food(var matches, var missing, let slot) where holds(matches, missing):
+                change(&matches, &missing)
+                done = true
+                return .food(matches: matches, missing: missing, slot: slot)
+            case .stock(var matches, var missing) where holds(matches, missing):
+                change(&matches, &missing)
+                done = true
+                return .stock(matches: matches, missing: missing)
+            default:
+                return step
+            }
+        }
+    }
+
+    /// The food matches on the card, across its steps.
+    var allMatches: [VoiceFoodMatch] {
+        func matches(_ plan: VoicePlan) -> [VoiceFoodMatch] {
+            switch plan {
+            case .food(let matches, _, _), .stock(let matches, _): return matches
+            case .several(let plans): return plans.flatMap(matches)
+            default: return []
+            }
+        }
+        return plan.map(matches) ?? []
+    }
+
+    // MARK: Words that weren't found
+
+    /// The person picked one of the suggested foods for a word that wasn't found.
+    func resolveMissing(_ name: String, with food: NutritionFood) {
+        editFoods(where: { _, missing in missing.contains(name) }) { matches, missing in
+            let phrase = VoiceFoodPhrase(name: name, quantity: nil, unit: nil)
+            let resolved = VoiceAmounts.amount(for: phrase, food: food)
+            var match = VoiceFoodMatch(phrase: phrase, food: food, amount: resolved.amount,
+                                       alternatives: [food] + (self.suggestions[name] ?? []).filter { $0.id != food.id }, estimated: true)
+            (match.pieceAmount, match.pieceName) = VoiceAmounts.pieces(for: phrase, food: food, amount: resolved.amount)
+            matches.append(match)
+            missing.removeAll { $0 == name }
+        }
+    }
+
+    /// The person typed the word again: search for what they typed.
+    func retypeMissing(_ name: String, as text: String) {
+        let typed = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !typed.isEmpty, typed != name else { return }
+        if let food = VoiceFoodRanker.foods(for: typed).first {
+            suggestions[name] = VoiceFoodRanker.foods(for: typed)
+            resolveMissing(name, with: food)
+            return
+        }
+        // Still nothing: the chip shows the new word and what is near it.
+        editFoods(where: { _, missing in missing.contains(name) }) { _, missing in
+            missing = missing.map { $0 == name ? typed : $0 }
+        }
+        suggestions[typed] = VoiceFoodRanker.suggestions(for: typed)
+    }
+
+    /// Drops a word that wasn't found.
+    func dismissMissing(_ name: String) {
+        editFoods(where: { _, missing in missing.contains(name) }) { _, missing in missing.removeAll { $0 == name } }
     }
 
     func choose(_ food: NutritionFood, for match: VoiceFoodMatch) {
@@ -471,28 +579,22 @@ final class VoiceCommandModel {
     }
 
     func remove(_ match: VoiceFoodMatch) {
-        guard case .food(var matches, let missing, let slot) = plan else { return }
-        holdCountdown()
-        matches.removeAll { $0.id == match.id }
-        plan = .food(matches: matches, missing: missing, slot: slot)
+        editFoods(where: { matches, _ in matches.contains { $0.id == match.id } }) { matches, _ in
+            matches.removeAll { $0.id == match.id }
+        }
     }
 
     private func updateMatch(_ match: VoiceFoodMatch, _ change: (inout VoiceFoodMatch) -> Void) {
-        guard case .food(var matches, let missing, let slot) = plan,
-              let index = matches.firstIndex(where: { $0.id == match.id }) else { return }
-        holdCountdown()
-        change(&matches[index])
-        plan = .food(matches: matches, missing: missing, slot: slot)
+        editFoods(where: { matches, _ in matches.contains { $0.id == match.id } }) { matches, _ in
+            guard let index = matches.firstIndex(where: { $0.id == match.id }) else { return }
+            change(&matches[index])
+        }
     }
 
     /// True when the review card has something that can be saved.
     var canConfirm: Bool {
-        switch plan {
-        case .food(let matches, _, _): return !matches.isEmpty
-        case .cart(let items, _): return !items.isEmpty
-        case .checklist(let names): return !names.isEmpty
-        default: return false
-        }
+        guard let plan, plan.needsConfirmation else { return false }
+        return plan.hasSomethingToDo
     }
 
     // MARK: Doing it
@@ -505,8 +607,10 @@ final class VoiceCommandModel {
 
     private func run(_ plan: VoicePlan) {
         // A photo's foods are logged at the time it was taken.
-        let outcome = VoiceCommandRunner.perform(plan, loggedAt: fromPhoto ? pending?.takenAt : nil)
+        let outcome = VoiceCommandRunner.perform(plan, loggedAt: fromPhoto ? pending?.takenAt : nil, language: language)
         message = outcome.message
+        answer = outcome.answer
+        if let answer = outcome.answer { VoiceSpeaker.shared.speak(answer.spoken, language: language) }
         undo = outcome.undo
         canUndo = outcome.undo != nil
         // Logged: the photo no longer needs clarifying (an undo puts it back).
@@ -578,6 +682,7 @@ final class VoiceCommandModel {
         cancelTimers()
         session += 1
         stopEngine()
+        VoiceSpeaker.shared.stop()
     }
 }
 

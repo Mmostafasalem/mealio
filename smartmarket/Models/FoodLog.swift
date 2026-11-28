@@ -120,6 +120,10 @@ final class FoodLogStore {
         let calendar = Calendar.current
         return allEntries.filter { calendar.isDate($0.loggedAt, inSameDayAs: date) }
     }
+    /// Today's entries logged by hand, by voice or from the plan (not the ones My Stock's own screen records), oldest first.
+    func ownEntries(on date: Date) -> [FoodLogEntry] {
+        history.filter { Calendar.current.isDate($0.loggedAt, inSameDayAs: date) }
+    }
     private(set) var recentFoodIDs: [String] = []
 
     init(defaults: UserDefaults = .standard, stock: StockStore? = nil) {

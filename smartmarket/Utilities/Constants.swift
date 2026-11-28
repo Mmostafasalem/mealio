@@ -18,6 +18,8 @@ extension Notification.Name {
     /// The bowl in Home's header was tapped: open or close its guide.
     /// Home's microphone button: `MainTabView` shows the voice sheet.
     static let openVoice            = Notification.Name("openVoice")
+    /// A voice command asked for a fresh meal plan; Meals builds it.
+    static let regenerateMealPlan   = Notification.Name("regenerateMealPlan")
     /// The food logger's "From a photo" button: `MainTabView` shows the photo sheet.
     static let openMealPhoto        = Notification.Name("openMealPhoto")
     static let personalDataDidChange = Notification.Name("personalDataDidChange")

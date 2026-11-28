@@ -52,7 +52,7 @@ struct VoiceAIReply: Codable, Equatable {
     - meal (log_food): the meal named, or "none".
     - items (add_to_cart, add_to_checklist): product names. For add_to_cart use plain English names; for add_to_checklist keep the person's own words.
     - workout_kind and minutes (start_workout): the kind named ("gym" for weights or strength, "cardio" for running or cycling, "home" for bodyweight or no equipment, "mobility" for stretching or yoga) or "none"; the length in minutes, or 0.
-    - screen (open_screen): home, meals (meal plan, recipes), shop (the store), train (workouts), cart, checklist (grocery list), profile (settings, account), logFood (the food logger), chat (the assistant), scan (barcode scanner).
+    - screen (open_screen): home, meals (meal plan), shop (the store), train (workouts), cart, checklist (grocery list), profile (settings, account), logFood (the food logger), chat (the assistant), scan (barcode scanner), stock (My Stock, pantry, fridge), insights (calorie statistics), cook (what can I cook), recipes (add a recipe), reminders, progress (training progress), history (past workouts), voiceSettings, programs (workout programmes).
     - exercise (show_exercise): the exercise's common English name.
 
     Never invent a food, amount or product that was not said.

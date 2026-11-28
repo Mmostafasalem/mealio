@@ -7,6 +7,12 @@ import TipKit
 enum MainSheet: Identifiable, Equatable {
     case logFood, cart, groceries, chat, voice, mealPhoto, stock, addRecipe
     case exercise(String)
+    /// A screen a voice command asked for that has no tab of its own (insights, reminders, progress…).
+    case screen(VoiceScreen)
+    /// Recipes, searched for these words.
+    case recipes(String)
+    /// Ask Nourlo, with a sentence ready to send.
+    case ask(String)
     /// Something asked for a feature the person turned off: offer to turn it on.
     case featureOff(AppFeature)
 
@@ -21,6 +27,9 @@ enum MainSheet: Identifiable, Equatable {
         case .stock: return "stock"
         case .addRecipe: return "addRecipe"
         case .exercise(let id): return "exercise:" + id
+        case .screen(let screen): return "screen:" + screen.rawValue
+        case .recipes(let words): return "recipes:" + words
+        case .ask(let text): return "ask:" + text
         case .featureOff(let feature): return "featureOff:" + feature.rawValue
         }
     }
@@ -209,8 +218,40 @@ struct MainTabView: View {
                 if let exercise = Exercise.catalog.first(where: { $0.id == id }) {
                     ExerciseGuideSheet(guide: ExerciseGuide(exercise: exercise))
                 }
+            case .ask(let text):
+                AgentChatSheet(vm: quickLog, seed: text)
+            case .recipes(let words):
+                voiceScreen { CookbookBrowserView(startQuery: words) }
+            case .screen(let screen):
+                voiceScreen {
+                    switch screen {
+                    case .insights: CalorieInsightsView()
+                    case .cook: CookWithWhatIHaveView()
+                    case .reminders: RemindersView()
+                    case .progress: TrainingProgressView()
+                    case .history: WorkoutHistoryView()
+                    case .voiceSettings: VoiceSettingsView()
+                    case .programs: ProgramListView()
+                    default: EmptyView()
+                    }
+                }
             }
         }
+    }
+
+    /// A screen opened by voice, in a sheet of its own with a way out.
+    private func voiceScreen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        NavigationStack {
+            content()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") { self.sheet = nil }
+                            .accessibilityIdentifier("voiceScreen.done")
+                    }
+                }
+        }
+        .presentationDragIndicator(.visible)
+        .presentationDetents([.large])
     }
 
     // MARK: Presentation
@@ -221,6 +262,7 @@ struct MainTabView: View {
     private func present(_ next: MainSheet?) {
         // Chat needs online AI: while it isn't offered, Siri, links and voice don't open it.
         if next == .chat && !AIAccountService.shared.offersOnlineAI { return }
+        if case .ask = next, !AIAccountService.shared.offersOnlineAI { return }
         // Meal photos open even without online AI: the photo is then saved to clarify later.
         if awaitingDismissal {
             // Something is already going away; show the newest request after it.
@@ -322,9 +364,30 @@ struct MainTabView: View {
             case .chat: present(.chat)
             case .scan: AppRouter.shared.open(.scan)
             case .profile: present(nil); openProfile()
+            case .stock: requiring(AppState.shared.isEnabled(.meals) ? .meals : .groceries) { present(.stock) }
+            case .recipes: requiring(.meals) { present(.addRecipe) }
+            case .cook: requiring(.meals) { present(.screen(.cook)) }
+            case .insights: requiring(.tracking) { present(.screen(.insights)) }
+            case .progress, .history, .programs: requiring(.workouts) { present(.screen(screen)) }
+            case .reminders, .voiceSettings: present(.screen(screen))
             }
         case .workout(let kind, let minutes):
             AppRouter.shared.startWorkout(kind: kind, minutes: minutes)
+        case .focus(let focus, let minutes):
+            requiring(.workouts) { AppRouter.shared.startWorkout(focus: focus, minutes: minutes) }
+        case .regenerate:
+            requiring(.meals) {
+                present(nil)
+                selection = AppTab.meals.rawValue
+                // Once Meals is on screen, so its own model builds the plan and shows the result.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    NotificationCenter.default.post(name: .regenerateMealPlan, object: nil)
+                }
+            }
+        case .recipes(let words):
+            requiring(.meals) { present(.recipes(words)) }
+        case .chat(let text):
+            present(.ask(text))
         case .exercise(let id):
             AppRouter.shared.showExercise(id: id)
         }

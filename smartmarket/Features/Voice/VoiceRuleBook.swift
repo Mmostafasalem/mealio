@@ -20,6 +20,21 @@ enum VoiceUnit: String, Equatable, CaseIterable {
 /// Screens a phrase can ask for.
 enum VoiceScreen: String, Equatable, CaseIterable {
     case home, meals, shop, train, cart, checklist, profile, logFood, chat, scan
+    /// My Stock, calorie insights, "Cook with what I have", recipe import, reminders,
+    /// training progress, workout history, Profile › Voice, workout programmes.
+    case stock, insights, cook, recipes, reminders, progress, history, voiceSettings, programs
+}
+
+/// Questions Nourlo answers from its own data, on the phone.
+enum VoiceQuestion: Equatable {
+    case caloriesLeft, caloriesEaten, protein, carbs, fat, water, weight, streak, stock, cartTotal, budgetLeft
+    /// "What's for dinner?": the plan's meal (today's next one when no meal is named).
+    case planned(MealSlot?)
+}
+
+/// Named kinds of training day ("leg day", "a push workout", "Pilates").
+enum VoiceWorkoutFocus: String, Equatable, CaseIterable {
+    case push, pull, legs, upper, lower, fullBody, core, pilates, hyrox
 }
 
 /// What the rule book understood. `unknown` keeps the cleaned text, so a later
@@ -33,6 +48,28 @@ enum VoiceCommand: Equatable {
     case showExercise(String)
     case caloriesLeft
     case unknown(String)
+    // Added November 2026.
+    case addToStock([VoiceFoodPhrase])
+    case removeFromCart([String])
+    case removeFromChecklist([String])
+    case removeFromStock([String])
+    /// "Delete the last thing I logged", "undo that".
+    case undoLastLog
+    /// "No, make that three", "actually it was 200 grams".
+    case changeLastAmount(quantity: Double, unit: VoiceUnit?)
+    case ask(VoiceQuestion)
+    case startFocus(VoiceWorkoutFocus, minutes: Int?)
+    case logWater(millilitres: Double)
+    case logWeight(kilograms: Double)
+    /// "Remind me to log dinner at 7": one of Nourlo's own reminders, set to that time.
+    case setReminder(kind: Reminder.Kind, hour: Int, minute: Int)
+    case regeneratePlan
+    /// "Find a recipe with chicken".
+    case findRecipe(String)
+    /// A question or small talk the rules can't answer: handed to Ask Nourlo.
+    case chat(String)
+    /// Several commands said in one breath ("log a banana and add milk to my cart").
+    case multiple([VoiceCommand])
 }
 
 // MARK: - The rule book
@@ -63,15 +100,45 @@ enum VoiceRuleBook {
         lexicon.tolerant = tolerant
         let text = stripFillers(normalize(spoken, lexicon), lexicon)
         guard !text.isEmpty else { return .unknown("") }
+        // A question mark the speech model wrote is the plainest sign of a question.
+        let asked = spoken.contains("?") || spoken.contains("？") || spoken.contains("؟")
+        return several(text, lexicon, asked: asked)
+    }
 
-        if isCaloriesQuestion(text, lexicon) { return .caloriesLeft }
-        if let exercise = exerciseQuestion(text, lexicon) { return .showExercise(exercise) }
+    /// One command, with whether the phrase said what to do ("log…", "add … to my
+    /// cart") or was only taken for a food because it could be one.
+    struct Reading {
+        var command: VoiceCommand
+        var explicit: Bool
+    }
+
+    /// The meaning of one clause. Order matters: the most specific meaning is
+    /// tried first and food logging last, because almost anything can be a food name.
+    static func single(_ text: String, _ lexicon: VoiceLexicon, asked: Bool = false) -> Reading {
+        func sure(_ command: VoiceCommand) -> Reading { Reading(command: command, explicit: true) }
+        if isUndo(text, lexicon) { return sure(.undoLastLog) }
+        if let change = amendment(text, lexicon) { return sure(change) }
+        if let reminder = reminder(text, lexicon) { return sure(reminder) }
+        if isCaloriesQuestion(text, lexicon) { return sure(.caloriesLeft) }
+        if let question = question(text, lexicon) { return sure(question == .caloriesLeft ? .caloriesLeft : .ask(question)) }
+        if let weight = weight(text, lexicon) { return sure(weight) }
+        if let exercise = exerciseQuestion(text, lexicon) { return sure(.showExercise(exercise)) }
+        if let removal = removal(text, lexicon) { return sure(removal) }
+        if let stock = stockAdd(text, lexicon) { return sure(stock) }
         // Shopping first: "buy exercise bands" is a list item, not a workout.
-        if let list = shopping(text, lexicon) { return list }
-        if let workout = workout(text, lexicon) { return workout }
-        if let screen = destination(text, lexicon) { return .open(screen) }
-        if let food = foodLog(text, lexicon) { return food }
-        return .unknown(text)
+        if let list = shopping(text, lexicon) { return sure(list) }
+        if isRegenerate(text, lexicon) { return sure(.regeneratePlan) }
+        if let recipe = recipeSearch(text, lexicon) { return sure(recipe) }
+        if let workout = workout(text, lexicon) { return Reading(command: workout.command, explicit: workout.explicit) }
+        if let screen = phraseScreen(text, lexicon) { return sure(.open(screen)) }
+        if let screen = destination(text, lexicon) { return Reading(command: .open(screen.screen), explicit: screen.explicit) }
+        let question = asked || isChat(text, lexicon)
+        if let food = foodLog(text, lexicon), food.explicit || !question {
+            if let water = water(food.command, lexicon) { return Reading(command: water, explicit: food.explicit) }
+            return food
+        }
+        if question { return Reading(command: .chat(text), explicit: false) }
+        return Reading(command: .unknown(text), explicit: false)
     }
 
     // MARK: Cleaning
@@ -98,12 +165,12 @@ enum VoiceRuleBook {
         // "200g", "250ml", "2kg": split the unit off the number.
         text = text.replacingOccurrences(of: #"(\d)(\p{L})"#, with: "$1 $2", options: .regularExpression)
         // Chinese and Japanese are written without spaces: cut them into the words the lexicon knows.
-        if let segmenter = lexicon.segmenter { text = segmenter.segment(text, vocabulary: lexicon.vocabulary) }
+        if let segmenter = lexicon.segmenter { text = segmenter.segment(text, vocabulary: lexicon.vocabulary.isEmpty ? lexicon.handVocabulary : lexicon.vocabulary) }
         return text.split(separator: " ").joined(separator: " ")
     }
 
     /// Politeness and the app's name carry no meaning.
-    private static func stripFillers(_ text: String, _ lexicon: VoiceLexicon) -> String {
+    static func stripFillers(_ text: String, _ lexicon: VoiceLexicon) -> String {
         var text = text
         for _ in 0..<2 {
             for filler in lexicon.fillers + ["^, "] {
@@ -115,7 +182,7 @@ enum VoiceRuleBook {
 
     // MARK: Calories
 
-    private static func isCaloriesQuestion(_ text: String, _ lexicon: VoiceLexicon) -> Bool {
+    static func isCaloriesQuestion(_ text: String, _ lexicon: VoiceLexicon) -> Bool {
         guard lexicon.calorieWords.contains(where: text.contains) else { return false }
         // "how many calories in a banana" asks about a food, not about today.
         let aboutAFood = lexicon.calorieExclusions.contains { text.range(of: $0, options: .regularExpression) != nil }
@@ -137,23 +204,40 @@ enum VoiceRuleBook {
 
     // MARK: Workouts
 
-    private static func workout(_ text: String, _ lexicon: VoiceLexicon) -> VoiceCommand? {
+    private static func workout(_ text: String, _ lexicon: VoiceLexicon) -> Reading? {
         let words = text.split(separator: " ").map(String.init)
         let namesWorkout = words.contains { lexicon.matches($0, lexicon.workoutNouns) } || lexicon.workoutPhrases.contains(where: text.contains)
-        // "log 30 minutes of running": an activity and a length is a workout, whatever the verb.
-        if !namesWorkout, let minutes = minutes(in: text, lexicon),
-           let kind = lexicon.workoutKinds.first(where: { kind in kind.kind != .home && words.contains { lexicon.matches($0, kind.words) } })?.kind {
-            return .startWorkout(kind: kind, minutes: minutes)
-        }
-        guard namesWorkout else { return nil }
-        // "log my workout" isn't a request to build one, and a food phrase can't hold these nouns.
+        let length = minutes(in: text, lexicon)
         // A short phrase is enough ("gym session"), unless a food or shopping verb leads it ("log my workout").
         let leadsElsewhere = (lexicon.foodVerbs + lexicon.shoppingVerbs).contains { text == $0 || text.hasPrefix($0 + " ") }
         let asksForOne = words.contains { lexicon.matches($0, lexicon.workoutVerbs) }
-            || lexicon.workoutCues.contains(where: text.contains) || (words.count <= 4 && !leadsElsewhere)
-        guard asksForOne else { return nil }
+            || lexicon.workoutCues.contains(where: text.contains)
+        // A named day: "leg day" says it all; "legs" needs a workout around it ("chicken legs" is food).
+        for focus in lexicon.intents.focus {
+            let alone = focus.phrases.contains { text.range(of: #"(?:^| )"# + $0 + #"(?= |$)"#, options: .regularExpression) != nil }
+            let named = words.contains { lexicon.matches($0, focus.words) }
+            if alone, !leadsElsewhere || namesWorkout || length != nil {
+                return Reading(command: .startFocus(focus.focus, minutes: length), explicit: asksForOne || namesWorkout || length != nil)
+            }
+            if named, namesWorkout || (asksForOne && !leadsElsewhere) || (length != nil && !leadsElsewhere) {
+                return Reading(command: .startFocus(focus.focus, minutes: length), explicit: true)
+            }
+        }
+        // "log 30 minutes of running": an activity and a length is a workout, whatever the verb.
+        if !namesWorkout, let length,
+           let kind = lexicon.workoutKinds.first(where: { kind in kind.kind != .home && words.contains { lexicon.matches($0, kind.words) } })?.kind {
+            return Reading(command: .startWorkout(kind: kind, minutes: length), explicit: true)
+        }
         let kind = lexicon.workoutKinds.first { kind in words.contains { lexicon.matches($0, kind.words) } }?.kind
-        return .startWorkout(kind: kind, minutes: minutes(in: text, lexicon))
+        // "start a run", "go for a jog": an activity asked for by a workout verb.
+        if !namesWorkout {
+            guard let kind, kind != .home, asksForOne, !leadsElsewhere,
+                  lexicon.intents.activityAlone else { return nil }
+            return Reading(command: .startWorkout(kind: kind, minutes: length), explicit: true)
+        }
+        // "log my workout" isn't a request to build one, and a food phrase can't hold these nouns.
+        guard asksForOne || (!leadsElsewhere && (words.count <= 4 || kind != nil || length != nil)) else { return nil }
+        return Reading(command: .startWorkout(kind: kind, minutes: length), explicit: asksForOne)
     }
 
     /// "30 minute", "45 mins", "half an hour", "an hour", "1 hour".
@@ -163,6 +247,7 @@ enum VoiceRuleBook {
             return Int(n.rounded())
         }
         if lexicon.halfHourPhrases.contains(where: numbered.contains) { return 30 }
+        if lexicon.intents.quarterHourPhrases.contains(where: numbered.contains) { return 15 }
         if let value = firstCapture(#"(\d+(?:\.\d+)?) ?(?:"# + lexicon.hourWords + #")(?= |$)"#, in: numbered), let n = Double(value) {
             return Int((n * 60).rounded())
         }
@@ -195,21 +280,26 @@ enum VoiceRuleBook {
 
     // MARK: Destinations
 
-    private static func destination(_ text: String, _ lexicon: VoiceLexicon) -> VoiceScreen? {
+    private static func destination(_ text: String, _ lexicon: VoiceLexicon) -> (screen: VoiceScreen, explicit: Bool)? {
         for pattern in lexicon.openPatterns {
             guard let target = firstCapture(pattern, in: text) else { continue }
             let cleaned = target.split(separator: " ").map(String.init).filter { !lexicon.screenNoise.contains($0) }.joined(separator: " ")
-            return lexicon.screens.first { $0.names.contains(cleaned) }?.screen
+            if let screen = lexicon.screens.first(where: { $0.names.contains(cleaned) })?.screen { return (screen, true) }
+            return nil
         }
         // A bare screen name ("cart", "meal plan") is enough.
-        return lexicon.screens.first { $0.names.contains(text) }?.screen
+        return lexicon.screens.first { $0.names.contains(text) }.map { ($0.screen, false) }
     }
 
     // MARK: Food
 
-    private static func foodLog(_ text: String, _ lexicon: VoiceLexicon) -> VoiceCommand? {
+    private static func foodLog(_ text: String, _ lexicon: VoiceLexicon) -> Reading? {
         var rest = text
         var slot: MealSlot?
+        // "No, …", "um …": said to start talking, not about food.
+        while let first = rest.split(separator: " ").first.map(String.init), first != rest, lexicon.intents.interjections.contains(first) {
+            rest = String(rest.dropFirst(first.count)).trimmingCharacters(in: .whitespaces)
+        }
         // The meal can be anywhere: "for breakfast i had…", "…as a snack", "log to dinner…".
         for meal in lexicon.meals {
             for name in meal.names {
@@ -242,7 +332,19 @@ enum VoiceRuleBook {
                 rest = words.joined(separator: " ")
             }
         }
+        // A time of day names the meal too ("this morning", "tonight"); "yesterday" says nothing about it.
+        for (timeSlot, phrases) in lexicon.intents.timeSlots {
+            for phrase in phrases {
+                guard let range = wholeWords(phrase, in: rest) else { continue }
+                if slot == nil { slot = timeSlot }
+                rest.replaceSubrange(range, with: " ")
+            }
+        }
+        for phrase in lexicon.intents.timeNoise {
+            if let range = wholeWords(phrase, in: rest) { rest.replaceSubrange(range, with: " ") }
+        }
         rest = rest.split(separator: " ").joined(separator: " ")
+        while rest.hasPrefix(", ") { rest = String(rest.dropFirst(2)) }
         // Drop the verb: "log", "i just had", "add", "i ate"…
         var hadVerb = false
         for verb in lexicon.foodVerbs where rest == verb || rest.hasPrefix(verb + " ") {
@@ -256,6 +358,15 @@ enum VoiceRuleBook {
             hadVerb = true
             break
         }
+        // Said first, the verb makes the phrase a command of its own ("…and log a banana").
+        let ledByVerb = hadVerb
+        // …or stand inside the phrase: "nudeln gegessen und dazu ein glas saft".
+        for verb in lexicon.intents.closingVerbs {
+            guard let range = wholeWords(verb, in: rest) else { continue }
+            rest.replaceSubrange(range, with: " ")
+            rest = rest.split(separator: " ").joined(separator: " ")
+            hadVerb = true
+        }
         // A misheard one-word verb at the start: "sivalgiau" for "suvalgiau".
         if !hadVerb, lexicon.tolerant, let first = rest.split(separator: " ").first.map(String.init), first != rest,
            lexicon.foodVerbs.contains(where: { VoiceSpelling.near(first, $0) != nil }) {
@@ -267,7 +378,12 @@ enum VoiceRuleBook {
         // Without a verb or a meal, only a phrase that starts with an amount
         // ("two eggs and toast") is taken as food; anything else stays unknown.
         if !hadVerb, slot == nil, items.first?.quantity == nil { return nil }
-        return .logFood(items: items, slot: slot)
+        return Reading(command: .logFood(items: items, slot: slot), explicit: ledByVerb)
+    }
+
+    /// Where `phrase` stands as whole words in `text`.
+    static func wholeWords(_ phrase: String, in text: String) -> Range<String.Index>? {
+        text.range(of: #"(?:^| )"# + NSRegularExpression.escapedPattern(for: phrase) + #"(?= |$)"#, options: .regularExpression)
     }
 
     /// Where a meal is named as the meal, not as part of a food's name. With
@@ -307,15 +423,67 @@ enum VoiceRuleBook {
         for (pattern, replacement) in lexicon.amountRewrites + VoiceLexicon.fractionRewrites {
             numbered = numbered.replacingOccurrences(of: pattern, with: replacement, options: .regularExpression)
         }
+        // Dishes named with "and" or "with" stay whole ("mac and cheese").
+        for compound in lexicon.intents.compounds {
+            guard let range = wholeWords(compound, in: numbered) else { continue }
+            let held = numbered[range].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: Self.glue)
+            numbered.replaceSubrange(range, with: " " + held)
+        }
         let parts = numbered.replacingOccurrences(of: lexicon.separators, with: " , ", options: .regularExpression)
             .components(separatedBy: ",")
-        return parts.compactMap { phrase($0.trimmingCharacters(in: .whitespaces), lexicon, translated: translated) }
+        return parts.flatMap { part in
+            runs(part.split(separator: " ").map(String.init), lexicon).flatMap { phrases($0, lexicon, translated: translated) }
+        }
     }
 
-    private static func phrase(_ text: String, _ lexicon: VoiceLexicon, translated: Bool) -> VoiceFoodPhrase? {
+    /// Foods said one after another with only their amounts between them:
+    /// "2 eggs 1 slice of toast 1 glass of milk", "卵 2 個 トースト 1 枚".
+    private static func runs(_ words: [String], _ lexicon: VoiceLexicon) -> [String] {
+        guard words.count > 2 else { return [words.joined(separator: " ")] }
+        func isNumber(_ index: Int) -> Bool { Double(words[index]) != nil }
+        var cuts: [Int] = []
+        let nameFirst = lexicon.quantityAfterName && !isNumber(0) && lexicon.unit(words[0]) == nil
+        if nameFirst {
+            // The amount closes each food: cut after the number and its unit.
+            var index = 1
+            while index < words.count {
+                if isNumber(index) {
+                    var end = index + 1
+                    if end < words.count, lexicon.unit(words[end]) != nil { end += 1 }
+                    if end < words.count { cuts.append(end) }
+                    index = end
+                } else {
+                    index += 1
+                }
+            }
+        } else {
+            // The amount opens each food: cut before a number that has a food after it.
+            for index in 1..<words.count where isNumber(index) && !isNumber(index - 1) {
+                var next = index + 1
+                if next < words.count, lexicon.unit(words[next]) != nil { next += 1 }
+                if next < words.count, lexicon.ofWords.contains(words[next]) { next += 1 }
+                // "chicken 200 grams": an amount that ends the phrase belongs to the food before it.
+                if next < words.count, !lexicon.trailingNoise.contains(words[next]) { cuts.append(index) }
+            }
+        }
+        guard !cuts.isEmpty else { return [words.joined(separator: " ")] }
+        var result: [String] = []
+        var start = 0
+        for cut in cuts + [words.count] {
+            result.append(words[start..<cut].joined(separator: " "))
+            start = cut
+        }
+        return result
+    }
+
+    /// Holds the words of a compound together through the splitting (a no-break space).
+    private static let glue = "\u{00A0}"
+
+    /// One stretch between separators: usually one food, sometimes several said without a pause ("eggs toast").
+    private static func phrases(_ text: String, _ lexicon: VoiceLexicon, translated: Bool) -> [VoiceFoodPhrase] {
         var words = text.split(separator: " ").map(String.init)
         while let last = words.last, lexicon.trailingNoise.contains(last) { words.removeLast() }
-        guard !words.isEmpty else { return nil }
+        guard !words.isEmpty else { return [] }
 
         var quantity: Double?
         var unit: VoiceUnit?
@@ -325,39 +493,135 @@ enum VoiceRuleBook {
         if let value = Double(words[0]) {
             quantity = value
             words.removeFirst()
-        } else if lexicon.oneArticles.contains(words[0]), words.count > 1, lexicon.units[words[1]] != nil {
+        } else if lexicon.oneArticles.contains(words[0]), words.count > 1, lexicon.unit(words[1]) != nil {
             quantity = 1
             words.removeFirst()
         }
-        if let first = words.first, let found = lexicon.units[first], words.count > 1 {
-            unit = found
-            if quantity == nil { quantity = 1 }
+        // "big", "small" before the unit say nothing the amount can use.
+        while words.count > 2, lexicon.intents.sizeWords.contains(words[0]), lexicon.unit(words[1]) != nil { words.removeFirst() }
+        if let first = words.first, let found = lexicon.unit(first), words.count > 1 {
+            unit = found.unit
+            quantity = (quantity ?? 1) * found.count
             words.removeFirst()
             if let next = words.first, lexicon.ofWords.contains(next) { words.removeFirst() }
         }
         // Amount last: "chicken breast 200 grams".
-        if quantity == nil, words.count >= 3, let found = lexicon.units[words[words.count - 1]], let value = Double(words[words.count - 2]) {
-            quantity = value
-            unit = found
+        if quantity == nil, words.count >= 3, let found = lexicon.unit(words[words.count - 1]), let value = Double(words[words.count - 2]) {
+            quantity = value * found.count
+            unit = found.unit
             words.removeLast(2)
         }
         // A count after the name, where the language puts it there: "卵 2" (two eggs, the counter already dropped).
         if quantity == nil, lexicon.quantityAfterName, words.count >= 2, let value = Double(words[words.count - 1]) {
             quantity = value
             words.removeLast()
+            // "ご飯 1 杯": the unit follows the number.
+        } else if quantity == nil, lexicon.quantityAfterName, words.count >= 3, let found = lexicon.unit(words[words.count - 1]),
+                  let value = Double(words[words.count - 2]) {
+            quantity = value * found.count
+            unit = found.unit
+            words.removeLast(2)
         }
         while let first = words.first, lexicon.leadingNoise.contains(first) || lexicon.oneArticles.contains(first) { words.removeFirst() }
         while words.count > 1, let last = words.last, lexicon.trailingNoise.contains(last) { words.removeLast() }
-        var name = words.joined(separator: " ")
-        guard !name.isEmpty, quantity ?? 1 > 0 else { return nil }
-        if translated {
-            // Both spellings mean the catalogue's "yogurt".
-            name = name.replacingOccurrences(of: #"\byoghurt"#, with: "yogurt", options: .regularExpression)
-            name = lexicon.translate(name, with: lexicon.foods)
+        guard !words.isEmpty, quantity ?? 1 > 0 else { return [] }
+        words = words.map { $0.replacingOccurrences(of: Self.glue, with: " ") }
+        guard translated else {
+            var name = words.joined(separator: " ")
+            if lexicon.segmenter != nil { name = VoiceSegmenter.rejoin(name) }
+            return [VoiceFoodPhrase(name: name, quantity: quantity, unit: unit)]
         }
+        var names = foodNames(words, lexicon)
         // Words the segmenter cut apart are written together again ("全麦 面包" → "全麦面包").
-        if lexicon.segmenter != nil { name = VoiceSegmenter.rejoin(name) }
-        return VoiceFoodPhrase(name: name, quantity: quantity, unit: unit)
+        if lexicon.segmenter != nil { names = names.map(VoiceSegmenter.rejoin) }
+        // The amount belongs to the first food said after it.
+        return names.enumerated().map { index, name in
+            VoiceFoodPhrase(name: name, quantity: index == 0 ? quantity : nil, unit: index == 0 ? unit : nil)
+        }
+    }
+
+    /// The foods in a run of words, in English. Mostly one; "chicken breast rice"
+    /// and "huevos pan" are two said without a pause, which a list of known food
+    /// names tells apart from "chicken soup".
+    static func foodNames(_ words: [String], _ lexicon: VoiceLexicon) -> [String] {
+        struct Piece {
+            var text: String
+            var known: Bool
+        }
+        // Both spellings mean the catalogue's "yogurt".
+        let words = words.map { $0.replacingOccurrences(of: #"^yoghurt"#, with: "yogurt", options: .regularExpression) }
+        var pieces: [Piece]
+        if lexicon.language == .english {
+            pieces = words.map { Piece(text: $0, known: $0.contains(" ")) }
+        } else {
+            pieces = lexicon.translated(words).map { Piece(text: $0.text, known: $0.known) }
+        }
+        // "zwei eier ein brötchen": an article between foods only marks where the next one starts.
+        if pieces.count > 1 {
+            let kept = pieces.filter { $0.known || !(lexicon.oneArticles.contains($0.text) || lexicon.leadingNoise.contains($0.text)) }
+            if !kept.isEmpty { pieces = kept }
+        }
+        guard pieces.count > 1 else { return [pieces.map(\.text).joined(separator: " ")] }
+        // "sopa de pollo": the connector ties its neighbours into one name.
+        var index = 1
+        while index + 1 < pieces.count {
+            if !pieces[index].known, lexicon.intents.connectors.contains(pieces[index].text) {
+                let joined = pieces[index - 1].text + " " + pieces[index + 1].text
+                pieces.replaceSubrange((index - 1)...(index + 1), with: [Piece(text: joined, known: pieces[index - 1].known || pieces[index + 1].known)])
+            } else {
+                index += 1
+            }
+        }
+        let known = VoiceFoodNames.shared.englishNames
+        func isName(_ range: Range<Int>) -> Bool {
+            if range.count == 1, pieces[range.lowerBound].known { return true }
+            let text = pieces[range].map(\.text).joined(separator: " ")
+            guard text.split(separator: " ").count <= 4 else { return false }
+            return known.contains(VoiceStemmer.stemPhrase(text, .english)) || VoiceLexicon.everydayNames.contains(text)
+        }
+        // The fewest names that cover the words; a word no name covers costs more than a name.
+        let count = pieces.count
+        var cost = [Double](repeating: .infinity, count: count + 1)
+        var cut = [Int](repeating: 0, count: count + 1)
+        cost[0] = 0
+        for end in 1...count {
+            for start in stride(from: max(0, end - 4), to: end, by: 1) where cost[start].isFinite {
+                let step: Double = isName(start..<end) ? 1 : (end - start == 1 ? 3 : .infinity)
+                if cost[start] + step < cost[end] {
+                    cost[end] = cost[start] + step
+                    cut[end] = start
+                }
+            }
+        }
+        var groups: [(text: String, named: Bool)] = []
+        var end = count
+        while end > 0 {
+            let start = cut[end]
+            groups.insert((pieces[start..<end].map(\.text).joined(separator: " "), isName(start..<end)), at: 0)
+            end = start
+        }
+        // Words that aren't a name describe the food beside them ("grilled chicken", "pollo asado").
+        var names: [String] = []
+        var pending = ""
+        for group in groups {
+            if group.named {
+                // English puts the kind of dish last: "tuna sandwich", "lentil soup" are one food.
+                if lexicon.language == .english, pending.isEmpty, !names.isEmpty, VoiceLexicon.dishHeads.contains(group.text) {
+                    names[names.count - 1] += " " + group.text
+                } else {
+                    names.append(pending.isEmpty ? group.text : pending + " " + group.text)
+                    pending = ""
+                }
+            } else if names.isEmpty || lexicon.intents.describersLead {
+                pending += (pending.isEmpty ? "" : " ") + group.text
+            } else {
+                names[names.count - 1] += " " + group.text
+            }
+        }
+        if !pending.isEmpty {
+            if names.isEmpty { names = [pending] } else { names[names.count - 1] += " " + pending }
+        }
+        return names
     }
 
     // MARK: Numbers
@@ -393,6 +657,10 @@ enum VoiceRuleBook {
                     total = unit
                 }
                 lastWasTens = unit >= 20 && unit < 100 && unit.truncatingRemainder(dividingBy: 10) == 0
+            } else if lexicon.numberJoiners.contains(word), let value = total, index + 1 < words.count,
+                      let next = lexicon.numbers[words[index + 1]],
+                      (lastWasTens && next < 10) || (value >= 100 && value.truncatingRemainder(dividingBy: 100) == 0 && next < 100) {
+                // "treinta y cinco", "two hundred and fifty": the joiner inside a number says nothing.
             } else if lexicon.hundredWords.contains(word) {
                 total = (total ?? 1) * 100
                 lastWasTens = false
@@ -413,7 +681,7 @@ enum VoiceRuleBook {
 
     // MARK: Helpers
 
-    private static func firstCapture(_ pattern: String, in text: String) -> String? {
+    static func firstCapture(_ pattern: String, in text: String) -> String? {
         guard let regex = try? NSRegularExpression(pattern: pattern),
               let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               match.numberOfRanges > 1, let range = Range(match.range(at: 1), in: text) else { return nil }
@@ -465,7 +733,10 @@ enum VoiceLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    var lexicon: VoiceLexicon {
+    var lexicon: VoiceLexicon { VoiceLexicon.all[self] ?? .english }
+
+    /// The hand-written words for a language, before the newer intents are added (see `VoiceLexicon.all`).
+    fileprivate var baseLexicon: VoiceLexicon {
         switch self {
         case .english: return .english
         case .german: return .german
@@ -577,9 +848,92 @@ struct VoiceLexicon {
     /// Cuts text written without spaces (Chinese, Japanese) into words.
     var segmenter: VoiceSegmenter?
 
-    /// Every word the lexicon knows: what the segmenter cuts text into.
-    var vocabulary: Set<String> {
+    /// Which language this is (set when the lexicon is put together).
+    var language: VoiceLanguage = .english
+    /// The newer commands' words: questions, removals, stock, water, weight, reminders…
+    var intents = VoiceIntentWords()
+    /// Every word the segmenter cuts text into, worked out once (`VoiceLexicon.all`).
+    var vocabulary: Set<String> = []
+
+    /// Each language's lexicon, complete: the hand-written words, the newer
+    /// intents, the full number words, and (Chinese, Japanese) the vocabulary
+    /// the segmenter needs, with the bundled dictionary's names in it.
+    static let all: [VoiceLanguage: VoiceLexicon] = {
+        var result: [VoiceLanguage: VoiceLexicon] = [:]
+        for language in VoiceLanguage.allCases {
+            var lexicon = language.baseLexicon
+            lexicon.language = language
+            lexicon.intents = VoiceIntentWords.words(for: language)
+            let more = lexicon.intents
+            lexicon.screens += more.screens
+            lexicon.fillers += more.fillers
+            lexicon.foodVerbs = (lexicon.foodVerbs + more.foodVerbs).sorted { $0.count > $1.count }
+            lexicon.trailingFoodVerbs = (lexicon.trailingFoodVerbs + more.closingVerbs).sorted { $0.count > $1.count }
+            if !more.separators.isEmpty { lexicon.separators = "(?:" + lexicon.separators + "| (?:" + more.separators + ") )" }
+            lexicon.amountRewrites = more.amountRewrites + lexicon.amountRewrites
+            lexicon.units.merge(more.units) { hand, _ in hand }
+            lexicon.oneArticles.formUnion(more.oneArticles)
+            lexicon.leadingNoise.formUnion(more.leadingNoise)
+            lexicon.trailingNoise.formUnion(more.trailingNoise)
+            lexicon.foods = more.foods + lexicon.foods
+            lexicon.exercises = more.exercises + lexicon.exercises
+            lexicon.exercisePatterns += more.exercisePatterns
+            for meal in more.meals {
+                if let index = lexicon.meals.firstIndex(where: { $0.slot == meal.slot }) { lexicon.meals[index].names += meal.names }
+            }
+            lexicon.workoutNouns.formUnion(more.workoutNouns)
+            lexicon.workoutVerbs.formUnion(more.workoutVerbs)
+            for kind in more.workoutKinds {
+                if let index = lexicon.workoutKinds.firstIndex(where: { $0.kind == kind.kind }) { lexicon.workoutKinds[index].words.formUnion(kind.words) }
+            }
+            lexicon.cartPatterns += more.cartPatterns
+            lexicon.checklistPatterns += more.checklistPatterns
+            lexicon.openPatterns += more.openPatterns
+            lexicon.screenNoise.formUnion(more.screenNoise)
+            lexicon.halfHourPhrases += more.halfHourPhrases
+            lexicon.calorieCues += more.calorieCues
+            lexicon.numbers.merge(VoiceNumbers.words(for: language)) { hand, _ in hand }
+            if lexicon.segmenter != nil {
+                lexicon.vocabulary = lexicon.handVocabulary
+                    .union(VoiceFoodNames.shared.table(for: language, clean: lexicon.clean).words)
+            }
+            result[language] = lexicon
+        }
+        return result
+    }()
+
+    /// A unit word, and how many of it the word itself says ("كوبين" is two cups).
+    func unit(_ word: String) -> (unit: VoiceUnit, count: Double)? {
+        if let unit = units[word] { return (unit, 1) }
+        if let unit = intents.dualUnits[word] { return (unit, 2) }
+        return nil
+    }
+
+    /// English names said every day that the bundled list may not hold.
+    static let everydayNames: Set<String> = Set(VoiceFoodRanker.synonymNames).union([
+        "egg", "eggs", "toast", "rice", "pasta", "bread", "butter", "milk", "cheese", "coffee", "tea", "sugar", "honey",
+        "salad", "soup", "chicken", "beef", "pork", "fish", "salmon", "tuna", "banana", "apple", "orange", "potato", "potatoes",
+        "broccoli", "yogurt", "oatmeal", "cereal", "latte", "bagel", "croissant", "fries", "burger", "pizza", "sandwich",
+        "steak", "bacon", "ham", "sausage", "beans", "lentils", "tofu", "avocado", "tomato", "cucumber", "carrot", "onion",
+        "cream cheese", "peanut butter", "olive oil", "orange juice", "apple juice", "green beans", "mashed potatoes",
+        "scrambled eggs", "fried eggs", "boiled eggs", "chicken breast", "greek yogurt", "cottage cheese", "protein shake",
+        "tomato sauce", "maple syrup", "baked beans", "ice cream", "hot dog", "french fries", "whole wheat bread",
+    ])
+
+    /// English words that name the kind of dish and come last ("tuna sandwich").
+    static let dishHeads: Set<String> = [
+        "sandwich", "soup", "salad", "pie", "cake", "juice", "sauce", "curry", "stew", "smoothie", "shake", "syrup",
+        "burger", "pizza", "wrap", "roll", "bar", "jam", "oil", "sandwiches", "pancakes", "muffin", "omelette", "omelet",
+    ]
+
+    /// Every word the hand-written lexicon knows.
+    var handVocabulary: Set<String> {
         var words = Set<String>(segmenter?.extraWords ?? [])
+        func hold(_ phrase: String) { phrase.split(separator: " ").forEach { words.insert(String($0)) } }
+        (intents.vocabulary + intents.timeNoise + intents.closingVerbs + intents.compounds).forEach(hold)
+        intents.timeSlots.forEach { $0.phrases.forEach(hold) }
+        intents.interjections.union(intents.sizeWords).union(intents.connectors).forEach(hold)
+        intents.dualUnits.keys.forEach(hold)
         func add(_ phrase: String) { phrase.split(separator: " ").forEach { words.insert(String($0)) } }
         (foods + exercises).forEach { $0.forms.forEach(add) }
         units.keys.forEach(add)
@@ -610,27 +964,72 @@ struct VoiceLexicon {
     /// (a product saved under its local name can still be found by it).
     func translate(_ name: String, with table: [VoiceTranslation]) -> String {
         guard !table.isEmpty else { return name }
-        let words = name.split(separator: " ").map { strip(String($0)) }
-        var result: [String] = []
+        return pieces(name.split(separator: " ").map(String.init), table: table, dictionary: false).map(\.text).joined(separator: " ")
+    }
+
+    /// Food words in English, piece by piece: each known food name (the hand
+    /// lexicon first, then the bundled dictionary) is one piece, and a word
+    /// neither knows stays as said.
+    func translated(_ words: [String]) -> [(text: String, known: Bool)] {
+        pieces(words, table: foods, dictionary: true)
+    }
+
+    private func pieces(_ said: [String], table: [VoiceTranslation], dictionary: Bool) -> [(text: String, known: Bool)] {
+        let words = said.map(strip)
+        let names = dictionary ? VoiceFoodNames.shared.table(for: language, clean: clean) : .empty
+        var result: [(text: String, known: Bool)] = []
         var index = 0
         while index < words.count {
             var matched = false
             // Longest run of words first: "griechischer joghurt" before "joghurt".
-            for length in stride(from: min(3, words.count - index), through: 1, by: -1) {
+            for length in stride(from: min(max(3, names.longest), words.count - index), through: 1, by: -1) {
                 let run = words[index..<(index + length)].joined(separator: " ")
-                if let english = table.first(where: { $0.matches(run) })?.english {
-                    result.append(english)
+                let asSaid = said[index..<(index + length)].joined(separator: " ")
+                var english = length <= 3 ? table.first(where: { $0.matches(run) })?.english : nil
+                if english == nil, dictionary {
+                    english = names.english(for: run, language: language) ?? (run == asSaid ? nil : names.english(for: asSaid, language: language))
+                }
+                if let english {
+                    result.append((english, true))
                     index += length
                     matched = true
                     break
                 }
             }
+            if !matched, dictionary, intents.joinsWords, let joined = unjoined(words[index], table: table, names: names) {
+                result.append((joined, true))
+                index += 1
+                matched = true
+            }
             if !matched {
-                result.append(tolerant ? nearest(words[index], in: table) ?? words[index] : words[index])
+                var guess: String?
+                if tolerant {
+                    guess = nearest(words[index], in: table) ?? (dictionary ? names.nearest(to: words[index], language: language) : nil)
+                }
+                result.append((guess ?? words[index], guess != nil))
                 index += 1
             }
         }
-        return result.joined(separator: " ")
+        return result
+    }
+
+    /// A word run together from two known ones, in English: "thunfischsandwich" → "tuna sandwich".
+    private func unjoined(_ word: String, table: [VoiceTranslation], names: VoiceFoodNames.Table) -> String? {
+        let letters = Array(word)
+        guard letters.count >= 8 else { return nil }
+        func english(_ part: String) -> String? {
+            table.first(where: { $0.matches(part) })?.english ?? names.english(for: part, language: language)
+        }
+        // The longest first part wins ("apfel|strudel", not "ap|felstrudel").
+        for cut in stride(from: letters.count - 3, through: 3, by: -1) {
+            let head = String(letters[..<cut]), tail = String(letters[cut...])
+            guard let second = english(tail) else { continue }
+            // A linking letter between the parts ("linse-n-eintopf", "geburtstag-s-kuchen").
+            for first in [head, String(head.dropLast()), String(head.dropLast(2))] where first.count >= 3 {
+                if let found = english(first) { return found.replacingOccurrences(of: " breast", with: "") + " " + second }
+            }
+        }
+        return nil
     }
 
     /// The translation whose one-word form is closest to a misheard word, if any is close enough.

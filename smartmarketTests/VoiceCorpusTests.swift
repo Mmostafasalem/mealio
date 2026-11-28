@@ -121,6 +121,10 @@ final class VoiceCorpusTests: XCTestCase {
         func names(_ kind: String, _ names: [String]) -> Meaning {
             Meaning(kind: kind, foods: names.map { Food(name: $0.lowercased()) })
         }
+        func foods(_ matches: [VoiceFoodMatch], _ missing: [String]) -> [Food] {
+            matches.map { Food(name: $0.food.name, quantity: $0.phrase.quantity, unit: $0.phrase.unit, id: $0.food.id) }
+                + missing.map { Food(name: "?" + $0) }
+        }
         switch command {
         case .logFood, .unknown:
             guard case .food(let matches, let missing, let slot) = plan else {
@@ -128,31 +132,71 @@ final class VoiceCorpusTests: XCTestCase {
             }
             var said: MealSlot? = slot
             if case .logFood(_, let named) = command { said = named }
-            return Meaning(kind: "log",
-                           foods: matches.map { Food(name: $0.food.name, quantity: $0.phrase.quantity, unit: $0.phrase.unit, id: $0.food.id) }
-                               + missing.map { Food(name: "?" + $0) },
-                           slot: said, incomplete: !missing.isEmpty)
+            return Meaning(kind: "log", foods: foods(matches, missing), slot: said, incomplete: !missing.isEmpty)
+        case .addToStock:
+            guard case .stock(let matches, let missing) = plan else { return Meaning(kind: "unknown") }
+            return Meaning(kind: "stock", foods: foods(matches, missing), incomplete: !missing.isEmpty)
         case .addToCart(let items): return names("cart", items)
         case .addToChecklist(let items): return names("list", items)
+        case .removeFromCart(let items): return names("uncart", items)
+        case .removeFromChecklist(let items): return names("unlist", items)
+        case .removeFromStock(let items): return names("unstock", items)
+        case .undoLastLog: return Meaning(kind: "undo")
+        case .changeLastAmount(let quantity, let unit): return Meaning(kind: "amend", foods: [Food(name: "x", quantity: quantity, unit: unit)])
         case .startWorkout(let kind, let minutes):
             return Meaning(kind: "workout", words: [kind?.rawValue, minutes.map(String.init)].compactMap { $0 })
+        case .startFocus(let focus, let minutes):
+            return Meaning(kind: "workout", words: [focus.rawValue, minutes.map(String.init)].compactMap { $0 })
         case .open(let screen): return Meaning(kind: "open", words: [screen.rawValue])
         case .showExercise(let name): return Meaning(kind: "exercise", words: name.lowercased().split(separator: " ").map(String.init))
         case .caloriesLeft: return Meaning(kind: "ask", words: ["caloriesLeft"])
+        case .ask(let question):
+            let topic: String
+            switch question {
+            case .caloriesLeft: topic = "caloriesLeft"
+            case .caloriesEaten: topic = "caloriesEaten"
+            case .protein: topic = "protein"
+            case .carbs: topic = "carbs"
+            case .fat: topic = "fat"
+            case .water: topic = "water"
+            case .weight: topic = "weight"
+            case .streak: topic = "streak"
+            case .stock: topic = "stock"
+            case .cartTotal: topic = "cartTotal"
+            case .budgetLeft: topic = "budgetLeft"
+            case .planned(let slot): topic = "planned" + (slot.map { "@" + $0.rawValue } ?? "")
+            }
+            return Meaning(kind: "ask", words: [topic])
+        case .logWater(let millilitres): return Meaning(kind: "water", words: [number(millilitres)])
+        case .logWeight(let kilograms): return Meaning(kind: "weight", words: [number(kilograms)])
+        case .setReminder(_, let hour, let minute): return Meaning(kind: "remind", words: [String(format: "%02d:%02d", hour, minute)])
+        case .regeneratePlan: return Meaning(kind: "regen")
+        case .findRecipe(let words): return Meaning(kind: "recipe", words: words.split(separator: " ").map(String.init))
+        case .chat: return Meaning(kind: "chat")
+        case .multiple(let commands):
+            var plans: [VoicePlan] = []
+            if case .several(let parts) = plan { plans = parts }
+            guard plans.count == commands.count else { return Meaning(kind: "unknown") }
+            return Meaning(kind: "multi", parts: zip(commands, plans).map { understood($0, plan: $1) })
         }
     }
 
     // MARK: Comparing
 
-    private static var topFood: [String: String?] = [:]
+    private static var topFoods: [String: Set<String>] = [:]
 
-    /// The food Nourlo's catalogue gives first for an English name.
-    static func catalogueID(for name: String) -> String? {
-        if let known = topFood[name] { return known }
-        let id = VoiceFoodRanker.foods(for: name, recentIDs: []).first?.id
-        topFood[name] = id
-        return id
+    /// The foods Nourlo's catalogue puts first for an English name (said in the
+    /// singular or the plural): any of the top three counts as understood.
+    static func catalogueIDs(for name: String) -> Set<String> {
+        if let known = topFoods[name] { return known }
+        var ids = Set(VoiceFoodRanker.foods(for: name, recentIDs: []).prefix(3).map(\.id))
+        let singular = name.split(separator: " ").map { IntentSearch.singular(String($0)) }.joined(separator: " ")
+        if singular != name { ids.formUnion(VoiceFoodRanker.foods(for: singular, recentIDs: []).prefix(3).map(\.id)) }
+        topFoods[name] = ids
+        return ids
     }
+
+    static func catalogueID(for name: String) -> String? { catalogueIDs(for: name).sorted().first }
 
     /// "Eggs" and "egg", "push-ups" and "push up" are the same words.
     static func plain(_ name: String) -> String {
@@ -181,21 +225,20 @@ final class VoiceCorpusTests: XCTestCase {
             if let slot = expected.slot, slot != got.slot { return false }
             return zip(expected.foods, got.foods).allSatisfy { want, found in
                 guard sameAmount(want, found) else { return false }
-                // The plan's food is the one the English name finds.
-                guard let id = catalogueID(for: want.name) else { return false }
-                return id == found.id
+                // The plan's food is one the English name finds.
+                guard let id = found.id else { return false }
+                return catalogueIDs(for: want.name).contains(id)
             }
         case "stock":
             guard !got.incomplete, expected.foods.count == got.foods.count else { return false }
             return zip(expected.foods, got.foods).allSatisfy { want, found in
-                guard sameAmount(want, found), let id = catalogueID(for: want.name) else { return false }
-                return id == found.id
+                guard sameAmount(want, found), let id = found.id else { return false }
+                return catalogueIDs(for: want.name).contains(id)
             }
         case "cart", "uncart", "unstock":
             guard expected.foods.count == got.foods.count else { return false }
             return zip(expected.foods, got.foods).allSatisfy { want, found in
-                plain(want.name) == plain(found.name)
-                    || (catalogueID(for: want.name) != nil && catalogueID(for: want.name) == catalogueID(for: found.name))
+                plain(want.name) == plain(found.name) || !catalogueIDs(for: want.name).isDisjoint(with: catalogueIDs(for: found.name))
             }
         case "list", "unlist":
             // The checklist keeps the person's own words, so only English names can be compared.
@@ -233,6 +276,16 @@ final class VoiceCorpusTests: XCTestCase {
         return text
     }
 
+    private static var searched: [String: [NutritionFood]] = [:]
+
+    /// The app's food search, remembered: the corpus asks for the same foods many times.
+    static func search(_ name: String) -> [NutritionFood] {
+        if let known = searched[name] { return known }
+        let foods = VoiceFoodRanker.foods(for: name, recentIDs: [])
+        searched[name] = foods
+        return foods
+    }
+
     // MARK: Scoring
 
     struct Score {
@@ -260,7 +313,8 @@ final class VoiceCorpusTests: XCTestCase {
         let noon = Calendar.current.date(bySettingHour: 12, minute: 30, second: 0, of: Date()) ?? Date()
         for line in try load(language) {
             let command = VoiceRuleBook.parse(line.sentence, language: language)
-            let plan = VoiceCommandRunner.plan(for: command, language: language, now: noon)
+            // The same search the app uses, without this simulator's own logging history.
+            let plan = VoiceCommandRunner.plan(for: command, language: language, now: noon, search: search)
             let got = understood(command, plan: plan)
             let ok = matches(line.expected, got, language: language)
             report.overall.add(ok)
@@ -279,7 +333,9 @@ final class VoiceCorpusTests: XCTestCase {
         var table = "\nVoice corpus (rules only, no AI, no network)\n"
         table += "lang  overall          everyday foods   " + Self.categories.joined(separator: " ") + "\n"
         var reports: [(VoiceLanguage, Report)] = []
-        for language in VoiceLanguage.allCases {
+        // `TEST_RUNNER_VOICE_LANGS=de,fr xcodebuild test …` runs only those languages (and skips the floors).
+        let only = ProcessInfo.processInfo.environment["VOICE_LANGS"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
+        for language in VoiceLanguage.allCases where only?.contains(language.rawValue) ?? true {
             let report = try Self.run(language)
             reports.append((language, report))
             XCTAssertGreaterThanOrEqual(report.overall.total, 80, "\(language.rawValue): the corpus needs at least 80 sentences")

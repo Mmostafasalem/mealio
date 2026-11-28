@@ -453,6 +453,8 @@ enum CookbookCooking {
 
 struct CookbookBrowserView: View {
     var slot: MealSlot? = nil
+    /// Words to search for straight away ("find a recipe with chicken").
+    var startQuery = ""
     @State private var all: [CookbookRecipe] = []
     @State private var course: CookbookRecipe.Course?
     @State private var query = ""
@@ -502,6 +504,7 @@ struct CookbookBrowserView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "Search recipes")
         .task {
+            if query.isEmpty { query = startQuery }
             guard all.isEmpty else { return }
             let prefs = Set<DietaryPreference>.load()
             all = await Task.detached(priority: .userInitiated) {

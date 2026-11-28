@@ -59,43 +59,111 @@ enum VoicePlan: Equatable {
     case workout(kind: ExerciseKind?, minutes: Int?)
     case open(VoiceScreen)
     case exercise(Exercise)
-    case answer(String)
+    /// A question answered from Nourlo's own data: shown as a card and read aloud.
+    case reply(VoiceAnswer)
     case notUnderstood(String)
+    /// Foods to put into My Stock.
+    case stock(matches: [VoiceFoodMatch], missing: [String])
+    case removeCart(lines: [CartItem], missing: [String])
+    case removeChecklist(rows: [GroceryItem], missing: [String])
+    case removeStock(items: [StockItem], missing: [String])
+    /// Take the last food logged today off the log.
+    case undoLog(FoodLogEntry)
+    /// Log the last food again with another amount.
+    case amendLog(entry: FoodLogEntry, amount: Double)
+    case focus(VoiceWorkoutFocus, minutes: Int?)
+    case water(millilitres: Double)
+    case weight(kilograms: Double)
+    case reminder(kind: Reminder.Kind, hour: Int, minute: Int)
+    case regenerate
+    case recipes(String)
+    /// Handed to Ask Nourlo with the sentence.
+    case chat(String)
+    /// Several commands from one sentence, shown together and run in order.
+    case several([VoicePlan])
 
-    /// Changes saved data, so it is shown for confirmation before it runs.
+    /// Changes saved data in a way worth checking first, so it is shown for confirmation before it runs.
     var needsConfirmation: Bool {
         switch self {
-        case .food, .cart, .checklist: return true
-        case .workout, .open, .exercise, .answer, .notUnderstood: return false
+        case .food, .cart, .checklist, .stock, .removeCart, .removeChecklist, .removeStock: return true
+        case .several(let plans): return plans.contains { $0.needsConfirmation }
+        default: return false
         }
     }
 
     /// Something in it was guessed, so it waits for a tap instead of saving itself.
     var isGuessed: Bool {
-        if case .food(let matches, _, _) = self { return matches.contains { $0.guessed } }
-        return false
+        switch self {
+        case .food(let matches, _, _), .stock(let matches, _): return matches.contains { $0.guessed }
+        case .several(let plans): return plans.contains { $0.isGuessed }
+        default: return false
+        }
     }
 
     /// Nothing was left unmatched, so it can be saved without the person choosing anything.
     var isComplete: Bool {
         switch self {
         case .food(let matches, let missing, _): return !matches.isEmpty && missing.isEmpty
+        case .stock(let matches, let missing): return !matches.isEmpty && missing.isEmpty
         case .cart(let items, let missing): return !items.isEmpty && missing.isEmpty
         case .checklist(let names): return !names.isEmpty
+        case .removeCart(let lines, let missing): return !lines.isEmpty && missing.isEmpty
+        case .removeChecklist(let rows, let missing): return !rows.isEmpty && missing.isEmpty
+        case .removeStock(let items, let missing): return !items.isEmpty && missing.isEmpty
+        case .several(let plans): return plans.allSatisfy { $0.isComplete }
         default: return true
+        }
+    }
+
+    /// There is something in it that confirming would do.
+    var hasSomethingToDo: Bool {
+        switch self {
+        case .food(let matches, _, _), .stock(let matches, _): return !matches.isEmpty
+        case .cart(let items, _): return !items.isEmpty
+        case .checklist(let names): return !names.isEmpty
+        case .removeCart(let lines, _): return !lines.isEmpty
+        case .removeChecklist(let rows, _): return !rows.isEmpty
+        case .removeStock(let items, _): return !items.isEmpty
+        case .several(let plans): return plans.contains { $0.hasSomethingToDo }
+        case .notUnderstood: return false
+        default: return true
+        }
+    }
+
+    /// What was said but not found, across the plan.
+    var missing: [String] {
+        switch self {
+        case .food(_, let missing, _), .stock(_, let missing), .cart(_, let missing), .removeCart(_, let missing),
+             .removeChecklist(_, let missing), .removeStock(_, let missing): return missing
+        case .several(let plans): return plans.flatMap(\.missing)
+        default: return []
         }
     }
 
     static func == (a: VoicePlan, b: VoicePlan) -> Bool {
         switch (a, b) {
         case let (.food(m1, x1, s1), .food(m2, x2, s2)): return m1 == m2 && x1 == x2 && s1 == s2
+        case let (.stock(m1, x1), .stock(m2, x2)): return m1 == m2 && x1 == x2
         case let (.cart(i1, x1), .cart(i2, x2)): return i1 == i2 && x1 == x2
         case let (.checklist(n1), .checklist(n2)): return n1 == n2
         case let (.workout(k1, m1), .workout(k2, m2)): return k1 == k2 && m1 == m2
         case let (.open(s1), .open(s2)): return s1 == s2
         case let (.exercise(e1), .exercise(e2)): return e1.id == e2.id
-        case let (.answer(t1), .answer(t2)): return t1 == t2
+        case let (.reply(t1), .reply(t2)): return t1 == t2
         case let (.notUnderstood(t1), .notUnderstood(t2)): return t1 == t2
+        case let (.removeCart(l1, x1), .removeCart(l2, x2)): return l1 == l2 && x1 == x2
+        case let (.removeChecklist(r1, x1), .removeChecklist(r2, x2)): return r1.map(\.id) == r2.map(\.id) && x1 == x2
+        case let (.removeStock(i1, x1), .removeStock(i2, x2)): return i1 == i2 && x1 == x2
+        case let (.undoLog(e1), .undoLog(e2)): return e1.id == e2.id
+        case let (.amendLog(e1, a1), .amendLog(e2, a2)): return e1.id == e2.id && a1 == a2
+        case let (.focus(f1, m1), .focus(f2, m2)): return f1 == f2 && m1 == m2
+        case let (.water(w1), .water(w2)): return w1 == w2
+        case let (.weight(w1), .weight(w2)): return w1 == w2
+        case let (.reminder(k1, h1, m1), .reminder(k2, h2, m2)): return k1 == k2 && h1 == h2 && m1 == m2
+        case (.regenerate, .regenerate): return true
+        case let (.recipes(q1), .recipes(q2)): return q1 == q2
+        case let (.chat(t1), .chat(t2)): return t1 == t2
+        case let (.several(p1), .several(p2)): return p1 == p2
         default: return false
         }
     }
@@ -106,6 +174,13 @@ enum VoiceNavigation: Equatable {
     case screen(VoiceScreen)
     case workout(kind: ExerciseKind?, minutes: Int?)
     case exercise(String)
+    case focus(VoiceWorkoutFocus, minutes: Int?)
+    /// Meals, with a fresh plan being built.
+    case regenerate
+    /// Cook with what I have, searched for these words.
+    case recipes(String)
+    /// Ask Nourlo, with the sentence already asked.
+    case chat(String)
 }
 
 /// What happened, in words, with a way back when data was changed.
@@ -113,6 +188,8 @@ struct VoiceOutcome {
     let message: String
     var undo: (() -> Void)?
     var navigation: VoiceNavigation?
+    /// Shown as a card and read aloud.
+    var answer: VoiceAnswer?
 }
 
 // MARK: - Runner
@@ -133,7 +210,7 @@ enum VoiceCommandRunner {
             var items: [CatalogItem] = []
             var missing: [String] = []
             for name in names {
-                if let item = IntentSearch.filter(CatalogItem.all, query: name, name: \.name, limit: 1).first {
+                if let item = catalogItem(for: name) {
                     if !items.contains(item) { items.append(item) }
                 } else {
                     missing.append(name)
@@ -150,7 +227,83 @@ enum VoiceCommandRunner {
             if let exercise = ExerciseEntityQuery.search(name, limit: 1).first { return .exercise(exercise) }
             return .notUnderstood("I couldn't find an exercise called \"\(name)\".")
         case .caloriesLeft:
-            return .answer(CaloriesLeftSummary.current(now: now).dialog())
+            return .reply(VoiceAnswers.answer(.caloriesLeft, language: language, now: now))
+        case .ask(let question):
+            return .reply(VoiceAnswers.answer(question, language: language, now: now))
+        case .addToStock(let phrases):
+            guard case .food(let matches, let missing, _) = foodPlan(phrases, slot: .snack, search: search, forStock: true) else {
+                return .notUnderstood("I couldn't find that food.")
+            }
+            return .stock(matches: matches, missing: missing)
+        case .removeFromCart(let names):
+            let cart = ShoppingCartService.shared.cartItems
+            var lines: [CartItem] = []
+            var missing: [String] = []
+            for name in names {
+                let found = IntentSearch.filter(cart, query: name, name: \.name, limit: 1).first
+                    ?? catalogItem(for: name).flatMap { item in cart.first { $0.catalogId == item.id } }
+                if let found {
+                    if !lines.contains(found) { lines.append(found) }
+                } else {
+                    missing.append(name)
+                }
+            }
+            return .removeCart(lines: lines, missing: missing)
+        case .removeFromChecklist(let names):
+            let list = GroceryStorage.load().filter { !$0.isBought }
+            var rows: [GroceryItem] = []
+            var missing: [String] = []
+            for name in names {
+                if let row = IntentSearch.filter(list, query: name, name: \.foodName, limit: 1).first {
+                    if !rows.contains(where: { $0.id == row.id }) { rows.append(row) }
+                } else {
+                    missing.append(name)
+                }
+            }
+            return .removeChecklist(rows: rows, missing: missing)
+        case .removeFromStock(let names):
+            let stock = StockStore.shared.items
+            var items: [StockItem] = []
+            var missing: [String] = []
+            for name in names {
+                var found = IntentSearch.filter(stock, query: name, name: { VoiceAnswers.displayName($0.food.name) }, limit: 1).first
+                    ?? IntentSearch.filter(stock, query: name, name: \.food.name, limit: 1).first
+                if found == nil, let food = search(name).first { found = stock.first { StockStore.isSame($0.food, as: food) } }
+                if let found {
+                    if !items.contains(found) { items.append(found) }
+                } else {
+                    missing.append(name)
+                }
+            }
+            return .removeStock(items: items, missing: missing)
+        case .undoLastLog:
+            guard let last = lastEntry(now: now) else { return .notUnderstood("There's nothing logged today to take off.") }
+            return .undoLog(last)
+        case .changeLastAmount(let quantity, let unit):
+            guard let last = lastEntry(now: now), let food = last.nutritionFood else {
+                return .notUnderstood("There's nothing logged today to change.")
+            }
+            let phrase = VoiceFoodPhrase(name: VoiceAnswers.displayName(food.name).lowercased(), quantity: quantity, unit: unit)
+            // A bare number for a food that was weighed is that many times the usual amount.
+            let amount = VoiceAmounts.amount(for: phrase, food: food).amount
+            return .amendLog(entry: last, amount: amount)
+        case .startFocus(let focus, let minutes):
+            return .focus(focus, minutes: minutes.map { min(max($0, 5), 120) })
+        case .logWater(let millilitres):
+            return .water(millilitres: millilitres)
+        case .logWeight(let kilograms):
+            return .weight(kilograms: kilograms)
+        case .setReminder(let kind, let hour, let minute):
+            return .reminder(kind: kind, hour: hour, minute: minute)
+        case .regeneratePlan:
+            return .regenerate
+        case .findRecipe(let words):
+            return .recipes(words)
+        case .chat(let text):
+            return .chat(text)
+        case .multiple(let commands):
+            let plans = commands.map { plan(for: $0, language: language, now: now, search: search) }
+            return plans.count == 1 ? plans[0] : .several(plans)
         case .unknown(let text):
             // A bare food name ("banana") is still worth a try before giving up, but only
             // when it plainly names the food, and only as a guess: "stop" or "no" log nothing.
@@ -164,25 +317,62 @@ enum VoiceCommandRunner {
         }
     }
 
+    /// The Shop product a spoken name means.
+    static func catalogItem(for name: String) -> CatalogItem? {
+        IntentSearch.filter(CatalogItem.all, query: name, name: \.name, limit: 1).first
+    }
+
+    /// The food logged last today (by hand or by voice; food eaten from My Stock's own screen isn't touched).
+    static func lastEntry(now: Date) -> FoodLogEntry? {
+        FoodLogStore.shared.ownEntries(on: now).last
+    }
+
     /// `bareNames`: the phrase had no verb, meal or amount, so a food is taken
     /// only when the name plainly names it, and the match is marked as a guess.
-    private static func foodPlan(_ phrases: [VoiceFoodPhrase], slot: MealSlot, search: FoodSearch, bareNames: Bool = false) -> VoicePlan {
+    private static func foodPlan(_ phrases: [VoiceFoodPhrase], slot: MealSlot, search: FoodSearch, bareNames: Bool = false,
+                                 forStock: Bool = false) -> VoicePlan {
         var matches: [VoiceFoodMatch] = []
         var missing: [String] = []
-        for phrase in phrases {
+        for said in phrases {
+            var phrase = said
             var found = search(phrase.name).filter { $0.isValid }
+            var loosened = false
+            // "pollo asado", "grilled chicken thing": a describing word the food list doesn't use
+            // goes, as long as what is left still names a food. Shown as a guess.
+            if found.isEmpty, !bareNames, let simpler = simplified(phrase.name, search: search) {
+                phrase.name = simpler.name
+                found = simpler.foods
+                loosened = true
+            }
             if bareNames { found = found.filter { VoiceFoodRanker.plainlyNames(phrase.name, $0) } }
             guard let food = found.first else {
-                missing.append(phrase.name)
+                missing.append(said.name)
                 continue
             }
             let (amount, estimated) = VoiceAmounts.amount(for: phrase, food: food)
             var match = VoiceFoodMatch(phrase: phrase, food: food, amount: amount, alternatives: found, estimated: estimated)
-            match.guessed = bareNames || VoiceAmounts.isUnsure(phrase, food: food)
+            match.guessed = bareNames || loosened || VoiceAmounts.isUnsure(phrase, food: food)
             (match.pieceAmount, match.pieceName) = VoiceAmounts.pieces(for: phrase, food: food, amount: amount)
             matches.append(match)
         }
         return .food(matches: matches, missing: missing, slot: slot)
+    }
+
+    /// A name with the words the food list doesn't know taken out, when the rest finds a food.
+    private static func simplified(_ name: String, search: FoodSearch) -> (name: String, foods: [NutritionFood])? {
+        let words = name.split(separator: " ").map(String.init)
+        guard words.count >= 2, words.count <= 6 else { return nil }
+        let known = words.filter { word in word.count > 2 && !search(word).isEmpty }
+        guard !known.isEmpty, known.count < words.count else { return nil }
+        // The longest run of known words first, then each word by itself.
+        let joined = known.joined(separator: " ")
+        let foods = search(joined).filter { $0.isValid }
+        if !foods.isEmpty { return (joined, foods) }
+        for word in known {
+            let foods = search(word).filter { $0.isValid }
+            if !foods.isEmpty { return (word, foods) }
+        }
+        return nil
     }
 
     /// "olive oil" → "Olive oil".
@@ -192,7 +382,7 @@ enum VoiceCommandRunner {
 
     // MARK: Carrying it out
 
-    static func perform(_ plan: VoicePlan, now: Date = Date(), loggedAt: Date? = nil) -> VoiceOutcome {
+    static func perform(_ plan: VoicePlan, now: Date = Date(), loggedAt: Date? = nil, language: VoiceLanguage = .english) -> VoiceOutcome {
         switch plan {
         case .food(let matches, _, let slot):
             var added: [FoodLogEntry] = []
@@ -254,8 +444,170 @@ enum VoiceCommandRunner {
         case .exercise(let exercise):
             return VoiceOutcome(message: "Showing \(exercise.name).", navigation: .exercise(exercise.id))
 
-        case .answer(let text), .notUnderstood(let text):
+        case .reply(let answer):
+            return VoiceOutcome(message: answer.text, answer: answer)
+
+        case .notUnderstood(let text):
             return VoiceOutcome(message: text)
+
+        case .stock(let matches, _):
+            let store = StockStore.shared
+            let before = Set(store.items.map(\.id))
+            var names: [String] = []
+            for match in matches where (try? store.add(food: match.food, amount: match.amount)) != nil {
+                names.append(VoiceAnswers.displayName(match.food.name))
+            }
+            guard !names.isEmpty else { return VoiceOutcome(message: "Nothing was added.") }
+            let added = store.items.map(\.id).filter { !before.contains($0) }
+            let what = names.count == 1 ? names[0] : "\(names.count) foods"
+            return VoiceOutcome(message: "Added \(what) to My Stock.", undo: { added.forEach { try? store.remove(id: $0) } })
+
+        case .removeCart(let lines, _):
+            guard !lines.isEmpty else { return VoiceOutcome(message: "That isn't in your cart.") }
+            let cart = ShoppingCartService.shared
+            var restock: [String: Double] = [:]
+            for line in lines { restock[line.catalogId] = cart.removeLine(catalogId: line.catalogId, store: line.store) }
+            let what = lines.count == 1 ? lines[0].name : "\(lines.count) items"
+            return VoiceOutcome(message: "Removed \(what) from your cart.", undo: { cart.restoreRemovedLines(lines, restock: restock) })
+
+        case .removeChecklist(let rows, _):
+            guard !rows.isEmpty else { return VoiceOutcome(message: "That isn't on your checklist.") }
+            let ids = Set(rows.map(\.id))
+            let cart = ShoppingCartService.shared
+            // A row the cart put on the list goes with its cart line.
+            var lines: [CartItem] = []
+            var restock: [String: Double] = [:]
+            for row in rows {
+                guard let key = ShoppingCartService.parseCartRowId(row.id) else { continue }
+                lines += cart.cartItems.filter { $0.catalogId == key.catalogId && $0.store == key.store }
+                restock[key.catalogId] = cart.removeLine(catalogId: key.catalogId, store: key.store)
+            }
+            let own = rows.filter { ShoppingCartService.parseCartRowId($0.id) == nil }
+            GroceryStorage.save(GroceryStorage.load().filter { !ids.contains($0.id) })
+            NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+            let what = rows.count == 1 ? rows[0].foodName : "\(rows.count) items"
+            return VoiceOutcome(message: "Removed \(what) from your checklist.", undo: {
+                if !lines.isEmpty { cart.restoreRemovedLines(lines, restock: restock) }
+                var list = GroceryStorage.load()
+                for row in own where !list.contains(where: { $0.id == row.id }) { list.append(row) }
+                GroceryStorage.save(list)
+                NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+            })
+
+        case .removeStock(let items, _):
+            guard !items.isEmpty else { return VoiceOutcome(message: "That isn't in My Stock.") }
+            let store = StockStore.shared
+            items.forEach { try? store.remove(id: $0.id) }
+            let what = items.count == 1 ? VoiceAnswers.displayName(items[0].food.name) : "\(items.count) foods"
+            return VoiceOutcome(message: "Removed \(what) from My Stock.", undo: {
+                items.forEach { try? store.add(food: $0.food, amount: $0.amount, expiresAt: $0.expiryDay()) }
+            })
+
+        case .undoLog(let entry):
+            let log = FoodLogStore.shared
+            log.remove(entry)
+            return VoiceOutcome(message: "Took \(VoiceAnswers.displayName(entry.name)) (\(entry.calories) kcal) off today's log.",
+                                undo: { log.add(entry) })
+
+        case .amendLog(let entry, let amount):
+            guard let food = entry.nutritionFood else { return VoiceOutcome(message: "That entry can't be changed by voice.") }
+            let log = FoodLogStore.shared
+            let changed = FoodLogEntry(nutritionFood: food, slot: entry.slot, amount: amount, loggedAt: entry.loggedAt)
+            log.remove(entry)
+            log.add(changed)
+            let text = LogFoodSheet.amountText(amount, basis: food.basis)
+            return VoiceOutcome(message: "Changed \(VoiceAnswers.displayName(entry.name)) to \(text), \(changed.calories) kcal.", undo: {
+                log.remove(changed)
+                log.add(entry)
+            })
+
+        case .focus(let focus, let minutes):
+            let length = minutes.map { "\($0)-minute " } ?? ""
+            return VoiceOutcome(message: "Opening a \(length)\(focus.title.lowercased()) workout.", navigation: .focus(focus, minutes: minutes))
+
+        case .water(let millilitres):
+            let store = WaterStore.shared
+            store.add(millilitres, on: now)
+            let total = store.millilitres(on: now)
+            func text(_ value: Double) -> String { value >= 1000 ? VoiceAnswers.litres(value) : "\(Int(value.rounded())) ml" }
+            let answer = VoiceAnswer(symbol: "drop.fill", title: "Water today", value: text(total), detail: "Added \(text(millilitres)).",
+                                     spoken: VoiceAnswerWords.words(for: language).water(Int(total.rounded())))
+            return VoiceOutcome(message: "Added \(text(millilitres)) of water. \(text(total)) today.", undo: { store.add(-millilitres, on: now) }, answer: answer)
+
+        case .weight(let kilograms):
+            let model = ProfileViewModel()
+            let before = model.profile.weight
+            model.profile.weight = kilograms
+            _ = model.save()
+            let value = kilograms.formatted(.number.precision(.fractionLength(0...1)))
+            let change = kilograms - before
+            let note = abs(change) < 0.05 ? "" : " \(change > 0 ? "Up" : "Down") \(abs(change).formatted(.number.precision(.fractionLength(0...1)))) kg; your targets follow it."
+            return VoiceOutcome(message: "Your weight is now \(value) kg.\(note)", undo: {
+                let model = ProfileViewModel()
+                model.profile.weight = before
+                _ = model.save()
+            })
+
+        case .reminder(let kind, let hour, let minute):
+            let store = ReminderStore.shared
+            guard let before = store.reminders.first(where: { $0.kind == kind }) else { return VoiceOutcome(message: "That reminder isn't available.") }
+            var changed = before
+            changed.hour = hour
+            changed.minute = minute
+            changed.isOn = true
+            store.update(changed)
+            let wasEnabled = store.isEnabled
+            if !wasEnabled { Task { await store.setEnabled(true) } }
+            return VoiceOutcome(message: "\(changed.title) reminder set for \(changed.timeText), every day.", undo: {
+                store.update(before)
+                if !wasEnabled { Task { await store.setEnabled(false) } }
+            })
+
+        case .regenerate:
+            return VoiceOutcome(message: "Building a new meal plan.", navigation: .regenerate)
+
+        case .recipes(let words):
+            return VoiceOutcome(message: "Looking for recipes with \(words).", navigation: .recipes(words))
+
+        case .chat(let text):
+            guard AIAccountService.shared.offersOnlineAI else {
+                return VoiceOutcome(message: "I can't answer that one yet. Try \u{201C}how many calories do I have left\u{201D} or \u{201C}what's for dinner\u{201D}.")
+            }
+            return VoiceOutcome(message: "Asking Nourlo.", navigation: .chat(text))
+
+        case .several(let plans):
+            // Each part runs in order; one undo takes them all back, last first.
+            var messages: [String] = []
+            var undos: [() -> Void] = []
+            var navigation: VoiceNavigation?
+            var answer: VoiceAnswer?
+            for part in plans where part.hasSomethingToDo {
+                let outcome = perform(part, now: now, loggedAt: loggedAt, language: language)
+                messages.append(outcome.message)
+                if let undo = outcome.undo { undos.append(undo) }
+                navigation = navigation ?? outcome.navigation
+                answer = answer ?? outcome.answer
+            }
+            guard !messages.isEmpty else { return VoiceOutcome(message: "Nothing was done.") }
+            return VoiceOutcome(message: messages.joined(separator: "\n"),
+                                undo: undos.isEmpty ? nil : { undos.reversed().forEach { $0() } },
+                                navigation: navigation, answer: answer)
+        }
+    }
+}
+
+extension VoiceWorkoutFocus {
+    var title: String {
+        switch self {
+        case .push: return "Push"
+        case .pull: return "Pull"
+        case .legs: return "Legs"
+        case .upper: return "Upper body"
+        case .lower: return "Lower body"
+        case .fullBody: return "Full body"
+        case .core: return "Core"
+        case .pilates: return "Pilates"
+        case .hyrox: return "HYROX"
         }
     }
 }
@@ -273,6 +625,15 @@ extension VoiceScreen {
         case .logFood: return "the food logger"
         case .chat: return "the chat"
         case .scan: return "the barcode scanner"
+        case .stock: return "My Stock"
+        case .insights: return "your insights"
+        case .cook: return "Cook with what I have"
+        case .recipes: return "recipe import"
+        case .reminders: return "your reminders"
+        case .progress: return "your training progress"
+        case .history: return "your workout history"
+        case .voiceSettings: return "voice settings"
+        case .programs: return "workout programmes"
         }
     }
 }

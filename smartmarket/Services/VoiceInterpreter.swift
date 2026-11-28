@@ -19,7 +19,23 @@ import FoundationModels
 @MainActor
 enum VoiceInterpreter {
 
-    enum Source: String { case appleIntelligence, ownKey }
+    enum Source: String {
+        case appleIntelligence, ownKey
+        /// Nourlo's own online AI (the chat service, one credit a sentence).
+        case nourloAI
+        /// Apple's on-device translation gave the food words their English names.
+        case translation
+
+        /// The line the review card shows.
+        var note: String {
+            switch self {
+            case .appleIntelligence: return "Understood with Apple Intelligence, on this iPhone"
+            case .ownKey: return "Understood with your AI key"
+            case .nourloAI: return "Understood with Nourlo AI · 1 credit"
+            case .translation: return "Food names translated on this iPhone"
+            }
+        }
+    }
 
     struct Result {
         let command: VoiceCommand
@@ -125,7 +141,7 @@ struct AppleVoiceForm {
     var workoutKind: String
     @Guide(description: "For start_workout: the length in minutes, or 0 if none was said", .range(0...300))
     var minutes: Int
-    @Guide(description: "For open_screen: the part of the app", .anyOf(["none", "home", "meals", "shop", "train", "cart", "checklist", "profile", "logFood", "chat", "scan"]))
+    @Guide(description: "For open_screen: the part of the app", .anyOf(["none", "home", "meals", "shop", "train", "cart", "checklist", "profile", "logFood", "chat", "scan", "stock", "insights", "cook", "recipes", "reminders", "progress", "history", "voiceSettings", "programs"]))
     var screen: String
     @Guide(description: "For show_exercise: the exercise's common English name. Otherwise empty.")
     var exercise: String

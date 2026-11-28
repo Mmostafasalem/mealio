@@ -89,6 +89,7 @@ struct MealPlanView: View {
             await vm.loadWeekPlans()
         }
         .onReceive(NotificationCenter.default.publisher(for: .mealPlanDidUpdate)) { _ in refreshDay() }
+        .onReceive(NotificationCenter.default.publisher(for: .regenerateMealPlan)) { _ in Task { await vm.regenerate() } }
         // A new day (midnight, a time-zone change, or the app opened the next morning):
         // "Today" moves on and the strip starts from the new day.
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
