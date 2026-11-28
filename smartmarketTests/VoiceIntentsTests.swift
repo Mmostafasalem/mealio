@@ -130,8 +130,12 @@ final class VoiceIntentsTests: XCTestCase {
         XCTAssertEqual(lithuanian.english(for: "avinzirniu", language: .lithuanian), "chickpea")
         XCTAssertEqual(lithuanian.english(for: "saldziosios bulves", language: .lithuanian), "sweet potato")
         XCTAssertNil(lithuanian.english(for: "automobilis", language: .lithuanian))
-        // A letter out: only the tolerant reading takes it.
+        // A letter out ("avinžirnai"): the stem is the same, so the nearest name is that one.
         XCTAssertEqual(lithuanian.nearest(to: "avinzirnai", language: .lithuanian), "chickpea")
+        // A misheard letter: only the tolerant reading takes it.
+        XCTAssertNil(lithuanian.english(for: "avinzirmiai", language: .lithuanian))
+        XCTAssertEqual(lithuanian.nearest(to: "avinzirmiai", language: .lithuanian), "chickpea")
+        XCTAssertNil(lithuanian.nearest(to: "automobilis", language: .lithuanian))
         XCTAssertTrue(names.englishNames.contains("chickpea"))
     }
 
@@ -139,8 +143,8 @@ final class VoiceIntentsTests: XCTestCase {
         for language in VoiceLanguage.allCases where language != .english {
             XCTAssertGreaterThanOrEqual(VoiceFoodNames.shared.count(for: language), 1500, "\(language.rawValue)")
         }
-        // Words the hand lexicons don't hold.
-        if case .logFood(let items, _) = parse("Suvalgiau avinžirnių", .lithuanian) { XCTAssertEqual(items.first?.name, "chickpea") } else { XCTFail("lt") }
+        // Words the hand lexicons don't hold, with the English name the dictionary gives (checked against the food list).
+        if case .logFood(let items, _) = parse("Suvalgiau avinžirnių", .lithuanian) { XCTAssertEqual(items.first?.name, "chickpeas") } else { XCTFail("lt") }
         if case .logFood(let items, _) = parse("Ich habe Rosenkohl gegessen", .german) { XCTAssertEqual(items.first?.name, "brussels sprout") } else { XCTFail("de") }
     }
 

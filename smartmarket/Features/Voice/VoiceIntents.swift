@@ -174,11 +174,20 @@ extension VoiceRuleBook {
     // MARK: Undo and corrections
 
     static func isUndo(_ text: String, _ lexicon: VoiceLexicon) -> Bool {
-        found(lexicon.intents.undo, in: text, lexicon)
+        found(lexicon.intents.undo, in: text, lexicon) || found(lexicon.intents.undo, in: withoutPauses(text, lexicon), lexicon)
+    }
+
+    /// "no, make that three" is said with a pause the speech model writes as a
+    /// comma, which the cleaned text keeps as a word of its own; corrections and
+    /// undo read the sentence without it.
+    private static func withoutPauses(_ text: String, _ lexicon: VoiceLexicon) -> String {
+        guard lexicon.segmenter == nil else { return text }
+        return text.split(separator: " ").filter { !$0.allSatisfy { ",;:،؛".contains($0) } }.joined(separator: " ")
     }
 
     /// "no make that three" → 3; "actually it was 200 grams" → 200 g.
     static func amendment(_ text: String, _ lexicon: VoiceLexicon) -> VoiceCommand? {
+        let text = withoutPauses(text, lexicon)
         guard let said = captured(lexicon.intents.amend, in: text, lexicon), let amount = amount(in: said, lexicon) else { return nil }
         return .changeLastAmount(quantity: amount.quantity, unit: amount.unit)
     }
@@ -311,7 +320,8 @@ extension VoiceRuleBook {
         guard found(lexicon.intents.reminder, in: text, lexicon) else { return nil }
         let slot = lexicon.meals.first { meal in meal.names.contains { text.range(of: $0, options: .regularExpression) != nil } }?.slot
         let words = text.split(separator: " ").map(String.init)
-        let isWorkout = words.contains { lexicon.matches($0, lexicon.workoutNouns) }
+        // "Work out" is a phrase, not a noun, so it is looked for as one.
+        let isWorkout = words.contains { lexicon.matches($0, lexicon.workoutNouns) } || lexicon.workoutPhrases.contains(where: text.contains)
         guard let time = clock(in: text, lexicon, slot: slot, evening: isWorkout) else { return nil }
         let kind: Reminder.Kind
         switch slot {

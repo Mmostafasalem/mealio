@@ -135,6 +135,8 @@ extension VoiceFoodNames.Table {
         guard stem.count >= 5, let first = stem.first, let candidates = fuzzy[first] else { return nil }
         var best: (english: String, distance: Int)?
         for candidate in candidates where abs(candidate.stem.count - stem.count) <= 2 {
+            // Another ending on the same stem is the nearest there can be.
+            if candidate.stem == stem { return candidate.english }
             if let distance = VoiceSpelling.near(stem, candidate.stem), distance < best?.distance ?? .max {
                 best = (candidate.english, distance)
             }
@@ -165,6 +167,12 @@ nonisolated enum VoiceStemmer {
                                 "ах", "ях", "ов", "ев", "ей", "ой", "ый", "ая", "яя", "ое", "ее", "ые", "ую", "юю", "ам", "ям",
                                 "ом", "ем", "ок", "а", "я", "о", "е", "ы", "и", "у", "ю", "ь", "й"], keep: 3)
         case .lithuanian:
+            // Definite adjectives first ("saldžioji", "saldžiosios", "saldžiųjų"), then nouns.
+            let definite = strip(word, ["iosiomis", "uosiuose", "aisiais", "iosioms", "iosiose", "iuosius", "iesiems", "iosios",
+                                        "osiomis", "osioms", "osiose", "uosius", "ajame", "ojoje", "iuoju", "osios",
+                                        "ajam", "ajai", "asis", "iuju", "ieji", "ioji", "iojo", "uoju", "oji", "ojo", "uju", "aji",
+                                        "aja"], keep: 4)
+            if definite != word { return definite }
             return strip(word, ["iuose", "iais", "iams", "uose", "omis", "emis", "imis", "umis", "ams", "oms", "ems", "ims",
                                 "ais", "ose", "yse", "ese", "iai", "iui", "ius", "iu", "io", "ia", "ie", "as", "is", "ys",
                                 "us", "os", "es", "ai", "ui", "a", "e", "i", "o", "u", "y"], keep: 3)
