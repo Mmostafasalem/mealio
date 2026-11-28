@@ -121,13 +121,22 @@ enum CartStockLink {
         "sausages": "Sausage, Italian, pork, mild, raw", "bread-rolls": "Rolls, dinner, wheat",
     ]
 
+    /// USDA records by their exact name (the pins name them), read once.
+    private static var recordsByName: [String: NutritionFood] = [:]
+    static func record(named name: String) -> NutritionFood? {
+        if recordsByName.isEmpty {
+            recordsByName = Dictionary(NutritionCatalogService.shared.foods.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        }
+        return recordsByName[name]
+    }
+
     /// The record for a shop item. Food is bought raw or dry, so that's preferred (raw chicken,
     /// dry rice and oats); a match only counts when the item's own word leads the record's
     /// name ("Spaghetti" is never spaghetti squash, "Milk 2.5%" never a dessert topping).
     static func food(for item: CatalogItem) -> NutritionFood? {
         let catalog = NutritionCatalogService.shared
-        if let exact = pinned[item.id] {
-            return catalog.searchLocal(exact).first { $0.name == exact }
+        if let exact = pinned[item.id] ?? CatalogItem.additionRecords[item.id] {
+            return record(named: exact) ?? catalog.searchLocal(exact).first { $0.name == exact }
         }
         let filler: Set<String> = ["canned", "frozen", "fresh", "smoked", "mixed", "pack", "whole", "dried", "plain", "free", "range"]
         let wanted = KitchenMatcher.words(item.name).subtracting(filler).filter { $0.count >= 3 }
@@ -144,7 +153,7 @@ enum CartStockLink {
     /// A typical pack, in the food's own unit: a dozen eggs, a 500 g pack of meat, a litre of milk…
     static func packAmount(for item: CatalogItem, food: NutritionFood) -> Double {
         if food.basis == .serving { return item.category == .eggs ? 10 : 1 }
-        if let own = packs[item.id] { return own }
+        if let own = packs[item.id] ?? CatalogItem.additionPacks[item.id] { return own }
         let name = item.name.lowercased()
         if name.contains("canned") || name.contains("(canned)") { return 400 }
         if name.contains("milk") || name.contains("kefir") || name.contains("broth") { return 1000 }

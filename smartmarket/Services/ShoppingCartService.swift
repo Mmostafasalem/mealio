@@ -174,7 +174,7 @@ extension CatalogItem {
     /// A single estimated shelf price. There is no real price feed, so nothing is
     /// ever presented as a "sale" or compared against a fabricated "regular" price.
     func estimatedPrice(for store: ShopStore) -> Double {
-        let base = CatalogItem.itemBasePrices[id] ?? 1.99
+        let base = CatalogItem.itemBasePrices[id] ?? CatalogItem.additionPrices[id] ?? 1.99
         // ±5% variation per item so identical categories aren't identical prices.
         // Uses a STABLE hash so prices don't change between app launches.
         let nudge = 1.0 + (Double(id.stableHash % 10) - 5) / 100.0

@@ -401,7 +401,7 @@ struct AgentUserContext: Encodable {
     static func make(profile: UserProfile, entries: [FoodLogEntry], stock: [StockItem],
                      preferences: Set<DietaryPreference>, favoriteFoods: [String], lang: String) -> AgentUserContext {
         let target = max(profile.dailyCalorieGoal, 1)
-        let macros = BMRCalculator.macroTargets(calories: target, isKeto: preferences.contains(.keto))
+        let macros = BMRCalculator.macroTargets(calories: target, diets: preferences)
         let consumed = entries.reduce(0) { $0 + $1.calories }
         return AgentUserContext(goal: profile.weightGoal.rawValue, targetCalories: target,
                                 caloriesConsumed: consumed, favoriteFoods: favoriteFoods,

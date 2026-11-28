@@ -22,6 +22,7 @@ struct OnboardingFlow: View {
                     case .goal:          GoalSelectionView(vm: vm)
                     case .pace:          PaceSelectionView(vm: vm)
                     case .diet:          DietaryPreferencesView(vm: vm)
+                    case .likes:         FoodLikesView(vm: vm)
                     case .favorites:     FavoriteFoodsView(vm: vm)
                     case .week:          WeekStepView(vm: vm)
                     case .account:       AccountStepView(vm: vm)
@@ -44,6 +45,12 @@ struct OnboardingFlow: View {
         let diets = (defaults.string(forKey: "NourloOnboardingDiets") ?? "")
             .split(separator: ",").compactMap { DietaryPreference(rawValue: String($0)) }
         vm.selectedPreferences = Set(diets)
+        // `-NourloOnboardingLikes chicken,rice` chooses what the person likes ("none" leaves it to the defaults).
+        if let likes = defaults.string(forKey: "NourloOnboardingLikes"), step.rawValue > OnboardingStep.likes.rawValue {
+            vm.prepareLikes()
+            if likes != "default" { vm.setLikes(Set(likes.split(separator: ",").map(String.init))) }
+        }
+        if defaults.bool(forKey: "NourloOnboardingEditFoods") { vm.editingFoods = true }
         vm.path = vm.steps.filter { $0.rawValue <= step.rawValue && $0 != .name }
     }
 }
@@ -54,6 +61,6 @@ struct OnboardingFlow: View {
 enum OnboardingStep: Int, Hashable, CaseIterable {
     case name, features, height, weight, activity
     case goal, pace
-    case diet, favorites
+    case diet, likes, favorites
     case week, account, alerts
 }

@@ -111,7 +111,7 @@ enum WeeklyGroceryPlanner {
             .sorted { starred.contains($0.id) && !starred.contains($1.id) }
 
         // What the balanced week still lacks once the person's foods are counted (the cart counts too).
-        var have = cart.compactMap { line in CatalogItem.all.first { $0.id == line.catalogId }.flatMap { role(of: $0) } }
+        var have = cart.compactMap { line in CatalogItem.byID[line.catalogId].flatMap { role(of: $0) } }
         have += favs.compactMap { role(of: $0) }
         // Food already in My Stock (not put there by the cart) covers its part of the week too.
         have += stock.compactMap { name -> Role? in
@@ -131,7 +131,7 @@ enum WeeklyGroceryPlanner {
         }
         var chosenStaples: [CatalogItem] = []
         for r in needed {
-            if let item = (staples[r] ?? []).compactMap({ id in CatalogItem.all.first { $0.id == id } })
+            if let item = (staples[r] ?? []).compactMap({ id in CatalogItem.byID[id] })
                 .first(where: { usable($0) && !chosenStaples.contains($0) && !favs.contains($0) }) {
                 chosenStaples.append(item)
             }
@@ -176,7 +176,7 @@ enum WeeklyGroceryPlanner {
                take(GroceryPlanLine(item: own, price: price(own), reason: .favourite)) {
                 continue
             }
-            let staple = (staples[r] ?? []).compactMap { id in CatalogItem.all.first { $0.id == id } }
+            let staple = (staples[r] ?? []).compactMap { id in CatalogItem.byID[id] }
                 .filter { usable($0) && !taken.contains($0.id) }
                 .min { price($0) < price($1) }
             if let staple { take(GroceryPlanLine(item: staple, price: price(staple), reason: .staple)) }
@@ -225,9 +225,10 @@ enum WeeklyGroceryPlanner {
         // 2. New foods, round the food groups.
         var pool: [Role: [CatalogItem]] = [:]
         for r in Role.allCases {
-            let first = (staples[r] ?? []).compactMap { id in CatalogItem.all.first { $0.id == id } }
+            let first = (staples[r] ?? []).compactMap { id in CatalogItem.byID[id] }
             let firstIDs = Set(first.map(\.id))
-            let rest = CatalogItem.all.filter { !firstIDs.contains($0.id) && role(of: $0) == r }
+            // The first catalogue's everyday foods before the wider additions.
+            let rest = (CatalogItem.base + CatalogItem.additions).filter { !firstIDs.contains($0.id) && role(of: $0) == r }
             // Only foods the plan gives this part (onion is on the staples list but is a seasoning there).
             pool[r] = (first + rest).filter { role(of: $0) == r && usable($0) && packs($0.id) == 0 }
         }
@@ -258,6 +259,6 @@ enum WeeklyGroceryPlanner {
     /// The same diet rule the meal plan uses (`DietaryPreference.conflicts`), so nothing
     /// suggested here is then refused by the plan. Allergies are strict.
     static func allowed(_ item: CatalogItem, _ prefs: Set<DietaryPreference>) -> Bool {
-        prefs.allows(name: item.name, category: item.category.rawValue)
+        prefs.allows(item) || DietExceptions.contains(item.id)
     }
 }

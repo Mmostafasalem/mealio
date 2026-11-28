@@ -97,12 +97,12 @@ final class ProfileViewModel {
 
     /// The usual macro split of `calories`.
     func recommendedMacros(calories: Int) -> BMRCalculator.MacroTargets {
-        BMRCalculator.recommendedMacroTargets(calories: calories, isKeto: selectedPreferences.contains(.keto))
+        BMRCalculator.recommendedMacroTargets(calories: calories, diets: selectedPreferences)
     }
 
     /// The macros in use now (typed ones, else the split of today's goal).
     var currentMacros: BMRCalculator.MacroTargets {
-        BMRCalculator.macroTargets(calories: profile.dailyCalorieGoal, isKeto: selectedPreferences.contains(.keto))
+        BMRCalculator.macroTargets(calories: profile.dailyCalorieGoal, diets: selectedPreferences)
     }
 
     /// Saves typed targets (nil = follow the recommendation) and passes them to
@@ -124,7 +124,7 @@ final class ProfileViewModel {
         UserProfile.markTargetsCurrent()
         AppState.shared.userProfile = profile
         AppState.shared.saveBMR(BMRCalculator.response(for: profile,
-                                                       isKeto: selectedPreferences.contains(.keto)))
+                                                       diets: selectedPreferences))
         NotificationCenter.default.post(name: .personalDataDidChange, object: nil)
         lastSaved = current
     }
@@ -150,7 +150,7 @@ final class ProfileViewModel {
         // use the new body stats, goal and keto macro split immediately.
         AppState.shared.userProfile = profile
         AppState.shared.saveBMR(BMRCalculator.response(for: profile,
-                                                       isKeto: selectedPreferences.contains(.keto)))
+                                                       diets: selectedPreferences))
         NotificationCenter.default.post(name: .personalDataDidChange, object: nil)
         lastSaved = current
         return true
@@ -173,12 +173,27 @@ final class ProfileViewModel {
         return save()
     }
 
+    /// Turns a diet on or off; turning one on turns off those that can't go with it.
     func togglePreference(_ pref: DietaryPreference) {
-        if selectedPreferences.contains(pref) {
-            selectedPreferences.remove(pref)
-        } else {
-            selectedPreferences.insert(pref)
-        }
+        selectedPreferences.toggle(pref)
+    }
+
+    // MARK: - What you like
+
+    /// The chips chosen in "What you like" (nil until the person has chosen).
+    var foodLikes: Set<String>? = FoodLikes.load()
+
+    /// Saves the chips; `refreshFavourites` rebuilds the favourite foods from them
+    /// (starred foods that are still on the list stay starred).
+    func setFoodLikes(_ ids: Set<String>, refreshFavourites: Bool) {
+        foodLikes = ids
+        FoodLikes.save(ids)
+        guard refreshFavourites else { return }
+        let list = FoodChoices.starterList(diets: selectedPreferences, goal: profile.weightGoal, likes: ids)
+        favoriteFoodIDs = Set(list.map(\.id))
+        StarredFoods.save(StarredFoods.load().intersection(favoriteFoodIDs))
+        DietExceptions.save([])
+        save()
     }
 
     /// Picks or clears a whole group at once ("Select all" in a category or subgroup).
@@ -274,6 +289,7 @@ final class ProfileViewModel {
         RecipeRatingStore.shared.reload()
         DailyLoopStore.shared.reset()
         ProfilePhotoStore.shared.remove()
+        DietExceptions.reload()
         CurrencyStore.shared.reload()
     }
 }

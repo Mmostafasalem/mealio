@@ -205,8 +205,8 @@ extension UserProfile {
     static func migrateTargets(_ stored: UserProfile) -> UserProfile {
         var profile = stored
         BMRCalculator.populate(profile: &profile)
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
-        let bmr = BMRCalculator.response(for: profile, isKeto: isKeto)
+        let diets = Set<DietaryPreference>.load()
+        let bmr = BMRCalculator.response(for: profile, diets: diets)
         profile.save()
         KeychainHelper.save(bmr, key: Constants.Storage.bmrResponse)
         let saved = KeychainHelper.load(UserProfile.self, key: Constants.Storage.userProfile) == profile

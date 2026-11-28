@@ -67,7 +67,63 @@ final class OnboardingViewModel {
     // MARK: - Step 3: Dietary preferences
     var selectedPreferences: Set<DietaryPreference> = []
 
+    // MARK: - What the person likes to eat (`FoodLikes`)
+    /// The chips chosen on "What do you like to eat?".
+    private(set) var selectedLikes: Set<String> = []
+    /// The chips these diets leave.
+    private(set) var offeredLikes: [FoodLike] = FoodLikes.offered(diets: [])
+    /// Set once the person changes a chip; until then a new diet or goal resets the defaults.
+    private(set) var likesEdited = false
+    @ObservationIgnored private var likesFor: String?
+
+    /// Called when "What do you like to eat?" opens: shows the chips the diet leaves, with
+    /// sensible ones already on (again when the diet or goal changed and nothing was edited).
+    func prepareLikes() {
+        let key = selectedPreferences.map(\.rawValue).sorted().joined(separator: ",") + "|" + weightGoal.rawValue
+        offeredLikes = FoodLikes.offered(diets: selectedPreferences)
+        let offered = Set(offeredLikes.map(\.id))
+        if likesFor != key {
+            likesFor = key
+            if !likesEdited { selectedLikes = FoodLikes.defaults(diets: selectedPreferences, goal: weightGoal) }
+        }
+        selectedLikes.formIntersection(offered)
+    }
+
+    func toggleLike(_ like: FoodLike) {
+        likesEdited = true
+        if selectedLikes.contains(like.id) { selectedLikes.remove(like.id) } else { selectedLikes.insert(like.id) }
+    }
+
+    func setLikes(_ ids: Set<String>) {
+        likesEdited = true
+        selectedLikes = ids.intersection(Set(offeredLikes.map(\.id)))
+    }
+
+    /// "Select all", or clears them when they are all on.
+    func toggleAllLikes() {
+        let every = Set(offeredLikes.map(\.id))
+        setLikes(selectedLikes == every ? [] : every)
+    }
+
+    func surpriseLikes() { setLikes(FoodLikes.surprise(diets: selectedPreferences)) }
+
+    var allLikesSelected: Bool { !offeredLikes.isEmpty && selectedLikes.count == offeredLikes.count }
+
+    /// How many foods the chosen chips would put on the list.
+    var likedFoodCount: Int {
+        FoodChoices.starterList(diets: selectedPreferences, goal: weightGoal, likes: selectedLikes).count
+    }
+
     // MARK: - Step 4: Favorite foods (static catalog, no network required)
+    /// "Edit list" was tapped: search and the sections are shown.
+    var editingFoods = false
+    /// "Show anyway": foods the diet hides are listed too, marked.
+    var showsHiddenFoods = false { didSet { if oldValue != showsHiddenFoods { rebuildSections() } } }
+    /// Foods added although the diet hides them (saved as `DietExceptions`).
+    private(set) var dietExceptions: Set<String> = []
+    /// What the diet took out of the picker.
+    private(set) var hiddenFoods = HiddenFoods(sections: [], items: [])
+    @ObservationIgnored private var hiddenIDs: Set<String> = []
     var favoriteFoodIDs: Set<String> = []
     /// Foods starred as the ones bought most (a subset of the picked foods).
     var starredFoodIDs: Set<String> = []
@@ -134,7 +190,7 @@ final class OnboardingViewModel {
             try? await Task.sleep(nanoseconds: 100_000_000)
             guard !Task.isCancelled else { return }
             let q    = foodSearchQuery.lowercased()
-            var base = offeredItems
+            var base = showsHiddenFoods ? CatalogItem.all : offeredItems
             if let cat = selectedCategory { base = base.filter { $0.category == cat } }
             if !q.isEmpty { base = base.filter { $0.name.lowercased().contains(q) } }
             filteredItems = base
@@ -153,25 +209,46 @@ final class OnboardingViewModel {
     /// when they changed and the person hasn't edited it yet), and drops foods the diet
     /// now rules out.
     func prepareFavorites() {
+        // The screen can be reached without the likes screen (a jump in a test): its defaults apply.
+        if steps.contains(.likes), likesFor == nil { prepareLikes() }
+        let likes: Set<String>? = steps.contains(.likes) ? selectedLikes : nil
         let key = selectedPreferences.map(\.rawValue).sorted().joined(separator: ",") + "|" + weightGoal.rawValue
+            + "|" + (likes.map { $0.sorted().joined(separator: ",") } ?? "-")
         offeredItems = FoodChoices.offeredItems(diets: selectedPreferences)
-        foodSections = FoodChoices.sections(diets: selectedPreferences)
+        hiddenFoods = FoodChoices.hidden(diets: selectedPreferences)
+        hiddenIDs = Set(hiddenFoods.items.map(\.id))
+        if hiddenFoods.isEmpty { showsHiddenFoods = false }
+        rebuildSections()
         let offered = Set(offeredItems.map(\.id))
-        favoriteFoodIDs.formIntersection(offered)
+        // A food added on purpose stays; one the diet hid since then goes.
+        dietExceptions.formIntersection(favoriteFoodIDs.intersection(hiddenIDs))
+        favoriteFoodIDs.formIntersection(offered.union(dietExceptions))
         starredFoodIDs.formIntersection(favoriteFoodIDs)
         if suggestedFor != key {
             suggestedFor = key
-            suggestedFoods = FoodChoices.starterList(diets: selectedPreferences, goal: weightGoal)
+            suggestedFoods = FoodChoices.starterList(diets: selectedPreferences, goal: weightGoal, likes: likes)
             if !favoritesEdited { favoriteFoodIDs = Set(suggestedFoods.map(\.id)); starredFoodIDs = [] }
         }
         suggestedFoods = suggestedFoods.filter { offered.contains($0.id) }
         scheduleFilter()
     }
 
+    private func rebuildSections() {
+        foodSections = FoodChoices.sections(diets: selectedPreferences, includingHidden: showsHiddenFoods)
+        scheduleFilter()
+    }
+
+    /// The diets that hide this food (empty when it is offered).
+    func hidingDiets(_ item: CatalogItem) -> [DietaryPreference] {
+        hiddenIDs.contains(item.id) ? selectedPreferences.conflicting(item, owned: true) : []
+    }
+
+    func isHidden(_ item: CatalogItem) -> Bool { hiddenIDs.contains(item.id) }
+
     /// The foods shown under "Your list": the ready-made ones, then any added from a section.
     var yourList: [CatalogItem] {
         let suggested = Set(suggestedFoods.map(\.id))
-        return suggestedFoods + offeredItems.filter { favoriteFoodIDs.contains($0.id) && !suggested.contains($0.id) }
+        return suggestedFoods + CatalogItem.all.filter { favoriteFoodIDs.contains($0.id) && !suggested.contains($0.id) }
     }
 
     /// Stars a food (picking it too), or takes the star off.
@@ -187,10 +264,12 @@ final class OnboardingViewModel {
     /// Picks every food in `items`, or clears them all when they are all picked already.
     func toggleAll(_ items: [CatalogItem]) {
         favoritesEdited = true
-        let ids = Set(items.map(\.id))
+        // "Select all" never adds a food the diet hides: those are added one at a time.
+        let ids = Set(items.map(\.id)).subtracting(hiddenIDs.subtracting(favoriteFoodIDs))
         if ids.isSubset(of: favoriteFoodIDs) {
             favoriteFoodIDs.subtract(ids)
             starredFoodIDs.subtract(ids)
+            dietExceptions.subtract(ids)
         } else {
             favoriteFoodIDs.formUnion(ids)
         }
@@ -207,14 +286,17 @@ final class OnboardingViewModel {
         if favoriteFoodIDs.contains(item.id) {
             favoriteFoodIDs.remove(item.id)
             starredFoodIDs.remove(item.id)
+            dietExceptions.remove(item.id)
         } else {
             favoriteFoodIDs.insert(item.id)
+            // A food the diet hides, added on purpose.
+            if hiddenIDs.contains(item.id) { dietExceptions.insert(item.id) }
         }
     }
 
+    /// Turns a diet on or off; turning one on turns off those that can't go with it.
     func togglePreference(_ pref: DietaryPreference) {
-        if selectedPreferences.contains(pref) { selectedPreferences.remove(pref) }
-        else { selectedPreferences.insert(pref) }
+        selectedPreferences.toggle(pref)
     }
 
     /// Pushes `step` unless it is already on the stack or isn't ahead of the
@@ -233,11 +315,13 @@ final class OnboardingViewModel {
         profile.save()
         UserProfile.markTargetsCurrent()
         AppState.shared.saveBMR(BMRCalculator.response(for: profile,
-                                                       isKeto: selectedPreferences.contains(.keto)))
+                                                       diets: selectedPreferences))
 
         selectedPreferences.save()
         UserDefaults.standard.set(Array(favoriteFoodIDs), forKey: Constants.Storage.favoriteFoodIDs)
         StarredFoods.save(starredFoodIDs.intersection(favoriteFoodIDs))
+        DietExceptions.save(dietExceptions.intersection(favoriteFoodIDs))
+        if steps.contains(.likes) { FoodLikes.save(selectedLikes) }
 
         AppState.shared.userProfile = profile
         // Saved before onboarding completes, so the first Home already fits the choice.

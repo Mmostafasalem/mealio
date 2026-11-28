@@ -75,6 +75,12 @@ struct FoodDietPage: View {
                     EditFavoriteFoodsView(vm: vm)
                 } label: { Label("Favourite foods", systemImage: "heart") }
                 .accessibilityIdentifier("profile.favourites")
+                if FeatureLayout.asksFavorites(AppState.shared.enabledFeatures) {
+                    NavigationLink {
+                        EditFoodLikesView(vm: vm)
+                    } label: { Label("What you like", systemImage: "hand.thumbsup") }
+                    .accessibilityIdentifier("profile.likes")
+                }
             }
             if FeatureLayout.asksWeek(AppState.shared.enabledFeatures) { weekSection }
         }

@@ -14,9 +14,44 @@ struct EditFavoriteFoodsView: View {
     /// Foods starred as the ones bought most (saved straight away).
     @State private var starred: Set<String> = StarredFoods.load()
 
-    /// Only what the diet allows is offered, with the same rule as onboarding (`FoodChoices`).
-    private var sections: [FoodSection] { FoodChoices.sections(diets: vm.selectedPreferences) }
+    /// Only what the diet allows is offered, with the same rule as onboarding (`FoodChoices`);
+    /// worked out when the screen opens and when the diet or "Show anyway" changes, not on every tap.
+    @State private var sections: [FoodSection] = []
+    /// What the diet took out, and whether those foods are listed anyway (marked).
+    @State private var hidden = HiddenFoods(sections: [], items: [])
+    @State private var hiddenIDs: Set<String> = []
+    @State private var showsHidden = false
+    /// Foods added although the diet hides them (saved straight away).
+    @State private var exceptions: Set<String> = DietExceptions.load()
+    /// A food an allergy rules out, waiting for "Add anyway".
+    @State private var allergyQuestion: CatalogItem?
     private var offered: [CatalogItem] { sections.flatMap(\.items) }
+
+    private func rebuild() {
+        sections = FoodChoices.sections(diets: vm.selectedPreferences, includingHidden: showsHidden)
+        hidden = FoodChoices.hidden(diets: vm.selectedPreferences)
+        hiddenIDs = Set(hidden.items.map(\.id))
+        if hidden.isEmpty { showsHidden = false }
+        scheduleFilter()
+    }
+
+    private func hidingDiets(_ item: CatalogItem) -> [DietaryPreference] {
+        hiddenIDs.contains(item.id) ? vm.selectedPreferences.conflicting(item, owned: true) : []
+    }
+
+    /// Picks or unpicks a food; one the diet hides is remembered as added on purpose, and
+    /// an allergy asks first.
+    private func pick(_ item: CatalogItem, confirmed: Bool = false) {
+        let adding = !vm.favoriteFoodIDs.contains(item.id)
+        if adding, !confirmed, hidingDiets(item).contains(where: \.isAllergy) {
+            allergyQuestion = item
+            return
+        }
+        vm.toggleFavorite(item)
+        if adding, hiddenIDs.contains(item.id) { exceptions.insert(item.id) } else { exceptions.remove(item.id) }
+        DietExceptions.save(exceptions.intersection(vm.favoriteFoodIDs))
+        if !adding, starred.remove(item.id) != nil { StarredFoods.save(starred) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,11 +59,22 @@ struct EditFavoriteFoodsView: View {
             itemList
         }
         .background(Color.surfaceGrouped.ignoresSafeArea())
-        .searchable(text: $query, prompt: "Search \(offered.count) foods…")
+        .searchable(text: $query, prompt: "Search \(CatalogItem.countText(offered.count)) foods")
         .onChange(of: query)            { _, _ in scheduleFilter() }
         .onChange(of: selectedCategory) { _, _ in scheduleFilter() }
-        .onChange(of: vm.selectedPreferences) { _, _ in scheduleFilter() }
-        .onAppear { scheduleFilter() }
+        .onChange(of: vm.selectedPreferences) { _, _ in rebuild() }
+        .onChange(of: showsHidden) { _, _ in rebuild() }
+        .onAppear { rebuild() }
+        .confirmationDialog(allergyQuestion.map { "Add \($0.name) anyway?" } ?? "", isPresented: Binding(
+            get: { allergyQuestion != nil }, set: { if !$0 { allergyQuestion = nil } }), titleVisibility: .visible) {
+            Button("Add anyway", role: .destructive) {
+                if let item = allergyQuestion { pick(item, confirmed: true) }
+                allergyQuestion = nil
+            }
+            Button("Cancel", role: .cancel) { allergyQuestion = nil }
+        } message: {
+            if let item = allergyQuestion { Text(FoodDietMark.allergyWarning(for: item, diets: hidingDiets(item))) }
+        }
         .navigationTitle("Favourite foods")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -76,14 +122,13 @@ struct EditFavoriteFoodsView: View {
 
     private func favoriteRow(_ item: CatalogItem) -> some View {
         ItemRow(item: item, isSelected: vm.favoriteFoodIDs.contains(item.id), isStarred: starred.contains(item.id),
-                onTap: {
-                    vm.toggleFavorite(item)
-                    if !vm.favoriteFoodIDs.contains(item.id), starred.remove(item.id) != nil { StarredFoods.save(starred) }
-                },
+                hiddenBy: hidingDiets(item),
+                onTap: { pick(item) },
                 onStar: {
                     if starred.remove(item.id) == nil {
-                        starred.insert(item.id)
-                        if !vm.favoriteFoodIDs.contains(item.id) { vm.toggleFavorite(item) }
+                        // Starring picks the food too (a hidden one goes through the same question).
+                        if !vm.favoriteFoodIDs.contains(item.id) { pick(item) }
+                        if vm.favoriteFoodIDs.contains(item.id) { starred.insert(item.id) }
                     }
                     StarredFoods.save(starred)
                 })
@@ -91,6 +136,7 @@ struct EditFavoriteFoodsView: View {
 
     private var itemList: some View {
         List {
+            if !hidden.isEmpty && selectedOnly == nil { hiddenRow }
             if let chosen = selectedOnly {
                 // Only the foods picked, grouped like the full list.
                 ForEach(sections) { sec in
@@ -115,6 +161,33 @@ struct EditFavoriteFoodsView: View {
         }
         .listStyle(.insetGrouped)
         .scrollDismissesKeyboard(.immediately)
+    }
+
+    /// What the diet took out, said plainly, with a way to list those foods anyway.
+    private var hiddenRow: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Label {
+                    Text(showsHidden
+                         ? "Showing foods your diet hides. They are greyed and marked; tap one to add it anyway."
+                         : "Hidden for your diet: \(hidden.summary)")
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: showsHidden ? "eye" : "eye.slash")
+                }
+                .font(.footnote)
+                .foregroundStyle(Color.labelSecondary)
+                .accessibilityIdentifier("favorites.hiddenLine")
+                Button(showsHidden ? "Hide them again" : "Show anyway") {
+                    withAnimation(.snappy) { showsHidden.toggle() }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.brandPrimary)
+                .buttonStyle(.borderless)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("favorites.showHidden")
+            }
+        }
     }
 
     /// One section: a header with "Select all" for the whole section, then its
@@ -153,9 +226,15 @@ struct EditFavoriteFoodsView: View {
 
     /// "Select all" when anything in the group is unpicked, otherwise "Clear".
     private func selectAllButton(_ items: [CatalogItem], label: String) -> some View {
-        let allPicked = items.allSatisfy { vm.favoriteFoodIDs.contains($0.id) }
+        // "Select all" never adds a food the diet hides: those are added one at a time.
+        let items = items.filter { !hiddenIDs.contains($0.id) || vm.favoriteFoodIDs.contains($0.id) }
+        let allPicked = !items.isEmpty && items.allSatisfy { vm.favoriteFoodIDs.contains($0.id) }
         return Button {
             withAnimation(.snappy) { vm.setFavorites(items, selected: !allPicked) }
+            if allPicked {
+                exceptions.subtract(items.map(\.id))
+                DietExceptions.save(exceptions.intersection(vm.favoriteFoodIDs))
+            }
             if allPicked, !starred.isDisjoint(with: items.map(\.id)) {
                 starred.subtract(items.map(\.id))
                 StarredFoods.save(starred)
@@ -238,6 +317,8 @@ private struct ItemRow: View {
     let item: CatalogItem
     let isSelected: Bool
     let isStarred: Bool
+    /// The diets that hide this food ("Show anyway" lists it greyed, with a mark).
+    var hiddenBy: [DietaryPreference] = []
     let onTap: () -> Void
     let onStar: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -249,13 +330,18 @@ private struct ItemRow: View {
                         .fill(Color.labelPrimary.opacity(0.18))
                         .frame(width: 32, height: 32)
                         .overlay(Image(systemName: item.category.symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.labelPrimary))
-                    Text(item.name).font(.body).foregroundStyle(Color.labelPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.name).font(.body)
+                            .foregroundStyle(hiddenBy.isEmpty || isSelected ? Color.labelPrimary : Color.labelSecondary)
+                        if !hiddenBy.isEmpty { FoodDietBadge(diets: hiddenBy) }
+                    }
                     Spacer()
                 }
+                .opacity(hiddenBy.isEmpty || isSelected ? 1 : 0.75)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(item.name + (isStarred ? ", starred" : ""))
+            .accessibilityLabel(item.name + (isStarred ? ", starred" : "") + FoodDietMark.spoken(hiddenBy))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityAction(named: isStarred ? "Remove star" : "Star", onStar)
             // A star for the foods bought most, its own 44 pt button.

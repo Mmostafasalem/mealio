@@ -78,7 +78,9 @@ enum FallbackData {
         var chosen = false
 
         func isAllowed(by prefs: Set<DietaryPreference>) -> Bool {
-            prefs.allows(name: key ?? name, category: category, allergens: allergens, owned: chosen)
+            // A food the person added on purpose ("Show anyway") is theirs to eat.
+            if let catalogId, chosen, DietExceptions.contains(catalogId) { return true }
+            return prefs.allows(name: key ?? name, category: category, allergens: allergens, owned: chosen)
         }
     }
 
@@ -86,6 +88,7 @@ enum FallbackData {
     private static func suggested(_ name: String, _ category: String, _ kcal: Int, _ id: String?) -> StockFood {
         let record = id.flatMap { catalogNutrition($0) }
         return StockFood(name: name, category: category, kcal100: record.map { max(Int($0.kcal.rounded()), 1) } ?? kcal,
+                         allergens: id.flatMap { CatalogContents.words[$0] } ?? [],
                          owned: false, catalogId: id, nutrition: record)
     }
 
@@ -257,7 +260,7 @@ enum FallbackData {
     private static func catalogNutrition(_ catalogId: String) -> NutritionFood? {
         guard NutritionCatalogService.isLoaded else { return nil }
         if let cached = recordCache[catalogId] { return cached }
-        let found: NutritionFood? = CatalogItem.all.first(where: { $0.id == catalogId })
+        let found: NutritionFood? = CatalogItem.byID[catalogId]
             .flatMap { CartStockLink.food(for: $0) }
             .flatMap { $0.basis == .serving ? nil : $0 }
         recordCache[catalogId] = .some(found)
@@ -289,7 +292,8 @@ enum FallbackData {
             let linked = links[item.catalogId].flatMap { id in stockItems.first { $0.id.uuidString == id }?.food }
             let record = linked.flatMap { $0.basis == .serving ? nil : $0 } ?? catalogNutrition(item.catalogId)
             let kcal = record.map { max(Int($0.kcal.rounded()), 1) } ?? itemKcal[item.catalogId] ?? categoryKcal[role] ?? 150
-            add(StockFood(name: item.name, category: role, kcal100: kcal, catalogId: item.catalogId, nutrition: record, key: item.name, chosen: true))
+            add(StockFood(name: item.name, category: role, kcal100: kcal, allergens: CatalogContents.words[item.catalogId] ?? [],
+                          catalogId: item.catalogId, nutrition: record, key: item.name, chosen: true))
         }
         let fromCart = Set(links.values)
         var seenRecords = Set(foods.compactMap { $0.nutrition?.id })
