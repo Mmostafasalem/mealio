@@ -4,8 +4,8 @@ import Observation
 /// Every price in Nourlo is an average estimate in euros. `Money` shows it in
 /// the person's currency (Profile › Currency & prices), converted at a fixed
 /// rate table with its date, and turns amounts the person types back into euros.
-/// Nothing is fetched: the rates are a fixed table, so the same cart always
-/// shows the same numbers.
+/// Nothing is fetched: the rates are a fixed table (`MoneyRates`, every currency),
+/// so the same cart always shows the same numbers.
 enum Money {
 
     struct Currency: Identifiable, Hashable, Sendable {
@@ -16,10 +16,11 @@ enum Money {
         var id: String { code }
     }
 
-    /// When the table below was set. Shown with every "About prices" note.
+    /// When the rate table (`MoneyRates`, written by `scripts/build-currency-rates.py`)
+    /// was set. Shown with every "About prices" note.
     static let ratesDate: Date = {
         var c = DateComponents()
-        c.year = 2026; c.month = 11; c.day = 27; c.hour = 12
+        c.year = MoneyRates.year; c.month = MoneyRates.month; c.day = MoneyRates.day; c.hour = 12
         return Calendar(identifier: .gregorian).date(from: c) ?? Date(timeIntervalSince1970: 0)
     }()
 
@@ -27,35 +28,53 @@ enum Money {
         ratesDate.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "en_GB")))
     }
 
-    /// Fixed rates, per euro. Rounded on purpose: prices are estimates anyway.
-    static let currencies: [Currency] = [
-        Currency(code: "EUR", name: "Euro", perEUR: 1),
-        Currency(code: "USD", name: "US dollar", perEUR: 1.16),
-        Currency(code: "CAD", name: "Canadian dollar", perEUR: 1.62),
-        Currency(code: "GBP", name: "British pound", perEUR: 0.87),
-        Currency(code: "AUD", name: "Australian dollar", perEUR: 1.78),
-        Currency(code: "NZD", name: "New Zealand dollar", perEUR: 2.02),
-        Currency(code: "CHF", name: "Swiss franc", perEUR: 0.93),
-        Currency(code: "SEK", name: "Swedish krona", perEUR: 10.95),
-        Currency(code: "NOK", name: "Norwegian krone", perEUR: 11.70),
-        Currency(code: "DKK", name: "Danish krone", perEUR: 7.46),
-        Currency(code: "PLN", name: "Polish zloty", perEUR: 4.24),
-        Currency(code: "CZK", name: "Czech koruna", perEUR: 24.30),
-        Currency(code: "JPY", name: "Japanese yen", perEUR: 176),
-        Currency(code: "CNY", name: "Chinese yuan", perEUR: 8.25),
-        Currency(code: "INR", name: "Indian rupee", perEUR: 102),
-        Currency(code: "AED", name: "UAE dirham", perEUR: 4.26),
-        Currency(code: "SAR", name: "Saudi riyal", perEUR: 4.35),
-        Currency(code: "EGP", name: "Egyptian pound", perEUR: 56),
-        Currency(code: "TRY", name: "Turkish lira", perEUR: 48.5),
-        Currency(code: "MXN", name: "Mexican peso", perEUR: 21.4),
-        Currency(code: "BRL", name: "Brazilian real", perEUR: 6.25),
-        Currency(code: "ZAR", name: "South African rand", perEUR: 20.3),
-    ]
+    /// The most used ones, listed first; every other currency follows by name.
+    static let commonCodes = ["EUR", "USD", "GBP", "CAD", "AUD", "NZD", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK",
+                              "JPY", "CNY", "INR", "AED", "SAR", "EGP", "TRY", "MXN", "BRL", "ZAR"]
+
+    private static let english = Locale(identifier: "en_GB")
+
+    /// Every currency the rate table has and iOS can name, at a fixed rate per euro.
+    static let currencies: [Currency] = {
+        func make(_ code: String) -> Currency? {
+            guard let rate = MoneyRates.perEUR[code], rate > 0,
+                  let name = english.localizedString(forCurrencyCode: code), name != code else { return nil }
+            return Currency(code: code, name: name, perEUR: rate)
+        }
+        let common = commonCodes.compactMap(make)
+        let rest = MoneyRates.perEUR.keys.filter { !commonCodes.contains($0) }.compactMap(make)
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        return common + rest
+    }()
+
+    private static let byCode: [String: Currency] = Dictionary(uniqueKeysWithValues: currencies.map { ($0.code, $0) })
+
+    /// The countries and regions that use each currency ("CAD": ["Canada"]), by name.
+    static let regions: [String: [String]] = {
+        var found: [String: [String]] = [:]
+        for region in Locale.Region.isoRegions where region.subRegions.isEmpty {
+            guard let code = Locale(identifier: "en_" + region.identifier).currency?.identifier,
+                  byCode[code] != nil,
+                  let name = english.localizedString(forRegionCode: region.identifier) else { continue }
+            found[code, default: []].append(name)
+        }
+        return found.mapValues { $0.sorted() }
+    }()
+
+    /// Currencies whose name, code or a country using them matches what was typed.
+    static func search(_ text: String) -> [Currency] {
+        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return currencies }
+        return currencies.filter { currency in
+            currency.name.localizedCaseInsensitiveContains(query)
+                || currency.code.localizedCaseInsensitiveContains(query)
+                || (regions[currency.code] ?? []).contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+    }
 
     static let storageKey = "currencyCode_v1"
 
-    static func currency(code: String) -> Currency? { currencies.first { $0.code == code } }
+    static func currency(code: String) -> Currency? { byCode[code] }
 
     /// The phone's region's currency when the table has it (CAD in Canada), else euros.
     static func regionalDefault(locale: Locale = .current) -> Currency {

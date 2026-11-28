@@ -378,49 +378,82 @@ struct HelpLegalPage: View {
 
 struct CurrencySettingsView: View {
     @State private var store = CurrencyStore.shared
+    @State private var query = ""
+
+    private var matches: [Money.Currency] { Money.search(query) }
+
+    /// The countries that use it: the ones matching the search first, a few of them, then "and 12 more".
+    static func places(for currency: Money.Currency, matching query: String) -> String? {
+        let all = Money.regions[currency.code] ?? []
+        guard !all.isEmpty else { return nil }
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hits = q.isEmpty ? [] : all.filter { $0.localizedCaseInsensitiveContains(q) }
+        let ordered = hits + all.filter { !hits.contains($0) }
+        let shown = ordered.prefix(3).joined(separator: ", ")
+        return ordered.count > 3 ? "\(shown) and \(ordered.count - 3) more" : shown
+    }
 
     var body: some View {
         let selected = Money.current
         let regional = Money.regionalDefault()
         List {
+            if query.isEmpty {
             Section {
                 AboutPricesNote()
             }
+            }
+            if query.isEmpty {
             Section {
                 Button {
                     Money.setCurrent(nil)
                 } label: {
-                    row(title: "Your region's currency", detail: "\(regional.name) (\(regional.code))",
+                    row(title: "Your region's currency", detail: "\(regional.name) (\(regional.code))", places: nil,
                         isSelected: Money.followsRegion)
                 }
                 .accessibilityIdentifier("profile.currency.region")
             } footer: {
                 Text("Nourlo starts with your iPhone's region. Pick another currency below to use it everywhere instead.")
             }
-            Section("All currencies") {
-                ForEach(Money.currencies) { currency in
+            }
+            Section {
+                ForEach(matches) { currency in
                     Button {
                         Money.setCurrent(currency.code)
                     } label: {
                         row(title: currency.name,
-                            detail: "\(currency.code) · 1 EUR = \(currency.perEUR.formatted(.number.precision(.fractionLength(0...2)))) \(currency.code)",
+                            detail: "\(currency.code) · 1 EUR = \(currency.perEUR.formatted(.number.precision(.significantDigits(1...4)))) \(currency.code)",
+                            places: Self.places(for: currency, matching: query),
                             isSelected: !Money.followsRegion && selected.code == currency.code)
                     }
                     .accessibilityIdentifier("profile.currency." + currency.code)
                 }
+                if matches.isEmpty {
+                    Text("No currency or country matches “\(query)”." as String)
+                        .foregroundStyle(Color.labelSecondary)
+                }
+            } header: {
+                Text(query.isEmpty ? "All \(Money.currencies.count) currencies" : "\(matches.count) found")
+            } footer: {
+                Link("Rates by ExchangeRate-API", destination: URL(string: "https://www.exchangerate-api.com")!)
+                    .font(.footnote)
             }
         }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Currency or country")
         .listStyle(.insetGrouped)
         .navigationTitle("Currency & prices")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: store.code)
     }
 
-    private func row(title: String, detail: String, isSelected: Bool) -> some View {
+    private func row(title: String, detail: String, places: String?, isSelected: Bool) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(Color.labelPrimary)
                 Text(detail).font(.caption).foregroundStyle(Color.labelSecondary)
+                if let places {
+                    Text(places).font(.caption).foregroundStyle(Color.labelTertiary).lineLimit(2)
+                }
             }
             Spacer(minLength: Spacing.sm)
             if isSelected {

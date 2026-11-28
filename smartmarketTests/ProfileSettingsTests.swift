@@ -34,6 +34,25 @@ final class ProfileSettingsTests: XCTestCase {
         XCTAssertTrue(Money.currencies.allSatisfy { $0.perEUR > 0 })
     }
 
+    /// Owner, 28 Nov 2026: "there should be all regions and currencies".
+    func testEveryCurrencyIsOfferedAndFoundByCountry() {
+        XCTAssertGreaterThanOrEqual(Money.currencies.count, 140)
+        for code in ["KWD", "QAR", "JOD", "MAD", "NGN", "KES", "PKR", "BDT", "IDR", "VND", "THB", "KRW", "ARS", "COP", "UAH", "ILS", "HUF", "RON", "ISK"] {
+            XCTAssertNotNil(Money.currency(code: code), code)
+        }
+        XCTAssertTrue(Money.currencies.allSatisfy { !$0.name.isEmpty && $0.name != $0.code })
+        XCTAssertEqual(Money.search("Egypt").map(\.code), ["EGP"])
+        XCTAssertTrue(Money.search("Lithuania").contains { $0.code == "EUR" })
+        XCTAssertTrue(Money.search("kuwait").contains { $0.code == "KWD" })
+        XCTAssertEqual(Money.search("usd").first?.code, "USD")
+        XCTAssertEqual(Money.search("").count, Money.currencies.count)
+        // Every country's own currency can be chosen.
+        for region in ["JP", "BR", "NG", "PK", "ID", "AR", "MA", "KW", "TH", "KR"] {
+            let code = Locale(identifier: "en_" + region).currency?.identifier ?? "?"
+            XCTAssertNotNil(Money.currency(code: code), "\(region) \(code)")
+        }
+    }
+
     func testDefaultComesFromThePhonesRegion() {
         XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "en_CA")).code, "CAD")
         XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "fr_CA")).code, "CAD")
@@ -41,8 +60,9 @@ final class ProfileSettingsTests: XCTestCase {
         XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "en_GB")).code, "GBP")
         XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "lt_LT")).code, "EUR")
         XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "de_DE")).code, "EUR")
-        // A currency the table doesn't have: euros, the prices' own currency.
-        XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "sw_KE")).code, "EUR")
+        // Every region's own currency is in the table now.
+        XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "sw_KE")).code, "KES")
+        XCTAssertEqual(Money.regionalDefault(locale: Locale(identifier: "ar_EG")).code, "EGP")
     }
 
     func testChosenCurrencyWinsAndNilFollowsTheRegionAgain() {
@@ -75,12 +95,13 @@ final class ProfileSettingsTests: XCTestCase {
         XCTAssertEqual(tenEuros, (10 * cad.perEUR).formatted(.currency(code: "CAD").locale(canada)))
         XCTAssertTrue(tenEuros.hasPrefix("$"), tenEuros)
         XCTAssertEqual(Money.format(eur: 60, in: eur, locale: Locale(identifier: "en_US")), "€60.00")
-        XCTAssertEqual(Money.format(eur: 2, in: gbp, locale: Locale(identifier: "en_GB")), "£1.74")
+        XCTAssertEqual(Money.format(eur: 2, in: gbp, locale: Locale(identifier: "en_GB")),
+                       "£" + String(format: "%.2f", 2 * gbp.perEUR))
         // Yen has no cents.
         let yen = Money.format(eur: 2, in: jpy, locale: Locale(identifier: "en_US"))
         XCTAssertFalse(yen.contains("."), yen)
-        XCTAssertTrue(yen.contains("352"), yen)
-        XCTAssertEqual(Money.formatWhole(eur: 60, in: cad, locale: canada), "$97")
+        XCTAssertTrue(yen.contains(String(Int((2 * jpy.perEUR).rounded()))), yen)
+        XCTAssertEqual(Money.formatWhole(eur: 60, in: cad, locale: canada), "$" + String(Int((60 * cad.perEUR).rounded())))
     }
 
     func testTypedAmountsAreReadInTheCurrencyAndKeptInEuros() throws {
@@ -109,7 +130,7 @@ final class ProfileSettingsTests: XCTestCase {
         XCTAssertTrue(text.contains("fixed rate"), text)
         XCTAssertTrue(text.contains(Money.ratesDateText), text)
         XCTAssertTrue(text.contains("CAD"), text)
-        XCTAssertEqual(Money.ratesDateText, "27 November 2026")
+        XCTAssertEqual(Money.ratesDateText, "28 November 2026")
     }
 
     func testShopMessagesUseTheChosenCurrency() {

@@ -30,6 +30,10 @@ Nourlo is built on open data and open work. Thank you to everyone below.
 
 **FluidAudio** by FluidInference: runs the offline speech model. Licensed Apache 2.0.
 
+## Currency rates
+
+Prices are converted from euros at a fixed table of rates by [ExchangeRate-API](https://www.exchangerate-api.com). The table is part of the app; nothing is looked up while you use it.
+
 ## Licences
 
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
