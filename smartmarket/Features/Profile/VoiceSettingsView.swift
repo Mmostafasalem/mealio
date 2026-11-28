@@ -9,6 +9,8 @@ struct VoiceSettingsView: View {
     @State private var keys = VoiceAIKeyStore.shared
     @State private var route: SpeechCapture.Route?
     @State private var confirmDelete = false
+    @AppStorage(VoiceSpeaker.storageKey) private var speaksAnswers = true
+    @State private var showExamples = false
 
     @State private var provider = VoiceAIKeyStore.Provider.anthropic
     @State private var model = ""
@@ -22,6 +24,7 @@ struct VoiceSettingsView: View {
     var body: some View {
         List {
             languageSection
+            answersSection
             offlineSection
             understandingSection
             ownKeySection
@@ -155,17 +158,43 @@ struct VoiceSettingsView: View {
         }
     }
 
+    // MARK: Answers
+
+    private var answersSection: some View {
+        Section {
+            Toggle("Read answers aloud", isOn: $speaksAnswers)
+                .accessibilityIdentifier("voice.speakAnswers")
+            Button("What can I say?") { showExamples = true }
+                .accessibilityIdentifier("voice.settings.examples")
+        } header: {
+            Text("Questions")
+        } footer: {
+            Text("Ask \u{201C}how many calories do I have left\u{201D} or \u{201C}what's for dinner\u{201D} and Nourlo answers from your own data, on this iPhone, in \(language.name). Answers are read aloud unless VoiceOver is on.")
+        }
+        .sheet(isPresented: $showExamples) { VoiceHelpSheet(language: language) }
+    }
+
     // MARK: Understanding
 
     private var understandingSection: some View {
         Section {
             row("Built-in rules", detail: "Always on, on this iPhone", symbol: "list.bullet.rectangle")
+            row("Food names", detail: foodNamesDetail, symbol: "character.book.closed")
+            VoiceTranslationRow(language: language)
             row("Apple Intelligence", detail: AppleIntelligence.status(for: language).explanation, symbol: "sparkles")
         } header: {
             Text("Understanding what you said")
         } footer: {
-            Text("Common phrases are understood by rules built into the app, instantly and offline. A phrase the rules don't know goes to Apple Intelligence on this iPhone when it is available, and only then to your own AI key if you have added one.")
+            Text("Common phrases are understood by rules built into the app, instantly and offline. A phrase the rules don't know goes to Apple Intelligence on this iPhone when it is available, and only then to your own AI key if you have added one. Signed in to Nourlo's online AI, you can also send one sentence to it with a tap (1 credit). Food names come from Open Food Facts (ODbL) and Wikidata (CC0).")
         }
+    }
+
+    /// "3,942 German food names on this iPhone".
+    private var foodNamesDetail: String {
+        let count = VoiceFoodNames.shared.count(for: language)
+        let number = count.formatted(.number)
+        return language == .english ? "\(number) food names checked against the food list, on this iPhone"
+            : "\(number) \(language.name) food and dish names, on this iPhone"
     }
 
     private func row(_ title: String, detail: String, symbol: String) -> some View {

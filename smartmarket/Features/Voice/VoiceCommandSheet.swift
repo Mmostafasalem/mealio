@@ -74,6 +74,7 @@ struct VoiceCommandSheet: View {
             }
         }
         .sheet(isPresented: $showHelp) { VoiceHelpSheet(language: model.language) }
+        .modifier(VoiceTranslationHost())
         .alert("Say it another way", isPresented: Binding(get: { retyping != nil }, set: { if !$0 { retyping = nil } })) {
             TextField("Food name", text: $retypedText)
                 .textInputAutocapitalization(.never)
@@ -308,6 +309,7 @@ struct VoiceCommandSheet: View {
             .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in model.holdCountdown() })
 
             VStack(spacing: Spacing.sm) {
+                nourloAIButton
                 PrimaryButton(title: confirmTitle, systemImage: "checkmark") { model.confirm() }
                     .disabled(!model.canConfirm)
                     .opacity(model.canConfirm ? 1 : 0.5)
@@ -345,6 +347,20 @@ struct VoiceCommandSheet: View {
             Image(systemName: "waveform").foregroundStyle(Color.labelSecondary)
         }
         .accessibilityLabel("You said: \(model.transcript)" as String)
+    }
+
+    /// Offered when something was left unplaced and the person is signed in to Nourlo's online AI.
+    @ViewBuilder private var nourloAIButton: some View {
+        if model.canAskNourloAI {
+            Button { model.askNourloAI() } label: {
+                Label("Ask Nourlo AI · 1 credit", systemImage: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.labelPrimary)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityHint("Sends only this sentence to Nourlo's online AI")
+            .accessibilityIdentifier("voice.askNourloAI")
+        }
     }
 
     /// Says so when a model, not the rules, worked the phrase out.
@@ -918,6 +934,7 @@ struct VoiceCommandSheet: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("voice.error")
+            nourloAIButton
             if model.permissionDenied {
                 PrimaryButton(title: "Open Settings", systemImage: "gear") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

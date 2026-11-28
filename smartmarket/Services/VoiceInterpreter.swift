@@ -44,6 +44,11 @@ enum VoiceInterpreter {
 
     /// True when some model could be asked right now.
     static func isAvailable(for language: VoiceLanguage) -> Bool {
+        AppleIntelligence.status(for: language) == .available || VoiceAIKeyStore.shared.isUsable || NourloVoiceAI.isUsable
+    }
+
+    /// A model that costs nothing to ask: Apple Intelligence on the phone, or the person's own key.
+    static func isFreeHelpAvailable(for language: VoiceLanguage) -> Bool {
         AppleIntelligence.status(for: language) == .available || VoiceAIKeyStore.shared.isUsable
     }
 
@@ -57,7 +62,43 @@ enum VoiceInterpreter {
            let command = try? await VoiceAIKeyStore.shared.interpret(phrase).command {
             return Result(command: command, source: .ownKey)
         }
+        // Nourlo's own AI costs a credit, so it is only asked on a tap (`VoiceCommandModel.askNourloAI`).
         return nil
+    }
+}
+
+// MARK: - Nourlo's own online AI
+//
+// The last resort, and only for someone signed in to Nourlo's online AI who
+// has allowed AI sharing (the same gate as "Snap a meal"). The deployed
+// service has no endpoint for this, so the sentence goes through its chat
+// endpoint with the parsing task given as the conversation so far; the reply is
+// read as a `VoiceAIReply` like any other model's. Only the sentence is sent:
+// no profile, no food log, no stock. One chat credit a sentence, said on the card.
+
+@MainActor
+enum NourloVoiceAI {
+
+    static var isUsable: Bool { MealPhotoAccess.isUsable }
+
+    /// The request as the chat endpoint takes it (tests read it).
+    static func request(for text: String) -> AgentChatRequest {
+        let context = AgentUserContext(goal: "maintain", targetCalories: 2000, caloriesConsumed: 0, favoriteFoods: [])
+        return AgentChatRequest(
+            message: "Spoken request:\n" + String(text.prefix(400)),
+            history: [AgentChatHistoryItem(role: "user", content: VoiceAIReply.chatInstructions),
+                      AgentChatHistoryItem(role: "assistant", content: "{\"intent\":\"unknown\",\"foods\":[],\"meal\":\"none\",\"items\":[],\"workout_kind\":\"none\",\"minutes\":0,\"screen\":\"none\",\"exercise\":\"\",\"amount\":0}")],
+            userContext: context)
+    }
+
+    static func interpret(_ text: String) async -> VoiceAIReply? {
+        do {
+            let response = try await APIService.shared.agentChat(request(for: text))
+            return VoiceAIReply.parse(response.reply)
+        } catch {
+            appLog("[Voice] Nourlo AI couldn't interpret:", error)
+            return nil
+        }
     }
 }
 

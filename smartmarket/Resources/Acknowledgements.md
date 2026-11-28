@@ -8,6 +8,10 @@ Nourlo is built on open data and open work. Thank you to everyone below.
 
 **Open Food Facts** (packaged products, looked up online). Database under the Open Database License (ODbL); product content under the Database Contents License. https://world.openfoodfacts.org/
 
+**Open Food Facts taxonomies** (ingredients and categories, by Open Food Facts contributors). The names of foods in German, Spanish, French, Russian, Lithuanian, Arabic, Chinese and Japanese that voice commands understand, each matched to its English name. Open Database License (ODbL) 1.0. https://world.openfoodfacts.org/data
+
+**Wikidata** labels and aliases, for more of the same food names. CC0 1.0. https://www.wikidata.org/
+
 ## Recipes
 
 **Wikibooks Cookbook**, by its contributors. Recipes adapted by Nourlo: amounts read into grams and nutrition estimated from USDA data. Licensed CC BY-SA 4.0; the adapted recipes are shared under the same licence. Each recipe links to its original page. https://en.wikibooks.org/wiki/Cookbook:Recipes

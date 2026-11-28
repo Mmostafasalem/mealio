@@ -262,13 +262,38 @@ final class VoiceCommandModel {
             }
         }
         // The rules placed it: done, with no model involved.
-        guard Self.needsHelp(plan), Self.testPhrase == nil, VoiceInterpreter.isAvailable(for: language) else {
+        guard Self.needsHelp(plan), Self.testPhrase == nil else {
             present(plan)
             return
         }
         phase = .thinking
         let session = session
+        let language = language
         Task {
+            // Food words no dictionary knew: Apple's translation, on the phone, when it is installed.
+            let unknown = Self.missingFoods(in: plan)
+            if !unknown.isEmpty, let english = await VoiceTranslator.shared.translate(unknown, from: language) {
+                guard session == self.session else { return }
+                self.plan = plan
+                var found = false
+                for (word, translated) in zip(unknown, english) where translated != word {
+                    if let food = VoiceFoodRanker.foods(for: translated).first {
+                        suggestions[word] = VoiceFoodRanker.foods(for: translated)
+                        resolveMissing(word, with: food)
+                        found = true
+                    }
+                }
+                if found, let better = self.plan {
+                    plan = better
+                    helper = .translation
+                }
+                self.plan = nil
+            }
+            guard session == self.session else { return }
+            guard Self.needsHelp(plan), VoiceInterpreter.isFreeHelpAvailable(for: language) else {
+                present(plan)
+                return
+            }
             let result = await VoiceInterpreter.interpret(trimmed, language: language)
             guard session == self.session else { return }
             // The model's foods and products come back with English names.
@@ -381,6 +406,33 @@ final class VoiceCommandModel {
             return "Online AI isn't available right now. Please try again later."
         default:
             return "Couldn't reach Nourlo. Check your connection and try again."
+        }
+    }
+
+    /// Nourlo's online AI could have a go at what the rules and the phone left unplaced (one credit, on a tap).
+    var canAskNourloAI: Bool {
+        guard let plan, helper != .nourloAI, !photoMode, Self.testPhrase == nil, NourloVoiceAI.isUsable else { return false }
+        return Self.needsHelp(plan)
+    }
+
+    func askNourloAI() {
+        guard canAskNourloAI, let current = plan else { return }
+        holdCountdown()
+        phase = .thinking
+        let session = session
+        let text = transcript
+        Task {
+            let reply = await NourloVoiceAI.interpret(text)
+            guard session == self.session else { return }
+            if let command = reply?.command {
+                let helped = VoiceCommandRunner.plan(for: command, language: .english)
+                if Self.isBetter(helped, than: current) {
+                    helper = .nourloAI
+                    present(helped)
+                    return
+                }
+            }
+            present(current)
         }
     }
 
