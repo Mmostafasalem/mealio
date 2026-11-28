@@ -129,11 +129,9 @@ struct MainTabView: View {
             }
         }
         // The quick-action pills that drop out of Nourlo, over everything (the bar too).
-        .overlay {
-            if quickActions.isOpen {
-                QuickActionsMenu(features: features, choose: { handleQuickChoice($0) })
-            }
-        }
+        // A small view of its own reads the open state, so opening the pills doesn't
+        // make this whole screen (every tab) work itself out again mid-animation.
+        .overlay { QuickActionsHost(features: features, choose: { handleQuickChoice($0) }) }
         // A sheet or a tab change closes them.
         .onChange(of: sheet) { _, now in if now != nil, tour.current?.page != .quickActions { quickActions.requestClose() } }
         .onChange(of: selection) { _, _ in if tour.current?.page != .quickActions { quickActions.requestClose() } }
@@ -141,7 +139,6 @@ struct MainTabView: View {
         // quick actions) dims everything, the bar and the pills too.
         .overlay { GuidedTourOverlay() }
         .onChange(of: tour.current?.page) { _, page in followTour(page) }
-        .sensoryFeedback(.impact(weight: .medium), trigger: quickActions.opens)
         .background(Color.surfaceGrouped)
         // Tab screens keep their layout under the keyboard.
         .ignoresSafeArea(.keyboard)
@@ -479,5 +476,22 @@ extension MainTabView {
            !ProcessInfo.processInfo.arguments.contains("-NourloAskNewWeek") { return }
         let hasSomething = !ShoppingCartService.shared.cartItems.isEmpty || !StockStore.shared.items.isEmpty
         if WeeklyReset.isDue(hasSomething: hasSomething) { askNewWeek = true }
+    }
+}
+
+/// Shows the quick-action pills while they are open. Only this view depends on the
+/// open state: the tabs behind stay untouched when Nourlo is tapped.
+private struct QuickActionsHost: View {
+    let features: Set<AppFeature>
+    let choose: (QuickActionsMenu.Choice) -> Void
+    @State private var center = QuickActionsCenter.shared
+
+    var body: some View {
+        ZStack {
+            if center.isOpen {
+                QuickActionsMenu(features: features, choose: choose)
+            }
+        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: center.opens)
     }
 }

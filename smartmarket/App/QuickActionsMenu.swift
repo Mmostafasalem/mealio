@@ -94,7 +94,7 @@ struct QuickActionsMenu: View {
             let anchor = center.anchor.offsetBy(dx: -origin.x, dy: -origin.y)
             let top = anchor.maxY + 4
             ZStack(alignment: .topLeading) {
-                backdrop(anchor: anchor)
+                backdrop(anchor: anchor, size: geo.size)
                 ViewThatFits(in: .vertical) {
                     column
                     ScrollView {
@@ -129,22 +129,16 @@ struct QuickActionsMenu: View {
 
     // MARK: Backdrop
 
-    /// A light dim (a little stronger behind the pills) with Nourlo left clear: a
+    /// A light dim with Nourlo left clear: a
     /// tap anywhere closes, and a tap on Nourlo reaches Nourlo, which closes too.
-    private func backdrop(anchor: CGRect) -> some View {
+    private func backdrop(anchor: CGRect, size: CGSize) -> some View {
         let dark = colorScheme == .dark
         let hole = CGRect(x: anchor.midX - 32, y: anchor.midY - 32, width: 64, height: 64)
-        // A plain dim, no live blur: blurring the whole page every frame made the
-        // opening stutter. A soft radial cut-out keeps Nourlo bright.
-        return LinearGradient(colors: [Color.black.opacity(dark ? 0.62 : 0.34), Color.black.opacity(dark ? 0.46 : 0.2)],
-                              startPoint: .topTrailing, endPoint: .bottomLeading)
-            .mask {
-                GeometryReader { g in
-                    RadialGradient(colors: [.clear, .black],
-                                   center: UnitPoint(x: hole.midX / max(g.size.width, 1), y: hole.midY / max(g.size.height, 1)),
-                                   startRadius: 24, endRadius: 46)
-                }
-            }
+        // One gradient, no blur and no mask (a mask is drawn off screen on every frame
+        // of the fade): clear over Nourlo, then an even dim over the rest of the page.
+        return RadialGradient(colors: [.clear, Color.black.opacity(dark ? 0.55 : 0.28)],
+                              center: UnitPoint(x: hole.midX / max(size.width, 1), y: hole.midY / max(size.height, 1)),
+                              startRadius: 24, endRadius: 46)
         .contentShape(HoleShape(hole: hole), eoFill: true)
         .onTapGesture { dismiss() }
         .opacity(shown ? 1 : 0)
