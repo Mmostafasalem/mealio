@@ -121,6 +121,8 @@ struct VoiceIntentWords {
     var exerciseNoise: Set<String> = []
     /// Words are run together ("Thunfischsandwich"): an unknown word is tried as two known ones.
     var joinsWords = false
+    /// The verb closes the sentence (Japanese), so a closing verb makes a clause a command of its own.
+    var verbLast = false
 
     static func words(for language: VoiceLanguage) -> VoiceIntentWords {
         switch language {
@@ -277,6 +279,8 @@ extension VoiceRuleBook {
     }
 
     static func stockAdd(_ text: String, _ lexicon: VoiceLexicon) -> VoiceCommand? {
+        // "Bought a milk tea and drank it" was eaten, not put away.
+        if !lexicon.intents.verbLast, lexicon.intents.closingVerbs.contains(where: { wholeWords($0, in: text) != nil }) { return nil }
         guard let items = captured(lexicon.intents.stockAdd, in: text, lexicon) else { return nil }
         let phrases = foodPhrases(items, lexicon).filter { !$0.name.isEmpty }
         return phrases.isEmpty ? nil : .addToStock(phrases)

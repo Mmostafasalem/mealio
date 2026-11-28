@@ -272,7 +272,7 @@ enum VoiceRuleBook {
             }
         }
         // "log 30 minutes of running": an activity and a length is a workout, whatever the verb.
-        if !namesWorkout, let length,
+        if let length,
            let kind = lexicon.workoutKinds.first(where: { kind in kind.kind != .home && words.contains { lexicon.matches($0, kind.words) } })?.kind {
             return Reading(command: .startWorkout(kind: kind, minutes: length), explicit: true)
         }
@@ -400,14 +400,15 @@ enum VoiceRuleBook {
             hadVerb = true
             break
         }
+        // Said first, the verb makes the phrase a command of its own ("…and log a banana").
+        var ledByVerb = hadVerb
         // Languages that put the verb last: "バナナ 食べた" (I ate a banana).
         for verb in lexicon.trailingFoodVerbs where rest == verb || rest.hasSuffix(" " + verb) {
             rest = String(rest.dropLast(verb.count)).trimmingCharacters(in: .whitespaces)
             hadVerb = true
+            if lexicon.intents.verbLast { ledByVerb = true }
             break
         }
-        // Said first, the verb makes the phrase a command of its own ("…and log a banana").
-        let ledByVerb = hadVerb
         // …or stand inside the phrase: "nudeln gegessen und dazu ein glas saft".
         for verb in lexicon.intents.closingVerbs {
             guard let range = wholeWords(verb, in: rest) else { continue }
@@ -619,7 +620,12 @@ enum VoiceRuleBook {
         }
         // "zwei eier ein brötchen": an article between foods only marks where the next one starts.
         if pieces.count > 1 {
-            let kept = pieces.filter { $0.known || !(lexicon.oneArticles.contains($0.text) || lexicon.leadingNoise.contains($0.text)) }
+            var kept: [Piece] = []
+            for (index, piece) in pieces.enumerated() {
+                let isNoise = !piece.known && (lexicon.oneArticles.contains(piece.text) || lexicon.leadingNoise.contains(piece.text))
+                if isNoise, index == 0 || pieces[index - 1].known { continue }
+                kept.append(piece)
+            }
             if !kept.isEmpty { pieces = kept }
         }
         guard pieces.count > 1 else { return [pieces.map(\.text).joined(separator: " ")] }
@@ -649,10 +655,15 @@ enum VoiceRuleBook {
             for start in stride(from: max(0, end - 4), to: end, by: 1) where cost[start].isFinite {
                 var step: Double = isName(start..<end) ? 1 : (end - start == 1 ? 3 : .infinity)
                 // "eggs bread": two everyday foods said together, not the rarer food named by both words.
-                if step == 1, end - start > 1, !pieces[start..<end].contains(where: \.known) {
+                if step == 1, end - start > 1 {
                     let text = pieces[start..<end].map(\.text)
-                    if !VoiceLexicon.everydayNames.contains(text.joined(separator: " ")),
-                       text.allSatisfy({ VoiceLexicon.everydayNames.contains($0) || VoiceLexicon.everydayNames.contains(VoiceStemmer.stem($0, .english)) }) {
+                    let everyday = VoiceLexicon.everydayNames.contains(text.joined(separator: " "))
+                    if !pieces[start..<end].contains(where: \.known) {
+                        if !everyday, text.allSatisfy({ VoiceLexicon.everydayNames.contains($0) || VoiceLexicon.everydayNames.contains(VoiceStemmer.stem($0, .english)) }) {
+                            step = 2.5
+                        }
+                    } else if !everyday, pieces[start..<end].allSatisfy(\.known) {
+                        // Two foods the dictionary knows, said one after the other ("eier brot"), stay two.
                         step = 2.5
                     }
                 }

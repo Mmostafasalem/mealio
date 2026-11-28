@@ -145,8 +145,8 @@ extension VoiceIntentWords {
         foods: [
             VoiceTranslation("bao bun", "包子", "肉包", "菜包", "肉包子", "小笼包", "馒头", "花卷"), VoiceTranslation("fried dough", "油条"), VoiceTranslation("soy milk", "豆浆", "豆奶"),
             VoiceTranslation("congee", "粥", "白粥", "稀饭", "皮蛋瘦肉粥"), VoiceTranslation("millet", "小米粥"), VoiceTranslation("dumplings", "饺子", "水饺", "煎饺", "蒸饺", "馄饨", "锅贴", "云吞"),
-            VoiceTranslation("fried rice", "蛋炒饭", "炒饭", "扬州炒饭"), VoiceTranslation("kung pao chicken", "宫保鸡丁", "宫爆鸡丁"), VoiceTranslation("mapo tofu", "麻婆豆腐"), VoiceTranslation("tomato scrambled eggs", "西红柿炒鸡蛋", "番茄炒蛋", "西红柿炒蛋", "番茄炒鸡蛋"),
-            VoiceTranslation("beef noodle soup", "牛肉面", "牛肉拉面", "兰州拉面"), VoiceTranslation("noodles", "面条", "面", "拉面", "挂面", "汤面", "拌面", "米粉", "米线", "河粉", "粉丝"), VoiceTranslation("hot pot", "火锅", "麻辣烫"),
+            VoiceTranslation("fried rice", "蛋炒饭", "炒饭", "扬州炒饭"), VoiceTranslation("kung pao chicken", "宫保鸡丁", "宫爆鸡丁"), VoiceTranslation("tofu", "麻婆豆腐"), VoiceTranslation("tomato scrambled eggs", "西红柿炒鸡蛋", "番茄炒蛋", "西红柿炒蛋", "番茄炒鸡蛋"),
+            VoiceTranslation("beef noodle soup", "牛肉面", "牛肉拉面", "兰州拉面"), VoiceTranslation("noodles", "面条", "面", "拉面", "挂面", "汤面", "拌面", "米粉", "米线", "河粉", "粉丝"), 
             VoiceTranslation("bubble tea", "奶茶", "珍珠奶茶"), VoiceTranslation("boiled egg", "茶叶蛋", "茶蛋"), VoiceTranslation("lamb", "羊肉串", "烤串", "串串"), VoiceTranslation("chicken curry", "咖喱鸡", "咖喱鸡肉", "鸡肉咖喱"), VoiceTranslation("scrambled eggs", "炒鸡蛋", "炒蛋"),
             VoiceTranslation("boiled egg", "水煮蛋", "煮鸡蛋", "白煮蛋", "煮蛋"), VoiceTranslation("fried egg", "煎蛋", "荷包蛋", "煎鸡蛋"), VoiceTranslation("egg", "鸡蛋", "蛋"), VoiceTranslation("toast", "吐司", "土司", "烤面包", "吐司面包"),
             VoiceTranslation("bread", "面包"), VoiceTranslation("rice", "米饭", "白米饭", "白饭", "饭", "大米", "米"), VoiceTranslation("oatmeal", "燕麦粥", "燕麦", "燕麦片", "麦片粥"), VoiceTranslation("cereal", "麦片", "谷物", "早餐谷物", "玉米片"),
@@ -158,7 +158,7 @@ extension VoiceIntentWords {
             VoiceTranslation("apple", "苹果"), VoiceTranslation("banana", "香蕉"), VoiceTranslation("orange", "橙子", "橙", "甜橙"), VoiceTranslation("grapes", "葡萄"), VoiceTranslation("strawberries", "草莓"), VoiceTranslation("avocado", "牛油果", "鳄梨"),
             VoiceTranslation("almonds", "杏仁", "巴旦木"), VoiceTranslation("nuts", "坚果"), VoiceTranslation("cookie", "饼干", "曲奇"), VoiceTranslation("pizza", "披萨", "比萨"), VoiceTranslation("burger", "汉堡", "汉堡包"), VoiceTranslation("fries", "薯条"),
             VoiceTranslation("sandwich", "三明治"), VoiceTranslation("cake", "蛋糕"), VoiceTranslation("chocolate", "巧克力"), VoiceTranslation("ice cream", "冰淇淋", "冰激凌", "雪糕"), VoiceTranslation("beer", "啤酒"), VoiceTranslation("cola", "可乐"),
-            VoiceTranslation("protein shake", "蛋白粉", "蛋白奶昔", "蛋白饮"), VoiceTranslation("pancake", "煎饼", "煎饼果子", "鸡蛋饼", "手抓饼"), VoiceTranslation("zongzi", "粽子"), VoiceTranslation("spring roll", "春卷"), VoiceTranslation("sushi", "寿司"),
+            VoiceTranslation("protein shake", "蛋白粉", "蛋白奶昔", "蛋白饮"), VoiceTranslation("pancake", "煎饼", "煎饼果子", "鸡蛋饼", "手抓饼"), VoiceTranslation("egg roll", "春卷"), VoiceTranslation("sushi", "寿司"),
             VoiceTranslation("soup", "汤", "鸡汤", "蔬菜汤", "紫菜蛋花汤", "西红柿蛋汤"), VoiceTranslation("tomato sauce", "番茄酱"), VoiceTranslation("olive oil", "橄榄油"), VoiceTranslation("onion", "洋葱"), VoiceTranslation("butter", "黄油"),
         ],
         exercises: [
@@ -325,10 +325,10 @@ extension VoiceIntentWords {
         trailingNoise: ["ください", "今日", "今", "も", "ね", "よ", "した", "くらい", "ぐらい", "ほど", "だけ", "とか", "なんか", "です", "だ", "を", "は", "が", "に", "で", "と", "の", "って", "分", "やつ", "かな", "さ", "な"],
         foods: [
             VoiceTranslation("rice", "ご飯", "ごはん", "白米", "白ご飯", "ライス", "お米", "米", "白飯"), VoiceTranslation("miso soup", "味噌汁", "みそ汁", "お味噌汁", "おみそ汁", "みそしる"), VoiceTranslation("natto", "納豆", "なっとう"),
-            VoiceTranslation("rice ball", "おにぎり", "お握り", "おむすび"), VoiceTranslation("walnuts", "くるみ", "クルミ", "胡桃"), VoiceTranslation("green beans", "いんげん", "インゲン", "さやいんげん"), VoiceTranslation("corn soup", "コーンスープ"), VoiceTranslation("potato salad", "ポテトサラダ"), VoiceTranslation("mashed potatoes", "マッシュポテト"), VoiceTranslation("ramen", "ラーメン", "らーめん", "中華そば", "つけ麺"), VoiceTranslation("noodles", "うどん", "かけうどん", "きつねうどん"), VoiceTranslation("soba", "そば", "蕎麦", "ざるそば", "もりそば"),
-            VoiceTranslation("beef with rice", "牛丼"), VoiceTranslation("oyakodon", "親子丼"), VoiceTranslation("katsudon", "カツ丼", "かつ丼"), VoiceTranslation("curry rice", "カレーライス", "カレー", "カレーライス"), VoiceTranslation("salisbury steak", "ハンバーグ"),
-            VoiceTranslation("fried chicken", "唐揚げ", "から揚げ", "からあげ", "鶏の唐揚げ"), VoiceTranslation("tonkatsu", "とんかつ", "トンカツ", "豚カツ"), VoiceTranslation("tempura", "天ぷら", "てんぷら"), VoiceTranslation("sushi", "寿司", "すし", "お寿司", "握り寿司"),
-            VoiceTranslation("sashimi", "刺身", "お刺身", "さしみ"), VoiceTranslation("yakitori", "焼き鳥", "やきとり"), VoiceTranslation("gyoza", "餃子", "ギョーザ", "ぎょうざ"), VoiceTranslation("okonomiyaki", "お好み焼き", "おこのみやき"), VoiceTranslation("takoyaki", "たこ焼き"),
+            VoiceTranslation("rice", "おにぎり", "お握り", "おむすび"), VoiceTranslation("walnuts", "くるみ", "クルミ", "胡桃"), VoiceTranslation("green beans", "いんげん", "インゲン", "さやいんげん"), VoiceTranslation("corn soup", "コーンスープ"), VoiceTranslation("potato salad", "ポテトサラダ"), VoiceTranslation("mashed potatoes", "マッシュポテト"), VoiceTranslation("ramen", "ラーメン", "らーめん", "中華そば", "つけ麺"), VoiceTranslation("noodles", "うどん", "かけうどん", "きつねうどん"), VoiceTranslation("soba", "そば", "蕎麦", "ざるそば", "もりそば"),
+            VoiceTranslation("beef with rice", "牛丼"), VoiceTranslation("chicken with rice", "親子丼"), VoiceTranslation("pork with rice", "カツ丼", "かつ丼"), VoiceTranslation("curry rice", "カレーライス", "カレー", "カレーライス"), VoiceTranslation("salisbury steak", "ハンバーグ"),
+            VoiceTranslation("fried chicken", "唐揚げ", "から揚げ", "からあげ", "鶏の唐揚げ"), VoiceTranslation("pork chop", "とんかつ", "トンカツ", "豚カツ"), VoiceTranslation("tempura", "天ぷら", "てんぷら"), VoiceTranslation("sushi", "寿司", "すし", "お寿司", "握り寿司"),
+            VoiceTranslation("tuna raw", "刺身", "お刺身", "さしみ"), VoiceTranslation("grilled chicken", "焼き鳥", "やきとり"), VoiceTranslation("dumpling", "餃子", "ギョーザ", "ぎょうざ"), 
             VoiceTranslation("grilled fish", "焼き魚", "焼魚"), VoiceTranslation("grilled salmon", "焼き鮭", "鮭の塩焼き", "焼鮭", "塩鮭"), VoiceTranslation("salmon", "鮭", "サーモン", "しゃけ", "さけ"), VoiceTranslation("fish", "魚", "お魚"),
             VoiceTranslation("omelet", "卵焼き", "たまご焼き", "玉子焼き", "だし巻き卵", "だし巻き"), VoiceTranslation("fried egg", "目玉焼き"), VoiceTranslation("boiled egg", "ゆで卵", "ゆでたまご", "茹で卵", "ゆで玉子"),
             VoiceTranslation("scrambled eggs", "スクランブルエッグ", "いり卵", "炒り卵"), VoiceTranslation("egg", "卵", "たまご", "玉子", "タマゴ", "生卵"), VoiceTranslation("tofu", "豆腐", "とうふ", "冷奴", "冷ややっこ"), VoiceTranslation("edamame", "枝豆"),
@@ -336,14 +336,14 @@ extension VoiceIntentWords {
             VoiceTranslation("latte", "カフェラテ", "ラテ", "カフェオレ"), VoiceTranslation("coffee", "コーヒー", "珈琲", "ブラックコーヒー", "アイスコーヒー", "ホットコーヒー"), VoiceTranslation("green tea", "緑茶", "お茶", "煎茶", "日本茶"),
             VoiceTranslation("tea", "紅茶", "麦茶", "ほうじ茶", "ウーロン茶", "烏龍茶", "茶"), VoiceTranslation("water", "水", "お水", "みず", "ミネラルウォーター", "白湯", "炭酸水"), VoiceTranslation("beer", "ビール", "生ビール", "生"), VoiceTranslation("sake", "日本酒", "お酒"),
             VoiceTranslation("chicken breast", "鶏むね肉", "鶏胸肉", "むね肉", "鶏むね", "サラダチキン", "ささみ", "鶏ささみ"), VoiceTranslation("chicken", "鶏肉", "チキン", "とり肉", "鶏"), VoiceTranslation("beef", "牛肉", "ビーフ"), VoiceTranslation("pork", "豚肉", "ポーク"),
-            VoiceTranslation("ginger pork", "生姜焼き", "しょうが焼き", "豚の生姜焼き"), VoiceTranslation("beef and potato stew", "肉じゃが"), VoiceTranslation("salad", "サラダ", "野菜サラダ", "グリーンサラダ"), VoiceTranslation("vegetables", "野菜", "温野菜"),
+            VoiceTranslation("pork", "生姜焼き", "しょうが焼き", "豚の生姜焼き"), VoiceTranslation("beef and potato stew", "肉じゃが"), VoiceTranslation("salad", "サラダ", "野菜サラダ", "グリーンサラダ"), VoiceTranslation("vegetables", "野菜", "温野菜"),
             VoiceTranslation("apple", "りんご", "リンゴ", "林檎"), VoiceTranslation("banana", "バナナ"), VoiceTranslation("orange", "オレンジ"), VoiceTranslation("tangerine", "みかん", "ミカン"), VoiceTranslation("strawberries", "いちご", "イチゴ", "苺"),
             VoiceTranslation("grapes", "ぶどう", "ブドウ"), VoiceTranslation("avocado", "アボカド"), VoiceTranslation("almonds", "アーモンド"), VoiceTranslation("nuts", "ナッツ"), VoiceTranslation("cookie", "クッキー", "ビスケット"), VoiceTranslation("chocolate", "チョコレート", "チョコ"),
             VoiceTranslation("cake", "ケーキ"), VoiceTranslation("ice cream", "アイスクリーム", "アイス"), VoiceTranslation("pudding", "プリン"), VoiceTranslation("pizza", "ピザ"), VoiceTranslation("burger", "ハンバーガー", "バーガー"), VoiceTranslation("fries", "フライドポテト", "ポテト"),
             VoiceTranslation("pasta", "パスタ", "スパゲッティ", "スパゲティ"), VoiceTranslation("oatmeal", "オートミール"), VoiceTranslation("cereal", "シリアル", "コーンフレーク", "グラノーラ"), VoiceTranslation("protein shake", "プロテイン", "プロテインシェイク", "プロテインドリンク"),
             VoiceTranslation("protein bar", "プロテインバー"), VoiceTranslation("honey", "はちみつ", "ハチミツ", "蜂蜜"), VoiceTranslation("butter", "バター"), VoiceTranslation("cheese", "チーズ"), VoiceTranslation("peanut butter", "ピーナッツバター"),
-            VoiceTranslation("sweet potato", "さつまいも", "サツマイモ", "焼き芋"), VoiceTranslation("potatoes", "じゃがいも", "ジャガイモ"), VoiceTranslation("tomato", "トマト"), VoiceTranslation("soup", "スープ", "汁物"), VoiceTranslation("bento", "弁当", "お弁当"),
-            VoiceTranslation("omelette rice", "オムライス"), VoiceTranslation("fried rice", "チャーハン", "炒飯", "焼き飯"), VoiceTranslation("yakisoba", "焼きそば"), VoiceTranslation("mochi", "餅", "お餅", "もち"),
+            VoiceTranslation("sweet potato", "さつまいも", "サツマイモ", "焼き芋"), VoiceTranslation("potatoes", "じゃがいも", "ジャガイモ"), VoiceTranslation("tomato", "トマト"), VoiceTranslation("soup", "スープ", "汁物"), 
+            VoiceTranslation("omelet", "オムライス"), VoiceTranslation("fried rice", "チャーハン", "炒飯", "焼き飯"), VoiceTranslation("noodles", "焼きそば"), VoiceTranslation("rice cake", "餅", "お餅", "もち"),
             VoiceTranslation("orange juice", "オレンジジュース"), VoiceTranslation("juice", "ジュース"), VoiceTranslation("cola", "コーラ"), VoiceTranslation("olive oil", "オリーブオイル"), VoiceTranslation("onion", "玉ねぎ", "たまねぎ"),
         ],
         exercises: [
@@ -372,6 +372,7 @@ extension VoiceIntentWords {
         halfHourPhrases: ["30 分", "半時間", "三十分"],
         quarterHourPhrases: ["15 分"],
         calorieCues: ["あと", "残り", "残って", "余って", "食べられる", "食べれる", "まで"],
-        exerciseNoise: ["正しい", "って", "は", "の", "やり方", "フォーム"]
+        exerciseNoise: ["正しい", "って", "は", "の", "やり方", "フォーム"],
+        verbLast: true
     )
 }

@@ -34,7 +34,7 @@ final class VoiceLanguagesTests: XCTestCase {
     func testLithuanianCaseEndingsVerbsAndWith() {
         func parse(_ text: String) -> VoiceCommand { VoiceRuleBook.parse(text, language: .lithuanian) }
         XCTAssertEqual(parse("Užrašyk grikius su vištiena pietums"),
-                       .logFood(items: [food("buckwheat groats cooked"), food("chicken breast")], slot: .lunch))
+                       .logFood(items: [food("buckwheat"), food("chicken")], slot: .lunch))
         XCTAssertEqual(parse("Įdėk varškę su medumi į užkandį"),
                        .logFood(items: [food("cottage cheese"), food("honey")], slot: .snack))
         XCTAssertEqual(parse("Gėriau kefyrą su duona užkandžiui"),
@@ -46,7 +46,7 @@ final class VoiceLanguagesTests: XCTestCase {
                        .logFood(items: [food("rice"), food("pasta")], slot: .dinner))
         XCTAssertEqual(parse("Užregistruok obuolį užkandžio"), .logFood(items: [food("apple")], slot: .snack))
         XCTAssertEqual(parse("Suvalgiau kiaušinį su sviestu ir arbatą pietų"),
-                       .logFood(items: [food("egg"), food("butter"), food("tea hot leaf black")], slot: .lunch))
+                       .logFood(items: [food("egg"), food("butter"), food("tea")], slot: .lunch))
         // A dish named with "su" stays whole; "du su puse" is two and a half.
         XCTAssertEqual(parse("Suvalgiau cepelinus su varške vakarienei"),
                        .logFood(items: [food("cepelinai su varske")], slot: .dinner))
@@ -77,7 +77,7 @@ final class VoiceLanguagesTests: XCTestCase {
         XCTAssertEqual(parse("Añade leche al carrito"), .addToCart(["milk"]))
         XCTAssertEqual(parse("Registra 30 minutos de correr"), .startWorkout(kind: .cardio, minutes: 30))
         XCTAssertEqual(parse("Comí 200 gramos de pollo con arroz para la cena"),
-                       .logFood(items: [food("chicken breast", 200, .gram), food("rice")], slot: .dinner))
+                       .logFood(items: [food("chicken", 200, .gram), food("rice")], slot: .dinner))
         XCTAssertEqual(parse("Bebí un vaso de leche"), .logFood(items: [food("milk", 1, .glass)], slot: nil))
         XCTAssertEqual(parse("Empieza un entrenamiento de cardio de treinta y cinco minutos"), .startWorkout(kind: .cardio, minutes: 35))
         XCTAssertEqual(parse("Tengo que comprar pan y queso"), .addToChecklist(["pan", "queso"]))
@@ -92,7 +92,8 @@ final class VoiceLanguagesTests: XCTestCase {
         XCTAssertEqual(parse("J'ai mangé une banane"), .logFood(items: [food("banana")], slot: nil))
         XCTAssertEqual(parse("Ajoute du lait au panier"), .addToCart(["milk"]))
         XCTAssertEqual(parse("Note 30 minutes de course"), .startWorkout(kind: .cardio, minutes: 30))
-        XCTAssertEqual(parse("J'ai bu un verre d'eau"), .logFood(items: [food("water", 1, .glass)], slot: nil))
+        // Water is counted as water drunk (a glass is 250 ml), not logged as a food.
+        XCTAssertEqual(parse("J'ai bu un verre d'eau"), .logWater(millilitres: 250))
         XCTAssertEqual(parse("J'ai mangé vingt-cinq grammes d'amandes au goûter"),
                        .logFood(items: [food("almonds", 25, .gram)], slot: .snack))
         XCTAssertEqual(parse("Il me reste combien de calories ?"), .caloriesLeft)
@@ -108,7 +109,7 @@ final class VoiceLanguagesTests: XCTestCase {
         XCTAssertEqual(parse("Запиши 30 минут бега"), .startWorkout(kind: .cardio, minutes: 30))
         XCTAssertEqual(parse("Я выпила стакан молока"), .logFood(items: [food("milk", 1, .glass)], slot: nil))
         XCTAssertEqual(parse("Съел 200 грамм курицы с рисом на обед"),
-                       .logFood(items: [food("chicken breast", 200, .gram), food("rice")], slot: .lunch))
+                       .logFood(items: [food("chicken", 200, .gram), food("rice")], slot: .lunch))
         XCTAssertEqual(parse("Сколько калорий у меня осталось?"), .caloriesLeft)
         XCTAssertEqual(parse("Как делать отжимания"), .showExercise("push up"))
         XCTAssertEqual(parse("Открой настройки"), .open(.profile))
@@ -147,7 +148,7 @@ final class VoiceLanguagesTests: XCTestCase {
         XCTAssertEqual(parse("ランニングを30分記録して"), .startWorkout(kind: .cardio, minutes: 30))
         XCTAssertEqual(parse("コーヒーを1杯飲んだ"), .logFood(items: [food("coffee", 1, .glass)], slot: nil))
         XCTAssertEqual(parse("鶏むね肉を２００グラム夕食に追加して"), .logFood(items: [food("chicken breast", 200, .gram)], slot: .dinner))
-        XCTAssertEqual(parse("昼ごはんにご飯と味噌汁を食べた"), .logFood(items: [food("rice"), food("soup miso")], slot: .lunch))
+        XCTAssertEqual(parse("昼ごはんにご飯と味噌汁を食べた"), .logFood(items: [food("rice"), food("miso soup")], slot: .lunch))
         XCTAssertEqual(parse("りんご半分を食べた"), .logFood(items: [food("apple", 0.5)], slot: nil))
         XCTAssertEqual(parse("30分の有酸素トレーニングを始めて"), .startWorkout(kind: .cardio, minutes: 30))
         XCTAssertEqual(parse("牛乳を買わなきゃ"), .addToChecklist(["牛乳"]))

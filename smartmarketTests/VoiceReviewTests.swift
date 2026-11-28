@@ -17,6 +17,8 @@ final class VoiceReviewTests: XCTestCase {
 
     private func isNotUnderstood(_ plan: VoicePlan) -> Bool {
         if case .notUnderstood = plan { return true }
+        // A greeting or a question handed to chat logs nothing either.
+        if case .chat = plan { return true }
         return false
     }
 

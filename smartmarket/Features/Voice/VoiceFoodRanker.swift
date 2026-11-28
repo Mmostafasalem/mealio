@@ -18,7 +18,7 @@ enum VoiceFoodRanker {
         "sweetcorn": "corn", "beetroot": "beets", "chickpeas": "chickpeas", "oj": "orange juice",
         "pb": "peanut butter", "protein shake": "high protein shake ready-to-drink", "spaghetti": "spaghetti cooked",
         "black coffee": "coffee brewed", "salad": "lettuce salad", "green salad": "lettuce salad", "burger": "hamburger", "chicken": "chicken breast", "turkey": "turkey breast", "cheddar": "cheese cheddar", "chocolate": "milk chocolate candy", "mozzarella": "cheese mozzarella",
-        "feta": "cheese feta", "parmesan": "cheese parmesan", "halloumi": "cheese halloumi", "tea": "tea hot leaf black", "steak": "beef steak",
+        "cereal": "cereal ready-to-eat", "buckwheat": "buckwheat groats cooked", "omelet": "egg omelet", "omelette": "egg omelet", "latte": "coffee latte", "feta": "cheese feta", "parmesan": "cheese parmesan", "halloumi": "cheese halloumi", "tea": "tea hot leaf black", "steak": "beef steak",
     ]
 
     /// What people say, for the rule book's list of known names.
