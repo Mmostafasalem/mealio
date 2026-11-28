@@ -134,26 +134,21 @@ struct QuickActionsMenu: View {
     private func backdrop(anchor: CGRect) -> some View {
         let dark = colorScheme == .dark
         let hole = CGRect(x: anchor.midX - 32, y: anchor.midY - 32, width: 64, height: 64)
-        return ZStack {
-            Rectangle().fill(.ultraThinMaterial).opacity(dark ? 0.55 : 0.6)
-            LinearGradient(colors: [Color.black.opacity(dark ? 0.5 : 0.22), Color.black.opacity(dark ? 0.32 : 0.08)],
-                           startPoint: .topTrailing, endPoint: .bottomLeading)
-        }
-        .mask {
-            Rectangle()
-                .overlay {
-                    Circle()
-                        .frame(width: hole.width, height: hole.height)
-                        .position(x: hole.midX, y: hole.midY)
-                        .blur(radius: 8)
-                        .blendMode(.destinationOut)
+        // A plain dim, no live blur: blurring the whole page every frame made the
+        // opening stutter. A soft radial cut-out keeps Nourlo bright.
+        return LinearGradient(colors: [Color.black.opacity(dark ? 0.62 : 0.34), Color.black.opacity(dark ? 0.46 : 0.2)],
+                              startPoint: .topTrailing, endPoint: .bottomLeading)
+            .mask {
+                GeometryReader { g in
+                    RadialGradient(colors: [.clear, .black],
+                                   center: UnitPoint(x: hole.midX / max(g.size.width, 1), y: hole.midY / max(g.size.height, 1)),
+                                   startRadius: 24, endRadius: 46)
                 }
-                .compositingGroup()
-        }
+            }
         .contentShape(HoleShape(hole: hole), eoFill: true)
         .onTapGesture { dismiss() }
         .opacity(shown ? 1 : 0)
-        .animation(.easeOut(duration: shown ? 0.25 : 0.2), value: shown)
+        .animation(.easeOut(duration: shown ? 0.18 : 0.14), value: shown)
         .accessibilityLabel("Close quick actions")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { dismiss() }
@@ -258,13 +253,12 @@ struct QuickActionsMenu: View {
         .frame(minHeight: 46)
         .background {
             Capsule(style: .continuous)
-                .fill(.regularMaterial)
-                .overlay(Capsule(style: .continuous).fill(Color.white.opacity(dark ? 0.06 : 0.45)))
+                // Solid, near-opaque: seven live glass blurs were the heavy part.
+                .fill(dark ? Color(white: 0.16).opacity(0.97) : Color.white.opacity(0.97))
                 .overlay(Capsule(style: .continuous)
                     .strokeBorder(LinearGradient(colors: [Color.white.opacity(dark ? 0.22 : 0.9), Color.white.opacity(dark ? 0.06 : 0.35)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 0.8))
-                .shadow(color: .black.opacity(dark ? 0.4 : 0.13), radius: 14, x: 0, y: 6)
-                .shadow(color: .black.opacity(dark ? 0.25 : 0.05), radius: 2, x: 0, y: 1)
+                .shadow(color: .black.opacity(dark ? 0.35 : 0.12), radius: 8, x: 0, y: 4)
         }
         .contentShape(Capsule(style: .continuous))
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -352,9 +346,8 @@ private struct Cascade: ViewModifier {
         let up = -CGFloat(index + 1) * 40
         return content
             .opacity(shown ? 1 : 0)
-            .scaleEffect(shown || reduceMotion ? 1 : 0.45, anchor: .topTrailing)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.7, anchor: .topTrailing)
             .offset(y: shown || reduceMotion ? 0 : up)
-            .blur(radius: shown || reduceMotion ? 0 : 3)
             .animation(animation, value: shown)
             .allowsHitTesting(shown)
     }
@@ -362,8 +355,8 @@ private struct Cascade: ViewModifier {
     private var animation: Animation {
         if reduceMotion { return .easeOut(duration: 0.18) }
         return shown
-            ? .spring(response: 0.46, dampingFraction: 0.72).delay(0.03 + Double(index) * 0.035)
-            : .spring(response: 0.26, dampingFraction: 0.95).delay(Double(max(count - 1 - index, 0)) * 0.018)
+            ? .spring(response: 0.32, dampingFraction: 0.82).delay(Double(index) * 0.024)
+            : .spring(response: 0.22, dampingFraction: 1).delay(Double(max(count - 1 - index, 0)) * 0.012)
     }
 }
 
