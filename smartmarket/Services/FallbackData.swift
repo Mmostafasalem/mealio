@@ -365,22 +365,8 @@ enum FallbackData {
     /// "fruits", "nuts" (nuts and seeds only), "vegetables". Fats, cheeses, sweets,
     /// sauces and seasonings play no part (nil), so butter is never breakfast's "½ cup"
     /// and an eggplant is never the protein.
-    static func planRole(name: String, category: String) -> String? {
-        let words = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
-            .components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
-        let set = Set(words)
-        // "Tuna in Olive Oil", "Chopped Tomatoes with Herbs": what follows "in"/"with" is how it is
-        // packed, not what it is (a USDA "…, canned in oil" too).
-        let head = Array(words.prefix { !["in", "with"].contains($0) })
-        func word(_ keys: [String]) -> Bool { words.contains { w in keys.contains { w == $0 || w == $0 + "s" || w == $0 + "es" } } }
-        func prefix(_ keys: [String]) -> Bool { words.contains { w in keys.contains { w.hasPrefix($0) } } }
-        let cat = category.lowercased()
-        let peanutButter = set.contains("peanut") && set.contains("butter")
-        let butterBeans = set.contains("butter") && word(["bean"])
-        let plantDairy = cat == "dairy" && word(["milk", "yogurt", "yoghurt"])
-        // Never a plan component, whatever the category says: fats, sweets, sauces, seasonings,
-        // drinks, and ready-made dishes (a soup, a pizza, fish fingers) that aren't one part of a plate.
-        let excluded: Set<String> = [
+    /// Words that never make a plan component (see `planRole`), built once: the rule runs for every logged food.
+    private static let planRoleExcluded: Set<String> = [
             "onion", "onions", "shallot", "shallots", "chili", "chilli", "lemon", "lemons", "lime", "limes", "coconut",
             "croissant", "croissants", "crumbs", "breadcrumbs", "broth", "paste", "puree", "coffee", "tea", "garlic", "ginger",
             "herb", "herbs", "seasoning", "cocoa", "butter", "ghee", "margarine", "cream", "oil", "sauce", "ketchup", "mayonnaise",
@@ -399,6 +385,39 @@ enum FallbackData {
             "gyoza", "samosa", "samosas", "kibinai", "koldunai", "pate", "fingers", "nuggets", "nugget", "fries", "wedges",
             "hash", "ramen", "surimi", "substitute", "hummus", "base", "breaded",
         ]
+
+    static func planRole(name: String, category: String) -> String? {
+        // The rule reads every word of the name; logged foods and the catalogue ask again and again.
+        let cacheKey = category + "|" + name
+        roleLock.lock()
+        if let cached = roleCache[cacheKey] { roleLock.unlock(); return cached }
+        roleLock.unlock()
+        let role = computePlanRole(name: name, category: category)
+        roleLock.lock()
+        if roleCache.count > 20_000 { roleCache.removeAll() }
+        roleCache[cacheKey] = .some(role)
+        roleLock.unlock()
+        return role
+    }
+    private static let roleLock = NSLock()
+    nonisolated(unsafe) private static var roleCache: [String: String?] = [:]
+
+    private static func computePlanRole(name: String, category: String) -> String? {
+        let words = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+            .components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+        let set = Set(words)
+        // "Tuna in Olive Oil", "Chopped Tomatoes with Herbs": what follows "in"/"with" is how it is
+        // packed, not what it is (a USDA "…, canned in oil" too).
+        let head = Array(words.prefix { !["in", "with"].contains($0) })
+        func word(_ keys: [String]) -> Bool { words.contains { w in keys.contains { w == $0 || w == $0 + "s" || w == $0 + "es" } } }
+        func prefix(_ keys: [String]) -> Bool { words.contains { w in keys.contains { w.hasPrefix($0) } } }
+        let cat = category.lowercased()
+        let peanutButter = set.contains("peanut") && set.contains("butter")
+        let butterBeans = set.contains("butter") && word(["bean"])
+        let plantDairy = cat == "dairy" && word(["milk", "yogurt", "yoghurt"])
+        // Never a plan component, whatever the category says: fats, sweets, sauces, seasonings,
+        // drinks, and ready-made dishes (a soup, a pizza, fish fingers) that aren't one part of a plate.
+        let excluded = planRoleExcluded
         let fruitYogurt = word(["yogurt", "yoghurt"]) && !set.isDisjoint(with: ["fruit", "vanilla", "frozen", "chocolate"])
         let sweetMuffin = word(["muffin"]) && !set.contains("english")
         let instantNoodles = set.contains("instant") && word(["noodle"])

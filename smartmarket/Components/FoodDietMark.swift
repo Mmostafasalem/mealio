@@ -33,7 +33,11 @@ struct FoodDietBadge: View {
     let diets: [DietaryPreference]
 
     var body: some View {
-        Label(FoodDietMark.text(for: diets), systemImage: FoodDietMark.symbol(for: diets))
+        // An HStack, not a Label: inside a list row a Label's icon column pushes the words away.
+        HStack(spacing: 4) {
+            Image(systemName: FoodDietMark.symbol(for: diets))
+            Text(FoodDietMark.text(for: diets))
+        }
             .font(.caption2.weight(.semibold))
             .foregroundStyle(diets.contains(where: \.isAllergy) ? Color.brandDanger : Color.labelSecondary)
             .lineLimit(1)
