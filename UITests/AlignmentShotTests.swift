@@ -549,8 +549,7 @@ final class AlignmentShotTests: XCTestCase {
                           "-NourloVoiceTestPhrase", "log 1700 g butter"])
         // The phrase logs about 12,200 kcal of butter through the voice sheet.
         if go(id("home.voice", in: app), until: [.id("voice.done")], in: app) {
-            if wait(for: [.id("voice.confirm")], in: app, timeout: 15) { id("voice.confirm", in: app).tap() }
-            _ = wait(for: [.id("voice.undo")], in: app, timeout: 15)
+            go(id("voice.confirm", in: app), until: [.id("voice.undo")], in: app, scroll: false)
             shot("long-voice", expect: [.id("voice.done")], in: app)
             closeSheet(app, done: "voice.done", until: home)
         }
