@@ -14,7 +14,10 @@ final class FoodChoicesTests: XCTestCase {
 
     func testEveryDietAndGoalStartsWithAtLeastFiveEverydayFoods() {
         var combos: [Set<DietaryPreference>] = [[]] + DietaryPreference.allCases.map { [$0] }
-        for a in DietaryPreference.allCases { for b in DietaryPreference.allCases where a.rawValue < b.rawValue { combos.append([a, b]) } }
+        // Every pair that can be chosen together (vegan and carnivore can't: choosing one turns the other off).
+        for a in DietaryPreference.allCases {
+            for b in DietaryPreference.allCases where a.rawValue < b.rawValue && !a.incompatible.contains(b) { combos.append([a, b]) }
+        }
         for diets in combos {
             for goal in WeightGoal.allCases {
                 let list = starter(diets, goal)
@@ -48,10 +51,15 @@ final class FoodChoicesTests: XCTestCase {
         // Offered: no Meat, Fish, Eggs or Dairy section; plant milk instead.
         let sections = FoodChoices.sections(diets: [.vegan])
         let sectionIDs = Set(sections.map(\.id))
-        XCTAssertTrue(sectionIDs.isDisjoint(with: ["meat", "seafood", "eggs", "dairy"]), "\(sectionIDs)")
+        XCTAssertTrue(sectionIDs.isDisjoint(with: ["meat", "seafood", "dairy"]), "\(sectionIDs)")
+        // Eggs shows only the vegan egg substitute.
+        XCTAssertEqual(sections.first { $0.id == "eggs" }?.items.map(\.id) ?? [], ["vegan-egg-substitute"])
         let plant = sections.first { $0.id == "plantMilk" }
-        XCTAssertEqual(plant?.title, "Plant milk")
-        XCTAssertEqual(Set(plant?.items.map(\.id) ?? []), ["oat-milk", "almond-milk"])
+        XCTAssertEqual(plant?.title, "Dairy alternatives")
+        let plantIDs = Set(plant?.items.map(\.id) ?? [])
+        XCTAssertTrue(plantIDs.isSuperset(of: ["oat-milk", "almond-milk", "soy-milk", "soy-yogurt", "vegan-cheese", "vegan-butter"]), "\(plantIDs)")
+        XCTAssertFalse(plantIDs.contains("goat-milk"), "goat milk isn't oat milk")
+        for item in plant?.items ?? [] { XCTAssertTrue(FoodChoices.isPlantMilk(item), item.name) }
         let offered = ids(FoodChoices.offeredItems(diets: [.vegan]))
         for id in ["greek-yogurt", "butter", "cheddar", "eggs-10", "chicken-breast", "salmon-fillet", "honey"] {
             XCTAssertFalse(offered.contains(id), id)
@@ -68,16 +76,30 @@ final class FoodChoicesTests: XCTestCase {
         XCTAssertTrue(sectionIDs.isDisjoint(with: ["meat", "seafood"]))
     }
 
-    func testLactoseFreeOffersPlantMilkInsteadOfDairy() {
+    func testLactoseFreeOffersLactoseFreeDairyAndPlantMilk() {
         let sections = FoodChoices.sections(diets: [.lactoseFree])
-        XCTAssertFalse(sections.contains { $0.id == "dairy" })
-        XCTAssertTrue(sections.contains { $0.id == "plantMilk" })
-        XCTAssertTrue(ids(starter([.lactoseFree])).contains("oat-milk"))
+        let dairy = ids(sections.first { $0.id == "dairy" }?.items ?? [])
+        XCTAssertTrue(dairy.isSuperset(of: ["lactose-free-milk", "lactose-free-yogurt", "lactose-free-cheese", "oat-milk", "soy-yogurt"]), "\(dairy)")
+        XCTAssertTrue(dairy.isDisjoint(with: ["milk-25", "greek-yogurt", "cheddar", "kefir", "heavy-cream"]), "\(dairy)")
+        XCTAssertTrue(ids(starter([.lactoseFree])).contains("oat-milk") || ids(starter([.lactoseFree])).contains("lactose-free-milk"))
+        // Dairy-free goes further: only the plant-based shelf is left, as "Dairy alternatives".
+        let free = FoodChoices.sections(diets: [.dairyFree])
+        XCTAssertFalse(free.contains { $0.id == "dairy" })
+        XCTAssertFalse(ids(free.first { $0.id == "plantMilk" }?.items ?? []).contains("lactose-free-milk"))
     }
 
     func testHalalOffersNoPork() {
         let offered = FoodChoices.offeredItems(diets: [.halal])
-        for item in offered { XCTAssertFalse(["pork", "bacon", "ham", "salami", "sausage"].contains { item.name.lowercased().contains($0) }, item.name) }
+        // Pork by its words ("Champignons" holds the letters of ham, not ham); sausages and bacon of other meats are fine.
+        func words(_ item: CatalogItem) -> Set<String> {
+            Set(item.name.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
+        }
+        let otherMeat: Set<String> = ["beef", "chicken", "turkey", "lamb", "halal", "vegan", "veggie"]
+        for item in offered {
+            let w = words(item)
+            XCTAssertFalse(w.contains("pork") || w.contains("ham"), item.name)
+            if !w.isDisjoint(with: ["bacon", "salami", "sausage", "sausages"]) { XCTAssertFalse(w.isDisjoint(with: otherMeat), item.name) }
+        }
         XCTAssertFalse(offered.contains { ["beer", "red-wine", "white-wine", "sparkling-wine", "lard"].contains($0.id) })
         // Halal meat is bought, so chicken is still offered; the ready list follows the plan's rule.
         XCTAssertTrue(ids(offered).contains("chicken-breast"))
@@ -123,7 +145,9 @@ final class FoodChoicesTests: XCTestCase {
         let vm = OnboardingViewModel()
         vm.selectedPreferences = [.vegan]
         vm.prepareFavorites()
-        XCTAssertEqual(vm.favoriteFoodIDs, ids(starter([.vegan])))
+        // The list comes from what the person likes (the likes screen's defaults here).
+        XCTAssertFalse(vm.selectedLikes.isEmpty)
+        XCTAssertEqual(vm.favoriteFoodIDs, ids(FoodChoices.starterList(diets: [.vegan], goal: vm.weightGoal, likes: vm.selectedLikes)))
         XCTAssertTrue(vm.canFinish, "the ready list already meets the minimum")
         XCTAssertFalse(vm.foodSections.contains { $0.id == "dairy" || $0.id == "meat" })
         // Deselect, star and add.
@@ -149,7 +173,7 @@ final class FoodChoicesTests: XCTestCase {
         vm.selectedPreferences = [.vegetarian]
         vm.prepareFavorites()
         XCTAssertFalse(vm.favoriteFoodIDs.contains("chicken-breast"))
-        XCTAssertEqual(vm.favoriteFoodIDs, ids(starter([.vegetarian])))
+        XCTAssertEqual(vm.favoriteFoodIDs, ids(FoodChoices.starterList(diets: [.vegetarian], goal: vm.weightGoal, likes: vm.selectedLikes)))
     }
 
     func testAnEditedListDropsWhatANewDietRulesOut() {

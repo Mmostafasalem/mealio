@@ -21,16 +21,9 @@ struct DietChipView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(isSelected ? Color.dullPink : Color.surfaceSecondary)
-            .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .strokeBorder(
-                        isSelected ? Color.clear : Color(.separator),
-                        lineWidth: 0.5
-                    )
-            )
+            .background(Color.surfaceSecondary, in: Capsule())
+            .foregroundStyle(Color.labelPrimary)
+            .selectionOutline(isSelected, cornerRadius: .infinity)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isSelected)

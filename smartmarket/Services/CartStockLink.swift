@@ -119,15 +119,33 @@ enum CartStockLink {
         "chickpeas-dried": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
         "sesame-seeds": "Seeds, sesame seeds, whole, dried", "potato": "Potatoes, flesh and skin, raw",
         "sausages": "Sausage, Italian, pork, mild, raw", "bread-rolls": "Rolls, dinner, wheat",
+        // Searches that land on the wrong food (chocolate milk for a bar, coconut milk for its water, fresh herbs for dried).
+        "milk-chocolate": "Candies, milk chocolate", "coconut-water": "Beverages, Coconut water, ready-to-drink, unsweetened",
+        "basil": "Spices, basil, dried", "thyme": "Spices, thyme, dried", "rosemary": "Spices, rosemary, dried",
+        "dill": "Spices, dill weed, dried", "instant-coffee": "Beverages, coffee, instant, regular, powder",
     ]
+
+    /// First-catalogue foods whose searches only find something else.
+    static let withoutRecord: Set<String> = ["coffee-beans", "ground-coffee"]
+
+    /// USDA records by their exact name (the pins name them), read once.
+    private static var recordsByName: [String: NutritionFood] = [:]
+    static func record(named name: String) -> NutritionFood? {
+        if recordsByName.isEmpty {
+            recordsByName = Dictionary(NutritionCatalogService.shared.foods.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        }
+        return recordsByName[name]
+    }
 
     /// The record for a shop item. Food is bought raw or dry, so that's preferred (raw chicken,
     /// dry rice and oats); a match only counts when the item's own word leads the record's
     /// name ("Spaghetti" is never spaghetti squash, "Milk 2.5%" never a dessert topping).
     static func food(for item: CatalogItem) -> NutritionFood? {
         let catalog = NutritionCatalogService.shared
-        if let exact = pinned[item.id] {
-            return catalog.searchLocal(exact).first { $0.name == exact }
+        // No record fits (a spice mix, coffee beans): better none than a made-up one.
+        if CatalogItem.additionsWithoutRecord.contains(item.id) || withoutRecord.contains(item.id) { return nil }
+        if let exact = pinned[item.id] ?? CatalogItem.additionRecords[item.id] {
+            return record(named: exact) ?? catalog.searchLocal(exact).first { $0.name == exact }
         }
         let filler: Set<String> = ["canned", "frozen", "fresh", "smoked", "mixed", "pack", "whole", "dried", "plain", "free", "range"]
         let wanted = KitchenMatcher.words(item.name).subtracting(filler).filter { $0.count >= 3 }
@@ -144,7 +162,7 @@ enum CartStockLink {
     /// A typical pack, in the food's own unit: a dozen eggs, a 500 g pack of meat, a litre of milk…
     static func packAmount(for item: CatalogItem, food: NutritionFood) -> Double {
         if food.basis == .serving { return item.category == .eggs ? 10 : 1 }
-        if let own = packs[item.id] { return own }
+        if let own = packs[item.id] ?? CatalogItem.additionPacks[item.id] { return own }
         let name = item.name.lowercased()
         if name.contains("canned") || name.contains("(canned)") { return 400 }
         if name.contains("milk") || name.contains("kefir") || name.contains("broth") { return 1000 }
@@ -177,5 +195,10 @@ enum CartStockLink {
         "white-rice": 1000, "brown-rice": 1000, "basmati-rice": 1000, "oats": 500, "instant-oats": 500, "buckwheat": 800,
         "bacon": 200, "ham": 200, "salami": 150, "smoked-salmon": 150, "canned-tuna": 160, "canned-sardines": 120,
         "whole-chicken": 1500, "tofu": 300,
+        "anchovies": 50, "smoked-mackerel": 300, "milk-chocolate": 100, "dark-chocolate": 100, "cocoa-powder": 250,
+        "green-tea": 40, "black-tea": 40, "herbal-tea": 40, "instant-coffee": 100, "coffee-beans": 500,
+        "red-wine": 750, "white-wine": 750, "sparkling-wine": 750, "beer": 500, "kombucha": 330, "energy-drink": 250,
+        "coconut-water": 330, "protein-shake": 330, "orange-juice": 1000, "apple-juice": 1000, "grapefruit-juice": 1000,
+        "tomato-juice": 1000, "baking-powder": 100, "baking-soda": 100, "yeast": 100,
     ]
 }

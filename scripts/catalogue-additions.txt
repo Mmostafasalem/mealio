@@ -1,0 +1,809 @@
+# category | Name | price EUR per pack | pack (g or ml, empty = the category's usual) | USDA record (=exact name, search words, or -)
+# Read by scripts/build-catalogue-additions.py.
+
+# ── Meat & Poultry ──────────────────────────────────────────────────────────
+meat | Chicken Drumsticks | 3.49 | 800 | chicken drumstick meat skin raw
+meat | Chicken Legs | 3.29 | 800 | chicken leg meat skin raw
+meat | Chicken Mini Fillets | 5.99 | 400 | =Chicken, breast, boneless, skinless, raw
+meat | Chicken Hearts | 2.49 | 400 | chicken heart raw
+meat | Chicken Gizzards | 2.29 | 400 | chicken gizzard raw
+meat | Rotisserie Chicken | 6.49 | 1000 | chicken rotisserie original seasoning breast meat only
+meat | Chicken Sausages | 3.49 | 300 | chicken sausage
+meat | Halal Chicken Breast | 6.49 | 500 | chicken breast skinless boneless raw
+meat | Halal Chicken Thighs | 4.99 | 500 | chicken thigh meat only raw
+meat | Halal Ground Beef | 7.49 | 500 | beef ground 85% raw
+meat | Halal Lamb Mince | 10.99 | 500 | lamb ground raw
+meat | Kosher Chicken Breast | 7.49 | 500 | =Chicken, breast, boneless, skinless, raw
+meat | Kosher Chicken Thighs | 5.49 | 500 | chicken thigh meat only raw
+meat | Kosher Ground Beef | 8.49 | 500 | beef ground 85% raw
+meat | Pork Shoulder | 5.49 | 1000 | pork shoulder whole lean fat raw
+meat | Pork Loin | 6.49 | 800 | pork loin whole lean fat raw
+meat | Pork Neck | 5.99 | 800 | pork shoulder blade boston lean fat raw
+meat | Pork Knuckle | 3.99 | 1000 | pork leg shank lean fat raw
+meat | Pork Liver | 1.99 | 500 | pork liver raw
+meat | Beef Sirloin Steak | 9.99 | 400 | beef top sirloin lean fat raw
+meat | Ribeye Steak | 12.99 | 350 | beef rib eye steak boneless lean fat raw
+meat | Beef Tenderloin | 15.99 | 400 | beef tenderloin steak lean fat raw
+meat | Beef Brisket | 9.49 | 1000 | beef brisket whole lean fat raw
+meat | Stewing Beef | 7.99 | 500 | beef chuck stew raw
+meat | Beef Liver | 2.99 | 500 | beef liver raw
+meat | Beef Tongue | 6.99 | 1000 | beef tongue raw
+meat | Beef Burgers | 4.99 | 450 | =Beef, ground, 80% lean meat / 20% fat, raw
+meat | Roast Beef Slices | 3.49 | 120 | roast beef deli
+meat | Corned Beef | 3.99 | 340 | beef cured corned beef canned
+meat | Pastrami | 3.49 | 120 | pastrami beef
+meat | Beef Sausages | 4.29 | 400 | sausage beef fresh
+meat | Veal Cutlets | 11.99 | 400 | veal leg top round raw
+meat | Ground Veal | 8.99 | 500 | veal ground raw
+meat | Meatballs | 4.49 | 400 | meatballs frozen italian
+meat | Lamb Leg | 14.99 | 1000 | lamb leg whole lean fat raw
+meat | Lamb Shoulder | 12.99 | 1000 | lamb shoulder whole lean fat raw
+meat | Lamb Shank | 9.99 | 800 | lamb shank lean fat raw
+meat | Turkey Thighs | 5.49 | 800 | turkey thigh meat skin raw
+meat | Turkey Slices | 2.49 | 150 | turkey breast sliced prepackaged
+meat | Turkey Bacon | 3.29 | 200 | turkey bacon
+meat | Duck Legs | 7.99 | 600 | duck meat skin raw
+meat | Rabbit | 9.99 | 1000 | rabbit domesticated composite raw
+meat | Venison | 12.99 | 500 | deer raw
+meat | Prosciutto | 3.49 | 100 | prosciutto
+meat | Pancetta | 2.99 | 150 | =Salami, dry or hard, pork
+meat | Chorizo | 3.49 | 200 | =Sausage, pork, chorizo, link or ground, raw
+meat | Pepperoni | 2.49 | 100 | pepperoni
+meat | Mortadella | 2.29 | 150 | mortadella
+meat | Bratwurst | 3.99 | 400 | bratwurst pork cooked
+meat | Smoked Sausage | 3.49 | 300 | sausage smoked link pork
+meat | Skilandis Smoked Pork Sausage | 5.99 | 200 | =Salami, dry or hard, pork
+meat | Liver Pâté | 1.49 | 150 | liver pate
+meat | Sliced Chicken Breast | 2.49 | 150 | chicken breast deli rotisserie sliced
+meat | Cooked Ham Slices | 2.29 | 150 | ham sliced regular
+meat | Smoked Pork Loin | 4.49 | 300 | canadian bacon
+
+# ── Fish & Seafood ──────────────────────────────────────────────────────────
+seafood | Salmon Steak | 6.49 | 400 | =Fish, salmon, Atlantic, farmed, raw
+seafood | Whole Trout | 5.49 | 600 | =Fish, trout, rainbow, farmed, raw
+seafood | Haddock Fillet | 5.49 | 400 | fish haddock raw
+seafood | Halibut Fillet | 9.99 | 400 | fish halibut raw
+seafood | Sole Fillet | 6.99 | 400 | fish flatfish raw
+seafood | Pangasius Fillet | 3.99 | 500 | fish catfish channel farmed raw
+seafood | Catfish Fillet | 4.99 | 500 | fish catfish channel wild raw
+seafood | Carp | 4.49 | 1000 | fish carp raw
+seafood | Pike Perch Fillet | 7.99 | 400 | fish pike walleye raw
+seafood | Sea Bream | 6.99 | 500 | fish sea bass mixed raw
+seafood | Swordfish Steak | 9.99 | 400 | fish swordfish raw
+seafood | Fresh Sardines | 3.99 | 500 | =Fish, sardine, Atlantic, canned in oil, drained solids with bone
+seafood | Sprats in Oil | 1.79 | 160 | fish sardine atlantic canned oil drained
+seafood | Monkfish | 10.99 | 400 | fish monkfish raw
+seafood | Red Mullet | 7.49 | 500 | fish mullet striped raw
+seafood | Smoked Eel | 8.99 | 200 | fish eel mixed raw
+seafood | Fish Fingers | 2.99 | 450 | fish sticks frozen
+seafood | Fish Cakes | 3.49 | 400 | fish cake
+seafood | Salmon Burgers | 4.99 | 300 | salmon patty
+seafood | Smoked Trout | 4.99 | 150 | =Fish, haddock, smoked
+seafood | Smoked Herring | 2.99 | 250 | fish herring kippered
+seafood | Salted Herring Fillets | 2.49 | 250 | =Fish, herring, Atlantic, pickled
+seafood | Salted Cod | 6.99 | 400 | fish cod atlantic dried salted
+seafood | Tuna in Olive Oil | 1.79 | 160 | fish tuna light canned oil drained
+seafood | Canned Mackerel | 1.49 | 125 | fish mackerel jack canned
+seafood | Canned Crab | 3.49 | 170 | crab blue canned
+seafood | Salmon Roe | 6.99 | 100 | fish roe mixed raw
+seafood | King Prawns | 8.99 | 400 | =Crustaceans, shrimp, raw
+seafood | Cooked Shrimp | 5.49 | 300 | crustaceans shrimp cooked
+seafood | Squid | 5.99 | 500 | mollusks squid raw
+seafood | Calamari Rings | 4.99 | 400 | mollusks squid fried
+seafood | Octopus | 9.99 | 500 | mollusks octopus raw
+seafood | Scallops | 9.99 | 300 | mollusks scallop raw
+seafood | Clams | 5.99 | 500 | mollusks clam raw
+seafood | Oysters | 8.99 | 500 | mollusks oyster eastern wild raw
+seafood | Crab Meat | 7.99 | 200 | crustaceans crab blue raw
+seafood | Lobster Tail | 14.99 | 300 | crustaceans lobster northern raw
+seafood | Crayfish | 7.99 | 400 | crustaceans crayfish farmed raw
+seafood | Seafood Mix | 5.49 | 400 | =Crustaceans, shrimp, raw
+seafood | Surimi Salad | 2.49 | 250 | =Imitation crab meat
+
+# ── Dairy and plant-based alternatives ──────────────────────────────────────
+dairy | Whole Milk | 1.09 | 1000 | =Milk, whole
+dairy | Lactose-free Milk | 1.49 | 1000 | milk lactose free reduced fat
+dairy | Goat Milk | 2.49 | 1000 | milk goat fluid
+dairy | Buttermilk | 0.99 | 1000 | =Buttermilk, low fat
+dairy | Chocolate Milk | 1.29 | 1000 | milk chocolate fluid commercial reduced fat
+dairy | Condensed Milk | 1.99 | 400 | milk canned condensed sweetened
+dairy | Evaporated Milk | 1.49 | 400 | milk canned evaporated
+dairy | Milk Powder | 3.99 | 400 | milk dry whole
+dairy | Soy Milk | 1.79 | 1000 | soymilk unsweetened
+dairy | Rice Milk | 1.99 | 1000 | rice milk
+dairy | Coconut Milk Drink | 1.99 | 1000 | coconut milk beverage
+dairy | Cashew Milk | 2.49 | 1000 | almond milk unsweetened
+dairy | Hazelnut Milk | 2.49 | 1000 | almond milk unsweetened
+dairy | Pea Milk | 2.49 | 1000 | soymilk unsweetened
+dairy | Skyr | 1.49 | 400 | yogurt greek plain nonfat
+dairy | Quark | 1.29 | 250 | cheese cottage lowfat 1%
+dairy | Curd Cheese (Varškė) | 1.49 | 250 | cheese cottage creamed large
+dairy | Curd Snack Bar (Sūrelis) | 0.49 | 40 | cheesecake commercially
+dairy | Fruit Yogurt | 0.69 | 150 | yogurt fruit low fat
+dairy | Vanilla Yogurt | 0.89 | 150 | yogurt vanilla low fat
+dairy | Low-fat Yogurt | 0.89 | 400 | yogurt plain low fat
+dairy | Drinking Yogurt | 1.19 | 500 | yogurt liquid
+dairy | Lactose-free Yogurt | 1.29 | 400 | yogurt plain low fat
+dairy | Soy Yogurt | 1.49 | 400 | yogurt soy
+dairy | Coconut Yogurt | 1.99 | 350 | yogurt coconut milk
+dairy | Oat Yogurt | 1.79 | 400 | yogurt soy
+dairy | Ayran | 0.89 | 500 | =Buttermilk, low fat
+dairy | Labneh | 2.49 | 250 | yogurt greek plain whole
+dairy | Ryazhenka (Baked Milk) | 1.09 | 500 | yogurt plain whole milk
+dairy | Whipping Cream | 1.29 | 250 | cream fluid light whipping
+dairy | Cooking Cream 10% | 0.99 | 250 | cream fluid half and half
+dairy | Crème Fraîche | 1.49 | 200 | =Sour cream, regular
+dairy | Mascarpone | 2.49 | 250 | =Cheese, cream
+dairy | Plant-based Cream | 1.49 | 250 | cream substitute liquid
+dairy | Unsalted Butter | 2.49 | 200 | butter without salt
+dairy | Vegan Butter | 2.49 | 250 | margarine like vegetable oil spread 60% fat tub
+dairy | Halloumi | 3.49 | 225 | =Cheese, fresh, queso fresco
+dairy | Paneer | 3.49 | 250 | cheese paneer
+dairy | Goat Cheese | 2.99 | 150 | cheese goat soft
+dairy | Blue Cheese | 2.99 | 150 | cheese blue
+dairy | Camembert | 2.49 | 125 | cheese camembert
+dairy | Emmental | 3.49 | 250 | cheese swiss
+dairy | Gruyère | 4.99 | 200 | cheese gruyere
+dairy | Provolone | 3.49 | 200 | cheese provolone
+dairy | Pecorino | 4.99 | 150 | cheese romano
+dairy | Manchego | 4.99 | 150 | cheese romano
+dairy | Tilsit Cheese | 3.49 | 250 | cheese tilsit
+dairy | Smoked Cheese | 3.29 | 200 | cheese gouda
+dairy | Processed Cheese Slices | 1.79 | 200 | cheese pasteurized process american fortified
+dairy | Cheese Spread | 1.49 | 150 | cheese spread pasteurized process american
+dairy | Grated Cheese | 2.29 | 200 | cheese mozzarella low moisture part-skim shredded
+dairy | String Cheese | 2.49 | 160 | cheese mozzarella low moisture part-skim
+dairy | Burrata | 2.99 | 125 | cheese mozzarella whole milk
+dairy | Lactose-free Cheese | 3.49 | 200 | cheese cheddar
+dairy | Vegan Cheese | 3.49 | 200 | =Imitation cheese
+dairy | Low-fat Cottage Cheese | 1.49 | 250 | cheese cottage lowfat 2%
+dairy | Protein Yogurt | 1.29 | 200 | yogurt greek plain nonfat
+dairy | Protein Pudding | 1.49 | 200 | puddings chocolate ready-to-eat
+dairy | Rice Pudding | 0.99 | 200 | =Puddings, rice, ready-to-eat
+
+# ── Eggs ────────────────────────────────────────────────────────────────────
+eggs | Organic Eggs | 3.79 | 550 | =Egg, whole, raw, fresh
+eggs | Quail Eggs | 2.49 | 180 | egg quail whole fresh raw
+eggs | Duck Eggs | 3.49 | 420 | egg duck whole fresh raw
+eggs | Liquid Egg Whites | 2.49 | 500 | egg white raw fresh
+eggs | Boiled Eggs | 1.99 | 300 | egg whole cooked hard-boiled
+eggs | Vegan Egg Substitute | 3.99 | 300 | -
+
+# ── Bread & Bakery ──────────────────────────────────────────────────────────
+bread | Whole Wheat Bread | 1.79 | 500 | bread whole-wheat commercially
+bread | Multigrain Bread | 2.19 | 500 | bread multi-grain
+bread | Seeded Bread | 2.49 | 500 | bread multi-grain
+bread | Dark Rye Bread | 1.89 | 800 | =Bread, rye
+bread | Pumpernickel | 1.99 | 500 | bread pumpernickel
+bread | Toast Bread | 1.29 | 500 | bread white commercially prepared
+bread | Brioche | 2.49 | 400 | brioche
+bread | Focaccia | 2.29 | 300 | focaccia
+bread | Gluten-free Bread | 3.49 | 400 | bread gluten-free white
+bread | Naan | 1.79 | 260 | bread naan plain commercially
+bread | Lavash | 1.29 | 250 | =Bread, pita, white, enriched
+bread | Chapati | 1.99 | 400 | bread chapati
+bread | Corn Tortillas | 1.79 | 300 | tortillas ready-to-bake corn
+bread | Whole Wheat Tortillas | 1.79 | 370 | tortillas whole wheat
+bread | Whole Wheat Pita | 1.39 | 400 | bread pita whole-wheat
+bread | Taco Shells | 1.99 | 150 | taco shells baked
+bread | Burger Buns | 1.29 | 300 | rolls hamburger plain
+bread | Hot Dog Buns | 1.29 | 250 | rolls hamburger plain
+bread | Kaiser Rolls | 1.49 | 300 | rolls hard
+bread | Whole Grain Rolls | 1.69 | 350 | rolls dinner whole-wheat
+bread | Pretzel Rolls | 1.99 | 320 | pretzels soft
+bread | Rusks | 1.29 | 250 | rusk toast
+bread | Breadsticks | 1.29 | 125 | breadsticks
+bread | Gluten-free Rice Bread | 3.49 | 400 | bread gluten-free whole grain
+bread | Scones | 1.99 | 250 | scone
+bread | Cinnamon Rolls | 2.49 | 300 | cinnamon buns
+bread | Danish Pastries | 2.49 | 250 | danish pastry fruit
+bread | Pain au Chocolat | 2.49 | 240 | =Croissant, chocolate
+bread | Doughnuts | 2.29 | 250 | doughnuts yeast glazed
+bread | Blueberry Muffins | 2.49 | 300 | muffins blueberry commercially
+bread | Pancakes | 1.99 | 400 | pancakes plain frozen
+bread | Waffles | 1.99 | 300 | waffles plain frozen
+bread | Crumpets | 1.49 | 300 | =English muffins, plain, enriched, without calcium propionate(includes sourdough)
+bread | Pizza Base | 1.99 | 400 | =Bread, pita, white, enriched
+bread | Puff Pastry | 1.49 | 400 | puff pastry frozen ready-to-bake
+bread | Filo Pastry | 1.79 | 400 | phyllo dough
+bread | Shortcrust Pastry | 1.49 | 400 | pie crust standard-type frozen
+bread | Kibinai (Meat Pastry) | 1.49 | 150 | turnover meat
+
+# ── Vegetables ──────────────────────────────────────────────────────────────
+vegetables | Baby Potatoes | 1.49 | 1000 | =Potatoes, flesh and skin, raw
+vegetables | Red Potatoes | 1.29 | 1000 | potatoes red flesh skin raw
+vegetables | White Onion | 0.99 | 1000 | onions raw
+vegetables | Ginger | 0.99 | 100 | ginger root raw
+vegetables | Turnip | 0.99 | 500 | turnips raw
+vegetables | Swede | 0.99 | 800 | rutabagas raw
+vegetables | Celeriac | 1.49 | 700 | celeriac raw
+vegetables | Kohlrabi | 0.99 | 400 | kohlrabi raw
+vegetables | Daikon | 1.29 | 500 | radishes oriental raw
+vegetables | Horseradish | 1.49 | 150 | horseradish
+vegetables | Jerusalem Artichoke | 2.49 | 500 | jerusalem-artichokes raw
+vegetables | Cassava | 2.49 | 1000 | cassava raw
+vegetables | Yam | 2.99 | 1000 | yam raw
+vegetables | Plantain | 1.99 | 500 | plantains yellow raw
+vegetables | Taro | 2.99 | 500 | taro raw
+vegetables | Pointed Cabbage | 1.29 | 800 | cabbage raw
+vegetables | Savoy Cabbage | 1.49 | 800 | cabbage savoy raw
+vegetables | Napa Cabbage | 1.49 | 800 | cabbage chinese pe-tsai raw
+vegetables | Bok Choy | 1.49 | 300 | cabbage chinese pak-choi raw
+vegetables | Kimchi | 3.49 | 350 | kimchi
+vegetables | Broccolini | 2.49 | 200 | broccoli raab raw
+vegetables | Romanesco | 1.99 | 500 | cauliflower green raw
+vegetables | Romaine Lettuce | 1.29 | 400 | lettuce cos romaine raw
+vegetables | Iceberg Lettuce | 0.99 | 500 | lettuce iceberg raw
+vegetables | Mixed Salad Leaves | 1.49 | 150 | lettuce green leaf raw
+vegetables | Lamb's Lettuce | 1.49 | 100 | cornsalad raw
+vegetables | Baby Spinach | 1.49 | 150 | spinach raw
+vegetables | Swiss Chard | 1.79 | 300 | chard swiss raw
+vegetables | Collard Greens | 1.79 | 300 | collards raw
+vegetables | Watercress | 1.49 | 85 | watercress raw
+vegetables | Endive | 1.49 | 300 | endive raw
+vegetables | Radicchio | 1.79 | 300 | radicchio raw
+vegetables | Sorrel | 0.99 | 100 | =Dock, raw
+vegetables | Beet Greens | 1.29 | 250 | beet greens raw
+vegetables | Vine Tomatoes | 1.99 | 500 | =Tomatoes, red, ripe, raw, year round average
+vegetables | Plum Tomatoes | 1.79 | 500 | =Tomatoes, red, ripe, raw, year round average
+vegetables | Red Bell Pepper | 1.29 | 500 | peppers sweet red raw
+vegetables | Yellow Bell Pepper | 1.29 | 500 | peppers sweet yellow raw
+vegetables | Green Bell Pepper | 0.99 | 500 | peppers sweet green raw
+vegetables | Jalapeño | 0.99 | 100 | peppers jalapeno raw
+vegetables | Mini Cucumbers | 1.29 | 400 | cucumber with peel raw
+vegetables | Fennel | 1.49 | 400 | fennel bulb raw
+vegetables | Artichoke | 1.99 | 400 | artichokes globe raw
+vegetables | Okra | 2.49 | 400 | okra raw
+vegetables | Snow Peas | 1.99 | 200 | peas edible-podded raw
+vegetables | Sugar Snap Peas | 1.99 | 200 | peas edible-podded raw
+vegetables | Fresh Peas | 1.99 | 400 | peas green raw
+vegetables | Fresh Broad Beans | 1.99 | 500 | broadbeans immature seeds raw
+vegetables | Baby Corn | 1.79 | 200 | corn sweet yellow raw
+vegetables | Bean Sprouts | 0.99 | 250 | mung beans mature seeds sprouted raw
+vegetables | Alfalfa Sprouts | 1.29 | 100 | alfalfa seeds sprouted raw
+vegetables | Spaghetti Squash | 1.99 | 1200 | squash winter spaghetti raw
+vegetables | Acorn Squash | 1.99 | 800 | squash winter acorn raw
+vegetables | Patty Pan Squash | 1.49 | 500 | squash summer scallop raw
+vegetables | Champignons | 1.79 | 400 | mushrooms white raw
+vegetables | Portobello Mushrooms | 2.49 | 250 | mushrooms portabella raw
+vegetables | Shiitake Mushrooms | 2.99 | 150 | mushrooms shiitake raw
+vegetables | Oyster Mushrooms | 2.49 | 250 | mushrooms oyster raw
+vegetables | Chanterelles | 4.99 | 250 | mushrooms chanterelle raw
+vegetables | Dried Porcini | 3.99 | 30 | mushrooms shiitake dried
+vegetables | Fresh Parsley | 0.69 | 30 | parsley fresh
+vegetables | Fresh Dill | 0.69 | 30 | dill weed fresh
+vegetables | Fresh Basil | 1.29 | 30 | basil fresh
+vegetables | Fresh Coriander | 0.89 | 30 | coriander cilantro leaves raw
+vegetables | Fresh Mint | 0.99 | 30 | spearmint fresh
+vegetables | Fresh Chives | 0.99 | 25 | chives raw
+vegetables | Fresh Thyme | 1.29 | 20 | thyme fresh
+vegetables | Fresh Rosemary | 1.29 | 20 | rosemary fresh
+vegetables | Lemongrass | 1.49 | 50 | lemon grass citronella raw
+vegetables | Rhubarb | 1.99 | 500 | rhubarb raw
+vegetables | Stir-fry Vegetable Mix | 2.29 | 400 | vegetables mixed frozen unprepared
+vegetables | Soup Vegetable Mix | 1.49 | 500 | vegetables mixed frozen unprepared
+vegetables | Coleslaw Mix | 1.29 | 300 | =Cabbage, raw
+vegetables | Grated Carrot | 0.99 | 250 | =Carrots, raw
+vegetables | Pickled Beetroot | 1.29 | 500 | beets pickled canned
+vegetables | Pickled Cabbage | 1.19 | 500 | =Sauerkraut, canned, solids and liquids
+vegetables | Vine Leaves | 2.49 | 250 | grape leaves canned
+vegetables | Molokhia | 2.49 | 400 | jute potherb raw
+vegetables | Bitter Melon | 2.49 | 300 | balsam-pear bitter gourd pods raw
+vegetables | Chayote | 1.99 | 300 | chayote fruit raw
+vegetables | Tomatillos | 2.49 | 300 | tomatillos raw
+vegetables | Purple Sweet Potato | 1.99 | 1000 | sweet potato raw unprepared
+vegetables | Nori Seaweed | 2.49 | 30 | seaweed laver raw
+vegetables | Wakame Seaweed | 2.99 | 50 | seaweed wakame raw
+
+# ── Fruits ──────────────────────────────────────────────────────────────────
+fruits | Green Apple | 1.39 | 1000 | apples granny smith raw with skin
+fruits | Red Apple | 1.39 | 1000 | apples red delicious raw with skin
+fruits | Clementine | 1.99 | 1000 | clementines raw
+fruits | Tangerine | 1.79 | 1000 | tangerines raw
+fruits | Blood Orange | 1.99 | 1000 | =Oranges, raw, all commercial varieties
+fruits | Pomelo | 1.99 | 1000 | pummelo raw
+fruits | Kumquat | 2.99 | 200 | kumquats raw
+fruits | Black Grapes | 2.99 | 500 | grapes red or green raw
+fruits | Cranberries | 2.49 | 250 | cranberries raw
+fruits | Red Currants | 2.49 | 150 | currants red white raw
+fruits | Black Currants | 2.49 | 150 | currants european black raw
+fruits | Gooseberries | 2.49 | 150 | gooseberries raw
+fruits | Lingonberries | 2.99 | 200 | =Cranberries, raw
+fruits | Bilberries | 3.49 | 200 | =Blueberries, raw
+fruits | Sea Buckthorn Berries | 3.49 | 200 | =Cranberries, raw
+fruits | Sour Cherries | 3.49 | 500 | cherries sour red raw
+fruits | Papaya | 2.49 | 600 | papayas raw
+fruits | Passion Fruit | 0.89 | 60 | =Passion-fruit, (granadilla), purple, raw
+fruits | Dragon Fruit | 2.99 | 400 | =Dragon fruit
+fruits | Lychee | 3.49 | 250 | litchis raw
+fruits | Guava | 2.49 | 300 | guavas common raw
+fruits | Persimmon | 0.99 | 200 | persimmons japanese raw
+fruits | Coconut | 1.99 | 500 | nuts coconut meat raw
+fruits | Starfruit | 1.99 | 150 | carambola raw
+fruits | Physalis | 1.99 | 100 | groundcherries raw
+fruits | Quince | 1.99 | 500 | quinces raw
+fruits | Cantaloupe | 2.49 | 1200 | melons cantaloupe raw
+fruits | Honeydew Melon | 2.49 | 1500 | melons honeydew raw
+fruits | Jackfruit | 3.49 | 500 | jackfruit raw
+fruits | Tamarind | 2.49 | 200 | tamarinds raw
+fruits | Mulberries | 2.99 | 150 | mulberries raw
+fruits | Fresh Figs | 2.99 | 250 | figs raw
+fruits | Medjool Dates | 4.99 | 250 | dates medjool
+fruits | Raisins | 1.49 | 250 | =Raisins
+fruits | Sultanas | 1.49 | 250 | raisins golden seedless
+fruits | Dried Apricots | 2.49 | 250 | apricots dried sulfured uncooked
+fruits | Prunes | 1.99 | 250 | plums dried prunes uncooked
+fruits | Dried Cranberries | 1.99 | 200 | cranberries dried sweetened
+fruits | Dried Figs | 2.49 | 250 | figs dried uncooked
+fruits | Dried Mango | 2.99 | 150 | mango dried sweetened
+fruits | Dried Apple Rings | 1.99 | 150 | apples dried sulfured uncooked
+fruits | Banana Chips | 1.79 | 200 | banana chips
+fruits | Goji Berries | 3.49 | 150 | goji berries dried
+fruits | Fruit Salad | 2.49 | 400 | fruit salad fresh
+fruits | Canned Peaches | 1.29 | 400 | peaches canned juice pack solids liquids
+fruits | Canned Pineapple | 1.29 | 400 | pineapple canned juice pack solids liquids
+fruits | Canned Mandarins | 1.29 | 300 | tangerines canned juice pack
+fruits | Applesauce | 1.29 | 400 | applesauce canned unsweetened without added ascorbic
+fruits | Fruit Compote | 1.49 | 700 | fruit cocktail canned juice pack
+
+# ── Grains, pasta and breakfast cereals ─────────────────────────────────────
+grains | Jasmine Rice | 2.49 | 1000 | =Rice, white, long-grain, regular, raw, enriched
+grains | Sushi Rice | 2.99 | 1000 | =Rice, white, short-grain, raw, unenriched
+grains | Wild Rice | 3.99 | 500 | wild rice raw
+grains | Parboiled Rice | 1.79 | 1000 | rice white long-grain parboiled enriched dry
+grains | Black Rice | 3.49 | 500 | rice black
+grains | Red Rice | 3.49 | 500 | =Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)
+grains | Microwave Rice Pouch | 1.29 | 250 | rice white long-grain regular cooked enriched
+grains | Steel-cut Oats | 1.99 | 500 | =Oats (Includes foods for USDA's Food Distribution Program)
+grains | Oat Bran | 1.49 | 500 | oat bran raw
+grains | Porridge Sachets | 1.99 | 300 | cereals oats instant fortified plain dry
+grains | Muesli | 2.49 | 500 | =Cereals ready-to-eat, granola, homemade
+grains | Granola | 2.99 | 400 | granola homemade
+grains | Cornflakes | 1.79 | 375 | cereals ready-to-eat corn flakes
+grains | Bran Flakes | 2.29 | 500 | cereals ready-to-eat bran flakes
+grains | Wheat Biscuits Cereal | 2.49 | 430 | =Cereal, shredded wheat, plain
+grains | Puffed Rice Cereal | 1.99 | 375 | cereals ready-to-eat rice puffed fortified
+grains | Chocolate Cereal | 2.49 | 375 | cereals ready-to-eat chocolate
+grains | Honey Hoops Cereal | 2.49 | 375 | cereals ready-to-eat honey nut
+grains | Semolina | 0.99 | 500 | semolina enriched
+grains | Cornmeal | 1.29 | 500 | cornmeal whole-grain yellow
+grains | Corn Grits | 1.29 | 500 | =Cereals, corn grits, yellow, regular and quick, unenriched, dry
+grains | Freekeh | 3.49 | 500 | bulgur dry
+grains | Farro | 3.49 | 500 | spelt uncooked
+grains | Spelt | 2.49 | 500 | spelt uncooked
+grains | Amaranth | 3.49 | 500 | amaranth grain uncooked
+grains | Teff | 4.49 | 500 | teff uncooked
+grains | Sorghum | 2.99 | 500 | sorghum grain
+grains | Pearl Couscous | 2.29 | 500 | =Couscous, dry
+grains | Rye Flakes | 1.29 | 500 | rye grain
+grains | Wheat Berries | 1.29 | 500 | wheat hard red winter
+grains | Whole Wheat Spaghetti | 1.29 | 500 | pasta whole-wheat dry
+grains | Whole Wheat Penne | 1.29 | 500 | pasta whole-wheat dry
+grains | Gluten-free Pasta | 2.29 | 500 | =Pasta, gluten-free, corn, dry
+grains | Linguine | 1.09 | 500 | =Pasta, dry, enriched
+grains | Fettuccine | 1.29 | 500 | =Pasta, dry, enriched
+grains | Macaroni | 0.99 | 500 | =Pasta, dry, enriched
+grains | Farfalle | 1.09 | 500 | =Pasta, dry, enriched
+grains | Conchiglie (Shells) | 1.09 | 500 | =Pasta, dry, enriched
+grains | Vermicelli | 0.99 | 500 | =Pasta, dry, enriched
+grains | Cannelloni | 1.49 | 250 | =Pasta, dry, enriched
+grains | Gnocchi | 1.49 | 500 | gnocchi potato
+grains | Fresh Tortellini | 2.49 | 250 | tortellini pasta cheese filling fresh-refrigerated
+grains | Fresh Ravioli | 2.49 | 250 | ravioli cheese-filled
+grains | Fresh Egg Pasta | 1.99 | 250 | pasta fresh-refrigerated plain as purchased
+grains | Udon Noodles | 1.99 | 400 | noodles japanese somen dry
+grains | Ramen Noodles | 0.69 | 85 | ramen noodle any flavor dry
+grains | Instant Noodles | 0.59 | 70 | ramen noodle any flavor dry
+grains | Glass Noodles | 1.79 | 200 | noodles chinese cellophane long rice mung dehydrated
+grains | Rice Vermicelli | 1.49 | 250 | rice noodles dry
+grains | Rice Paper | 1.99 | 200 | rice paper
+grains | Lentil Pasta | 2.49 | 250 | =Lentils, pink or red, raw
+grains | Chickpea Pasta | 2.49 | 250 | =Chickpea flour (besan)
+
+# ── Legumes and plant proteins ──────────────────────────────────────────────
+legumes | Tofu | 1.99 | 300 | tofu raw regular prepared calcium sulfate
+legumes | Firm Tofu | 2.29 | 300 | tofu raw firm prepared calcium sulfate
+legumes | Silken Tofu | 1.99 | 300 | tofu soft prepared calcium sulfate magnesium
+legumes | Smoked Tofu | 2.49 | 200 | tofu extra firm prepared nigari
+legumes | Tempeh | 2.99 | 200 | tempeh
+legumes | Seitan | 2.99 | 250 | vital wheat gluten
+legumes | Soy Mince (TVP) | 2.49 | 300 | soy protein concentrate
+legumes | Veggie Burgers | 3.49 | 200 | veggie burgers soyburgers unprepared
+legumes | Vegan Sausages | 3.49 | 200 | sausage meatless
+legumes | Vegan Nuggets | 3.49 | 300 | chicken meatless
+legumes | Falafel | 2.99 | 300 | falafel
+legumes | Hummus | 1.79 | 200 | hummus commercial
+legumes | Brown Lentils | 1.49 | 500 | =Lentils, raw
+legumes | Yellow Split Peas | 1.09 | 500 | =Peas, green, split, mature seeds, raw
+legumes | Green Split Peas | 1.09 | 500 | peas green split mature seeds raw
+legumes | Canned Lentils | 0.99 | 400 | lentils mature seeds cooked boiled without salt
+legumes | Mung Beans | 1.99 | 500 | mung beans mature seeds raw
+legumes | Adzuki Beans | 2.49 | 500 | beans adzuki mature seeds raw
+legumes | Butter Beans | 1.09 | 400 | lima beans large mature seeds canned
+legumes | Broad Beans (Fava) | 1.79 | 500 | broadbeans fava mature seeds raw
+legumes | Borlotti Beans | 1.09 | 400 | beans cranberry roman mature seeds canned
+legumes | Navy Beans | 1.29 | 500 | beans navy mature seeds raw
+legumes | Black-eyed Peas | 1.49 | 500 | cowpeas common blackeyes mature seeds raw
+legumes | Baked Beans | 0.99 | 400 | beans baked canned plain vegetarian
+legumes | Refried Beans | 1.79 | 400 | refried beans canned vegetarian
+legumes | Canned Kidney Beans | 0.89 | 400 | beans kidney red mature seeds canned solids liquids
+legumes | Canned Black Beans | 0.89 | 400 | beans black mature seeds canned low sodium
+legumes | Mixed Beans (Canned) | 0.99 | 400 | beans kidney all types mature seeds canned
+legumes | Lupin Beans | 2.49 | 300 | lupins mature seeds raw
+legumes | Toor Dal | 2.29 | 500 | pigeon peas red gram mature seeds raw
+legumes | Chana Dal | 2.29 | 500 | =Chickpeas (garbanzo beans, bengal gram), mature seeds, raw
+legumes | Urad Dal | 2.49 | 500 | mungo beans mature seeds raw
+legumes | Roasted Chickpeas | 1.99 | 150 | =Chickpeas (garbanzo beans, bengal gram), mature seeds, raw
+
+# ── Canned & Preserved, soups and ready foods ───────────────────────────────
+canned | Passata | 0.99 | 700 | tomato puree canned without salt
+canned | Chopped Tomatoes with Herbs | 0.89 | 400 | tomatoes red ripe canned stewed
+canned | Coconut Cream | 1.79 | 400 | nuts coconut cream canned sweetened
+canned | Light Coconut Milk | 1.49 | 400 | coconut milk canned
+canned | Bouillon Cubes | 0.99 | 80 | soup beef broth cubed dry
+canned | Vegetable Stock Cubes | 0.99 | 80 | soup vegetable broth
+canned | Miso Paste | 3.49 | 300 | miso
+canned | Tomato Soup | 1.29 | 400 | soup tomato canned prepared equal volume water
+canned | Chicken Noodle Soup | 1.49 | 400 | soup chicken noodle canned prepared
+canned | Lentil Soup | 1.79 | 400 | soup lentil
+canned | Vegetable Soup | 1.49 | 400 | soup vegetable canned ready-to-serve
+canned | Mushroom Soup | 1.29 | 400 | soup cream mushroom canned prepared
+canned | Borscht (Beetroot Soup) | 1.79 | 500 | borscht
+canned | Šaltibarščiai Kit | 1.99 | 500 | beets pickled canned
+canned | Gherkins | 1.29 | 350 | pickles cucumber dill
+canned | Pickled Onions | 1.49 | 350 | =Onions, canned, solids and liquids
+canned | Pickled Jalapeños | 1.49 | 220 | peppers jalapeno canned solids liquids
+canned | Pickled Mushrooms | 1.99 | 300 | mushrooms canned drained solids
+canned | Green Olives | 1.79 | 300 | olives green pickled canned
+canned | Kalamata Olives | 2.49 | 300 | olives ripe canned jumbo
+canned | Chickpeas in Brine | 0.89 | 400 | chickpeas canned drained solids
+canned | Canned Peas and Carrots | 0.99 | 400 | peas carrots canned regular pack solids liquids
+canned | Canned Beetroot | 0.99 | 400 | beets canned drained solids
+canned | Canned Asparagus | 1.99 | 300 | asparagus canned drained solids
+canned | Canned Green Beans | 0.99 | 400 | beans snap green canned regular pack drained
+canned | Hearts of Palm | 2.99 | 400 | hearts of palm canned
+canned | Canned Pumpkin | 1.99 | 400 | pumpkin canned without salt
+canned | Stuffed Vine Leaves | 2.49 | 280 | grape leaves canned
+canned | Canned Ravioli | 1.49 | 400 | ravioli meat-filled tomato sauce canned
+canned | Canned Chili | 2.29 | 400 | chili con carne beans canned entree
+canned | Canned Stew | 2.49 | 400 | stew beef canned entree
+canned | Luncheon Meat | 1.99 | 340 | luncheon meat pork canned
+canned | Jam | 1.99 | 340 | jams preserves
+canned | Marmalade | 1.99 | 340 | marmalade orange
+canned | Apricot Jam | 1.99 | 340 | jams preserves apricot
+canned | Chestnut Purée | 2.99 | 400 | chestnuts european boiled steamed
+canned | Instant Mashed Potato | 1.29 | 200 | potatoes mashed dehydrated flakes without milk dry
+
+# ── Frozen and ready meals ──────────────────────────────────────────────────
+frozen | Frozen Green Beans | 1.49 | 450 | beans snap green frozen all styles unprepared
+frozen | Frozen Cauliflower | 1.49 | 450 | cauliflower frozen unprepared
+frozen | Cauliflower Rice | 2.29 | 400 | =Cauliflower, frozen, unprepared
+frozen | Frozen Brussels Sprouts | 1.79 | 450 | brussels sprouts frozen unprepared
+frozen | Frozen Carrots | 1.19 | 450 | carrots frozen unprepared
+frozen | Frozen Stir-fry Vegetables | 1.99 | 450 | vegetables mixed frozen unprepared
+frozen | Frozen Sweet Potato Fries | 2.49 | 500 | sweet potato fries frozen
+frozen | Frozen Hash Browns | 1.99 | 600 | potatoes hash brown frozen plain unprepared
+frozen | Frozen Potato Wedges | 1.99 | 750 | potatoes french fried wedge cut frozen
+frozen | Frozen Onion Rings | 1.99 | 400 | onion rings breaded par fried frozen unprepared
+frozen | Frozen Strawberries | 2.99 | 400 | strawberries frozen unsweetened
+frozen | Frozen Blueberries | 3.49 | 400 | blueberries frozen unsweetened
+frozen | Frozen Raspberries | 3.49 | 400 | raspberries frozen unsweetened
+frozen | Frozen Cherries | 3.49 | 400 | cherries sour red frozen unsweetened
+frozen | Frozen Tropical Fruit Mix | 3.29 | 400 | mango frozen
+frozen | Frozen Salmon Fillets | 6.99 | 400 | =Fish, salmon, Atlantic, farmed, raw
+frozen | Frozen Cod Fillets | 5.49 | 400 | =Fish, cod, Atlantic, raw
+frozen | Frozen Breaded Fish | 3.49 | 400 | =Fish, fish sticks, frozen, prepared
+frozen | Frozen Calamari | 4.99 | 400 | mollusks squid raw
+frozen | Frozen Mussels | 3.99 | 450 | mollusks mussel blue raw
+frozen | Frozen Chicken Nuggets | 3.49 | 500 | =Chicken, nuggets, white meat, precooked, frozen, not reheated
+frozen | Frozen Chicken Breast | 6.99 | 1000 | chicken breast skinless boneless raw
+frozen | Frozen Chicken Wings | 4.49 | 1000 | chicken wing meat skin raw
+frozen | Frozen Burgers | 4.49 | 450 | =Beef, ground, 80% lean meat / 20% fat, raw
+frozen | Frozen Meatballs | 3.99 | 500 | meatballs frozen italian
+frozen | Frozen Koldūnai (Meat Dumplings) | 2.99 | 500 | =Dumpling, potato- or cheese-filled, frozen
+frozen | Frozen Potato Dumplings | 2.49 | 500 | dumpling potato
+frozen | Frozen Vegetable Gyoza | 3.99 | 400 | =Dumpling, no meat
+frozen | Frozen Vegetable Spring Rolls | 2.99 | 400 | egg rolls vegetable frozen prepared
+frozen | Frozen Vegetable Samosas | 2.99 | 400 | samosa
+frozen | Frozen Falafel | 2.99 | 400 | falafel
+frozen | Frozen Lasagne | 3.49 | 400 | lasagna meat frozen entree
+frozen | Frozen Vegetable Lasagne | 3.49 | 400 | lasagna vegetable frozen
+frozen | Frozen Margherita Pizza | 2.99 | 350 | pizza cheese topping regular crust frozen cooked
+frozen | Frozen Paella | 3.99 | 500 | paella
+frozen | Frozen Chicken Curry with Rice | 3.49 | 400 | chicken curry rice
+frozen | Frozen Burritos | 2.99 | 300 | burrito bean cheese frozen
+frozen | Frozen Pancakes | 2.49 | 400 | pancakes plain frozen ready-to-heat
+frozen | Frozen Waffles | 2.29 | 300 | waffles plain frozen ready-to-heat
+frozen | Frozen Garlic Bread | 1.49 | 350 | bread garlic frozen
+frozen | Frozen Pastry Dough | 1.49 | 500 | puff pastry frozen ready-to-bake
+frozen | Sorbet | 2.99 | 500 | sorbet
+frozen | Frozen Yogurt | 2.99 | 500 | frozen yogurts vanilla soft-serve
+frozen | Vegan Ice Cream | 3.99 | 500 | =Frozen dessert, non-dairy
+frozen | Ice Lollies | 2.49 | 400 | ice pop
+
+# ── Oils & Fats ─────────────────────────────────────────────────────────────
+oils | Corn Oil | 2.49 | 1000 | oil corn industrial retail
+oils | Peanut Oil | 4.99 | 500 | oil peanut salad cooking
+oils | Grapeseed Oil | 4.99 | 500 | oil grapeseed
+oils | Flaxseed Oil | 3.99 | 250 | oil flaxseed cold pressed
+oils | Walnut Oil | 5.99 | 250 | oil walnut
+oils | Pumpkin Seed Oil | 6.99 | 250 | oil sunflower linoleic approx. 65%
+oils | Vegetable Oil | 1.69 | 1000 | oil vegetable soybean refined
+oils | Cooking Spray | 2.49 | 200 | oil cooking spray
+oils | Chili Oil | 2.99 | 150 | oil sesame salad cooking
+oils | Duck Fat | 3.99 | 200 | =Fat, goose
+oils | Beef Tallow | 3.49 | 250 | fat beef tallow
+oils | Vegetable Shortening | 1.99 | 250 | shortening household soybean cottonseed
+oils | Olive Oil Spread | 1.99 | 250 | =Margarine-like, vegetable oil spread, 60% fat, tub, with salt
+
+# ── Condiments, sauces and spreads ──────────────────────────────────────────
+condiments | Wholegrain Mustard | 1.79 | 200 | mustard prepared yellow
+condiments | Red Wine Vinegar | 1.49 | 500 | vinegar red wine
+condiments | Rice Vinegar | 1.99 | 250 | vinegar distilled
+condiments | White Vinegar | 0.79 | 500 | vinegar distilled
+condiments | Lemon Juice | 0.99 | 250 | lemon juice from concentrate bottled
+condiments | Lime Juice | 1.29 | 250 | lime juice bottled
+condiments | Light Mayonnaise | 1.49 | 250 | mayonnaise light
+condiments | Vegan Mayonnaise | 2.49 | 250 | mayonnaise reduced fat with olive oil
+condiments | Aioli | 1.99 | 200 | salad dressing mayonnaise regular
+condiments | Tartar Sauce | 1.49 | 200 | tartar sauce
+condiments | Horseradish Sauce | 1.29 | 150 | horseradish prepared
+condiments | Sweet Chili Sauce | 1.99 | 300 | =Hot Thai sauce
+condiments | Teriyaki Sauce | 2.29 | 250 | sauce teriyaki ready-to-serve
+condiments | Light Soy Sauce | 1.79 | 250 | soy sauce reduced sodium
+condiments | Mirin | 2.99 | 250 | -
+condiments | Sambal Oelek | 2.49 | 200 | sauce hot chile sriracha
+condiments | Gochujang | 3.49 | 250 | -
+condiments | Harissa | 2.49 | 150 | -
+condiments | Chipotle Paste | 2.49 | 150 | -
+condiments | Tabasco | 2.99 | 60 | =Hot pepper sauce
+condiments | Salsa | 1.99 | 300 | salsa ready-to-serve
+condiments | Guacamole | 2.29 | 200 | guacamole
+condiments | Tzatziki | 1.79 | 200 | tzatziki
+condiments | Baba Ganoush | 2.29 | 200 | =Eggplant dip
+condiments | Tomato Pasta Sauce | 1.49 | 400 | sauce pasta spaghetti marinara ready-to-serve
+condiments | Arrabbiata Sauce | 1.79 | 400 | sauce pasta spaghetti marinara ready-to-serve
+condiments | Bolognese Sauce | 1.99 | 400 | =Sauce, pasta, spaghetti/marinara, ready-to-serve
+condiments | Alfredo Sauce | 1.99 | 400 | -
+condiments | Carbonara Sauce | 1.99 | 400 | -
+condiments | Red Pesto | 2.49 | 190 | pesto
+condiments | Red Curry Paste | 2.29 | 200 | -
+condiments | Green Curry Paste | 2.29 | 200 | -
+condiments | Tikka Masala Sauce | 2.29 | 400 | =Curry sauce
+condiments | Korma Sauce | 2.29 | 400 | curry sauce
+condiments | Enchilada Sauce | 1.99 | 400 | enchilada sauce
+condiments | Tomato Chutney | 2.29 | 300 | chutney
+condiments | Mango Chutney | 2.49 | 300 | chutney
+condiments | Cranberry Sauce | 1.79 | 300 | cranberry sauce canned sweetened
+condiments | Gravy Granules | 1.99 | 200 | gravy brown dry
+condiments | Caesar Dressing | 1.99 | 250 | salad dressing caesar regular
+condiments | Ranch Dressing | 1.99 | 250 | salad dressing ranch regular
+condiments | Vinaigrette | 1.79 | 250 | salad dressing italian regular
+condiments | Thousand Island Dressing | 1.79 | 250 | salad dressing thousand island regular
+condiments | Balsamic Glaze | 2.49 | 250 | vinegar balsamic
+condiments | Pomegranate Molasses | 3.49 | 250 | molasses
+condiments | Date Syrup | 3.49 | 350 | =Molasses
+condiments | Agave Syrup | 3.49 | 350 | sweetener syrup agave
+condiments | Golden Syrup | 2.29 | 450 | syrups table blends corn refiner
+condiments | Molasses | 2.49 | 350 | molasses
+condiments | Cashew Butter | 5.49 | 250 | nuts cashew butter plain without salt
+condiments | Hazelnut Chocolate Spread | 2.99 | 400 | chocolate hazelnut spread
+condiments | Sunflower Seed Butter | 4.49 | 250 | seeds sunflower seed butter without salt
+condiments | Crunchy Peanut Butter | 3.49 | 350 | peanut butter chunk style without salt
+condiments | Halva | 2.49 | 250 | =Candies, sesame crunch
+condiments | Yeast Extract Spread | 3.49 | 125 | yeast extract spread
+condiments | No-sugar Ketchup | 1.99 | 400 | catsup low sodium
+condiments | Tkemali (Plum Sauce) | 2.49 | 300 | sauce plum ready-to-serve
+condiments | Ajvar | 2.29 | 300 | =Peppers, sweet, red, canned, solids and liquids
+condiments | Zhug (Green Chili Paste) | 2.99 | 150 | -
+condiments | Toum (Garlic Sauce) | 2.49 | 200 | -
+condiments | Chimichurri | 2.99 | 200 | -
+condiments | Stevia | 2.99 | 100 | -
+
+# ── Spices & Herbs ──────────────────────────────────────────────────────────
+spices | Sea Salt | 0.99 | 500 | =Salt, table
+spices | Himalayan Salt | 1.99 | 500 | =Salt, table
+spices | White Pepper | 1.49 | 50 | spices pepper white
+spices | Peppercorns | 1.99 | 50 | spices pepper black
+spices | Chili Powder | 1.29 | 50 | spices chili powder
+spices | Sweet Paprika | 1.29 | 50 | spices paprika
+spices | Cumin Seeds | 1.29 | 50 | spices cumin seed
+spices | Coriander Seeds | 1.29 | 50 | spices coriander seed
+spices | Caraway Seeds | 0.99 | 50 | spices caraway seed
+spices | Fennel Seeds | 1.29 | 50 | spices fennel seed
+spices | Mustard Seeds | 1.29 | 50 | spices mustard seed ground
+spices | Nigella Seeds | 1.79 | 50 | -
+spices | Fenugreek | 1.49 | 50 | spices fenugreek seed
+spices | Star Anise | 1.99 | 30 | spices anise seed
+spices | Cloves | 1.79 | 30 | spices cloves ground
+spices | Allspice | 1.49 | 40 | spices allspice ground
+spices | Cinnamon Sticks | 1.79 | 40 | spices cinnamon ground
+spices | Saffron | 4.99 | 1 | spices saffron
+spices | Sumac | 1.99 | 50 | -
+spices | Za'atar | 2.29 | 50 | -
+spices | Ras el Hanout | 2.49 | 50 | -
+spices | Baharat | 2.49 | 50 | -
+spices | Berbere | 2.99 | 50 | -
+spices | Chinese Five Spice | 1.99 | 40 | -
+spices | Italian Seasoning | 1.29 | 30 | -
+spices | Herbes de Provence | 1.49 | 30 | -
+spices | Taco Seasoning | 1.29 | 40 | seasoning mix dry taco original
+spices | Fajita Seasoning | 1.29 | 40 | seasoning mix dry taco original
+spices | Cajun Seasoning | 1.79 | 50 | -
+spices | Jerk Seasoning | 1.99 | 50 | -
+spices | Tandoori Masala | 1.99 | 50 | -
+spices | All-purpose Seasoning | 0.99 | 50 | spices poultry seasoning
+spices | Barbecue Rub | 1.79 | 50 | -
+spices | Dried Parsley | 0.89 | 15 | spices parsley dried
+spices | Dried Mint | 0.99 | 15 | spearmint dried
+spices | Dried Sage | 0.99 | 15 | spices sage ground
+spices | Tarragon | 1.29 | 15 | spices tarragon dried
+spices | Marjoram | 0.99 | 15 | spices marjoram dried
+spices | Dried Chives | 1.29 | 10 | chives freeze-dried
+spices | Mustard Powder | 1.49 | 50 | spices mustard seed ground
+spices | Wasabi | 2.29 | 43 | wasabi root raw
+spices | Pickled Ginger | 1.99 | 150 | ginger root pickled
+spices | Poppy Seeds | 1.29 | 100 | spices poppy seed
+spices | Black Garlic | 3.99 | 50 | =Garlic, raw
+
+# ── Nuts & Seeds ────────────────────────────────────────────────────────────
+nuts | Brazil Nuts | 4.99 | 200 | nuts brazilnuts dried unblanched
+nuts | Macadamia Nuts | 6.99 | 150 | nuts macadamia raw
+nuts | Chestnuts | 3.49 | 400 | nuts chestnuts european raw peeled
+nuts | Roasted Salted Peanuts | 1.79 | 200 | peanuts all types dry-roasted with salt
+nuts | Roasted Almonds | 4.29 | 200 | nuts almonds dry roasted without salt
+nuts | Salted Cashews | 4.99 | 200 | nuts cashew dry roasted with salt
+nuts | Salted Pistachios | 5.49 | 200 | nuts pistachio dry roasted with salt
+nuts | Flaked Almonds | 2.49 | 100 | nuts almonds blanched
+nuts | Ground Almonds | 2.99 | 150 | nuts almonds blanched
+nuts | Desiccated Coconut | 1.49 | 200 | nuts coconut meat dried desiccated not sweetened
+nuts | Coconut Flakes | 1.99 | 150 | nuts coconut meat dried desiccated toasted
+nuts | Hemp Seeds | 3.49 | 200 | seeds hemp hulled
+nuts | Black Sesame Seeds | 1.79 | 100 | =Seeds, sesame seeds, whole, dried
+nuts | Ground Linseed | 1.79 | 250 | seeds flaxseed
+nuts | Melon Seeds | 2.49 | 150 | seeds watermelon kernels dried
+nuts | Trail Mix | 3.49 | 250 | trail mix regular
+nuts | Nut and Raisin Mix | 2.99 | 250 | trail mix regular unsalted
+nuts | Candied Nuts | 2.99 | 150 | nuts almonds honey roasted
+nuts | Peanuts in Shell | 1.99 | 300 | peanuts all types raw
+nuts | Walnut Halves | 3.99 | 200 | nuts walnuts english
+
+# ── Snacks and sweet treats ─────────────────────────────────────────────────
+snacks | Salted Crisps | 2.49 | 150 | potato chips plain salted
+snacks | Vegetable Crisps | 1.99 | 100 | vegetable chips
+snacks | Lentil Chips | 1.79 | 100 | =Vegetable chips
+snacks | Pita Chips | 1.79 | 150 | pita chips salted
+snacks | Nachos | 1.79 | 200 | tortilla chips nacho cheese
+snacks | Corn Puffs | 0.99 | 100 | cheese puffs twists corn-based extruded
+snacks | Rice Crackers | 1.49 | 100 | rice crackers
+snacks | Oatcakes | 1.79 | 200 | crackers whole-wheat
+snacks | Whole Grain Crackers | 1.49 | 200 | crackers whole-wheat
+snacks | Cheese Crackers | 1.49 | 150 | crackers cheese regular
+snacks | Salted Sticks | 0.89 | 200 | pretzels hard plain salted
+snacks | Bagel Chips | 1.79 | 150 | bagel chips
+snacks | Seaweed Snacks | 1.49 | 10 | =Seaweed, laver, raw
+snacks | Roasted Corn | 1.29 | 150 | =Corn nuts
+snacks | Wasabi Peas | 1.79 | 150 | -
+snacks | Bombay Mix | 1.99 | 200 | oriental mix rice-based
+snacks | Digestive Biscuits | 1.29 | 400 | cookies graham crackers plain
+snacks | Butter Cookies | 1.49 | 200 | cookies butter commercially prepared enriched
+snacks | Chocolate Chip Cookies | 1.79 | 200 | cookies chocolate chip commercially prepared regular higher fat enriched
+snacks | Oat Cookies | 1.49 | 200 | cookies oatmeal commercially prepared regular
+snacks | Shortbread | 1.79 | 150 | cookies shortbread commercially prepared plain
+snacks | Wafers | 0.99 | 150 | cookies vanilla sandwich creme
+snacks | Gingerbread | 1.49 | 200 | cookies gingersnaps
+snacks | Sponge Cake | 2.29 | 300 | cake sponge commercially prepared
+snacks | Cheesecake | 3.49 | 400 | cheesecake commercially prepared
+snacks | Brownies | 2.49 | 250 | brownies commercially prepared
+snacks | Šakotis (Tree Cake) | 4.99 | 300 | cake pound commercially prepared butter
+snacks | Baklava | 3.99 | 250 | baklava
+snacks | Turkish Delight | 2.49 | 250 | candies gumdrops
+snacks | White Chocolate | 1.49 | 100 | candies white chocolate
+snacks | Chocolate with Nuts | 1.79 | 100 | candies milk chocolate with almonds
+snacks | Chocolate Bars | 0.89 | 50 | =Candies, milk chocolate
+snacks | Gummy Sweets | 1.29 | 200 | candies gumdrops
+snacks | Hard Candy | 0.99 | 150 | candies hard
+snacks | Marshmallows | 1.29 | 200 | candies marshmallows
+snacks | Toffee | 1.49 | 150 | toffee
+snacks | Liquorice | 1.49 | 150 | licorice
+snacks | Chewing Gum | 0.89 | 30 | chewing gum sugarless
+snacks | Muesli Bars | 2.49 | 150 | snacks granola bars hard plain
+snacks | Fruit Bars | 2.49 | 150 | =Snacks, fruit leather, pieces
+snacks | Date Bars | 2.99 | 150 | =Dates, deglet noor
+snacks | Nut Bars | 2.99 | 150 | snacks granola bars soft almond
+snacks | Jelly Pots | 0.89 | 150 | gelatin desserts prepared
+snacks | Chocolate Mousse | 1.29 | 150 | chocolate mousse
+snacks | Custard | 1.29 | 500 | =Puddings, vanilla, dry mix, regular
+snacks | Sunflower Halva | 1.99 | 250 | =Candies, sesame crunch
+snacks | Sesame Snaps | 0.69 | 30 | candies sesame crunch
+snacks | Popcorn Kernels | 1.29 | 500 | =Popcorn, microwave, plain
+snacks | Sweet Popcorn | 1.49 | 100 | popcorn caramel-coated without peanuts
+snacks | Fried Bread Sticks (Kepta Duona) | 1.99 | 150 | croutons seasoned
+snacks | Croutons | 0.99 | 150 | croutons plain
+snacks | Pork Scratchings | 1.49 | 70 | pork skins plain
+snacks | Olive Snack Pack | 1.29 | 70 | olives ripe canned small
+
+# ── Beverages ───────────────────────────────────────────────────────────────
+beverages | Mineral Water | 0.69 | 1500 | water bottled generic
+beverages | Flavoured Water | 0.89 | 1000 | water flavored
+beverages | Multivitamin Juice | 1.49 | 1000 | fruit juice blend 100% juice
+beverages | Pineapple Juice | 1.49 | 1000 | pineapple juice canned unsweetened
+beverages | Cranberry Juice | 1.99 | 1000 | cranberry juice unsweetened
+beverages | Pomegranate Juice | 2.99 | 1000 | pomegranate juice bottled
+beverages | Carrot Juice | 1.99 | 750 | carrot juice canned
+beverages | Grape Juice | 1.79 | 1000 | grape juice canned bottled unsweetened without added
+beverages | Mango Nectar | 1.49 | 1000 | mango nectar canned
+beverages | Lemonade | 0.99 | 1500 | =Beverages, carbonated, lemon-lime soda, no caffeine
+beverages | Cola | 1.29 | 1500 | beverages carbonated cola regular
+beverages | Diet Cola | 1.29 | 1500 | beverages carbonated cola low calorie aspartame
+beverages | Orange Soda | 0.99 | 1500 | beverages carbonated orange
+beverages | Lemon-Lime Soda | 0.99 | 1500 | beverages carbonated lemon-lime soda
+beverages | Tonic Water | 0.89 | 1000 | beverages carbonated tonic water
+beverages | Ginger Ale | 1.29 | 1000 | beverages carbonated ginger ale
+beverages | Iced Tea | 0.99 | 1500 | tea iced brewed black sweetened
+beverages | Kvass (Gira) | 1.29 | 1500 | beverages malt beverage
+beverages | Smoothie | 1.99 | 250 | smoothie fruit
+beverages | Sports Drink | 1.19 | 500 | =Sports drink, low calorie
+beverages | Electrolyte Drink | 1.49 | 500 | sports drink low calorie
+beverages | Chamomile Tea | 1.79 | 30 | tea herb chamomile brewed
+beverages | Peppermint Tea | 1.79 | 30 | tea herb other than chamomile brewed
+beverages | Rooibos Tea | 1.99 | 40 | tea herb other than chamomile brewed
+beverages | Earl Grey Tea | 1.79 | 40 | tea black brewed prepared tap water
+beverages | Matcha | 6.99 | 30 | -
+beverages | Chai | 2.49 | 40 | =Beverages, tea, black, brewed, prepared with tap water
+beverages | Decaf Coffee | 4.99 | 250 | coffee brewed decaffeinated
+beverages | Coffee Capsules | 3.49 | 55 | coffee brewed espresso
+beverages | Cold Brew Coffee | 1.99 | 250 | coffee brewed
+beverages | Iced Coffee Drink | 1.29 | 250 | coffee iced latte
+beverages | Turkish Coffee | 3.49 | 250 | coffee turkish
+beverages | Arabic Cardamom Coffee | 3.99 | 250 | coffee brewed
+beverages | Hot Chocolate Mix | 2.49 | 250 | cocoa mix powder
+beverages | Malted Drink Powder | 2.99 | 300 | malted drink mix natural powder
+beverages | Protein Powder | 14.99 | 500 | protein powder whey
+beverages | Vegan Protein Powder | 16.99 | 500 | protein powder soy
+beverages | Meal Replacement Shake | 2.49 | 330 | nutritional shake
+beverages | Non-alcoholic Beer | 0.89 | 500 | beer non alcoholic
+beverages | Cider | 1.49 | 500 | cider
+beverages | Rosé Wine | 5.99 | 750 | =Wine, rose
+beverages | Vodka | 9.99 | 500 | alcoholic beverage distilled vodka 80 proof
+beverages | Whisky | 14.99 | 700 | alcoholic beverage distilled whiskey 86 proof
+beverages | Gin | 12.99 | 700 | alcoholic beverage distilled gin 90 proof
+beverages | Rum | 11.99 | 700 | alcoholic beverage distilled rum 80 proof
+beverages | Tamarind Drink | 1.99 | 500 | tamarind nectar canned
+beverages | Hibiscus Tea (Karkade) | 1.99 | 100 | tea hibiscus brewed
+beverages | Horchata | 1.99 | 1000 | horchata
+beverages | Lassi | 1.49 | 250 | =Yogurt, liquid
+
+# ── Baking ──────────────────────────────────────────────────────────────────
+baking | Self-raising Flour | 0.99 | 1000 | wheat flour white all-purpose self-rising enriched
+baking | Rye Flour | 1.19 | 1000 | rye flour medium
+baking | Spelt Flour | 1.99 | 1000 | spelt uncooked
+baking | Buckwheat Flour | 1.79 | 500 | buckwheat flour whole-groat
+baking | Oat Flour | 1.79 | 500 | oat flour partially debranned
+baking | Rice Flour | 1.49 | 500 | rice flour white unenriched
+baking | Corn Flour (Masa) | 1.99 | 1000 | corn flour masa enriched white
+baking | Chickpea Flour | 1.99 | 500 | chickpea flour besan
+baking | Coconut Flour | 2.99 | 500 | coconut flour
+baking | Gluten-free Flour Mix | 2.49 | 1000 | flour rice white unenriched
+baking | Potato Starch | 0.99 | 400 | potato flour
+baking | Tapioca Starch | 1.79 | 400 | tapioca pearl dry
+baking | Pancake Mix | 1.49 | 400 | =Wheat flour, white, all-purpose, self-rising, enriched
+baking | Cake Mix | 1.79 | 450 | =Cake, yellow, enriched, dry mix
+baking | Brownie Mix | 1.99 | 400 | brownies dry mix regular
+baking | Bread Mix | 1.49 | 500 | =Wheat flour, white, bread, enriched
+baking | Dry Yeast | 0.49 | 11 | leavening agents yeast baker's active dry
+baking | Gelatin | 0.99 | 20 | gelatins dry powder unsweetened
+baking | Agar | 2.49 | 30 | seaweed agar dried
+baking | Vanilla Sugar | 0.39 | 16 | =Sugars, granulated
+baking | Cane Sugar | 1.99 | 1000 | sugar turbinado
+baking | Coconut Sugar | 3.49 | 500 | sugars brown
+baking | Xylitol | 4.99 | 500 | -
+baking | Milk Chocolate Chips | 2.29 | 200 | candies milk chocolate
+baking | White Chocolate Chips | 2.29 | 200 | candies white chocolate
+baking | Baking Chocolate | 1.99 | 200 | baking chocolate unsweetened squares
+baking | Sprinkles | 1.29 | 80 | sprinkles
+baking | Marzipan | 2.49 | 200 | =Almond paste
+baking | Cream of Tartar | 0.99 | 50 | leavening agents cream of tartar
+baking | Custard Powder | 1.29 | 200 | puddings vanilla dry mix regular
+baking | Jelly Powder | 0.69 | 85 | gelatin desserts dry mix
+baking | Panko Breadcrumbs | 1.79 | 200 | bread crumbs dry grated plain

@@ -163,14 +163,17 @@ final class FeatureChoiceTests: XCTestCase {
 
     // MARK: Onboarding steps
 
-    func testEveryFeatureAsksTenQuestions() {
+    func testEveryFeatureAsksElevenQuestions() {
         let vm = OnboardingViewModel()
         vm.offersAI = false
-        XCTAssertEqual(vm.steps, [.name, .features, .height, .weight, .activity, .goal, .diet, .favorites, .week, .alerts])
-        XCTAssertEqual(vm.totalSteps, 10)
+        XCTAssertEqual(vm.steps, [.name, .features, .height, .weight, .activity, .goal, .diet, .likes, .favorites, .week, .alerts])
+        XCTAssertEqual(vm.totalSteps, 11)
         XCTAssertEqual(vm.number(of: .name), 1)
         XCTAssertEqual(vm.number(of: .features), 2)
-        XCTAssertEqual(vm.number(of: .favorites), 8)
+        XCTAssertEqual(vm.number(of: .likes), 8, "what you like comes right after the diet")
+        XCTAssertEqual(vm.step(after: .diet), .likes)
+        XCTAssertEqual(vm.step(after: .likes), .favorites)
+        XCTAssertEqual(vm.number(of: .favorites), 9)
         XCTAssertEqual(vm.step(after: .favorites), .week)
         XCTAssertNil(vm.step(after: .alerts), "reminders and Health always end onboarding")
     }
@@ -179,8 +182,8 @@ final class FeatureChoiceTests: XCTestCase {
         let vm = OnboardingViewModel()
         vm.offersAI = false
         vm.weightGoal = .lose
-        XCTAssertEqual(vm.steps, [.name, .features, .height, .weight, .activity, .goal, .pace, .diet, .favorites, .week, .alerts])
-        XCTAssertEqual(vm.totalSteps, 10)
+        XCTAssertEqual(vm.steps, [.name, .features, .height, .weight, .activity, .goal, .pace, .diet, .likes, .favorites, .week, .alerts])
+        XCTAssertEqual(vm.totalSteps, 11)
         XCTAssertEqual(vm.number(of: .pace), vm.number(of: .goal))
         XCTAssertEqual(vm.step(after: .goal), .pace)
         XCTAssertEqual(vm.step(after: .pace), .diet)
@@ -199,7 +202,7 @@ final class FeatureChoiceTests: XCTestCase {
 
     func testGroceriesOnlySkipsBodyQuestions() {
         XCTAssertEqual(FeatureLayout.onboardingSteps(for: [.groceries], losingWeight: false),
-                       [.name, .features, .diet, .favorites, .week, .alerts])
+                       [.name, .features, .diet, .likes, .favorites, .week, .alerts])
     }
 
     func testTrackingOnlySkipsFavourites() {
@@ -209,7 +212,7 @@ final class FeatureChoiceTests: XCTestCase {
 
     func testMealsKeepsFavourites() {
         XCTAssertEqual(FeatureLayout.onboardingSteps(for: [.meals], losingWeight: false),
-                       [.name, .features, .height, .weight, .activity, .goal, .diet, .favorites, .week, .alerts])
+                       [.name, .features, .height, .weight, .activity, .goal, .diet, .likes, .favorites, .week, .alerts])
     }
 
     func testRemindersFollowTheChoice() {

@@ -97,28 +97,65 @@ nonisolated struct CookbookRecipe: Codable, Identifiable, Hashable, Sendable {
         return food
     }
 
-    /// Fits the person's diet. Allergies are strict; the tags come from the ingredients.
+    /// Fits the person's diet. Allergies are strict; the tags come from the ingredients, and
+    /// the diets the tags don't cover are checked on the ingredients themselves with the
+    /// one diet rule (`DietaryPreference.conflicts`).
     func fits(_ prefs: Set<DietaryPreference>) -> Bool {
+        guard !prefs.isEmpty else { return true }
         let has = Set(tags)
         // A second check on the ingredients themselves, whatever the tags say.
         let terms = Set(ingredients.flatMap(\.terms))
-        let meat: Set<String> = ["chicken", "beef", "pork", "lamb", "turkey", "ham", "bacon", "sausage", "fish", "salmon", "tuna", "shrimp", "cod", "crayfish"]
-        if (prefs.contains(.vegetarian) || prefs.contains(.vegan)) && !terms.isDisjoint(with: meat) { return false }
-        if (prefs.contains(.halal) || prefs.contains(.noPork)) && !terms.isDisjoint(with: ["pork", "ham", "bacon", "sausage"]) { return false }
+        let landMeat: Set<String> = ["chicken", "beef", "pork", "lamb", "turkey", "ham", "bacon", "sausage", "duck", "veal"]
+        let seaFood: Set<String> = ["fish", "salmon", "tuna", "shrimp", "cod", "crayfish"]
+        let noMeat: Set<DietaryPreference> = [.vegetarian, .vegan, .lactoVegetarian, .ovoVegetarian]
+        if !prefs.isDisjoint(with: noMeat) && !terms.isDisjoint(with: landMeat.union(seaFood)) { return false }
+        if prefs.contains(.pescatarian) && !terms.isDisjoint(with: landMeat) { return false }
+        if !prefs.isDisjoint(with: [.halal, .noPork, .kosher]) && !terms.isDisjoint(with: ["pork", "ham", "bacon", "sausage"]) { return false }
+
+        /// True when an ingredient breaks the diet's rule. `keyOnly` leaves out the kitchen
+        /// basics (a pinch of salt, a spoon of sugar) for diets about amounts, not absence.
+        func breaks(_ pref: DietaryPreference, keyOnly: Bool = false) -> Bool {
+            ingredients.contains { line in
+                if keyOnly && line.kind != .ingredient { return false }
+                // The person cooks with their own meat: halal and kosher trust it.
+                return pref.conflicts(name: line.text, owned: true)
+                    || (line.food.map { pref.conflicts(name: $0, owned: true) } ?? false)
+            }
+        }
+        let kcal = max(perServing.kcal, 1)
         for pref in prefs {
             switch pref {
             case .vegan: if !has.contains("vegan") { return false }
             case .vegetarian: if !has.contains("vegetarian") { return false }
-            case .glutenFree: if !has.contains("glutenFree") { return false }
-            case .lactoseFree: if !has.contains("dairyFree") { return false }
+            case .lactoVegetarian: if !has.contains("vegetarian") || breaks(.eggAllergy) { return false }
+            case .ovoVegetarian: if !has.contains("vegetarian") || !has.contains("dairyFree") { return false }
+            case .pescatarian: if breaks(.pescatarian) { return false }
+            case .flexitarian, .highProtein: break
+            case .glutenFree, .wheatAllergy: if !has.contains("glutenFree") { return false }
+            case .lactoseFree, .dairyFree: if !has.contains("dairyFree") { return false }
             case .nutAllergy: if !has.contains("nutFree") { return false }
+            case .treeNutAllergy, .peanutAllergy, .eggAllergy, .fishAllergy, .soyAllergy, .sesameAllergy, .noBeef, .noAlcohol:
+                if breaks(pref) { return false }
             case .noPork: if !has.contains("noPork") { return false }
             case .halal: if !(has.contains("halal") || has.contains("noPorkNoAlcohol")) { return false }
+            case .kosher:
+                if !has.contains("noPork") || breaks(.kosher) { return false }
+                // Meat and milk never share a dish.
+                if !terms.isDisjoint(with: landMeat) && !has.contains("dairyFree") { return false }
             case .keto: if perServing.carbs > 20 { return false }
+            case .lowCarb: if perServing.carbs > 35 { return false }
+            case .lowFat: if perServing.fat * 9 / kcal > 0.30 { return false }
+            case .carnivore: if breaks(.carnivore, keyOnly: true) { return false }
             case .shellfishAllergy:
-                let shellfish = ["shrimp", "prawn", "crab", "lobster", "mussel", "clam", "oyster", "scallop", "crayfish"]
+                let shellfish = ["shrimp", "prawn", "crab", "lobster", "mussel", "clam", "oyster", "scallop", "crayfish", "squid"]
                 if ingredients.contains(where: { line in shellfish.contains { line.text.lowercased().contains($0) } }) { return false }
             case .paleo: if !has.contains("glutenFree") || !has.contains("dairyFree") { return false }
+            case .whole30:
+                if !has.contains("glutenFree") || !has.contains("dairyFree") || breaks(.whole30, keyOnly: true) { return false }
+            case .mediterranean: if course == .dessert || breaks(.mediterranean, keyOnly: true) { return false }
+            case .lowSugar: if course == .dessert || breaks(.lowSugar, keyOnly: true) { return false }
+            case .lowSodium, .dash: if breaks(pref, keyOnly: true) { return false }
+            case .lowFODMAP: if breaks(.lowFODMAP) { return false }
             }
         }
         return true

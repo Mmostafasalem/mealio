@@ -82,8 +82,8 @@ struct CalorieInsightsView: View {
 
     private var target: Int { max(AppState.shared.userProfile.dailyCalorieGoal, 1) }
     private var macroTargets: (protein: Double, carbs: Double, fat: Double) {
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
-        let t = BMRCalculator.macroTargets(calories: target, isKeto: isKeto)
+        let diets = Set<DietaryPreference>.load()
+        let t = BMRCalculator.macroTargets(calories: target, diets: diets)
         return (Double(t.proteinG), Double(t.carbsG), Double(t.fatG))
     }
 

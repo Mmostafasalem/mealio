@@ -1,29 +1,73 @@
 import SwiftUI
 
-/// "Pick your foods": opens with a ready list made from the diet and goal
-/// (`FoodChoices.starterList`). The person takes off what they don't buy, stars the
-/// foods they buy most, and adds more from the sections below. Foods and sections
-/// the diet rules out are not offered at all.
+/// "Your foods": opens already filled from what the person likes, their diet and goal
+/// (`FoodChoices.starterList`), so "Looks good" is all it needs. Fine-tuning is optional:
+/// take a food off, star the ones bought most, or tap "Edit list" for search and every
+/// section. What the diet rules out isn't offered, but the screen says what it hid
+/// ("Hidden for your diet: Meat & Poultry, Fish & Seafood") and "Show anyway" brings those
+/// foods back, greyed and marked, to add on purpose (an allergy asks first).
 struct FavoriteFoodsView: View {
 
     @Bindable var vm: OnboardingViewModel
     /// One section open at a time; with none open the screen shows the list and the sections.
     @State private var openSection: FoodSection?
+    /// A food an allergy rules out, waiting for "Add anyway".
+    @State private var allergyQuestion: CatalogItem?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        OnboardingScaffold(vm: vm, step: .favorites, title: "Pick your foods",
-                           subtitle: "We made you a list from your diet and goal. Take off what you don't buy, star what you buy most, and add more.",
+        OnboardingScaffold(vm: vm, step: .favorites, title: "Your foods",
+                           subtitle: vm.editingFoods
+                               ? "Take off what you don't buy, star what you buy most, and add anything that's missing."
+                               : "Made from what you like, your diet and goal. Tap a food to take it off, or the star for the ones you buy most.",
                            contentPadding: 0) {
             VStack(spacing: 0) {
-                searchField
-                    .padding(.bottom, Spacing.md)
+                if vm.editingFoods {
+                    searchField
+                        .padding(.bottom, Spacing.md)
+                }
                 itemList
             }
         } footer: {
             finishButton
+            if !vm.editingFoods {
+                Button { withAnimation(reduceMotion ? nil : .snappy) { vm.editingFoods = true } } label: {
+                    Label("Edit list", systemImage: "slider.horizontal.3")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows search and every food section")
+                .accessibilityIdentifier("onboarding.favorites.edit")
+            }
         }
         .onAppear { vm.prepareFavorites() }
+        .confirmationDialog(allergyQuestion.map { "Add \($0.name) anyway?" } ?? "", isPresented: Binding(
+            get: { allergyQuestion != nil }, set: { if !$0 { allergyQuestion = nil } }), titleVisibility: .visible) {
+            Button("Add anyway", role: .destructive) {
+                if let item = allergyQuestion { vm.toggleFavorite(item) }
+                allergyQuestion = nil
+            }
+            .accessibilityIdentifier("favorites.addAnyway")
+            Button("Cancel", role: .cancel) { allergyQuestion = nil }
+        } message: {
+            if let item = allergyQuestion {
+                Text(FoodDietMark.allergyWarning(for: item, diets: vm.hidingDiets(item)))
+            }
+        }
+    }
+
+    /// Picks or unpicks a food. One the diet hides is added straight away unless an allergy
+    /// is the reason: then the person is asked first.
+    private func pick(_ item: CatalogItem) {
+        let hiding = vm.hidingDiets(item)
+        if !vm.favoriteFoodIDs.contains(item.id), hiding.contains(where: \.isAllergy) {
+            allergyQuestion = item
+        } else {
+            vm.toggleFavorite(item)
+        }
     }
 
     private func open(_ section: FoodSection?) {
@@ -32,7 +76,7 @@ struct FavoriteFoodsView: View {
 
     private func chip(_ item: CatalogItem) -> some View {
         FoodChip(item: item, isSelected: vm.favoriteFoodIDs.contains(item.id),
-                 isStarred: vm.starredFoodIDs.contains(item.id)) { vm.toggleFavorite(item) }
+                 isStarred: vm.starredFoodIDs.contains(item.id), hiddenBy: vm.hidingDiets(item)) { pick(item) }
     }
 
     /// Foods as wrapping chips, like the diet screen.
@@ -83,16 +127,22 @@ struct FavoriteFoodsView: View {
         let groups = CatalogSubgroups.groups(of: section.items, in: section.category)
         return VStack(alignment: .leading, spacing: Spacing.md) {
             CategorySectionHeader(section: section, selectedIDs: vm.favoriteFoodIDs,
-                                  allSelected: Set(section.items.map(\.id)).isSubset(of: vm.favoriteFoodIDs),
+                                  allSelected: Set(section.items.filter { !vm.isHidden($0) }.map(\.id)).isSubset(of: vm.favoriteFoodIDs),
                                   onClose: { open(nil) }) {
                 vm.toggleAll(section.items)
             }
             ForEach(groups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    if groups.count > 1 { subgroupHeader(group.title, items: group.items) }
+                    if groups.count > 1 { subgroupHeader(group.title, items: group.items.filter { !vm.isHidden($0) || vm.favoriteFoodIDs.contains($0.id) }) }
                     chips(group.items)
                 }
             }
+        }
+    }
+
+    /// "Select more foods", pinned under an open section: a section of the bigger catalogue
+    /// is long, and the way back to the others stays in reach.
+    private var selectMoreButton: some View {
             Button { open(nil) } label: {
                 Label("Select more foods", systemImage: "square.grid.2x2")
                     .font(.subheadline.weight(.semibold))
@@ -104,10 +154,11 @@ struct FavoriteFoodsView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(ScalePressStyle())
-            .padding(.top, Spacing.sm)
             .accessibilityHint("Goes back to every section")
             .accessibilityIdentifier("favorites.selectMore")
-        }
+            .padding(.horizontal, Spacing.xl)
+            .padding(.vertical, Spacing.sm)
+            .background(Color.surfaceGrouped)
     }
 
     private func subgroupHeader(_ title: String, items: [CatalogItem]) -> some View {
@@ -141,7 +192,8 @@ struct FavoriteFoodsView: View {
     private var searchField: some View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(Color.labelSecondary)
-            TextField("Search \(vm.offeredItems.count) foods", text: $vm.foodSearchQuery)
+            TextField("Search \(CatalogItem.countText(vm.showsHiddenFoods ? CatalogItem.all.count : vm.offeredItems.count)) foods", text: $vm.foodSearchQuery)
+                .accessibilityIdentifier("favorites.search")
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
@@ -169,23 +221,35 @@ struct FavoriteFoodsView: View {
         // The list is the one thing here that has to scroll.
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Spacing.lg) {
-                if !vm.foodSearchQuery.isEmpty {
+                if vm.editingFoods && !vm.foodSearchQuery.isEmpty {
                     if vm.filteredItems.isEmpty {
-                        Text("No foods match your search.")
+                        Text(vm.hiddenFoods.isEmpty || vm.showsHiddenFoods ? "No foods match your search."
+                             : "No foods match your search. Foods your diet hides aren't searched.")
                             .foregroundStyle(Color.labelSecondary)
+                        if !vm.hiddenFoods.isEmpty && !vm.showsHiddenFoods { hiddenLine }
                     } else {
-                        chips(vm.filteredItems)
+                        // Search can match hundreds of foods: the first ones are enough to pick from.
+                        chips(Array(vm.filteredItems.prefix(120)))
+                        if vm.filteredItems.count > 120 {
+                            Text("Showing the first 120 of \(CatalogItem.countText(vm.filteredItems.count)). Type more to narrow it down.")
+                                .font(.footnote).foregroundStyle(Color.labelSecondary)
+                        }
                     }
-                } else if let open = openSection, let current = vm.foodSections.first(where: { $0.id == open.id }) {
+                } else if vm.editingFoods, let open = openSection, let current = vm.foodSections.first(where: { $0.id == open.id }) {
                     section(current)
                 } else {
                     yourList
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Label("Add more foods", systemImage: "plus.circle")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.labelPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        sectionGrid
+                    if vm.editingFoods {
+                        VStack(alignment: .leading, spacing: Spacing.sm) {
+                            Label("Add more foods", systemImage: "plus.circle")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(Color.labelPrimary)
+                                .accessibilityAddTraits(.isHeader)
+                            sectionGrid
+                            if !vm.hiddenFoods.isEmpty { hiddenLine }
+                        }
+                    } else if !vm.hiddenFoods.isEmpty {
+                        hiddenLine
                     }
                 }
             }
@@ -195,6 +259,47 @@ struct FavoriteFoodsView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .accessibilityIdentifier("favorites.list")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if vm.editingFoods, vm.foodSearchQuery.isEmpty, let open = openSection, vm.foodSections.contains(where: { $0.id == open.id }) {
+                selectMoreButton
+            }
+        }
+    }
+
+    /// What the diet took out, said plainly, with a way to see those foods anyway.
+    private var hiddenLine: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Label {
+                Text(vm.showsHiddenFoods
+                     ? "Showing foods your diet hides. They are greyed and marked; tap one to add it anyway."
+                     : "Hidden for your diet: \(vm.hiddenFoods.summary)")
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: vm.showsHiddenFoods ? "eye" : "eye.slash")
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.labelSecondary)
+            .accessibilityIdentifier("favorites.hiddenLine")
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy) {
+                    vm.showsHiddenFoods.toggle()
+                    if vm.showsHiddenFoods { vm.editingFoods = true }
+                }
+            } label: {
+                Text(vm.showsHiddenFoods ? "Hide them again" : "Show anyway")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.labelPrimary)
+                    .underline()
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.leading, 28)
+            .accessibilityHint(vm.showsHiddenFoods ? "Hides the foods your diet rules out" : "Shows the foods your diet rules out, marked")
+            .accessibilityIdentifier("favorites.showHidden")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Spacing.xs)
     }
 
     /// Every section the diet allows as a small tile, three to a row: tap one to open it.
@@ -202,6 +307,8 @@ struct FavoriteFoodsView: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(vm.foodSections) { sec in
                 let picked = sec.items.filter { vm.favoriteFoodIDs.contains($0.id) }.count
+                // A section shown only because of "Show anyway" is greyed like its foods.
+                let allHidden = sec.items.allSatisfy(vm.isHidden)
                 Button { open(sec) } label: {
                     VStack(spacing: 4) {
                         Image(systemName: sec.symbol)
@@ -212,7 +319,7 @@ struct FavoriteFoodsView: View {
                             .lineLimit(2)
                             .minimumScaleFactor(0.85)
                     }
-                    .foregroundStyle(Color.labelPrimary)
+                    .foregroundStyle(allHidden ? Color.labelSecondary : Color.labelPrimary)
                     .padding(.horizontal, 4)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
@@ -231,7 +338,8 @@ struct FavoriteFoodsView: View {
                 }
                 .buttonStyle(ScalePressStyle())
                 .accessibilityLabel(sec.title)
-                .accessibilityValue(picked > 0 ? "\(picked) of \(sec.items.count) picked" : "\(sec.items.count) foods")
+                .accessibilityValue((picked > 0 ? "\(picked) of \(sec.items.count) picked" : "\(sec.items.count) foods")
+                                    + (allHidden ? ", hidden for your diet" : ""))
                 .accessibilityHint("Opens this section")
                 .accessibilityIdentifier("favorites.section.\(sec.id)")
             }
@@ -245,7 +353,7 @@ struct FavoriteFoodsView: View {
             vm.continueFrom(.favorites)
         } label: {
             Text(vm.canFinish
-                 ? "Next — \(vm.favoritesCount) foods"
+                 ? "Looks good — \(vm.favoritesCount) foods"
                  : "Pick \(Constants.Onboarding.minimumFavorites - vm.favoritesCount) more to continue")
                 .contentTransition(.numericText())
                 .primaryButtonLabel(enabled: vm.canFinish)
@@ -322,6 +430,8 @@ private struct FoodChip: View {
     let item: CatalogItem
     let isSelected: Bool
     var isStarred = false
+    /// The diets that hide this food ("Show anyway" lists it greyed, with a mark).
+    var hiddenBy: [DietaryPreference] = []
     let onTap: () -> Void
 
     var body: some View {
@@ -332,22 +442,30 @@ private struct FoodChip: View {
                 if isStarred && isSelected {
                     Image(systemName: "star.fill").font(.caption2.weight(.bold)).accessibilityHidden(true)
                 }
+                if !hiddenBy.isEmpty {
+                    Image(systemName: FoodDietMark.symbol(for: hiddenBy)).font(.caption2.weight(.bold)).accessibilityHidden(true)
+                }
                 Text(item.name)
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background(isSelected ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-            .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
-            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color(.separator), lineWidth: 0.5))
+            .background(Color.surfaceSecondary, in: Capsule())
+            .foregroundStyle(hiddenBy.isEmpty || isSelected ? Color.labelPrimary : Color.labelSecondary)
+            // A food the diet hides keeps a dashed edge until it is added.
+            .overlay(Capsule().strokeBorder(Color(.separator), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .opacity(hiddenBy.isEmpty || isSelected ? 0 : 1))
+            .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: hiddenBy.isEmpty)
+            .opacity(hiddenBy.isEmpty || isSelected ? 1 : 0.7)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isSelected)
         .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
         .accessibilityIdentifier("favorite.item.\(item.id)")
-        .accessibilityLabel(item.name + (isStarred && isSelected ? ", starred" : ""))
+        .accessibilityLabel(item.name + (isStarred && isSelected ? ", starred" : "") + FoodDietMark.spoken(hiddenBy))
+        .accessibilityHint(hiddenBy.isEmpty ? "" : "Your diet hides this food. Adds it anyway.")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -393,9 +511,9 @@ private struct ListChip: View {
             .accessibilityHint(isSelected ? "Takes it off your list" : "Puts it back on your list")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
-        .foregroundStyle(isSelected ? Color.onAccent : Color.labelSecondary)
-        .background(isSelected ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-        .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color(.separator), lineWidth: 0.5))
+        .foregroundStyle(isSelected ? Color.labelPrimary : Color.labelSecondary)
+        .background(Color.surfaceSecondary, in: Capsule())
+        .selectionOutline(isSelected, cornerRadius: .infinity)
         .sensoryFeedback(.selection, trigger: isSelected)
         .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
         .animation(.snappy, value: isStarred)

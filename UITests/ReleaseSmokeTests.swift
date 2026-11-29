@@ -266,17 +266,21 @@ final class ReleaseSmokeTests: XCTestCase {
             let on = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == true"), object: chip)
             XCTAssertEqual(XCTWaiter.wait(for: [on], timeout: 5), .completed, diet)
         }
+        // "What do you like to eat?" comes next, with sensible chips already on.
+        advance("onboarding.diet.continue", to: "onboarding.likes.continue", in: app)
+        XCTAssertTrue(app.buttons["likes.chip.fruit"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["likes.chip.fruit"].isSelected, "everyday chips start on")
         // The foods screen builds its ready list as it opens; give a slow machine time.
-        tap("onboarding.diet.continue", in: app)
+        tap("onboarding.likes.continue", in: app)
         if !app.buttons["onboarding.favorites.finish"].waitForExistence(timeout: 20),
-           app.buttons["onboarding.diet.continue"].exists {
-            tap("onboarding.diet.continue", in: app)
+           app.buttons["onboarding.likes.continue"].exists {
+            tap("onboarding.likes.continue", in: app)
         }
         XCTAssertTrue(app.buttons["onboarding.favorites.finish"].waitForExistence(timeout: 20), "Navigation did not reach the foods screen")
         // "Pick your foods" opens with a ready list from the diet and goal, already
         // past the minimum, so Next works straight away.
         let finish = app.buttons["onboarding.favorites.finish"]
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Next'"), object: finish)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Looks good'"), object: finish)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed, "the ready list meets the minimum")
         XCTAssertTrue(app.descendants(matching: .any)["favorites.yourList"].firstMatch.waitForExistence(timeout: 5))
         favourites?()
@@ -291,16 +295,17 @@ final class ReleaseSmokeTests: XCTestCase {
     /// onboarding, with the ready list, is `onboard`.)
     private func openFoodsScreen(_ app: XCUIApplication, diets: String, check: () -> Void) {
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "NO", "-aiSharingConsent_v1", "NO",
-                               "-NourloOnboardingJump", "favorites", "-NourloOnboardingDiets", diets]
+                               "-NourloOnboardingJump", "favorites", "-NourloOnboardingDiets", diets,
+                               "-NourloOnboardingLikes", "default", "-NourloOnboardingEditFoods", "YES"]
         launchForTesting(app)
         let finish = app.buttons["onboarding.favorites.finish"]
         XCTAssertTrue(finish.waitForExistence(timeout: 30), "the foods screen")
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Next'"), object: finish)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Looks good'"), object: finish)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, "the ready list meets the minimum")
         XCTAssertTrue(app.descendants(matching: .any)["favorites.yourList"].firstMatch.waitForExistence(timeout: 10))
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         check()
-        // The list is saved only at the end of onboarding; Next moves on to the week.
+        // The list is saved only at the end of onboarding; "Looks good" moves on to the week.
         for _ in 0..<2 where !app.buttons["onboarding.week.continue"].exists {
             tap("onboarding.favorites.finish", in: app)
             if app.buttons["onboarding.week.continue"].waitForExistence(timeout: 30) { break }
@@ -353,9 +358,11 @@ final class ReleaseSmokeTests: XCTestCase {
             XCTAssertFalse(banana.isSelected, "taken off the list")
             XCTAssertTrue(banana.exists, "and still shown, to put back")
             self.proof("vegan-2-starred-and-removed")
-            for gone in ["dairy", "meat", "seafood", "eggs"] {
+            for gone in ["dairy", "meat", "seafood"] {
                 XCTAssertFalse(app.buttons["favorites.section." + gone].exists, gone + " is not offered")
             }
+            // What the diet hid is said, with a way to see it anyway.
+            XCTAssertTrue(app.descendants(matching: .any)["favorites.hiddenLine"].firstMatch.exists, "the hidden line")
             self.tap("favorites.section.plantMilk", in: app)
             XCTAssertTrue(app.buttons["favorites.selectMore"].waitForExistence(timeout: 15))
             self.proof("vegan-3-sections-grid-plant-milk-open")
@@ -592,9 +599,10 @@ final class ReleaseSmokeTests: XCTestCase {
         capture("favourites-grouped")
         chicken.tap()
         let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Clear Chicken'"), object: chicken)
-        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "all six chicken foods picked")
-        let count = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '6 selected'"), object: toggle)
-        XCTAssertEqual(XCTWaiter.wait(for: [count], timeout: 5), .completed, "six selected")
+        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "every chicken food picked")
+        // The bigger catalogue has 18 chicken foods (breast, thighs … halal and kosher ones).
+        let count = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '18 selected'"), object: toggle)
+        XCTAssertEqual(XCTWaiter.wait(for: [count], timeout: 5), .completed, "eighteen selected")
         chicken.tap()
         let selectAgain = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Select Chicken'"), object: chicken)
         XCTAssertEqual(XCTWaiter.wait(for: [selectAgain], timeout: 5), .completed)

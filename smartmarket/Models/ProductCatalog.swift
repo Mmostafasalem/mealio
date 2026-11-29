@@ -106,10 +106,25 @@ struct CatalogItem: Identifiable, Hashable {
 
 extension CatalogItem {
 
-    static let all: [CatalogItem] = meat + seafood + dairy + eggs + bread
+    /// The first catalogue, typed below.
+    static let base: [CatalogItem] = meat + seafood + dairy + eggs + bread
         + vegetables + fruits + grains + legumes + canned
         + frozen + oils + condiments + spices + nuts
         + snacks + beverages + baking
+
+    /// Every food: the first catalogue and the additions (`ProductCatalog+Additions.swift`,
+    /// built by scripts/build-catalogue-additions.py), category by category.
+    static let all: [CatalogItem] = CatalogCategory.allCases.flatMap { category in
+        base.filter { $0.category == category } + additions.filter { $0.category == category }
+    }
+
+    /// Look-up by id.
+    static let byID: [String: CatalogItem] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+
+    /// "1,103" for "Search 1,103 foods".
+    static func countText(_ count: Int) -> String {
+        count.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_GB")))
+    }
 
     // MARK: Meat & Poultry (24 items)
     static let meat: [CatalogItem] = [

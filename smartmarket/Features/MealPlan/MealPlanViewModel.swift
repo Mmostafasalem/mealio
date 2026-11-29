@@ -146,8 +146,8 @@ final class MealPlanViewModel {
     }
 
     func nutritionalGaps(entries: [FoodLogEntry]) -> NutritionalGaps {
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
-        let targets = BMRCalculator.macroTargets(calories: goal, isKeto: isKeto)
+        let diets = Set<DietaryPreference>.load()
+        let targets = BMRCalculator.macroTargets(calories: goal, diets: diets)
         return NutritionalGaps(
             caloriesNeeded: max(goal - entries.reduce(0) { $0 + $1.calories }, 0),
             proteinNeeded: max(Double(targets.proteinG) - entries.reduce(0) { $0 + $1.proteinG }, 0),

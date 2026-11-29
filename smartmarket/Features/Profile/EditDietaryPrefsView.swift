@@ -5,27 +5,16 @@ struct EditDietaryPrefsView: View {
     @Bindable var vm: ProfileViewModel
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Select everything that applies. We'll never suggest food that conflicts with your choices.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.labelSecondary)
-                    .padding(.horizontal, 16)
-
-                FlowLayout(spacing: 10) {
-                    ForEach(DietaryPreference.allCases) { pref in
-                        DietChipView(
-                            preference: pref,
-                            isSelected: vm.selectedPreferences.contains(pref)
-                        ) {
-                            vm.togglePreference(pref)
-                        }
-                    }
-                }
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("Choose everything that applies. Nourlo won't suggest food that goes against your choices; always check labels for allergens.")
+                .font(.subheadline)
+                .foregroundStyle(Color.labelSecondary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16)
-            }
-            .padding(.vertical, 16)
+            DietPickerList(selected: vm.selectedPreferences, onToggle: { vm.togglePreference($0) },
+                           horizontalPadding: 16)
         }
+        .padding(.top, 12)
         .background(Color.surfaceGrouped.ignoresSafeArea())
         .navigationTitle("Dietary Preferences")
         .navigationBarTitleDisplayMode(.inline)

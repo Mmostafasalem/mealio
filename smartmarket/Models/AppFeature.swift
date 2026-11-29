@@ -249,7 +249,8 @@ enum FeatureLayout {
         if asksGoal(features) { steps.append(.goal) }
         if asksGoal(features), asksPace(features), losingWeight { steps.append(.pace) }
         if asksDiet(features) { steps.append(.diet) }
-        if asksFavorites(features) { steps.append(.favorites) }
+        // "What do you like to eat?" fills "Your foods" in one go.
+        if asksFavorites(features) { steps += [.likes, .favorites] }
         if asksWeek(features) { steps.append(.week) }
         // Only when the backend offers online AI (guest or Apple accounts).
         if offersAI { steps.append(.account) }

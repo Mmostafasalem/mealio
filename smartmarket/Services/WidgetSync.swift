@@ -81,10 +81,10 @@ final class WidgetSync {
     static func liveSnapshot(now: Date = Date()) -> NourloSnapshot {
         // Before onboarding the profile holds placeholder numbers: no goal yet.
         let goal = AppState.shared.isOnboarded ? AppState.shared.userProfile.dailyCalorieGoal : 0
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
+        let diets = Set<DietaryPreference>.load()
         let weekly = AppState.shared.weeklyMealPlan
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
-        return makeSnapshot(entries: FoodLogStore.shared.allEntries, now: now, calorieGoal: goal, isKeto: isKeto,
+        return makeSnapshot(entries: FoodLogStore.shared.allEntries, now: now, calorieGoal: goal, isKeto: false, diets: diets,
                             todayPlan: weekly.flatMap { MealPlan.from(weekly: $0, date: now) },
                             tomorrowPlan: weekly.flatMap { MealPlan.from(weekly: $0, date: tomorrow) },
                             streak: DailyLoopStore.shared.state.streak)
@@ -92,12 +92,12 @@ final class WidgetSync {
 
     /// Pure: builds the snapshot from plain inputs. Only entries logged on `now`'s
     /// day count. Macro goals follow the calorie goal the same way Home does.
-    static func makeSnapshot(entries: [FoodLogEntry], now: Date, calorieGoal: Int, isKeto: Bool,
+    static func makeSnapshot(entries: [FoodLogEntry], now: Date, calorieGoal: Int, isKeto: Bool, diets: Set<DietaryPreference>? = nil,
                              todayPlan: MealPlan?, tomorrowPlan: MealPlan?, streak: Int,
                              calendar: Calendar = .current) -> NourloSnapshot {
         let today = entries.filter { calendar.isDate($0.loggedAt, inSameDayAs: now) }
         let goal = max(calorieGoal, 0)
-        let targets = goal > 0 ? BMRCalculator.macroTargets(calories: goal, isKeto: isKeto) : nil
+        let targets = goal > 0 ? BMRCalculator.macroTargets(calories: goal, isKeto: isKeto, diets: diets) : nil
         func grams(_ value: Double) -> Int { Int(value.rounded()) }
         return NourloSnapshot(
             // The day, not the moment: the snapshot only changes when what it shows does.

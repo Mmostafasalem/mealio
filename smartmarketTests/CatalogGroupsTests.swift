@@ -8,7 +8,9 @@ final class CatalogGroupsTests: XCTestCase {
     }
 
     func testMeatIsGroupedByAnimal() {
-        let g = Dictionary(uniqueKeysWithValues: groups(.meat).map { ($0.name, Set($0.items.map(\.name))) })
+        // The first catalogue's meat (the additions add more of each animal).
+        let base = CatalogItem.base.filter { $0.category == .meat }
+        let g = Dictionary(uniqueKeysWithValues: CatalogCategory.meat.groups(of: base).map { ($0.name, Set($0.items.map(\.name))) })
         XCTAssertEqual(g["Chicken"], ["Chicken Breast", "Chicken Thighs", "Chicken Wings", "Whole Chicken", "Ground Chicken", "Chicken Liver"])
         XCTAssertEqual(g["Pork"], ["Pork Tenderloin", "Pork Belly", "Pork Ribs", "Pork Chops", "Ground Pork", "Bacon", "Ham"])
         XCTAssertEqual(g["Beef"], ["Beef Steak", "Ground Beef", "Beef Ribs"])

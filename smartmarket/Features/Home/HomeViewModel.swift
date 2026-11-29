@@ -85,8 +85,8 @@ final class HomeViewModel {
     private(set) var fatGoal: Double     = 0
 
     private func refreshMacroTargets() {
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
-        let t = BMRCalculator.macroTargets(calories: goal, isKeto: isKeto)
+        let diets = Set<DietaryPreference>.load()
+        let t = BMRCalculator.macroTargets(calories: goal, diets: diets)
         proteinGoal = Double(t.proteinG)
         carbsGoal   = Double(t.carbsG)
         fatGoal     = Double(t.fatG)

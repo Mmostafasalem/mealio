@@ -169,7 +169,7 @@ struct StoreBrowserView: View {
                 StoreProductsView(store: .catalog)
             } label: {
                 ShopLinkCard(symbol: "basket.fill", title: "Product catalogue",
-                             detail: "\(CatalogItem.all.count) items · estimated prices")
+                             detail: "\(CatalogItem.countText(CatalogItem.all.count)) foods · estimated prices")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("shop.catalog")

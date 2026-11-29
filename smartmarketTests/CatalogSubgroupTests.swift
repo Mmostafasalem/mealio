@@ -13,7 +13,8 @@ final class CatalogSubgroupTests: XCTestCase {
         XCTAssertEqual(try item("Pineapple").subgroup, "Tropical and other", "pineapple isn't an apple")
         XCTAssertEqual(try item("Grapefruit").subgroup, "Citrus", "grapefruit isn't a grape")
         XCTAssertEqual(try item("Cream Cheese").subgroup, "Cheese")
-        XCTAssertEqual(try item("Oat Milk").subgroup, "Milk")
+        XCTAssertEqual(try item("Oat Milk").subgroup, "Plant-based")
+        XCTAssertEqual(try item("Goat Milk").subgroup, "Milk")
         XCTAssertEqual(try item("Rice Noodles").subgroup, "Pasta and noodles")
         XCTAssertEqual(try item("Peanut Butter").subgroup, "Spreads and sweeteners")
         XCTAssertEqual(try item("Soy Sauce").subgroup, "Sauces")
@@ -34,6 +35,6 @@ final class CatalogSubgroupTests: XCTestCase {
     func testMeatGroupsAreTheExpectedOnes() {
         let meat = CatalogItem.all.filter { $0.category == .meat }
         XCTAssertEqual(CatalogSubgroups.groups(of: meat, in: .meat).map(\.title),
-                       ["Chicken", "Pork", "Beef", "Lamb", "Turkey and duck", "Cured meat and sausages"])
+                       ["Chicken", "Pork", "Beef", "Lamb", "Turkey and duck", "Cured meat and sausages", "Other meat"], "rabbit and venison are other meat")
     }
 }
