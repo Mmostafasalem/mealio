@@ -12,7 +12,7 @@ struct GoalsTargetsPage: View {
     var body: some View {
         List {
             Section {
-                MetricTile(title: "Daily goal", value: "\(vm.profile.dailyCalorieGoal)", unit: "kcal", icon: "target")
+                MetricTile(title: "Daily goal", value: vm.profile.dailyCalorieGoal.formatted(), unit: "kcal", icon: "target")
                 MetricTile(title: "Protein", value: "\(vm.currentMacros.proteinG)", unit: "g", icon: "fish")
                 MetricTile(title: "Carbs", value: "\(vm.currentMacros.carbsG)", unit: "g", icon: "leaf")
                 MetricTile(title: "Fat", value: "\(vm.currentMacros.fatG)", unit: "g", icon: "drop")
@@ -32,7 +32,7 @@ struct GoalsTargetsPage: View {
             }
 
             Section("Your body and goal") {
-                MetricTile(title: "BMR", value: "\(Int(vm.profile.bmr))", unit: "kcal", icon: "flame.fill")
+                MetricTile(title: "BMR", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
                 NavigationLink {
                     EditGoalView(vm: vm)
                 } label: {

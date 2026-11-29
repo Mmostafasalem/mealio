@@ -27,7 +27,7 @@ struct ProfileView: View {
                 }
 
                 Section {
-                    category(.goals, value: "\(vm.profile.dailyCalorieGoal.formatted(.number.grouping(.never))) kcal") {
+                    category(.goals, value: "\(vm.profile.dailyCalorieGoal.formatted()) kcal") {
                         GoalsTargetsPage(vm: vm)
                     }
                     category(.food, value: nil) { FoodDietPage(vm: vm) }
@@ -174,7 +174,7 @@ private struct ProfileCard: View {
                 Text(vm.profile.name.isEmpty ? "Add your name" : vm.profile.name)
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
-                Text(vm.profile.weightGoal.displayName + " · \(vm.profile.dailyCalorieGoal.formatted(.number.grouping(.never))) kcal a day")
+                Text(vm.profile.weightGoal.displayName + " · \(vm.profile.dailyCalorieGoal.formatted()) kcal a day")
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
             }
         }

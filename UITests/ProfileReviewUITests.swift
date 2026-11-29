@@ -187,7 +187,7 @@ final class ProfileReviewUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         replaceText(in: field, placeholder: "", with: "1850")
         alert.buttons["Set"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["1850 kcal"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["1,850 kcal"].waitForExistence(timeout: 10))
         let protein = app.otherElements["targets.protein"].firstMatch.exists
             ? app.otherElements["targets.protein"].firstMatch : app.descendants(matching: .any)["targets.protein"].firstMatch
         let increment = protein.buttons["Increment"].firstMatch
@@ -198,7 +198,7 @@ final class ProfileReviewUITests: XCTestCase {
         save.tap()
         if !app.navigationBars["Goals & targets"].waitForExistence(timeout: 10), save.exists { save.tap() }
         XCTAssertTrue(app.navigationBars["Goals & targets"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["1850 kcal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1,850 kcal"].waitForExistence(timeout: 5))
         shot("F3-03-goals-page-saved")
         back(app); back(app)
         sleep(3)  // back on Home (not queried: see openProfile)
@@ -212,7 +212,7 @@ final class ProfileReviewUITests: XCTestCase {
         let reset = app.buttons["targets.useRecommended"]
         app.swipeUp(); app.swipeUp(); sleep(1)
         reset.tap()
-        XCTAssertFalse(app.staticTexts["1850 kcal"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.staticTexts["1,850 kcal"].waitForExistence(timeout: 2))
         shot("F3-05-use-recommended")
         back(app)
         shot("F3-06-goals-page-recommended")

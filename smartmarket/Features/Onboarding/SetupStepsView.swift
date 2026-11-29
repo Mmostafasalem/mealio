@@ -203,7 +203,7 @@ private struct SplitRow: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.labelPrimary)
             Spacer(minLength: Spacing.xs)
-            Text("\(dailyKcal * split[meal] / 100) kcal" as String)
+            Text("\((dailyKcal * split[meal] / 100).formatted()) kcal" as String)
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(Color.labelSecondary)

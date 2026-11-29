@@ -37,7 +37,7 @@ struct EditTargetsView: View {
                             calories = TypedNumber.fitted(n, range: Self.calorieRange, step: 10)
                         }
                     }
-                    Text("\(kcal.formatted(.number.grouping(.never))) kcal" as String)
+                    Text("\(kcal.formatted()) kcal" as String)
                         .font(.system(.title, design: .rounded).weight(.semibold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -55,9 +55,9 @@ struct EditTargetsView: View {
                 Text("Calories")
             } footer: {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Recommended for you: \(recommendedKcal.formatted(.number.grouping(.never))) kcal a day." as String)
+                    Text("Recommended for you: \(recommendedKcal.formatted()) kcal a day." as String)
                     if kcal < floor {
-                        Text("This is below \(floor) kcal, the least Nourlo plans for without a doctor's advice." as String)
+                        Text("This is below \((floor).formatted()) kcal, the least Nourlo plans for without a doctor's advice." as String)
                             .foregroundStyle(Color.brandDanger)
                     }
                 }
@@ -71,7 +71,7 @@ struct EditTargetsView: View {
                 Text("Macros a day")
             } footer: {
                 let sum = TargetOverrides.kcal(protein: protein, carbs: carbs, fat: fat)
-                Text("These add up to about \(sum.formatted(.number.grouping(.never))) kcal (protein and carbs 4 kcal a gram, fat 9)." as String)
+                Text("These add up to about \(sum.formatted()) kcal (protein and carbs 4 kcal a gram, fat 9)." as String)
             }
 
             Section {

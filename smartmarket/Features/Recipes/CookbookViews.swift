@@ -123,7 +123,7 @@ struct CookWithWhatIHaveView: View {
     private func details(_ recipe: CookbookRecipe, have: Int) -> String {
         var parts = ["\(have) of \(recipe.keyIngredients.count) in stock"]
         if let m = recipe.minutes { parts.append("\(m) min") }
-        parts.append("\(Int(recipe.perServing.kcal)) kcal a serving")
+        parts.append("\((Int(recipe.perServing.kcal)).formatted()) kcal a serving")
         return parts.joined(separator: " · ")
     }
 
@@ -487,7 +487,7 @@ struct CookbookBrowserView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(recipe.title).font(.subheadline.weight(.semibold))
-                            Text([recipe.course.title, recipe.minutes.map { "\($0) min" }, "\(Int(recipe.perServing.kcal)) kcal a serving"]
+                            Text([recipe.course.title, recipe.minutes.map { "\($0) min" }, "\((Int(recipe.perServing.kcal)).formatted()) kcal a serving"]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
                         }

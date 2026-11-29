@@ -90,7 +90,7 @@ private struct QuestRow: View {
         if quest.isDone { return "Done" }
         if quest.goal <= 1 { return "To do" }
         let unit = quest.unit.isEmpty ? "" : " \(quest.unit)"
-        return "\(Int(quest.current)) / \(Int(quest.goal))\(unit)"
+        return "\(Int(quest.current).formatted()) / \(Int(quest.goal).formatted())\(unit)"
     }
 
     var body: some View {

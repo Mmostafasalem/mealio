@@ -55,7 +55,7 @@ struct MealPlanPreviewCard: View {
     private var subtitle: String? {
         guard let plan = vm.mealPlan else { return nil }
         let kcal = plan.allMeals.reduce(0) { $0 + $1.entries.reduce(0) { $0 + $1.calories } }
-        return "\(plan.allMeals.count) meals · \(kcal) kcal planned"
+        return "\(plan.allMeals.count) meals · \((kcal).formatted()) kcal planned"
     }
 
     static func mealAccent(_ idx: Int) -> Color {
@@ -80,7 +80,7 @@ struct MealPreviewRow: View {
 
             Text(title).font(.subheadline).fontWeight(.semibold).lineLimit(1)
             Spacer()
-            Text("\(calories) kcal" as String)
+            Text("\((calories).formatted()) kcal" as String)
                 .font(.footnote).fontWeight(.semibold)
                 .foregroundStyle(Color.labelSecondary).monospacedDigit()
         }

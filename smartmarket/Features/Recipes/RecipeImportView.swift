@@ -443,7 +443,7 @@ struct RecipeReviewView: View {
         Form {
             if let logged {
                 Section {
-                    Label("Logged \(RecipeDraft.number(logged.entry.amount)) serving\(logged.entry.amount == 1 ? "" : "s") of \(logged.food.name), \(logged.entry.calories) kcal" as String,
+                    Label("Logged \(RecipeDraft.number(logged.entry.amount)) serving\(logged.entry.amount == 1 ? "" : "s") of \(logged.food.name), \((logged.entry.calories).formatted()) kcal" as String,
                           systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Color.ringProtein)
                         .accessibilityIdentifier("recipe.done")

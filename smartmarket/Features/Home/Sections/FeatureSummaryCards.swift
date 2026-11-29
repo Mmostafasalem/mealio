@@ -111,7 +111,7 @@ struct WorkoutSummaryCard: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HomeSectionHeader(title: "Your training",
                               subtitle: week.isEmpty ? "No workouts in the last 7 days"
-                                  : "\(week.count) \(week.count == 1 ? "workout" : "workouts") · \(minutes) min · \(calories) kcal",
+                                  : "\(week.count) \(week.count == 1 ? "workout" : "workouts") · \(minutes) min · \((calories).formatted()) kcal",
                               symbol: "figure.run", section: .training)
                 .accessibilityIdentifier("home.training.header")
 

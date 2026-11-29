@@ -384,7 +384,7 @@ struct VoiceCommandSheet: View {
         switch plan {
         case .food(let matches, _, _):
             let kcal = matches.reduce(0) { $0 + $1.kcal }
-            return matches.count == 1 ? "Log · \(kcal) kcal" : "Log \(matches.count) foods · \(kcal) kcal"
+            return matches.count == 1 ? "Log · \((kcal).formatted()) kcal" : "Log \(matches.count) foods · \((kcal).formatted()) kcal"
         case .cart(let items, _): return items.count == 1 ? "Add to cart" : "Add \(items.count) to cart"
         case .checklist(let names): return names.count == 1 ? "Add to checklist" : "Add \(names.count) to checklist"
         case .stock(let matches, _): return matches.count == 1 ? "Add to My Stock" : "Add \(matches.count) to My Stock"
@@ -529,7 +529,7 @@ struct VoiceCommandSheet: View {
     }
 
     static func kcalHint(estimate: Int, amount: String) -> String {
-        "The estimate is \(estimate) kcal for \(amount). Type your own figure if you know it better; protein, carbs and fat follow it."
+        "The estimate is \((estimate).formatted()) kcal for \(amount). Type your own figure if you know it better; protein, carbs and fat follow it."
     }
 
     /// "Type an amount in g, from 1 to 5000."
@@ -608,6 +608,7 @@ struct VoiceCommandSheet: View {
                         .font(.subheadline.weight(.medium).monospacedDigit())
                         .foregroundStyle(Color.labelPrimary)
                         .lineLimit(1)
+                        .fixedSize() // "1,700 g" whole, never "1,700…"
                         .padding(.horizontal, 8)
                         .frame(minWidth: 76, minHeight: 32)
                         .background(Color.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -643,7 +644,7 @@ struct VoiceCommandSheet: View {
                             if match.kcalOverride != nil {
                                 Image(systemName: "pencil").font(.caption2.weight(.bold))
                             }
-                            Text("\(match.kcal) kcal" as String)
+                            Text("\((match.kcal).formatted()) kcal" as String)
                                 .contentTransition(.numericText())
                         }
                         .font(.subheadline.monospacedDigit().weight(match.kcalOverride == nil ? .regular : .semibold))
@@ -660,7 +661,7 @@ struct VoiceCommandSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Calories")
-                .accessibilityValue(match.kcalOverride == nil ? "\(match.kcal) kcal, estimated" : "\(match.kcal) kcal, your value")
+                .accessibilityValue(match.kcalOverride == nil ? "\((match.kcal).formatted()) kcal, estimated" : "\((match.kcal).formatted()) kcal, your value")
                 .accessibilityHint("Type your own calories")
                 .accessibilityIdentifier("voice.food.kcal")
             }

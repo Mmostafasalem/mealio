@@ -32,7 +32,7 @@ struct WorkoutDetailView: View {
                         fact(workout.kind.symbol, workout.kind.title)
                         fact("clock", "\(workout.durationMinutes) min")
                         fact("chart.bar.fill", workout.level.title)
-                        fact("flame.fill", "~\(workout.estimatedCalories(weightKg: weight)) kcal")
+                        fact("flame.fill", "~\((workout.estimatedCalories(weightKg: weight)).formatted()) kcal")
                     }
                     if workout.isFromAI {
                         Label("Written by online AI for your stats and request", systemImage: "sparkles")
@@ -328,7 +328,7 @@ struct WorkoutHistoryView: View {
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(session.title)
-                        Text("\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\(session.calories) kcal" as String)
+                        Text("\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\((session.calories).formatted()) kcal" as String)
                             .font(.caption).foregroundStyle(Color.labelSecondary)
                     }
                 }

@@ -62,7 +62,7 @@ struct MealSplitView: View {
             HStack {
                 Text(name)
                 Spacer()
-                Text("\(value.wrappedValue)% · \(target * value.wrappedValue / 100) kcal" as String)
+                Text("\(value.wrappedValue)% · \((target * value.wrappedValue / 100).formatted()) kcal" as String)
                     .foregroundStyle(Color.labelSecondary).monospacedDigit()
             }
         }

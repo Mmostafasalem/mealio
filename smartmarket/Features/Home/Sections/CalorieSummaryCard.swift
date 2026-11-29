@@ -18,7 +18,7 @@ struct CalorieSummaryCard: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Calories today", symbol: "flame.fill")
-                    Text("\(abs(vm.goal - vm.consumed)) kcal \(vm.consumed > vm.goal ? "over" : "left")" as String)
+                    Text("\((abs(vm.goal - vm.consumed)).formatted()) kcal \(vm.consumed > vm.goal ? "over" : "left")" as String)
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(Color.labelSecondary)
                         .contentTransition(.numericText())
@@ -55,7 +55,7 @@ struct CalorieSummaryCard: View {
                 rings
                 // Four equal rows, together exactly as tall as the rings beside them.
                 VStack(alignment: .leading, spacing: 0) {
-                    figure(label: "Calories", value: "\(vm.consumed)/\(vm.goal)", unit: "kcal", color: .ringCalories,
+                    figure(label: "Calories", value: "\(vm.consumed.formatted())/\(vm.goal.formatted())", unit: "kcal", color: .ringCalories,
                            spoken: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", tooltip: nil)
                     macroFigure(label: "Protein", current: vm.proteinCurrent, goal: vm.proteinGoal, color: .ringProtein,
                                 tooltip: "Protein builds and repairs muscle. Your target is \(Self.grams(vm.proteinGoal)) g a day: 30% of your daily calories (25% on a keto diet).")
@@ -75,7 +75,7 @@ struct CalorieSummaryCard: View {
                     HStack {
                         Text("Last 7 days").font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                         Spacer()
-                        Text(week.averageKcal.map { "avg \($0) kcal" } ?? "Nothing logged yet")
+                        Text(week.averageKcal.map { "avg \(($0).formatted()) kcal" } ?? "Nothing logged yet")
                             .font(.footnote.monospacedDigit()).foregroundStyle(Color.labelSecondary)
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                             .foregroundStyle(Color.labelTertiary)
@@ -226,10 +226,10 @@ private struct CalorieDetailPopover: View {
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Calorie summary").font(.headline)
             Divider()
-            row("Consumed", value: "\(vm.consumed) kcal", color: .primary)
-            row("Daily goal", value: "\(vm.goal) kcal", color: .secondary)
+            row("Consumed", value: "\((vm.consumed).formatted()) kcal", color: .primary)
+            row("Daily goal", value: "\((vm.goal).formatted()) kcal", color: .secondary)
             row(over > 0 ? "Over by" : "Remaining",
-                value: "\(over > 0 ? over : remaining) kcal",
+                value: "\((over > 0 ? over : remaining).formatted()) kcal",
                 color: over > 0 ? .brandDanger : .brandPrimary)
             Divider()
             Text("\(pct)% of daily goal" as String).font(.caption).foregroundStyle(Color.labelSecondary)

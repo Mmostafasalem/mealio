@@ -144,7 +144,7 @@ struct ClarifyMealSheet: View {
 
                 if let logged {
                     Section {
-                        Label("Logged \(logged.count == 1 ? logged[0].name : "\(logged.count) foods"), \(logged.reduce(0) { $0 + $1.calories }) kcal" as String,
+                        Label("Logged \(logged.count == 1 ? logged[0].name : "\(logged.count) foods"), \((logged.reduce(0) { $0 + $1.calories }).formatted()) kcal" as String,
                               systemImage: "checkmark.circle.fill")
                             .foregroundStyle(Color.ringProtein)
                             .accessibilityIdentifier("clarify.done")
@@ -155,7 +155,7 @@ struct ClarifyMealSheet: View {
                         ForEach(picks) { pick in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(pick.food.name).font(.subheadline.weight(.semibold))
-                                Text("\(LogFoodSheet.amountText(pick.amount, basis: pick.food.basis)) · \(pick.kcal) kcal" as String)
+                                Text("\(LogFoodSheet.amountText(pick.amount, basis: pick.food.basis)) · \((pick.kcal).formatted()) kcal" as String)
                                     .font(.footnote.monospacedDigit())
                                 StockSummaryLine(summary: stock.summary(for: pick.food, amount: pick.amount))
                             }
@@ -189,7 +189,7 @@ struct ClarifyMealSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(logged == nil ? "Later" : "Close") { close() } }
                 if logged == nil {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(picks.isEmpty ? "Log" : "Log \(picks.reduce(0) { $0 + $1.kcal }) kcal" as String) { log() }
+                        Button(picks.isEmpty ? "Log" : "Log \((picks.reduce(0) { $0 + $1.kcal }).formatted()) kcal" as String) { log() }
                             .fontWeight(.semibold)
                             .disabled(picks.isEmpty)
                             .accessibilityIdentifier("clarify.log")

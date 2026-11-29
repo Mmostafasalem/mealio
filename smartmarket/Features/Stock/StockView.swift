@@ -179,7 +179,7 @@ struct FoodHistoryView: View {
                     Text(entry.name)
                     Text("\(entry.loggedAt.formatted(date: .abbreviated, time: .shortened)) · \(entry.slot.title)" as String)
                         .font(.caption).foregroundStyle(.secondary)
-                    Text("\(entry.amount.formatted(.number.grouping(.never))) \(entry.amountUnit) · \(entry.calories) kcal" as String)
+                    Text("\(entry.amount.formatted(.number.grouping(.never))) \(entry.amountUnit) · \((entry.calories).formatted()) kcal" as String)
                         .font(.subheadline)
                 }
                 .swipeActions { Button("Delete", role: .destructive) { log.remove(entry) } }

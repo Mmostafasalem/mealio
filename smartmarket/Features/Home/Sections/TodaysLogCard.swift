@@ -13,7 +13,7 @@ struct TodaysLogCard: View {
                 // Title on one line, the remaining calories under it.
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Today's log", symbol: "list.bullet.clipboard.fill")
-                    Text("\(abs(vm.goal - vm.consumed)) kcal \(vm.consumed > vm.goal ? "over" : "left")" as String)
+                    Text("\((abs(vm.goal - vm.consumed)).formatted()) kcal \(vm.consumed > vm.goal ? "over" : "left")" as String)
                         .font(.footnote.weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(Color.labelSecondary)
@@ -49,7 +49,7 @@ struct TodaysLogCard: View {
             Button("Remove", role: .destructive) { vm.removeLog(entry); pendingDelete = nil }
             Button("Keep it", role: .cancel) { pendingDelete = nil }
         } message: { entry in
-            Text("\(entry.calories) kcal come off today's total." as String)
+            Text("\((entry.calories).formatted()) kcal come off today's total." as String)
         }
     }
 
@@ -90,7 +90,7 @@ struct MealSlotRow: View {
                 Text(slot.title).font(.subheadline).fontWeight(.semibold)
                 Spacer()
                 if kcal > 0 {
-                    Text("\(kcal) kcal" as String)
+                    Text("\((kcal).formatted()) kcal" as String)
                         .font(.footnote).fontWeight(.semibold)
                         .foregroundStyle(Color.labelSecondary).monospacedDigit()
                         .contentTransition(.numericText())
@@ -116,7 +116,7 @@ struct MealSlotRow: View {
                         Text(entry.name).font(.caption).foregroundStyle(Color.labelPrimary).lineLimit(2)
                         Spacer()
                         Text(Self.amountText(entry)).font(.caption2).foregroundStyle(Color.labelSecondary)
-                        Text("\(entry.calories) kcal" as String)
+                        Text("\((entry.calories).formatted()) kcal" as String)
                             .font(.caption2).fontWeight(.semibold)
                             .foregroundStyle(Color.labelSecondary).monospacedDigit()
                     }

@@ -113,11 +113,11 @@ struct PlannedMealReview: View {
         Form {
             Section(entry.foodName) {
                 if entry.macrosAvailable {
-                    Text("\(entry.calories) kcal · P \(Self.grams(entry.proteinG)) g · C \(Self.grams(entry.carbsG)) g · F \(Self.grams(entry.fatG)) g" as String)
+                    Text("\((entry.calories).formatted()) kcal · P \(Self.grams(entry.proteinG)) g · C \(Self.grams(entry.carbsG)) g · F \(Self.grams(entry.fatG)) g" as String)
                     Text("Calculated from these ingredient portions. Review the preparation and quantities before logging. Logging removes these amounts from My Stock.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } else {
-                    Text("\(entry.calories) kcal · protein, carbs and fat not available" as String)
+                    Text("\((entry.calories).formatted()) kcal · protein, carbs and fat not available" as String)
                     Text("This meal has no ingredient portions, so it can't be logged from My Stock. Log what you ate from Add Food.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }

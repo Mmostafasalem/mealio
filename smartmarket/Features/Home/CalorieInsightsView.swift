@@ -142,7 +142,7 @@ struct CalorieInsightsView: View {
 
     @ViewBuilder private func tiles(_ insights: CalorieInsights, logged: Int) -> some View {
         tile(symbol: "chart.bar.fill", label: "Daily average",
-             value: insights.averageKcal.map { "\($0)" } ?? "–", unit: "kcal",
+             value: insights.averageKcal.map { $0.formatted() } ?? "–", unit: "kcal",
              spoken: insights.averageKcal.map { "Daily average \($0) kilocalories, target \(insights.target)" } ?? "No days logged yet")
         tile(symbol: "target", label: "On target",
              value: "\(insights.daysOnTarget)", unit: "of \(logged) logged \(logged == 1 ? "day" : "days")",
@@ -202,7 +202,7 @@ struct CalorieInsightsView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     .foregroundStyle(Color.labelSecondary)
                     .annotation(position: .top, alignment: .leading) {
-                        Text("Target \(insights.target)" as String)
+                        Text("Target \(insights.target.formatted())" as String)
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.labelSecondary)
                     }

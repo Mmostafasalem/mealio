@@ -339,7 +339,7 @@ private struct DaySummary: View {
             }
             Spacer(minLength: Spacing.sm)
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\(plan.totalCalories) kcal" as String)
+                Text("\((plan.totalCalories).formatted()) kcal" as String)
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.labelPrimary)
                     .contentTransition(.numericText(value: Double(plan.totalCalories)))
@@ -408,7 +408,7 @@ private struct MealSectionCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 Text(title).font(.headline)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-                Text("\(entries.reduce(0) { $0 + $1.calories }) kcal" as String)
+                Text("\((entries.reduce(0) { $0 + $1.calories }).formatted()) kcal" as String)
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -447,7 +447,7 @@ private struct MealEntryRow: View {
 
     var body: some View {
         ExpandCard(id: cardID, group: expandGroup,
-                   accessibilityLabel: "\(entry.foodName), \(subtitle), \(entry.calories) kcal",
+                   accessibilityLabel: "\(entry.foodName), \(subtitle), \((entry.calories).formatted()) kcal",
                    hint: "Shows ingredients, portions and macros", identifier: "mealPlan.meal") { p in
             header(p)
         } detail: {
@@ -488,7 +488,7 @@ private struct MealEntryRow: View {
             VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                 // The section's header already shows a lone meal's kcal.
                 if showsCalories {
-                    Text("\(entry.calories) kcal" as String)
+                    Text("\((entry.calories).formatted()) kcal" as String)
                         .font(.caption).fontWeight(.semibold)
                         .foregroundStyle(Color.labelSecondary).monospacedDigit()
                 }

@@ -49,7 +49,7 @@ struct CalorieRingView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .contentTransition(.numericText())
-                Text("/ \(goal) kcal" as String)
+                Text("/ \((goal).formatted()) kcal" as String)
                     .monospacedDigit()
                     .font(.system(size: size * 0.085, weight: .medium, design: .default))
                     .foregroundStyle(Color.labelSecondary)
