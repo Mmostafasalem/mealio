@@ -431,7 +431,7 @@ enum ExerciseMotion: String, CaseIterable {
         "pilates-open-leg-rocker": .crunch, "pilates-spine-twist": .twist, "pilates-scissors": .deadBug,
         "pilates-mermaid": .windmill,
         // HYROX stations and running.
-        "sled-push": .run, "sled-pull": .boxing, "burpee-broad-jump": .burpee, "wall-ball": .squatReach,
+        "sled-push": .run, "sled-pull": .bentRow, "burpee-broad-jump": .burpee, "wall-ball": .squatReach,
         "sandbag-lunge": .barbellLunge, "long-run": .run,
     ]
 

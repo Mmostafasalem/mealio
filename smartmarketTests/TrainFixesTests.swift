@@ -321,18 +321,18 @@ final class TrainFixesTests: XCTestCase {
         XCTAssertEqual(drawings.wasReadOnMainThread, false, "the file was decoded off the main thread")
 
         // Building a drawing's paths for a view happens off the main thread too.
-        XCTAssertTrue(drawings.hasDrawing(forExercise: "push-up"))
-        XCTAssertNil(drawings.cachedDrawing(forExercise: "push-up"), "nothing is built until asked for")
+        XCTAssertTrue(drawings.hasDrawing(forExercise: "typewriter-push-up"))
+        XCTAssertNil(drawings.cachedDrawing(forExercise: "typewriter-push-up"), "nothing is built until asked for")
         let builderWasMain = LockedFlag()
         let builtInBackground = expectation(description: "built")
-        drawings.buildInBackground(forExercise: "push-up") {
+        drawings.buildInBackground(forExercise: "typewriter-push-up") {
             builderWasMain.set(Thread.isMainThread)
             builtInBackground.fulfill()
         }
         wait(for: [builtInBackground], timeout: 30)
         XCTAssertEqual(builderWasMain.value, false)
         XCTAssertEqual(drawings.lastBackgroundBuildWasOnMainThread, false)
-        XCTAssertEqual(drawings.cachedDrawing(forExercise: "push-up")?.frames.count, 3)
+        XCTAssertEqual(drawings.cachedDrawing(forExercise: "typewriter-push-up")?.frames.count, 3)
     }
 
     func testDrawingsLoadInTheBackgroundAndSkipMismatches() {
@@ -349,7 +349,7 @@ final class TrainFixesTests: XCTestCase {
 
         // Views get a placeholder while the paths are built in the background, then the drawing.
         let status = ExerciseDrawingsStatus.shared
-        let shown = "push-up"
+        let shown = "typewriter-push-up"
         XCTAssertTrue(ExerciseDrawings.shared.hasDrawing(forExercise: shown))
         if status.drawing(forExercise: shown) == nil {
             XCTAssertTrue(status.isPending(forExercise: shown), "a placeholder stands in while it builds")
@@ -374,9 +374,9 @@ final class TrainFixesTests: XCTestCase {
         XCTAssertNil(status.drawing(forExercise: "thoracic-rotation"))
         XCTAssertNotNil(Exercise.named("Thoracic rotation")?.motion)
         // Built once, then served from the (bounded) cache.
-        let first = ExerciseDrawings.shared.drawing(forExercise: "plank")
+        let first = ExerciseDrawings.shared.drawing(forExercise: "wall-walk")
         XCTAssertEqual(first?.frames.count, 3)
-        XCTAssertEqual(ExerciseDrawings.shared.cachedDrawing(forExercise: "plank")?.slug, first?.slug)
+        XCTAssertEqual(ExerciseDrawings.shared.cachedDrawing(forExercise: "wall-walk")?.slug, first?.slug)
         XCTAssertGreaterThan(ExerciseDrawings.cacheLimit, 20)
     }
 }

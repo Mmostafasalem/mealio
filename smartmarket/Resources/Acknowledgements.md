@@ -18,6 +18,8 @@ Nourlo is built on open data and open work. Thank you to everyone below.
 
 ## Exercise demos
 
+**Exercise data by RepDB (repdb.co).** The exercise pictures (recoloured to the app's colours) and the exercises added to the library from RepDB's free tier: names, muscles, equipment and instructions. Used under RepDB's free-tier licence. https://repdb.co
+
 **Workout Guide** by Bryl Lim, based on **Everkinetic** exercise illustrations. Adapted drawings (muscle areas added). Licensed CC BY-SA 4.0. https://github.com/bryllim/workout-guide
 
 **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu). Motion for the walking, running, squat and other clips. The database was created with funding from NSF EIA-0196217.

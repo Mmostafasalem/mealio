@@ -27,7 +27,7 @@ enum WorkoutBuilder {
 
     /// What a home session may use: no special kit (see `Exercise.needsNoKit`).
     static func pool(kind: ExerciseKind, level: ExerciseLevel) -> [Exercise] {
-        Exercise.catalog.filter { $0.kind == kind && allowed($0.level, for: level) && (kind != .home || $0.needsNoKit) }
+        Exercise.catalog.filter { !$0.fromLibrary && $0.kind == kind && allowed($0.level, for: level) && (kind != .home || $0.needsNoKit) }
     }
 
     // Strength: exercises for the focus at the chosen level (topped up from the level

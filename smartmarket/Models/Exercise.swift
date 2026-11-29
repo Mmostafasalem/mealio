@@ -82,8 +82,18 @@ struct Exercise: Identifiable, Hashable {
     let prescription: String
     /// One or two sentences on how to do it well.
     let howTo: String
+    /// The RepDB exercise whose pictures show this one (`ExercisePictures`), if any.
+    var picture: String? = nil
+    /// Added from RepDB's library (`ExerciseLibrary`): browsable and usable in workouts
+    /// people build, but not picked by the on-device workout builder.
+    var fromLibrary = false
 
-    static let catalog: [Exercise] = [
+    /// Every exercise: ours, then the rest of RepDB's library.
+    static let catalog: [Exercise] = ExerciseLibrary.catalog(curated: curated)
+
+    /// The app's own exercises. Their ids and names never change: saved workouts, history,
+    /// programmes, voice commands and Siri refer to them.
+    static let curated: [Exercise] = [
         // Gym
         .init(id: "back-squat", name: "Back squat", kind: .gym, focus: .lower, muscles: "Quads, glutes", equipment: "Barbell, rack", level: .intermediate, prescription: "3 × 8", howTo: "Brace, sit between your hips and keep your whole foot planted. Stand up by driving the floor away."),
         .init(id: "goblet-squat", name: "Goblet squat", kind: .gym, focus: .lower, muscles: "Quads, glutes", equipment: "Dumbbell or kettlebell", level: .beginner, prescription: "3 × 10", howTo: "Hold the weight at your chest, elbows down. Squat as deep as you can keep your chest tall."),
@@ -448,7 +458,9 @@ extension Exercise {
 
     /// The catalogue entry with this name, ignoring case and surrounding spaces.
     static func named(_ name: String) -> Exercise? {
-        byLowercasedName[name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()]
+        if let exact = byLowercasedName[name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()] { return exact }
+        // RepDB's name for one of ours (a workout written with the library's names).
+        return ExerciseLibrary.ourID(forRepDBName: name).flatMap { id in catalog.first { $0.id == id } }
     }
 
     /// Things found in any home. Anything else (a bar, dip bars, parallettes, a bench,
@@ -577,7 +589,7 @@ enum MuscleGroup: String, CaseIterable, Identifiable {
             (.glutes, ["glutes", "outer hips", "adductors"]),
             (.quads, ["quads"]),
             (.hamstrings, ["hamstrings"]),
-            (.calves, ["calves"]),
+            (.calves, ["calves", "shins"]),
             (.fullBody, ["whole body"]),
         ]
         return table.first { $0.1.contains(muscle) }?.0
