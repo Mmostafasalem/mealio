@@ -90,8 +90,8 @@ Optional iCloud sync (Profile) covers shopping data only.
 Calorie and nutrition values are estimates, shown as such in the app; Nourlo
 gives no medical advice. Grocery prices are estimates, not live retailer offers.
 Third-party content and licences are in Profile > Acknowledgements (Wikibooks
-recipes and exercise drawings CC BY-SA 4.0, motion capture CMU and CC BY 4.0,
-offline speech model CC BY 4.0), credited where they are shown.
+recipes CC BY-SA 4.0, exercise data and pictures by RepDB, offline speech model
+CC BY 4.0), credited where they are shown.
 Support: nourlo.app.support@gmail.com
 
 ## Screenshots to prepare from the verified build

@@ -74,7 +74,7 @@ final class WorkoutBuilderTests: XCTestCase {
 }
 
 @MainActor
-final class ExerciseMotionTests: XCTestCase {
+final class ExercisePictureCoverageTests: XCTestCase {
     func testEveryCatalogueExerciseHasADemo() {
         for exercise in Exercise.catalog {
             // RepDB pictures only (ExercisePictures).
@@ -83,24 +83,4 @@ final class ExerciseMotionTests: XCTestCase {
         }
     }
 
-    func testFreeTextNamesMapToSensibleMotions() {
-        XCTAssertEqual(ExerciseMotion.matching(name: "Barbell Back Squat"), .backSquat)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Incline dumbbell bench press"), .dumbbellBench)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Bent-over row"), .barbellRow)
-        XCTAssertEqual(ExerciseMotion.matching(name: "One-arm dumbbell row"), .bentRow)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Treadmill jog"), .run)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Push-up"), .pushUp)
-        XCTAssertNil(ExerciseMotion.matching(name: "Turkish get-up"), "Unknown movements show no demo rather than a wrong one")
-    }
-
-    func testPosesStayInsideTheFrame() {
-        for motion in ExerciseMotion.allCases {
-            for pose in [motion.poses.0, motion.poses.1] {
-                for point in [pose.head, pose.shoulder, pose.hip, pose.elbowF, pose.handF, pose.elbowB, pose.handB,
-                              pose.kneeF, pose.footF, pose.kneeB, pose.footB] {
-                    XCTAssertTrue((0.0...1.0).contains(point.x) && (-0.05...0.95).contains(point.y), "\(motion) \(point)")
-                }
-            }
-        }
-    }
 }

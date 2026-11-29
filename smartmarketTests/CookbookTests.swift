@@ -93,7 +93,7 @@ final class CookbookTests: XCTestCase {
     func testAcknowledgementsNameEveryLicensedSource() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "Acknowledgements", withExtension: "md"))
         let text = try String(contentsOf: url, encoding: .utf8)
-        for source in ["USDA", "Open Food Facts", "Wikibooks", "CC BY-SA 4.0", "Everkinetic", "CMU", "100STYLE", "Parakeet", "FluidAudio"] {
+        for source in ["USDA", "Open Food Facts", "Wikibooks", "CC BY-SA 4.0", "RepDB", "Parakeet", "FluidAudio"] {
             XCTAssertTrue(text.contains(source), source)
         }
     }
