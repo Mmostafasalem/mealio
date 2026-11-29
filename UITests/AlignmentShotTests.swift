@@ -124,7 +124,7 @@ final class AlignmentShotTests: XCTestCase {
 
     /// Scrolls until `element` can be tapped; tries downwards first, then back up.
     private func bringIntoView(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        let bottom = app.frame.maxY * 0.85
+        let bottom = app.frame.maxY * 0.91
         func ready() -> Bool { element.exists && element.isHittable && element.frame.midY < bottom && element.frame.midY > 60 }
         if ready() { return true }
         for _ in 0..<10 where !ready() { app.swipeUp(velocity: .slow) }
@@ -135,13 +135,14 @@ final class AlignmentShotTests: XCTestCase {
 
     /// Taps `target` until `marks` show, up to three times; fails the test if they never do.
     @discardableResult
-    private func go(_ target: XCUIElement, until marks: [Mark], in app: XCUIApplication,
+    private func go(_ target: XCUIElement, until marks: [Mark], in app: XCUIApplication, scroll: Bool = true,
                     file: StaticString = #filePath, line: UInt = #line) -> Bool {
         for _ in 0..<3 {
             if showing(marks, in: app) { return true }
             _ = target.waitForExistence(timeout: 8)
             guard target.exists else { continue }
-            if !bringIntoView(target, in: app) { continue }
+            // Tab bar buttons and header controls are always on screen: tap them where they are.
+            if scroll { if !bringIntoView(target, in: app) { continue } } else if !target.isHittable { pause(1); continue }
             target.tap()
             if wait(for: marks, in: app, timeout: 10) { return true }
         }
@@ -155,7 +156,7 @@ final class AlignmentShotTests: XCTestCase {
 
     @discardableResult
     private func tab(_ name: String, until marks: [Mark], in app: XCUIApplication) -> Bool {
-        go(app.tabBars.buttons[name].firstMatch, until: marks, in: app)
+        go(app.tabBars.buttons[name].firstMatch, until: marks, in: app, scroll: false)
     }
 
     /// Back out of a pushed page until `marks` show again.
