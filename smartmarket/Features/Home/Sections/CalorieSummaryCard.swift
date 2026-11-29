@@ -166,7 +166,7 @@ struct CalorieSummaryCard: View {
     }
 
     private func macroFigure(label: String, current: Double, goal: Double, color: Color, tooltip: String) -> some View {
-        figure(label: label, value: "\(Self.grams(current))/\(Self.grams(goal))", unit: "g", color: color,
+        figure(label: label, value: "\(Self.grams(current).formatted())/\(Self.grams(goal).formatted())", unit: "g", color: color,
                spoken: Self.macroAccessibilityText(label: label, current: current, goal: goal), tooltip: tooltip)
     }
 

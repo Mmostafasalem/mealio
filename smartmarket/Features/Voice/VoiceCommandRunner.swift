@@ -39,7 +39,7 @@ struct VoiceFoodMatch: Identifiable, Equatable {
         var parts: [String] = []
         if let count, let pieceName { parts.append("\(count.formatted(.number.precision(.fractionLength(0...2)))) × \(pieceName)") }
         parts.append(amountText)
-        parts.append("\(kcal) kcal")
+        parts.append("\((kcal).formatted()) kcal")
         return parts.joined(separator: " · ")
     }
 
@@ -404,7 +404,7 @@ enum VoiceCommandRunner {
             let fromStock = added.filter { !StockStore.shared.draws(for: $0.id).isEmpty }.count
             let stockNote = fromStock == 0 ? "" : fromStock == added.count ? " Taken out of My Stock." : " \(fromStock) taken out of My Stock."
             // Undo takes the food off the log and puts what it took back into My Stock.
-            return VoiceOutcome(message: "Logged \(what) to \(slot.title.lowercased()), \(kcal) kcal.\(stockNote)",
+            return VoiceOutcome(message: "Logged \(what) to \(slot.title.lowercased()), \((kcal).formatted()) kcal.\(stockNote)",
                                 undo: { added.forEach { FoodLogStore.shared.remove($0) } })
 
         case .cart(let items, _):
@@ -506,7 +506,7 @@ enum VoiceCommandRunner {
         case .undoLog(let entry):
             let log = FoodLogStore.shared
             log.remove(entry)
-            return VoiceOutcome(message: "Took \(VoiceAnswers.displayName(entry.name)) (\(entry.calories) kcal) off today's log.",
+            return VoiceOutcome(message: "Took \(VoiceAnswers.displayName(entry.name)) (\((entry.calories).formatted()) kcal) off today's log.",
                                 undo: { log.add(entry) })
 
         case .amendLog(let entry, let amount):
@@ -516,7 +516,7 @@ enum VoiceCommandRunner {
             log.remove(entry)
             log.add(changed)
             let text = LogFoodSheet.amountText(amount, basis: food.basis)
-            return VoiceOutcome(message: "Changed \(VoiceAnswers.displayName(entry.name)) to \(text), \(changed.calories) kcal.", undo: {
+            return VoiceOutcome(message: "Changed \(VoiceAnswers.displayName(entry.name)) to \(text), \((changed.calories).formatted()) kcal.", undo: {
                 log.remove(changed)
                 log.add(entry)
             })
