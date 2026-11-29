@@ -10,6 +10,7 @@ struct SmartMarketAgentApp: App {
     /// next launch). Declared first: stored properties are set up in order.
     private let languageApplied: Bool = {
         AppLocalization.startUITestingInEnglishUnlessAsked()
+        AppLocalization.adoptLanguageChosenInSettings()
         AppLocalization.apply(VoiceLanguage.current)
         return true
     }()

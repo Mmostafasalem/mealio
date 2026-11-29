@@ -10,6 +10,8 @@ struct WelcomeView: View {
     @State private var ctaVisible = false
     /// Each bump makes Nourlo hop and wave.
     @State private var greeting = 0
+    /// The app's language (also the voice language), chosen here before anything else.
+    @AppStorage(VoiceLanguage.storageKey) private var languageCode = VoiceLanguage.deviceDefault.rawValue
 
     var body: some View {
         ZStack {
@@ -34,7 +36,7 @@ struct WelcomeView: View {
                         .foregroundStyle(Color.almond)
                     WordRoll(
                         lead: "Helps you",
-                        words: ["plan meals", "track calories", "shop on budget", "train smarter"],
+                        words: ["plan meals", "track calories", "shop on budget", "train smarter"].map(\.localizedForApp),
                         interval: 1.5,
                         font: .title3.weight(.semibold),
                         leadColor: .almond.opacity(0.7),
@@ -68,6 +70,7 @@ struct WelcomeView: View {
             .frame(width: geo.size.width, height: geo.size.height)
             }
         }
+        .overlay(alignment: .topTrailing) { languageMenu }
         .onAppear { animate() }
         .task {
             // A fresh hello every few seconds; the bowl rests in between.
@@ -78,6 +81,32 @@ struct WelcomeView: View {
                 greeting += 1
             }
         }
+    }
+
+    /// A globe with the language's own name; picking one redraws the app in it.
+    private var languageMenu: some View {
+        Menu {
+            Picker("Language", selection: $languageCode) {
+                ForEach(VoiceLanguage.allCases) { language in
+                    Text(verbatim: language.name).tag(language.rawValue)
+                }
+            }
+        } label: {
+            Label {
+                Text(verbatim: VoiceLanguage(rawValue: languageCode)?.name ?? "English")
+            } icon: {
+                Image(systemName: "globe")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.almond)
+            .padding(.horizontal, Spacing.md)
+            .frame(minHeight: 44)
+            .background(.ultraThinMaterial, in: Capsule())
+        }
+        .padding(.trailing, Spacing.lg)
+        .padding(.top, Spacing.sm)
+        .accessibilityLabel("Language")
+        .accessibilityIdentifier("welcome.language")
     }
 
     private func animate() {

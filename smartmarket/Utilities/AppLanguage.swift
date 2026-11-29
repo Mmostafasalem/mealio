@@ -50,6 +50,7 @@ nonisolated enum AppLocalization {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         let defaults = UserDefaults.standard
         defaults.set([name], forKey: "AppleLanguages")
+        defaults.set(name, forKey: writtenKey)
         // Numbers, dates and weekday names follow the language now, not only after a restart:
         // the app's own format locale is the language with the phone's region (so currency,
         // units and the first day of the week stay the person's own).
@@ -65,6 +66,23 @@ nonisolated enum AppLocalization {
 
     /// The app's language now.
     static var current: VoiceLanguage { applied ?? .english }
+
+    /// The language this app last wrote to `AppleLanguages`.
+    private static let writtenKey = "appLanguageWritten_v1"
+
+    /// A language chosen for Nourlo in the iPhone's Settings (Settings › Nourlo › Language) wins:
+    /// iOS writes it to `AppleLanguages`, so a value other than the one the app wrote last is the
+    /// person's new choice. Languages voice doesn't offer become English.
+    static func adoptLanguageChosenInSettings() {
+        let defaults = UserDefaults.standard
+        guard let written = defaults.string(forKey: writtenKey),
+              let system = (defaults.array(forKey: "AppleLanguages") as? [String])?.first,
+              system != written else { return }
+        let code = system.hasPrefix("zh") ? "zh" : String(system.prefix(2))
+        let chosen = VoiceLanguage(rawValue: code) ?? .english
+        guard chosen != VoiceLanguage(rawValue: written.hasPrefix("zh") ? "zh" : String(written.prefix(2))) else { return }
+        VoiceLanguage.current = chosen
+    }
 
     /// UI tests start in English unless a test passes `-voiceLanguage_v1`: a language an earlier
     /// test chose (and the system language it set) stays on the simulator otherwise.
