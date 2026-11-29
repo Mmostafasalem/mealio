@@ -589,7 +589,7 @@ enum MuscleGroup: String, CaseIterable, Identifiable {
             (.glutes, ["glutes", "outer hips", "adductors"]),
             (.quads, ["quads"]),
             (.hamstrings, ["hamstrings"]),
-            (.calves, ["calves"]),
+            (.calves, ["calves", "shins"]),
             (.fullBody, ["whole body"]),
         ]
         return table.first { $0.1.contains(muscle) }?.0

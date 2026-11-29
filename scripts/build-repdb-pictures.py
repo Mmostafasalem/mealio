@@ -62,14 +62,20 @@ def backdrop(rgb):
     # Reached from the edges...
     mask = clear.astype(np.uint8)
     count, lab, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=4)
+    clothes = (hue > 0.52) & (hue < 0.72) & (s > 0.5) & (v > 0.12)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     keep = np.zeros(count, bool)
     for k in range(1, count):
         if k in edge:
             keep[k] = True
         elif stats[k, cv2.CC_STAT_AREA] >= 25:
-            # ...or an enclosed pocket of the same pale colour.
-            keep[k] = True
+            # ...or an enclosed pocket of the same pale colour, unless it is a highlight on
+            # the top: a pocket ringed mostly by the blue clothes is part of them.
+            x, y, w, h = stats[k, :4]
+            piece = lab[max(y - 3, 0):y + h + 3, max(x - 3, 0):x + w + 3] == k
+            ring = cv2.dilate(piece.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ~piece
+            around = clothes[max(y - 3, 0):y + h + 3, max(x - 3, 0):x + w + 3][ring]
+            keep[k] = around.mean() < 0.5 if around.size else True
     back = keep[lab]
     # Floor shadow: a darker patch of the backdrop's own colour, touching it, in the lower part.
     near = cv2.dilate(back.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
@@ -97,8 +103,15 @@ def process(path):
     fg = np.where(shadow[..., None], 0.25, fg)
     # Clothes: saturated blue (top: bright, shorts: navy).
     h, s, v = hsv(fg)
-    blue = (h > 0.52) & (h < 0.72) & (s > 0.38) & (v > 0.12) & (a > 0.5) & ~shadow
+    # (Blue mats are as blue but greyer, about 0.4 saturation; the clothes are 0.6 and up.)
+    blue = (h > 0.52) & (h < 0.72) & (s > 0.5) & (v > 0.12) & (a > 0.5) & ~shadow
     blue = cv2.morphologyEx(blue.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
+    # A navy mat or floor patch is as blue as the shorts: leave out wide, flat pieces low in the picture.
+    count, lab, stats, _ = cv2.connectedComponentsWithStats(blue.astype(np.uint8), connectivity=8)
+    for k in range(1, count):
+        x, y, w, h, area = stats[k]
+        if w > 0.25 * SIZE and w > 3.2 * h and y + h > 0.6 * SIZE:
+            blue[lab == k] = False
     top = blue & (v > 0.52)
     lum = 0.30 * fg[..., 0] + 0.59 * fg[..., 1] + 0.11 * fg[..., 2]
     grey = np.zeros_like(lum)

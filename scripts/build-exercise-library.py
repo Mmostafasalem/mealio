@@ -38,7 +38,8 @@ EQUIPMENT = {
     "rings": "Gymnastic rings", "bosu_ball": "Balance dome", "stability_ball": "Stability ball", "plates": "Weight plate",
     "dip_station": "Dip bars", "plyo_box": "Box", "battle_rope": "Battle ropes", "sled": "Sled", "jump_rope": "Rope",
     "medicine_ball": "Medicine ball", "slam_ball": "Slam ball", "sandbag": "Sandbag", "rower": "Rower",
-    "bicycle": "Bike", "air_bike": "Air bike", "trap_bar": "Trap bar", "ab_wheel": "Ab wheel", "climbing_rope": "Climbing rope",
+    "bicycle": "Bike", "leg_press": "Leg press machine", "hack_squat": "Hack squat machine",
+    "leg_extension": "Leg extension machine", "leg_curl": "Leg curl machine", "air_bike": "Air bike", "trap_bar": "Trap bar", "ab_wheel": "Ab wheel", "climbing_rope": "Climbing rope",
 }
 # Words in a name that say what is needed, for entries without an equipment field.
 NAME_KIT = [("barbell", "Barbell"), ("dumbbell", "Dumbbells"), ("db", "Dumbbells"), ("kettlebell", "Kettlebell"),
@@ -46,11 +47,11 @@ NAME_KIT = [("barbell", "Barbell"), ("dumbbell", "Dumbbells"), ("db", "Dumbbells
             ("ez", "EZ bar"), ("trx", "Suspension trainer"), ("ring", "Gymnastic rings"), ("rings", "Gymnastic rings"),
             ("landmine", "Barbell, landmine"), ("bench", "Bench"), ("machine", "Machine"), ("plate", "Weight plate"),
             ("sled", "Sled"), ("treadmill", "Treadmill"), ("bike", "Bike"), ("box", "Box"), ("ball", "Stability ball"),
-            ("dome", "Balance dome"), ("rope", "Rope"), ("bar", "Pull-up bar")]
+            ("dome", "Balance dome"), ("rope", "Rope"), ("dips", "Dip bars"), ("chair", "Chair"), ("bar", "Pull-up bar")]
 PROPER = {"romanian", "bulgarian", "russian", "turkish", "copenhagen", "arnold", "zottman", "svend", "jefferson",
           "pallof", "nordic", "spoto", "zercher", "cossack", "pendlay", "hindu", "superman", "spiderman", "pilates",
           "meadows", "kroc", "yates", "jm"}
-CAPS = {"ez", "trx", "db", "rdl", "ohp", "l", "t", "y", "v"}
+CAPS = {"ez", "trx", "db", "rdl", "ohp", "l", "t", "y", "v", "i", "ii", "iii"}
 FOCUS = {"upper_legs": "lower", "lower_legs": "lower", "chest": "upper", "back": "upper", "shoulders": "upper",
          "upper_arms": "upper", "lower_arms": "upper", "core": "core", "full_body": "fullBody"}
 
@@ -74,13 +75,15 @@ def muscles(e):
     for m in e.get("primary_muscles", []) + e.get("secondary_muscles", [])[:2]:
         n = MUSCLE.get(m)
         if n and n not in names: names.append(n)
-    return ", ".join(names) or "Whole body"
+    # The catalogue's style: "Quads, glutes" (only the first word capitalised).
+    return ", ".join([names[0]] + [n.lower() for n in names[1:]]) if names else "Whole body"
 
 def equipment(e):
     kit = e.get("equipment")
     if isinstance(kit, list): kit = kit[0] if kit else None
     if kit: return EQUIPMENT.get(kit, kit.replace("_", " ").capitalize())
-    if e.get("is_bodyweight"): return "None"
+    # No equipment field: the name says what is needed ("Bench leg pull-in", "TRX row"); bodyweight
+    # entries can still need something to lie on, hang from or stand on.
     words = re.findall(r"[a-z]+", e["name_en"].lower())
     for word, text in NAME_KIT:
         if word in words: return text
@@ -101,6 +104,17 @@ def prescription(e):
     if e["category"] == "plyometrics": return "3 × 8"
     return f"3 × 10{side}"
 
+# RepDB entries whose pictures show a different exercise (found on the one-by-one check):
+# left out rather than shown wrong.
+WRONG_PICTURE = {
+    "decline-bench-press-barbell": "drawn with dumbbells",
+    "decline-bench-press-ez-bar": "drawn with dumbbells",
+    "floor-ez-bar-press": "drawn with dumbbells",
+    "incline-bench-ez-bar-press": "drawn with dumbbells",
+    "ring-muscle-up": "the finish shows him standing under the rings, not above them",
+    "floor-press": "a barbell floor press drawn with dumbbells (the dumbbell floor press is in the library)",
+}
+
 def build(repo):
     data = json.load(open(Path(repo) / "exercises.json"))["exercises"]
     byid = {e["id"]: e for e in data}
@@ -111,7 +125,7 @@ def build(repo):
     used = set(pictures.values())
     added, renamed = [], []
     for e in data:
-        if e["id"] in used: continue
+        if e["id"] in used or e["id"] in WRONG_PICTURE: continue
         kit = equipment(e)
         name = sentence(e["name_en"])
         ident = e["id"] if e["id"] not in ours else "repdb-" + e["id"]

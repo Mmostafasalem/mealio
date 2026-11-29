@@ -3,7 +3,7 @@ back-squat	Back squat	squat	exact
 goblet-squat	Goblet squat	goblet-squat	exact
 romanian-deadlift	Romanian deadlift	romanian-deadlift	exact
 leg-press	Leg press	leg-press	exact
-walking-lunge	Walking lunge	walking-lunge	exact
+walking-lunge	Walking lunge	walking-lunge	same movement, other equipment
 bench-press	Bench press	bench-press	exact
 dumbbell-bench-press	Dumbbell bench press	db-bench-press	exact
 overhead-press	Overhead press	ohp	exact
@@ -42,7 +42,7 @@ childs-pose	Child's pose	childs-pose	exact
 ankle-rocks	Ankle rocks		none
 lateral-raise	Lateral raise	lateral-raise	exact
 reverse-fly	Bent-over reverse fly	dumbbell-reverse-fly	exact
-single-leg-deadlift	Single-leg deadlift	single-leg-romanian-deadlift	exact
+single-leg-deadlift	Single-leg deadlift	single-leg-romanian-deadlift	same movement, other equipment
 side-lunge	Side lunge	side-lunge	exact
 jump-squat	Jump squat	jump-squat	exact
 squat-and-reach	Squat and reach		none
@@ -109,7 +109,7 @@ butterfly-stretch	Butterfly stretch	butterfly-stretch	exact
 cross-body-shoulder-stretch	Cross-body shoulder stretch	cross-body-shoulder-stretch	exact
 inchworm	Inchworm	inchworm	exact
 incline-bench-press	Incline bench press	incline-bench-press	exact
-decline-bench-press	Decline bench press	decline-bench-press	exact
+decline-bench-press	Decline bench press	decline-bench-press-barbell	same movement, other equipment
 machine-chest-press	Machine chest press	chest-press-machine	exact
 seated-dumbbell-press	Seated dumbbell press	seated-db-press	exact
 cable-lateral-raise	Cable lateral raise	cable-lateral-raise	exact
@@ -133,7 +133,7 @@ wrist-curl	Wrist curl	barbell-wrist-curl	exact
 assisted-dip	Seated dip machine	seated-dip-machine	exact
 cable-crunch	Cable crunch	cable-crunch	exact
 incline-cable-fly	Incline cable fly	cable-fly	same movement, other equipment
-decline-dumbbell-press	Decline dumbbell press	decline-bench-press	same movement, other equipment
+decline-dumbbell-press	Decline dumbbell press	decline-bench-press	exact
 smith-machine-bench-press	Smith machine bench press	smith-machine-bench-press	exact
 landmine-press	Landmine press	landmine-press	exact
 weighted-dip	Weighted dip	weighted-dips	exact
@@ -175,7 +175,7 @@ hip-adduction-machine	Hip adduction machine	hip-adduction	exact
 smith-machine-bulgarian-split-squat	Smith machine Bulgarian split squat	smith-machine-bulgarian-split	exact
 smith-machine-reverse-lunge	Smith machine reverse lunge	smith-machine-reverse-lunge	exact
 smith-machine-split-squat	Smith machine split squat	smith-machine-split-squat	exact
-heel-elevated-goblet-squat	Heel-elevated goblet squat	heel-elevated-squat	exact
+heel-elevated-goblet-squat	Heel-elevated goblet squat	heel-elevated-squat	same movement, other equipment
 dumbbell-sumo-squat	Dumbbell sumo squat	db-sumo-squat	exact
 dumbbell-sumo-deadlift	Dumbbell sumo deadlift	kettlebell-sumo-deadlift	same movement, other equipment
 front-foot-elevated-split-squat	Front-foot elevated split squat	dumbbell-split-squat	close variant
@@ -191,7 +191,7 @@ leg-press-calf-raise	Leg press calf raise	machine-calf-raise	same movement, othe
 incline-dumbbell-curl	Incline dumbbell curl	incline-db-curl	exact
 concentration-curl	Concentration curl	concentration-curl	exact
 ez-bar-curl	EZ-bar curl	ez-bar-curl	exact
-spider-curl	Spider curl	spider-curl	exact
+spider-curl	Spider curl	ez-bar-spider-curl	exact
 rope-hammer-curl	Rope hammer curl	cable-hammer-curl	exact
 drag-curl	Drag curl	drag-curl	exact
 rope-tricep-pushdown	Rope triceps pushdown	tricep-pushdown	same movement, other equipment
