@@ -6,7 +6,8 @@ import XCTest
 @MainActor
 final class ExerciseLibraryTests: XCTestCase {
     func testLibraryIsAddedAfterOurExercises() {
-        let ours = Exercise.curated
+        // Ours that RepDB draws exactly (the rest are retired and replaced: `RetiredExercises`).
+        let ours = Exercise.curated.filter { RetiredExercises.replacement[$0.id] == nil }
         XCTAssertGreaterThan(Exercise.catalog.count, ours.count + 400, "the RepDB library should be in the catalogue")
         // Ours come first, unchanged apart from the picture.
         for (a, b) in zip(ours, Exercise.catalog.prefix(ours.count)) {
@@ -53,9 +54,9 @@ final class ExerciseLibraryTests: XCTestCase {
     func testEveryExerciseIsFiledInAGroupAndHasADemo() {
         for exercise in Exercise.catalog {
             _ = exercise.muscleGroup
-            let drawn = ExerciseDrawings.shared.drawing(forExercise: exercise.id) != nil
+            // RepDB pictures only: no drawn or posed demos.
             let pictured = exercise.picture.map { ExercisePictures.shared.has($0) } ?? false
-            XCTAssertTrue(pictured || drawn || exercise.motion != nil, "\(exercise.id) has no demo")
+            XCTAssertTrue(pictured, "\(exercise.id) has no RepDB picture")
         }
         // The library fills the muscle groups, not just one.
         let groups = Dictionary(grouping: Exercise.catalog.filter(\.fromLibrary), by: \.muscleGroup)
@@ -65,10 +66,13 @@ final class ExerciseLibraryTests: XCTestCase {
     func testOurIdsAndNamesStillResolve() {
         // Saved workouts, history and programmes refer to ours by name and id.
         for (id, name) in [("back-squat", "Back squat"), ("push-up", "Push-up"), ("plank", "Plank"),
-                           ("bicep-curl", "Biceps curl"), ("pilates-hundred", "The hundred"), ("sled-push", "Sled push")] {
+                           ("bicep-curl", "Biceps curl"), ("sled-push", "Sled push")] {
             XCTAssertEqual(Exercise.named(name)?.id, id, name)
             XCTAssertNotNil(Exercise.catalog.first { $0.id == id }, id)
         }
+        // A retired one (no RepDB picture) finds the RepDB exercise that replaced it, by name and by id.
+        XCTAssertEqual(Exercise.named("The hundred")?.id, "hollow-body-hold")
+        XCTAssertEqual(Exercise.withID("pilates-hundred")?.id, "hollow-body-hold")
     }
 
     func testRepDBNamesFindOurExercises() {
@@ -110,5 +114,45 @@ final class ExerciseLibraryTests: XCTestCase {
         XCTAssertLessThan(mixed, 0.2, "both pictures were visible for \(mixed) s a round")
         XCTAssertEqual(ExercisePictureDemo.peakShare(0.5), 0)
         XCTAssertEqual(ExercisePictureDemo.peakShare(ExercisePictureDemo.holdStart + ExercisePictureDemo.change + 0.3), 1)
+    }
+}
+
+// MARK: - RepDB only
+
+/// Train shows RepDB's exercises and pictures only (owner, 29 Nov 2026): every catalogue entry
+/// has pictures, and every retired exercise of ours points at one that does.
+final class RepDBOnlyTests: XCTestCase {
+    func testEveryCatalogueExerciseHasRepDBPictures() {
+        let missing = Exercise.catalog.filter { exercise in
+            guard let picture = exercise.picture else { return true }
+            return !ExercisePictures.shared.has(picture)
+        }
+        XCTAssertEqual(missing.map(\.id), [], "exercises without a RepDB picture")
+    }
+
+    func testEveryRetiredExerciseHasAPicturedReplacement() {
+        let pictured = Set(Exercise.catalog.map(\.id))
+        for old in Exercise.curated where !pictured.contains(old.id) {
+            let replacement = Exercise.withID(old.id)
+            XCTAssertNotNil(replacement?.picture, "\(old.id) has no RepDB replacement")
+            XCTAssertEqual(Exercise.named(old.name)?.id, replacement?.id, old.name)
+        }
+    }
+
+    func testProgrammesAndBuiltWorkoutsUsePicturedExercisesOnly() {
+        for program in WorkoutProgram.all {
+            for index in program.days.indices {
+                for step in program.workout(day: index).exercises {
+                    XCTAssertNotNil(Exercise.named(step.name)?.picture, "\(program.name): \(step.name)")
+                }
+            }
+        }
+    }
+
+    func testARetiredStepInASavedWorkoutShowsItsReplacement() {
+        let step = WorkoutExercise(name: "The hundred", sets: 1, reps: "100 arm beats", minutes: 0, restSeconds: 0, note: "")
+        let guide = ExerciseGuide(step: step)
+        XCTAssertEqual(guide.name, Exercise.withID("pilates-hundred")?.name)
+        XCTAssertNotNil(guide.picture)
     }
 }

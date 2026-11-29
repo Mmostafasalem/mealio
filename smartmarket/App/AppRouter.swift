@@ -138,8 +138,8 @@ final class AppRouter {
     }
 
     func showExercise(id: String) {
-        let id = Self.exerciseID(fromIdentifier: id)
-        guard Exercise.catalog.contains(where: { $0.id == id }) else { return }
+        // A retired exercise's id (an old Spotlight item or shortcut) opens its replacement.
+        guard let id = Exercise.withID(Self.exerciseID(fromIdentifier: id))?.id else { return }
         request = Request(id: UUID(), destination: .exercise(id), at: now())
     }
 

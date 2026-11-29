@@ -56,20 +56,6 @@ struct WorkoutDetailView: View {
                             if let picture = item.picture, ExercisePictures.shared.has(picture) {
                                 ExercisePictureTile(picture: picture)
                                     .frame(width: 72, height: 72)
-                            } else if let drawing = item.drawing {
-                                ExerciseDrawingCanvas(drawing: drawing, frame: 1)
-                                    .padding(4)
-                                    .frame(width: 72, height: 72)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                            } else if item.drawingPending {
-                                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                                    .fill(Color.surfaceSecondary)
-                                    .frame(width: 72, height: 72)
-                            } else if let motion = item.motion {
-                                ExerciseFrame(motion: motion, finish: true)
-                                    .padding(4)
-                                    .frame(width: 72, height: 72)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                             }
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(index + 1). \(exercise.name)" as String)
@@ -106,9 +92,8 @@ struct WorkoutDetailView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Tap an exercise to see the movement and step-by-step notes.")
-                    // The drawings are CC BY-SA 4.0: credited wherever one is shown (not for
-                    // steps that show the posed figure instead).
-                    if guides.contains(where: { $0.drawing != nil }) { ExerciseDrawingCredit() }
+                    // RepDB's licence asks for its credit wherever its pictures are shown.
+                    if guides.contains(where: { $0.picture != nil }) { RepDBCredit() }
                 }
             }
 
@@ -370,7 +355,6 @@ struct ExerciseLibraryView: View {
 
     var body: some View {
         let exercises = filtered()        // once per redraw, not once per use
-        let drawings = ExerciseDrawingsStatus.shared
         return List {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -394,20 +378,6 @@ struct ExerciseLibraryView: View {
                             if let picture = exercise.picture, ExercisePictures.shared.has(picture) {
                                 ExercisePictureTile(picture: picture)
                                     .frame(width: 60, height: 60)
-                            } else if let drawing = drawings.drawing(forExercise: exercise.id) {
-                                ExerciseDrawingCanvas(drawing: drawing, frame: 1)
-                                    .padding(4)
-                                    .frame(width: 60, height: 60)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                            } else if drawings.isPending(forExercise: exercise.id) {
-                                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                                    .fill(Color.surfaceSecondary)
-                                    .frame(width: 60, height: 60)
-                            } else if let motion = exercise.motion {
-                                ExerciseFrame(motion: motion, finish: true)
-                                    .padding(4)
-                                    .frame(width: 60, height: 60)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(exercise.name).font(.headline).foregroundStyle(Color.labelPrimary)
@@ -425,8 +395,8 @@ struct ExerciseLibraryView: View {
                     .accessibilityIdentifier("exercise." + exercise.id)
                 }
             } header: {
-                // The drawings are CC BY-SA 4.0: credited wherever they are shown, here above the list.
-                ExerciseDrawingCredit().textCase(nil)
+                // RepDB's licence asks for its credit wherever its pictures are shown, here above the list.
+                RepDBCredit().textCase(nil)
             }
         }
         .listStyle(.insetGrouped)

@@ -37,12 +37,14 @@ enum ExerciseLibrary {
         file?.aliases[name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()]
     }
 
-    /// Our exercises (with their RepDB picture where RepDB draws them) followed by the library's.
+    /// Our exercises that RepDB draws (with its pictures) followed by the rest of the library: every entry has pictures.
     static func catalog(curated: [Exercise]) -> [Exercise] {
         guard let file else { return curated }
-        let ours = curated.map { exercise -> Exercise in
+        // Only the ones RepDB draws exactly; the rest are retired (`RetiredExercises`).
+        let ours = curated.compactMap { exercise -> Exercise? in
+            guard let picture = file.pictures[exercise.id] else { return nil }
             var pictured = exercise
-            pictured.picture = file.pictures[exercise.id]
+            pictured.picture = picture
             return pictured
         }
         let taken = Set(curated.map(\.id))

@@ -4,11 +4,7 @@ import SwiftUI
 struct ExerciseGuide: Identifiable {
     let id = UUID()
     let name: String
-    /// `nil` when the movement isn't one the app can draw.
-    let motion: ExerciseMotion?
-    /// The catalogue exercise whose hand-drawn frames to show (in place of the posed figure), if any.
-    let drawingID: String?
-    /// The RepDB pictures to show (in place of drawings and the figure), if any.
+    /// The RepDB pictures to show. Train shows RepDB's pictures only: no picture, no demo.
     let picture: String?
     /// How to do it, one instruction per step.
     let steps: [String]
@@ -20,8 +16,6 @@ struct ExerciseGuide: Identifiable {
 
     init(exercise: Exercise) {
         name = exercise.name
-        motion = exercise.motion
-        drawingID = exercise.id
         picture = exercise.picture
         steps = Self.sentences(exercise.howTo)
         muscles = exercise.muscles
@@ -33,9 +27,9 @@ struct ExerciseGuide: Identifiable {
     /// A step in a workout. Uses the catalogue entry when the name matches one.
     init(step: WorkoutExercise) {
         let known = Self.catalogueEntry(named: step.name)
-        name = step.name
-        motion = known?.motion ?? ExerciseMotion.matching(name: step.name)
-        drawingID = known?.id
+        // A retired exercise in a saved workout shows as the RepDB exercise that replaced it.
+        let retired = Exercise.retiredByName.first { $0.0.caseInsensitiveCompare(step.name) == .orderedSame }?.1
+        name = retired?.name ?? step.name
         picture = known?.picture
         let cue = step.note.isEmpty ? (known?.howTo ?? "") : step.note
         steps = Self.sentences(cue)
@@ -51,18 +45,6 @@ struct ExerciseGuide: Identifiable {
         let suffix = " intervals"
         guard name.lowercased().hasSuffix(suffix) else { return nil }
         return Exercise.closestMatch(name: String(name.dropLast(suffix.count)))
-    }
-
-    /// The hand-drawn frames, once the drawings have loaded and this one's paths are
-    /// built off the main thread (`nil` before, and for exercises without one).
-    /// Reading it in a view's body updates the view when it is ready.
-    @MainActor var drawing: ExerciseDrawing? {
-        drawingID.flatMap { ExerciseDrawingsStatus.shared.drawing(forExercise: $0) }
-    }
-
-    /// True while a drawing for this exercise is still loading or being built, so a placeholder can stand in.
-    @MainActor var drawingPending: Bool {
-        drawingID.map { ExerciseDrawingsStatus.shared.isPending(forExercise: $0) } ?? false
     }
 
     /// What VoiceOver reads for the demo.
@@ -127,62 +109,6 @@ struct ExerciseGuideSheet: View {
                         }
                         // RepDB's licence asks for this credit wherever its pictures are shown.
                         RepDBCredit()
-                    } else if let drawing = guide.drawing {
-                        ExerciseDrawingDemo(drawing: drawing, description: guide.demoDescription)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 300)
-                            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
-
-                        HStack(spacing: Spacing.sm) {
-                            keyFrame(number: 1, label: "Start") { ExerciseDrawingCanvas(drawing: drawing, frame: 0).aspectRatio(1, contentMode: .fit) }
-                            Image(systemName: "arrow.right")
-                                .font(.headline)
-                                .foregroundStyle(Color.labelSecondary)
-                                .accessibilityHidden(true)
-                            keyFrame(number: 2, label: "Finish") {
-                                ExerciseDrawingCanvas(drawing: drawing, frame: drawing.frames.count - 1).aspectRatio(1, contentMode: .fit)
-                            }
-                        }
-
-                        // The drawings are CC BY-SA 4.0: their authors are credited wherever they are shown.
-                        ExerciseDrawingCredit()
-                    } else if guide.drawingPending {
-                        // The drawings are still loading (only right after launch): a quiet placeholder.
-                        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                            .fill(Color.surface)
-                            .overlay(ProgressView())
-                            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
-                            .frame(height: 300)
-                            .accessibilityLabel("Loading the demonstration")
-                    } else if let motion = guide.motion {
-                        ExerciseDemo(motion: motion)
-                            .accessibilityElement(children: .contain)
-                            .accessibilityLabel(guide.demoDescription)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 280)
-                            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
-
-                        HStack(spacing: Spacing.sm) {
-                            keyFrame(number: 1, label: motion.isContinuous ? "One side" : "Start") { ExerciseFrame(motion: motion, finish: false) }
-                            Image(systemName: "arrow.right")
-                                .font(.headline)
-                                .foregroundStyle(Color.labelSecondary)
-                                .accessibilityHidden(true)
-                            keyFrame(number: 2, label: motion.isContinuous ? "Other side" : "Finish") { ExerciseFrame(motion: motion, finish: true) }
-                        }
-
-                        Label("Drag the figure to look around it.", systemImage: "hand.draw")
-                            .font(.footnote)
-                            .foregroundStyle(Color.labelSecondary)
-                        if let clip = motion.clip {
-                            // Captured movement is credited to whoever recorded it, as its licence asks.
-                            Link(clip.credit.text, destination: clip.credit.link)
-                                .font(.caption2)
-                                .foregroundStyle(Color.labelSecondary)
-                                .multilineTextAlignment(.leading)
-                        }
                     }
 
                     if !guide.steps.isEmpty {

@@ -77,10 +77,9 @@ final class WorkoutBuilderTests: XCTestCase {
 final class ExerciseMotionTests: XCTestCase {
     func testEveryCatalogueExerciseHasADemo() {
         for exercise in Exercise.catalog {
-            // RepDB pictures (ExercisePictures), a hand-drawn demo (ExerciseDrawings) or a posed figure (ExerciseMotion).
+            // RepDB pictures only (ExercisePictures).
             let pictured = exercise.picture.map { ExercisePictures.shared.has($0) } ?? false
-            let drawn = pictured || ExerciseDrawings.shared.drawing(forExercise: exercise.id) != nil
-            XCTAssertTrue(drawn || exercise.motion != nil, "\(exercise.id) has no movement demo")
+            XCTAssertTrue(pictured, "\(exercise.id) has no RepDB picture")
         }
     }
 

@@ -276,7 +276,7 @@ struct ProgramDetailView: View {
                                     .font(.subheadline.weight(.medium))
                                     .monospacedDigit()
                                     .foregroundStyle(Color.labelPrimary)
-                                Text(day.steps.map { "\($0.exercise) \(stepText($0))" }.joined(separator: "\n"))
+                                Text(workout.exercises.map { "\($0.name) \($0.minutes > 0 ? "\($0.minutes) min" : $0.prescription)" }.joined(separator: "\n"))
                                     .font(.footnote)
                                     .foregroundStyle(Color.labelSecondary)
                                     .multilineTextAlignment(.leading)
@@ -379,11 +379,6 @@ struct ProgramDetailView: View {
     }
 
     /// "4 × 8", "20 min", "1 × 100 arm beats" written plainly.
-    private func stepText(_ step: ProgramStep) -> String {
-        if step.minutes > 0 { return "\(step.minutes) min" }
-        return step.sets > 1 ? "\(step.sets) × \(step.reps)" : step.reps
-    }
-
     private func fact(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 5) {
             Image(systemName: symbol)

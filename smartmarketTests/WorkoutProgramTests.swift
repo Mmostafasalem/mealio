@@ -68,7 +68,7 @@ final class WorkoutProgramTests: XCTestCase {
         XCTAssertEqual(Set(ids).count, ids.count)
     }
 
-    func testPilatesAndHyroxExercisesAreInTheCatalogueWithMotionAndMuscles() {
+    func testPilatesAndHyroxExercisesAreInTheCatalogueWithPicturesAndMuscles() {
         let added = ["The hundred", "Roll-up", "Single-leg circles", "Rolling like a ball", "Single-leg stretch",
                      "Double-leg stretch", "Criss-cross", "Spine stretch forward", "Saw", "Swan", "Pilates swimming",
                      "Side kick series", "Teaser", "Shoulder bridge", "Leg pull front", "Leg pull back",
@@ -76,7 +76,8 @@ final class WorkoutProgramTests: XCTestCase {
                      "Sled push", "Sled pull", "Burpee broad jump", "Wall ball", "Sandbag lunge", "Long run"]
         for name in added {
             guard let exercise = Exercise.named(name) else { XCTFail("\(name) missing"); continue }
-            XCTAssertNotNil(exercise.motion, "\(name) has no movement to show")
+            // Found, or the RepDB exercise that replaced it, with RepDB's pictures.
+            XCTAssertNotNil(exercise.picture, "\(name) has no RepDB picture")
             XCTAssertFalse(exercise.muscles.isEmpty, name)
             XCTAssertFalse(exercise.howTo.isEmpty, name)
             XCTAssertFalse(exercise.equipment.isEmpty, name)
@@ -89,11 +90,13 @@ final class WorkoutProgramTests: XCTestCase {
         let hyrox = Set(WorkoutProgram.named(id: "hyrox")!.days.flatMap { $0.steps.map(\.exercise) })
         XCTAssertTrue(hyrox.isSuperset(of: ["SkiErg", "Sled push", "Sled pull", "Burpee broad jump", "Rowing machine",
                                            "Dumbbell farmer carry", "Sandbag lunge", "Wall ball", "Run intervals"]))
-        // Pilates programmes use Pilates mat work.
+        // Pilates programmes are mat core work, made of RepDB exercises (RepDB draws few of the
+        // classical Pilates moves, so the rest are their nearest RepDB stand-ins).
         for id in ["pilates-beginner", "pilates-intermediate"] {
-            let names = WorkoutProgram.named(id: id)!.days.flatMap { $0.steps.map(\.exercise) }
-            let pilates = names.filter { Exercise.named($0)?.isPilates == true }
-            XCTAssertGreaterThan(pilates.count, names.count / 2, id)
+            let program = WorkoutProgram.named(id: id)!
+            let steps = program.days.indices.flatMap { program.workout(day: $0).exercises }
+            XCTAssertFalse(steps.isEmpty, id)
+            XCTAssertTrue(steps.allSatisfy { Exercise.named($0.name)?.picture != nil }, id)
         }
     }
 
@@ -207,7 +210,7 @@ final class WorkoutProgramTests: XCTestCase {
             "Bench press": .chest, "Lat pulldown": .back, "Lateral raise": .shoulders, "Biceps curl": .biceps,
             "Triceps pushdown": .triceps, "Wrist curl": .forearms, "Crunch": .core, "Hip thrust": .glutes,
             "Back squat": .quads, "Lying leg curl": .hamstrings, "Standing calf raise": .calves,
-            "Burpee": .fullBody, "Easy run": .cardio, "Cat-cow": .mobility, "The hundred": .mobility,
+            "Burpee": .fullBody, "Easy run": .cardio, "Cat-cow": .mobility,
             "Wall ball": .fullBody, "Sled pull": .back, "Superman hold": .back, "Copenhagen plank": .core,
         ]
         for (name, group) in expected {

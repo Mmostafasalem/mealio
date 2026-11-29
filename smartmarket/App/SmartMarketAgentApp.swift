@@ -91,8 +91,6 @@ struct SmartMarketAgentApp: App {
             .task(id: appState.isOnboarded) {
                 // Let the screen swap finish before the start-up work begins, so it stays smooth.
                 try? await Task.sleep(for: .milliseconds(800))
-                // Reads Train's exercise drawings on a background queue so they're ready when Train opens.
-                ExerciseDrawings.preload()
                 SpotlightIndexer.shared.indexIfNeeded()
                 ReminderStore.shared.streakState = { DailyLoopStore.shared.state }
                 // A new week brings new lines to the workout reminder.

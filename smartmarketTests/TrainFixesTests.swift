@@ -141,7 +141,8 @@ final class TrainFixesTests: XCTestCase {
                    "Resistance band, chair", "Suspension trainer", "Ab wheel", "Weight plate", "Mat, ankle anchor", "Pull-up bar, towels"] {
             XCTAssertFalse(exercise(no).needsNoKit, no)
         }
-        let catalogue = Dictionary(uniqueKeysWithValues: Exercise.catalog.map { ($0.id, $0) })
+        // Our own entries, including those retired from the catalogue (the rule reads their kit).
+        let catalogue = Dictionary(uniqueKeysWithValues: (Exercise.curated + Exercise.catalog.filter(\.fromLibrary)).map { ($0.id, $0) })
         for id in ["push-up", "chair-dip", "bench-dip", "step-down", "decline-push-up", "clamshell", "wall-sit", "doorway-row"] {
             XCTAssertEqual(catalogue[id]?.needsNoKit, true, id)
         }
@@ -288,7 +289,8 @@ final class TrainFixesTests: XCTestCase {
     func testStepsFindTheirCatalogueEntryByCloseName() {
         let step = WorkoutExercise(name: "Push ups", sets: 3, reps: "10", minutes: 0, restSeconds: 30, note: "")
         let guide = ExerciseGuide(step: step)
-        XCTAssertEqual(guide.drawingID, "push-up")
+        XCTAssertEqual(guide.picture, Exercise.withID("push-up")?.picture)
+        XCTAssertNotNil(guide.picture)
         XCTAssertEqual(guide.muscles, Exercise.named("Push-up")?.muscles)
         XCTAssertEqual(Exercise.closestMatch(name: "jumping JACK")?.id, "jumping-jack")
         XCTAssertNil(Exercise.closestMatch(name: "Turkish get-up"))
@@ -372,7 +374,6 @@ final class TrainFixesTests: XCTestCase {
         XCTAssertFalse(ExerciseDrawings.shared.hasDrawing(forExercise: "thoracic-rotation"))
         XCTAssertFalse(status.isPending(forExercise: "thoracic-rotation"))
         XCTAssertNil(status.drawing(forExercise: "thoracic-rotation"))
-        XCTAssertNotNil(Exercise.named("Thoracic rotation")?.motion)
         // Built once, then served from the (bounded) cache.
         let first = ExerciseDrawings.shared.drawing(forExercise: "wall-walk")
         XCTAssertEqual(first?.frames.count, 3)

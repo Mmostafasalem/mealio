@@ -212,7 +212,7 @@ struct MainTabView: View {
                                  turnOn: { enableFromPrompt(feature) },
                                  close: { afterFeatureEnabled = nil; self.sheet = nil })
             case .exercise(let id):
-                if let exercise = Exercise.catalog.first(where: { $0.id == id }) {
+                if let exercise = Exercise.withID(id) {
                     ExerciseGuideSheet(guide: ExerciseGuide(exercise: exercise))
                 }
             case .ask(let text):

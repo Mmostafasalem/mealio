@@ -88,9 +88,14 @@ struct WorkoutProgram: Hashable, Identifiable {
     func workout(day index: Int) -> Workout {
         let index = min(max(index, 0), days.count - 1)
         let day = days[index]
-        let exercises = day.steps.map { step -> WorkoutExercise in
+        var seen = Set<String>()
+        let exercises = day.steps.compactMap { step -> WorkoutExercise? in
             let known = Exercise.named(step.exercise)
-            return WorkoutExercise(name: known?.name ?? step.exercise, sets: step.sets, reps: step.reps,
+            let name = known?.name ?? step.exercise
+            // A retired exercise becomes its RepDB replacement; skip it when the day already has that one.
+            let replaced = name.caseInsensitiveCompare(step.exercise) != .orderedSame
+            guard seen.insert(name.lowercased()).inserted || !replaced else { return nil }
+            return WorkoutExercise(name: name, sets: step.sets, reps: step.reps,
                                    minutes: step.minutes, restSeconds: step.rest, note: known?.howTo ?? "")
         }
         let warmupSeconds = 8 * 60

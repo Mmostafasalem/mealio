@@ -538,7 +538,7 @@ extension Exercise {
     }
 
     private static let byMatchWords: [String: Exercise] = Dictionary(
-        catalog.map { (ExerciseText.matchWords($0.name).joined(separator: " "), $0) },
+        (catalog.map { ($0.name, $0) } + retiredByName).map { (ExerciseText.matchWords($0.0).joined(separator: " "), $0.1) },
         uniquingKeysWith: { first, _ in first })
 }
 

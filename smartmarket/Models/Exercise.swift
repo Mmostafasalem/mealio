@@ -88,11 +88,12 @@ struct Exercise: Identifiable, Hashable {
     /// people build, but not picked by the on-device workout builder.
     var fromLibrary = false
 
-    /// Every exercise: ours, then the rest of RepDB's library.
+    /// Every exercise, all with RepDB pictures: ours that RepDB draws, then the rest of its library.
     static let catalog: [Exercise] = ExerciseLibrary.catalog(curated: curated)
 
     /// The app's own exercises. Their ids and names never change: saved workouts, history,
-    /// programmes, voice commands and Siri refer to them.
+    /// programmes, voice commands and Siri refer to them. Those RepDB doesn't draw exactly are
+    /// left out of `catalog` and replaced (`RetiredExercises`).
     static let curated: [Exercise] = [
         // Gym
         .init(id: "back-squat", name: "Back squat", kind: .gym, focus: .lower, muscles: "Quads, glutes", equipment: "Barbell, rack", level: .intermediate, prescription: "3 × 8", howTo: "Brace, sit between your hips and keep your whole foot planted. Stand up by driving the floor away."),
@@ -453,8 +454,25 @@ struct Exercise: Identifiable, Hashable {
 
 extension Exercise {
     /// The catalogue by lowercased name, for matching a workout step (written by AI or saved earlier) to its entry.
-    static let byLowercasedName: [String: Exercise] = Dictionary(catalog.map { ($0.name.lowercased(), $0) },
-                                                                 uniquingKeysWith: { first, _ in first })
+    static let byLowercasedName: [String: Exercise] = {
+        var table = Dictionary(catalog.map { ($0.name.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
+        // A retired exercise's name (in a programme, saved workout or voice command) finds its replacement.
+        for (name, replacement) in retiredByName where table[name.lowercased()] == nil { table[name.lowercased()] = replacement }
+        return table
+    }()
+
+    /// The catalogue by id.
+    static let byID: [String: Exercise] = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+
+    /// Retired exercises' names and the catalogue exercise that took each one's place.
+    static let retiredByName: [(String, Exercise)] = curated.compactMap { old in
+        RetiredExercises.replacement[old.id].flatMap { byID[$0] }.map { (old.name, $0) }
+    }
+
+    /// The catalogue exercise with this id, following a retired id to its replacement.
+    static func withID(_ id: String) -> Exercise? {
+        byID[id] ?? RetiredExercises.replacement[id].flatMap { byID[$0] }
+    }
 
     /// The catalogue entry with this name, ignoring case and surrounding spaces.
     static func named(_ name: String) -> Exercise? {
