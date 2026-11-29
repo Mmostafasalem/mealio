@@ -150,7 +150,9 @@ struct WorkoutModeView: View {
         return Button { guide = item } label: {
             HStack(alignment: .center, spacing: Spacing.md) {
                 Group {
-                    if let drawing = item.drawing {
+                    if let picture = item.picture, ExercisePictures.shared.has(picture) {
+                        ExercisePictureTile(picture: picture, cornerRadius: Radius.tile)
+                    } else if let drawing = item.drawing {
                         ExerciseDrawingCanvas(drawing: drawing, frame: 1).padding(6)
                     } else if let motion = item.motion {
                         ExerciseFrame(motion: motion, finish: true).padding(6)

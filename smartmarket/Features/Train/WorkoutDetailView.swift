@@ -53,7 +53,10 @@ struct WorkoutDetailView: View {
                     let (exercise, item) = pair
                     Button { guide = item } label: {
                         HStack(alignment: .center, spacing: Spacing.md) {
-                            if let drawing = item.drawing {
+                            if let picture = item.picture, ExercisePictures.shared.has(picture) {
+                                ExercisePictureTile(picture: picture)
+                                    .frame(width: 72, height: 72)
+                            } else if let drawing = item.drawing {
                                 ExerciseDrawingCanvas(drawing: drawing, frame: 1)
                                     .padding(4)
                                     .frame(width: 72, height: 72)
@@ -388,7 +391,10 @@ struct ExerciseLibraryView: View {
                 ForEach(exercises) { exercise in
                     Button { guide = ExerciseGuide(exercise: exercise) } label: {
                         HStack(spacing: Spacing.md) {
-                            if let drawing = drawings.drawing(forExercise: exercise.id) {
+                            if let picture = exercise.picture, ExercisePictures.shared.has(picture) {
+                                ExercisePictureTile(picture: picture)
+                                    .frame(width: 60, height: 60)
+                            } else if let drawing = drawings.drawing(forExercise: exercise.id) {
                                 ExerciseDrawingCanvas(drawing: drawing, frame: 1)
                                     .padding(4)
                                     .frame(width: 60, height: 60)

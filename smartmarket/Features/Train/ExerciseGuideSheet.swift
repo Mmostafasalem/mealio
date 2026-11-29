@@ -8,6 +8,8 @@ struct ExerciseGuide: Identifiable {
     let motion: ExerciseMotion?
     /// The catalogue exercise whose hand-drawn frames to show (in place of the posed figure), if any.
     let drawingID: String?
+    /// The RepDB pictures to show (in place of drawings and the figure), if any.
+    let picture: String?
     /// How to do it, one instruction per step.
     let steps: [String]
     var muscles: String? = nil
@@ -20,6 +22,7 @@ struct ExerciseGuide: Identifiable {
         name = exercise.name
         motion = exercise.motion
         drawingID = exercise.id
+        picture = exercise.picture
         steps = Self.sentences(exercise.howTo)
         muscles = exercise.muscles
         equipment = exercise.equipment
@@ -33,6 +36,7 @@ struct ExerciseGuide: Identifiable {
         name = step.name
         motion = known?.motion ?? ExerciseMotion.matching(name: step.name)
         drawingID = known?.id
+        picture = known?.picture
         let cue = step.note.isEmpty ? (known?.howTo ?? "") : step.note
         steps = Self.sentences(cue)
         muscles = known?.muscles
@@ -100,7 +104,30 @@ struct ExerciseGuideSheet: View {
                         }
                     }
 
-                    if let drawing = guide.drawing {
+                    if let picture = guide.picture, ExercisePictures.shared.has(picture) {
+                        ExercisePictureDemo(picture: picture, description: guide.demoDescription)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 300)
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+
+                        if ExercisePictures.shared.frames(for: picture).count > 1 {
+                            HStack(spacing: Spacing.sm) {
+                                keyFrame(number: 1, label: "Start", tile: true) {
+                                    ExercisePictureView(picture: picture, frame: .start).aspectRatio(1, contentMode: .fit)
+                                }
+                                Image(systemName: "arrow.right")
+                                    .font(.headline)
+                                    .foregroundStyle(Color.labelSecondary)
+                                    .accessibilityHidden(true)
+                                keyFrame(number: 2, label: "Finish", tile: true) {
+                                    ExercisePictureView(picture: picture, frame: .peak).aspectRatio(1, contentMode: .fit)
+                                }
+                            }
+                        }
+                        // RepDB's licence asks for this credit wherever its pictures are shown.
+                        RepDBCredit()
+                    } else if let drawing = guide.drawing {
                         ExerciseDrawingDemo(drawing: drawing, description: guide.demoDescription)
                             .frame(maxWidth: .infinity)
                             .frame(height: 300)
@@ -203,12 +230,12 @@ struct ExerciseGuideSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func keyFrame<Picture: View>(number: Int, label: String, @ViewBuilder picture: () -> Picture) -> some View {
+    private func keyFrame<Picture: View>(number: Int, label: String, tile: Bool = false, @ViewBuilder picture: () -> Picture) -> some View {
         VStack(spacing: Spacing.xs) {
             picture()
                 .padding(Spacing.sm)
                 .frame(maxWidth: .infinity)
-                .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                .background(tile ? ExercisePictureColor.tile : Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
             Text("\(number). \(label)" as String)
                 .font(.footnote.weight(.semibold))

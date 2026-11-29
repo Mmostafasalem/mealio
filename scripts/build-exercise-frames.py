@@ -138,6 +138,10 @@ DRAWING.update({
 # twists to the opposite foot; it shows its captured movement instead. ("leg-extension-crunch" and
 # "thoracic-rotation" are left out in the app, `ExerciseDrawings.mismatched`.)
 UNUSED_FOR = {"windmill-toe-touch"}
+# Exercises shown with RepDB's pictures (scripts/exercise-repdb-map.tsv, exact matches) no longer
+# use a drawing; drawings nothing uses are left out of the resource.
+UNUSED_FOR |= {line.split("\t")[0] for line in (ROOT / "scripts" / "exercise-repdb-map.tsv").read_text().splitlines()[1:]
+               if line.rstrip("\n").split("\t")[-1] == "exact"}
 
 SIZE = 512
 
@@ -326,7 +330,7 @@ def build(repo):
     manifest = {e["slug"]: e for e in json.load(open(Path(repo) / "packages" / "workout-guide" / "manifest.json"))}
     marks = json.load(open(MARKS))
     drawings, evened = {}, []
-    for slug in sorted(set(DRAWING.values())):
+    for slug in sorted({v for k, v in DRAWING.items() if k not in UNUSED_FOR}):
         frames = []
         for i in (1, 2, 3):
             red, _ = muscle_mask(assets, slug, i, marks.get(slug, {}).get(str(i), []))
@@ -412,6 +416,8 @@ def patch():
     """Re-apply the mapping above to the built resource, without the source drawings."""
     data = json.loads(zlib.decompress(OUT.read_bytes(), -15))
     data["byExercise"] = {k: v for k, v in DRAWING.items() if k not in UNUSED_FOR and v in data["drawings"]}
+    used = set(data["byExercise"].values())
+    data["drawings"] = {k: v for k, v in data["drawings"].items() if k in used}
     packer = zlib.compressobj(9, zlib.DEFLATED, -15)
     OUT.write_bytes(packer.compress(json.dumps(data, separators=(",", ":")).encode()) + packer.flush())
     print(f"{OUT.relative_to(ROOT)}: {len(data['byExercise'])} exercises mapped to {len(data['drawings'])} drawings")

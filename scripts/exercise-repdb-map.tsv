@@ -1,0 +1,339 @@
+our id	our name	RepDB id	match
+back-squat	Back squat	squat	exact
+goblet-squat	Goblet squat	goblet-squat	exact
+romanian-deadlift	Romanian deadlift	romanian-deadlift	exact
+leg-press	Leg press	leg-press	exact
+walking-lunge	Walking lunge	walking-lunge	exact
+bench-press	Bench press	bench-press	exact
+dumbbell-bench-press	Dumbbell bench press	db-bench-press	exact
+overhead-press	Overhead press	ohp	exact
+lat-pulldown	Lat pulldown	lat-pulldown	exact
+seated-row	Seated cable row	seated-cable-row	exact
+dumbbell-row	One-arm dumbbell row	single-arm-db-row	exact
+cable-woodchop	Cable woodchop		none
+hanging-knee-raise	Hanging knee raise	hanging-knee-raise	exact
+bodyweight-squat	Bodyweight squat	bodyweight-squat	exact
+reverse-lunge	Reverse lunge	bodyweight-reverse-lunge	exact
+glute-bridge	Glute bridge	glute-bridge	exact
+step-up	Step-up	step-ups	exact
+push-up	Push-up	push-up	exact
+pike-push-up	Pike push-up	pike-push-ups	exact
+chair-dip	Chair dip	bench-dips	same movement, other equipment
+superman	Superman hold	superman	exact
+plank	Plank	plank	exact
+dead-bug	Dead bug	dead-bug	exact
+mountain-climber	Mountain climber	mountain-climbers	exact
+burpee	Burpee	burpees	exact
+brisk-walk	Brisk walk	walking	exact
+easy-run	Easy run	running	exact
+run-intervals	Run intervals	running	exact
+cycling	Steady cycling	cycling	exact
+rowing	Rowing machine	rowing-machine	exact
+jump-rope	Jump rope	jump-rope	exact
+stair-climb	Stair climbing	stair-climber	exact
+swimming	Swimming		none
+cat-cow	Cat-cow	cat-cow	exact
+worlds-greatest-stretch	World's greatest stretch	worlds-greatest-stretch	exact
+hip-flexor-stretch	Hip flexor stretch	kneeling-hip-flexor-stretch	exact
+hamstring-stretch	Hamstring stretch	bench-hamstring-stretch	same movement, other equipment
+thoracic-rotation	Thoracic rotation	thread-the-needle	close variant
+shoulder-circles	Shoulder circles		none
+childs-pose	Child's pose	childs-pose	exact
+ankle-rocks	Ankle rocks		none
+lateral-raise	Lateral raise	lateral-raise	exact
+reverse-fly	Bent-over reverse fly	dumbbell-reverse-fly	exact
+single-leg-deadlift	Single-leg deadlift	single-leg-romanian-deadlift	exact
+side-lunge	Side lunge	side-lunge	exact
+jump-squat	Jump squat	jump-squat	exact
+squat-and-reach	Squat and reach		none
+leg-extension-crunch	Seated knee tuck	bench-leg-pull-in	same movement, other equipment
+standing-knee-lift	Standing knee lift		none
+windmill-toe-touch	Windmill toe touch		none
+jumping-jack	Jumping jacks	jumping-jacks	exact
+high-knees	High knees	high-knees	exact
+marching	Marching		none
+front-kick	Front kicks		none
+skipping	Skips		none
+shadow-boxing	Shadow boxing		none
+side-shuffle	Side shuffle		none
+overhead-arm-raise	Overhead arm raise		none
+leg-circles	Standing leg circles		none
+incline-dumbbell-press	Incline dumbbell press	incline-db-press	exact
+dumbbell-fly	Dumbbell fly	db-fly	exact
+cable-fly	Cable fly	cable-fly	exact
+pec-deck	Pec deck	pec-deck	exact
+close-grip-bench-press	Close-grip bench press	close-grip-bench-press	exact
+barbell-row	Barbell row	barbell-row	exact
+face-pull	Face pull	face-pull	exact
+pull-up	Pull-up	pull-up	exact
+chin-up	Chin-up	chin-ups	exact
+straight-arm-pulldown	Straight-arm pulldown	straight-arm-pulldown	exact
+arnold-press	Arnold press	arnold-press	exact
+front-raise	Front raise	dumbbell-front-raise	exact
+upright-row	Upright row	upright-row	exact
+shrug	Barbell shrug	shrug	exact
+bicep-curl	Biceps curl	bicep-curl	exact
+hammer-curl	Hammer curl	hammer-curl	exact
+preacher-curl	Preacher curl	preacher-curl	exact
+tricep-pushdown	Triceps pushdown	tricep-pushdown	exact
+skull-crusher	Skull crusher	skull-crusher	exact
+overhead-tricep-extension	Overhead triceps extension	overhead-tricep-extension	exact
+deadlift	Deadlift	deadlift	exact
+front-squat	Front squat	front-squat	exact
+bulgarian-split-squat	Bulgarian split squat	bulgarian-split-squat	exact
+hip-thrust	Hip thrust	hip-thrust	exact
+leg-extension	Leg extension	leg-extension	exact
+lying-leg-curl	Lying leg curl	leg-curl	exact
+standing-calf-raise	Standing calf raise	standing-calf-raise	exact
+kettlebell-swing	Kettlebell swing	kettlebell-swing	exact
+diamond-push-up	Diamond push-up	diamond-push-ups	exact
+incline-push-up	Incline push-up	incline-push-ups	exact
+wall-sit	Wall sit	wall-sit	exact
+side-plank	Side plank	side-plank	exact
+bicycle-crunch	Bicycle crunch	bicycle-crunch	exact
+russian-twist	Russian twist	russian-twist	exact
+crunch	Crunch	crunches	exact
+lying-leg-raise	Lying leg raise	lying-leg-raise	exact
+bird-dog	Bird dog	bird-dog	exact
+inverted-row	Inverted row	inverted-row	exact
+donkey-kick	Donkey kick	glute-kickback	exact
+v-up	V-up	v-ups	exact
+battle-ropes	Battle ropes	battle-ropes	exact
+bear-crawl	Bear crawl	bear-crawl	exact
+skater-hop	Skater hops		none
+plank-jack	Plank jacks		none
+elliptical	Elliptical	elliptical-trainer	exact
+doorway-chest-stretch	Doorway chest stretch	doorway-chest-stretch	exact
+standing-quad-stretch	Standing quad stretch	standing-quad-stretch	exact
+butterfly-stretch	Butterfly stretch	butterfly-stretch	exact
+cross-body-shoulder-stretch	Cross-body shoulder stretch	cross-body-shoulder-stretch	exact
+inchworm	Inchworm	inchworm	exact
+incline-bench-press	Incline bench press	incline-bench-press	exact
+decline-bench-press	Decline bench press	decline-bench-press	exact
+machine-chest-press	Machine chest press	chest-press-machine	exact
+seated-dumbbell-press	Seated dumbbell press	seated-db-press	exact
+cable-lateral-raise	Cable lateral raise	cable-lateral-raise	exact
+rear-delt-fly	Rear delt fly	rear-delt-fly	exact
+reverse-pec-deck	Reverse pec deck	machine-reverse-fly	exact
+t-bar-row	T-bar row	t-bar-row	exact
+dumbbell-bent-over-row	Dumbbell bent-over row	bent-over-db-row	exact
+chest-supported-row	Chest-supported row	chest-supported-machine-row	exact
+machine-row	Machine row	chest-supported-machine-row	close variant
+close-grip-lat-pulldown	Close-grip lat pulldown	close-grip-lat-pulldown	exact
+assisted-pull-up	Assisted pull-up	assisted-pull-ups	exact
+weighted-pull-up	Weighted pull-up	weighted-pull-up	exact
+hack-squat	Hack squat	hack-squat	exact
+leg-curl	Machine leg curl	leg-curl	exact
+seated-leg-curl	Seated leg curl	seated-leg-curl	exact
+good-morning	Good morning	good-morning	exact
+seated-calf-raise	Seated calf raise	seated-calf-raise	exact
+cable-curl	Cable curl	cable-curl	exact
+reverse-curl	Reverse curl	reverse-curl	exact
+wrist-curl	Wrist curl	barbell-wrist-curl	exact
+assisted-dip	Seated dip machine	seated-dip-machine	exact
+cable-crunch	Cable crunch	cable-crunch	exact
+incline-cable-fly	Incline cable fly	cable-fly	same movement, other equipment
+decline-dumbbell-press	Decline dumbbell press	decline-bench-press	same movement, other equipment
+smith-machine-bench-press	Smith machine bench press	smith-machine-bench-press	exact
+landmine-press	Landmine press	landmine-press	exact
+weighted-dip	Weighted dip	weighted-dips	exact
+machine-shoulder-press	Machine shoulder press	machine-shoulder-press	exact
+standing-dumbbell-press	Standing dumbbell press	dumbbell-shoulder-press	exact
+push-press	Push press	push-press	exact
+machine-lateral-raise	Machine lateral raise	plate-loaded-lateral-raise	exact
+cable-front-raise	Cable front raise	cable-front-raise	exact
+plate-front-raise	Plate front raise	dumbbell-front-raise	same movement, other equipment
+cable-rear-delt-fly	Cable rear delt fly	cable-reverse-fly	exact
+pendlay-row	Pendlay row	pendlay-row	exact
+meadows-row	Meadows row	t-bar-row	same movement, other equipment
+single-arm-cable-row	Single-arm cable row	one-arm-seated-cable-row	exact
+wide-grip-lat-pulldown	Wide-grip lat pulldown	lat-pulldown	exact
+assisted-chin-up	Assisted chin-up	assisted-pull-ups	close variant
+weighted-chin-up	Weighted chin-up	weighted-pull-up	close variant
+rack-pull	Rack pull	rack-pull	exact
+back-extension	Back extension	back-extension	exact
+dumbbell-shrug	Dumbbell shrug	db-shrug	exact
+smith-machine-squat	Smith machine squat	smith-machine-squat	exact
+belt-squat	Belt squat		none
+sumo-deadlift	Sumo deadlift	sumo-deadlift	exact
+trap-bar-deadlift	Trap bar deadlift	hex-bar-deadlift	exact
+split-squat	Dumbbell split squat	dumbbell-split-squat	exact
+cable-kickback	Cable glute kickback	cable-kickback	exact
+hip-abduction-machine	Seated hip abduction machine	hip-abduction	exact
+barbell-glute-bridge	Barbell glute bridge	barbell-glute-bridge	exact
+dumbbell-glute-bridge	Dumbbell glute bridge	glute-bridge	same movement, other equipment
+dumbbell-hip-thrust	Dumbbell hip thrust	dumbbell-hip-thrust	exact
+smith-machine-hip-thrust	Smith machine hip thrust	smith-machine-hip-thrust	exact
+smith-machine-romanian-deadlift	Smith machine Romanian deadlift	smith-machine-rdl	exact
+dumbbell-romanian-deadlift	Dumbbell Romanian deadlift	dumbbell-romanian-deadlift	exact
+kettlebell-romanian-deadlift	Kettlebell Romanian deadlift	dumbbell-romanian-deadlift	same movement, other equipment
+cable-pull-through	Cable pull-through	cable-pull-through	exact
+machine-glute-kickback	Machine glute kickback	glute-kickback	same movement, other equipment
+cable-standing-hip-abduction	Cable standing hip abduction	banded-standing-hip-abduction	same movement, other equipment
+cable-standing-hip-adduction	Cable hip adduction	banded-standing-hip-adduction	same movement, other equipment
+hip-adduction-machine	Hip adduction machine	hip-adduction	exact
+smith-machine-bulgarian-split-squat	Smith machine Bulgarian split squat	smith-machine-bulgarian-split	exact
+smith-machine-reverse-lunge	Smith machine reverse lunge	smith-machine-reverse-lunge	exact
+smith-machine-split-squat	Smith machine split squat	smith-machine-split-squat	exact
+heel-elevated-goblet-squat	Heel-elevated goblet squat	heel-elevated-squat	exact
+dumbbell-sumo-squat	Dumbbell sumo squat	db-sumo-squat	exact
+dumbbell-sumo-deadlift	Dumbbell sumo deadlift	kettlebell-sumo-deadlift	same movement, other equipment
+front-foot-elevated-split-squat	Front-foot elevated split squat	dumbbell-split-squat	close variant
+deficit-reverse-lunge	Deficit reverse lunge	reverse-lunge	close variant
+dumbbell-lateral-lunge	Dumbbell lateral lunge	side-lunge	same movement, other equipment
+dumbbell-curtsy-lunge	Dumbbell curtsy lunge		none
+landmine-squat	Landmine squat		none
+landmine-romanian-deadlift	Landmine Romanian deadlift	romanian-deadlift	same movement, other equipment
+glute-focused-back-extension	Glute-focused back extension	back-extension	close variant
+reverse-hyperextension	Reverse hyperextension		none
+donkey-calf-raise	Donkey calf raise	donkey-calf-raise	exact
+leg-press-calf-raise	Leg press calf raise	machine-calf-raise	same movement, other equipment
+incline-dumbbell-curl	Incline dumbbell curl	incline-db-curl	exact
+concentration-curl	Concentration curl	concentration-curl	exact
+ez-bar-curl	EZ-bar curl	ez-bar-curl	exact
+spider-curl	Spider curl	spider-curl	exact
+rope-hammer-curl	Rope hammer curl	cable-hammer-curl	exact
+drag-curl	Drag curl	drag-curl	exact
+rope-tricep-pushdown	Rope triceps pushdown	tricep-pushdown	same movement, other equipment
+dumbbell-skull-crusher	Dumbbell skull crusher	db-skull-crusher	exact
+single-dumbbell-skullcrusher	Single-arm skull crusher	db-skull-crusher	same movement, other equipment
+dumbbell-overhead-tricep-extension	Seated dumbbell overhead extension	seated-dumbbell-tricep-extension	exact
+single-arm-dumbbell-tricep-extension	Single-arm overhead dumbbell extension	single-arm-dumbbell-overhead-tricep-extension	exact
+tricep-kickback	Dumbbell triceps kickback	tricep-kickback	exact
+wrist-extension	Dumbbell wrist extension	db-reverse-wrist-curl	exact
+farmer-carry	Dumbbell farmer carry	dumbbell-farmers-walk	exact
+pallof-press	Pallof press	cable-pallof-press	exact
+half-kneeling-pallof-press	Half-kneeling Pallof press	cable-pallof-press	close variant
+cable-pallof-hold	Cable Pallof hold	cable-pallof-press	close variant
+captains-chair-knee-raise	Captain's chair knee raise	captains-chair-knee-raise	exact
+decline-sit-up	Decline sit-up	decline-crunch	close variant
+weighted-crunch	Weighted crunch	crunches	same movement, other equipment
+weighted-russian-twist	Weighted Russian twist	kettlebell-russian-twist	same movement, other equipment
+dumbbell-side-bend	Dumbbell side bend	dumbbell-side-bend	exact
+prone-t-raise	Prone T raise		none
+banded-hip-thrust	Banded hip thrust	banded-hip-thrust	exact
+weighted-push-up	Weighted push-up	push-up	same movement, other equipment
+dip	Bar dip	dips	exact
+hanging-leg-raise	Hanging leg raise	hanging-leg-raise	exact
+ab-wheel	Ab wheel rollout	ab-wheel-rollout	exact
+chest-dip	Chest dip	dips	exact
+neutral-grip-pull-up	Neutral-grip pull-up	neutral-grip-pull-ups	exact
+nordic-hamstring-curl	Nordic hamstring curl	nordic-hamstring-curl	exact
+single-leg-glute-bridge	Single-leg glute bridge	single-leg-glute-bridge	exact
+bench-dip	Bench dip	bench-dips	exact
+reverse-crunch	Reverse crunch	reverse-crunches	exact
+knee-push-up	Knee push-up	knee-push-ups	exact
+wide-push-up	Wide push-up	wide-grip-push-ups	exact
+decline-push-up	Decline push-up	decline-push-up	exact
+feet-elevated-pike-push-up	Feet-elevated pike push-up	pike-push-ups	close variant
+archer-push-up	Archer push-up	archer-push-ups	exact
+typewriter-push-up	Typewriter push-up		none
+explosive-push-up	Explosive push-up	plyo-push-up	exact
+hindu-push-up	Hindu push-up		none
+scapular-push-up	Scapular push-up		none
+push-up-shoulder-tap	Push-up shoulder tap		none
+wall-push-up	Wall push-up	wall-push-ups	exact
+wall-walk	Wall walk		none
+wall-handstand-push-up	Wall handstand push-up	handstand-push-ups	exact
+handstand-push-up	Handstand push-up	handstand-push-ups	same movement, other equipment
+doorway-row	Doorway row		none
+towel-row	Towel row		none
+prone-y-raise	Prone Y raise		none
+superman-hold	Superman back hold	superman	exact
+reverse-snow-angel	Reverse snow angel		none
+dead-hang	Dead hang	dead-hang	exact
+active-hang	Active hang	dead-hang	close variant
+scapular-pull-up	Scapular pull-up	scapular-pull-ups	exact
+negative-pull-up	Negative pull-up	negative-pull-ups	exact
+commando-pull-up	Commando pull-up	commando-pull-up	exact
+l-sit-pull-up	L-sit pull-up		none
+towel-pull-up	Towel pull-up		none
+pistol-squat	Pistol squat	pistol-squat	exact
+assisted-pistol-squat	Assisted pistol squat	pistol-squat	same movement, other equipment
+shrimp-squat	Shrimp squat	shrimp-squat	exact
+cossack-squat	Cossack squat	cossack-squat	exact
+sissy-squat	Sissy squat	sissy-squat	exact
+forward-lunge	Forward lunge	lunge	exact
+curtsy-lunge	Curtsy lunge		none
+skater-squat	Skater squat	shrimp-squat	close variant
+single-leg-box-squat	Single-leg box squat	single-leg-box-squat	exact
+step-down	Step-down		none
+calf-raise	Calf raise	bodyweight-calf-raise	exact
+single-leg-calf-raise	Single-leg calf raise	single-leg-calf-raise	exact
+glute-bridge-march	Glute bridge march		none
+frog-pump	Frog pump		none
+fire-hydrant	Fire hydrant	fire-hydrant	exact
+clamshell	Clamshell	clamshells	exact
+hip-airplane	Hip airplane		none
+side-lying-hip-abduction	Side-lying hip abduction	side-lying-hip-abduction	exact
+side-lying-leg-raise	Side-lying leg raise	side-lying-hip-abduction	exact
+lying-hamstring-walkout	Suspension hamstring curl	trx-hamstring-curl	exact
+towel-hamstring-curl	Towel hamstring curl		none
+stability-ball-hamstring-curl	Stability ball hamstring curl	ball-leg-curl	exact
+banded-glute-bridge	Banded glute bridge pulse	banded-glute-bridge	exact
+banded-frog-pump	Banded frog pump		none
+banded-clamshell	Banded clamshell	banded-clamshell	exact
+banded-lateral-walk	Banded lateral walk	banded-lateral-walk	exact
+banded-monster-walk	Banded monster walk	banded-sumo-walk	close variant
+banded-squat	Banded squat	banded-squat	exact
+banded-donkey-kick	Banded donkey kick	glute-kickback	same movement, other equipment
+banded-fire-hydrant	Banded fire hydrant	banded-fire-hydrant	exact
+banded-kickback	Banded glute kickback	cable-kickback	same movement, other equipment
+banded-standing-hip-abduction	Banded standing hip abduction	banded-standing-hip-abduction	exact
+banded-seated-hip-abduction	Banded seated hip abduction	banded-seated-hip-abduction	exact
+band-pull-apart	Band pull-apart	band-pull-apart	exact
+banded-face-pull	Banded face pull	face-pull	same movement, other equipment
+banded-row	Banded row	banded-standing-row	exact
+banded-lat-pulldown	Banded lat pulldown	lat-pulldown	same movement, other equipment
+banded-pallof-press	Banded Pallof press	banded-pallof-press	exact
+banded-woodchop	Banded woodchop		none
+banded-dead-bug	Banded dead bug	dead-bug	same movement, other equipment
+hollow-body-hold	Hollow body hold	hollow-body-hold	exact
+hollow-rock	Hollow rock		none
+flutter-kick	Flutter kicks	flutter-kicks	exact
+heel-tap	Heel taps	heel-touches	exact
+plank-shoulder-tap	Plank shoulder tap		none
+bear-plank	Bear plank	bear-plank-hold	exact
+crab-walk	Crab walk		none
+l-sit-hold	L-sit hold	l-sit	exact
+side-plank-hip-dip	Side plank hip dip		none
+copenhagen-plank	Copenhagen plank	copenhagen-plank	exact
+dragon-flag	Dragon flag	dragon-flag	exact
+assault-bike	Assault bike	air-bike	exact
+skierg	SkiErg	ski-erg	exact
+hiking	Hiking	incline-treadmill-walk	close variant
+treadmill-incline-walk	Treadmill incline walk	incline-treadmill-walk	exact
+half-burpee	Half burpee	burpees	close variant
+squat-thrust	Squat thrust	burpees	close variant
+fast-feet	Ladder fast feet		none
+sprawl	Sprawl		none
+seal-jack	Seal jack	jumping-jacks	close variant
+leg-swings-stretch	Leg swings	leg-swing-front-to-back	exact
+seated-forward-fold-stretch	Seated forward fold	seated-forward-fold	exact
+wall-calf-stretch	Wall calf stretch	standing-calf-stretch	exact
+pilates-hundred	The hundred		none
+pilates-roll-up	Roll-up	pilates-roll-down	close variant
+pilates-single-leg-circles	Single-leg circles		none
+pilates-rolling-like-a-ball	Rolling like a ball		none
+pilates-single-leg-stretch	Single-leg stretch		none
+pilates-double-leg-stretch	Double-leg stretch		none
+pilates-criss-cross	Criss-cross	bicycle-crunch	close variant
+pilates-spine-stretch-forward	Spine stretch forward	pilates-spine-stretch-forward	exact
+pilates-saw	Saw	pilates-saw	exact
+pilates-swan	Swan		none
+pilates-swimming	Pilates swimming		none
+pilates-side-kick-series	Side kick series	pilates-kneeling-side-kick	same movement, other equipment
+pilates-teaser	Teaser	v-sit	close variant
+pilates-shoulder-bridge	Shoulder bridge	glute-bridge	close variant
+pilates-leg-pull-front	Leg pull front	pilates-leg-pull-front	exact
+pilates-leg-pull-back	Leg pull back	pilates-leg-pull-back	exact
+pilates-open-leg-rocker	Open-leg rocker		none
+pilates-spine-twist	Spine twist	pilates-spine-twist	exact
+pilates-scissors	Pilates scissors	scissor-kicks	close variant
+pilates-mermaid	Mermaid stretch	pilates-side-bend	exact
+sled-push	Sled push	sled-push	exact
+sled-pull	Sled pull	sled-row	exact
+burpee-broad-jump	Burpee broad jump		none
+wall-ball	Wall ball	wall-ball	exact
+sandbag-lunge	Sandbag lunge	walking-lunge	same movement, other equipment
+long-run	Long run	running	exact
