@@ -195,9 +195,9 @@ enum Money {
     static func message(for problem: Problem, example: String, in currency: Currency = current) -> String {
         switch problem {
         case .unreadable:
-            return "Enter an amount like \(example)."
+            return String(localized: "Enter an amount like \(example).", bundle: .app)
         case .outOfRange(let range):
-            return "Enter an amount from \(formatLocal(range.lowerBound, in: currency)) to \(formatLocal(range.upperBound, in: currency))."
+            return String(localized: "Enter an amount from \(formatLocal(range.lowerBound, in: currency)) to \(formatLocal(range.upperBound, in: currency)).", bundle: .app)
         }
     }
 
@@ -213,9 +213,9 @@ enum Money {
     static var aboutPricesText: String {
         let c = current
         let conversion = c.code == "EUR"
-            ? "They are set in euros (rates fixed on \(ratesDateText) for other currencies)."
-            : "They are set in euros and converted at a fixed rate on \(ratesDateText): 1 EUR = \(c.perEUR.formatted(.number.precision(.fractionLength(0...2)))) \(c.code)."
-        return "These are average estimated prices, not live store prices. \(conversion) What you pay in your shop will differ; tap a price to enter your own."
+            ? String(localized: "They are set in euros (rates fixed on \(ratesDateText) for other currencies).", bundle: .app)
+            : String(localized: "They are set in euros and converted at a fixed rate on \(ratesDateText): 1 EUR = \(c.perEUR.formatted(.number.precision(.fractionLength(0...2)))) \(c.code).", bundle: .app)
+        return String(localized: "These are average estimated prices, not live store prices. \(conversion) What you pay in your shop will differ; tap a price to enter your own.", bundle: .app)
     }
 }
 

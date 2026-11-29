@@ -63,7 +63,7 @@ extension View {
     VStack(spacing: Spacing.md) {
         ForEach(0..<3) { index in
             Button { chosen = index } label: {
-                Text("Option \(index + 1)" as String)
+                Text(String(localized: "Option \(index + 1)", bundle: .app))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.labelPrimary)
                     .frame(maxWidth: .infinity, minHeight: 56)
@@ -75,7 +75,7 @@ extension View {
         HStack {
             ForEach(0..<3) { index in
                 Button { chosen = index } label: {
-                    Text("Chip \(index + 1)" as String)
+                    Text(String(localized: "Chip \(index + 1)", bundle: .app))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
                         .padding(.horizontal, 14).frame(minHeight: 40)

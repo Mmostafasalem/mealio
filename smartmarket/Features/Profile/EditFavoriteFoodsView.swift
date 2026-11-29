@@ -59,13 +59,13 @@ struct EditFavoriteFoodsView: View {
             itemList
         }
         .background(Color.surfaceGrouped.ignoresSafeArea())
-        .searchable(text: $query, prompt: "Search \(CatalogItem.countText(offered.count)) foods")
+        .searchable(text: $query, prompt: String(localized: "Search \(CatalogItem.countText(offered.count)) foods", bundle: .app))
         .onChange(of: query)            { _, _ in scheduleFilter() }
         .onChange(of: selectedCategory) { _, _ in scheduleFilter() }
         .onChange(of: vm.selectedPreferences) { _, _ in rebuild() }
         .onChange(of: showsHidden) { _, _ in rebuild() }
         .onAppear { rebuild() }
-        .confirmationDialog(allergyQuestion.map { "Add \($0.name) anyway?" } ?? "", isPresented: Binding(
+        .confirmationDialog(allergyQuestion.map { String(localized: "Add \($0.name) anyway?", bundle: .app) } ?? "", isPresented: Binding(
             get: { allergyQuestion != nil }, set: { if !$0 { allergyQuestion = nil } }), titleVisibility: .visible) {
             Button("Add anyway", role: .destructive) {
                 if let item = allergyQuestion { pick(item, confirmed: true) }
@@ -83,7 +83,7 @@ struct EditFavoriteFoodsView: View {
                     Button {
                         selectedOnly = selectedOnly == nil ? vm.favoriteFoodIDs : nil
                     } label: {
-                        Text(selectedOnly == nil ? "\(vm.favoriteFoodIDs.count) selected" as String : "Show all")
+                        Text(selectedOnly == nil ? String(localized: "\(vm.favoriteFoodIDs.count) selected", bundle: .app) : "Show all")
                             .font(.caption).fontWeight(.semibold)
                             .foregroundStyle(selectedOnly == nil ? Color.brandPrimary : Color.onAccent)
                             .padding(.horizontal, selectedOnly == nil ? 0 : 10).padding(.vertical, 4)
@@ -170,7 +170,7 @@ struct EditFavoriteFoodsView: View {
                 Label {
                     Text(showsHidden
                          ? "Showing foods your diet hides. They are greyed and marked; tap one to add it anyway."
-                         : "Hidden for your diet: \(hidden.summary)")
+                         : String(localized: "Hidden for your diet: \(hidden.summary)", bundle: .app))
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: showsHidden ? "eye" : "eye.slash")
@@ -202,7 +202,7 @@ struct EditFavoriteFoodsView: View {
         } header: {
             HStack(spacing: 8) {
                 SectionHeader(section: sec, selectedIDs: vm.favoriteFoodIDs)
-                selectAllButton(items, label: "all \(sec.title)")
+                selectAllButton(items, label: String(localized: "all \(sec.title.localizedForApp)", bundle: .app))
                     .accessibilityIdentifier("favorites.selectAll.\(sec.id)")
             }
         }
@@ -212,7 +212,7 @@ struct EditFavoriteFoodsView: View {
         let picked = items.filter { vm.favoriteFoodIDs.contains($0.id) }.count
         return HStack(spacing: 8) {
             Text(title).font(.subheadline.weight(.bold)).foregroundStyle(Color.labelPrimary)
-            Text("\(picked) of \(items.count)" as String).font(.caption).foregroundStyle(Color.labelSecondary)
+            Text(String(localized: "\(picked) of \(items.count)", bundle: .app)).font(.caption).foregroundStyle(Color.labelSecondary)
                 .monospacedDigit()
             Spacer()
             selectAllButton(items, label: title)
@@ -250,7 +250,7 @@ struct EditFavoriteFoodsView: View {
         }
         .buttonStyle(.borderless)
         .textCase(nil)
-        .accessibilityLabel(allPicked ? "Clear \(label)" : "Select \(label)")
+        .accessibilityLabel(allPicked ? String(localized: "Clear \(label)", bundle: .app) : String(localized: "Select \(label)", bundle: .app))
     }
 
     private func scheduleFilter() {

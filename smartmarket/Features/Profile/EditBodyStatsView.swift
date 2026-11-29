@@ -101,7 +101,7 @@ struct EditBodyStatsView: View {
                 HStack {
                     Text("Estimated BMR")
                     Spacer()
-                    Text("\((liveBMR).formatted()) kcal" as String)
+                    Text(String(localized: "\((liveBMR).formatted()) kcal", bundle: .app))
                         .fontWeight(.semibold)
                         .foregroundStyle(Color.brandPrimary)
                         .monospacedDigit()

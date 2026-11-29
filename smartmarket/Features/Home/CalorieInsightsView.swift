@@ -143,10 +143,10 @@ struct CalorieInsightsView: View {
     @ViewBuilder private func tiles(_ insights: CalorieInsights, logged: Int) -> some View {
         tile(symbol: "chart.bar.fill", label: "Daily average",
              value: insights.averageKcal.map { $0.formatted() } ?? "–", unit: "kcal",
-             spoken: insights.averageKcal.map { "Daily average \($0) kilocalories, target \(insights.target)" } ?? "No days logged yet")
+             spoken: insights.averageKcal.map { String(localized: "Daily average \($0) kilocalories, target \(insights.target)", bundle: .app) } ?? "No days logged yet")
         tile(symbol: "target", label: "On target",
              value: "\(insights.daysOnTarget)", unit: "of \(logged) logged \(logged == 1 ? "day" : "days")",
-             spoken: "\(insights.daysOnTarget) of \(logged) logged days within 10 percent of your target")
+             spoken: String(localized: "\(insights.daysOnTarget) of \(logged) logged days within 10 percent of your target", bundle: .app))
             .accessibilityIdentifier("insights.onTarget")
         tile(symbol: "flame.fill", label: "Streak",
              value: "\(insights.streak)", unit: insights.streak == 1 ? "day" : "days",
@@ -196,13 +196,13 @@ struct CalorieInsightsView: View {
                                          ? Color.brandDanger : Color.progress)
                         .cornerRadius(range == .week ? 6 : 2)
                         .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .accessibilityValue(day.logged ? "\(day.kcal) kilocalories" : "Nothing logged")
+                        .accessibilityValue(day.logged ? String(localized: "\(day.kcal) kilocalories", bundle: .app) : "Nothing logged")
                 }
                 RuleMark(y: .value("Target", insights.target))
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     .foregroundStyle(Color.labelSecondary)
                     .annotation(position: .top, alignment: .leading) {
-                        Text("Target \(insights.target.formatted())" as String)
+                        Text(String(localized: "Target \(insights.target.formatted())", bundle: .app))
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.labelSecondary)
                     }
@@ -225,7 +225,7 @@ struct CalorieInsightsView: View {
             .frame(height: 220)
             .accessibilityIdentifier("insights.chart")
             if insights.loggedDays.isEmpty {
-                Text("Nothing logged in the last \(range.title). Log food and your days fill in here.")
+                Text("Nothing logged in the last \(range.title.localizedForApp). Log food and your days fill in here.")
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -277,7 +277,7 @@ struct CalorieInsightsView: View {
                 .tint(color)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): average \(grams.map { "\($0) grams" } ?? "not logged") of \(Int(goal.rounded())) grams")
+        .accessibilityLabel("\(name): average \(grams.map { String(localized: "\($0) grams", bundle: .app) } ?? "not logged") of \(Int(goal.rounded())) grams")
     }
 
     // MARK: Day by day
@@ -349,6 +349,6 @@ struct WeekCaloriesMiniChart: View {
         .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Last 7 days")
-        .accessibilityValue(insights.averageKcal.map { "Average \($0) kilocalories a day, target \(insights.target)" } ?? "Nothing logged yet")
+        .accessibilityValue(insights.averageKcal.map { String(localized: "Average \($0) kilocalories a day, target \(insights.target)", bundle: .app) } ?? "Nothing logged yet")
     }
 }

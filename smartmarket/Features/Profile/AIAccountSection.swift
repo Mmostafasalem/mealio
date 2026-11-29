@@ -22,14 +22,14 @@ struct AIAccountSection: View {
             } else if account.isSignedIn {
                 Label(account.isGuest ? "Guest access on this device" : "Signed in with Apple", systemImage: "checkmark.seal")
                 if let usage = account.allowance {
-                    LabeledContent("AI credits remaining", value: "\(usage.remaining) of \(usage.limit)")
+                    LabeledContent("AI credits remaining", value: String(localized: "\(usage.remaining) of \(usage.limit)", bundle: .app))
                         .monospacedDigit()
                         .accessibilityIdentifier("profile.aiRemaining")
                     if let reset = usage.resetDate {
-                        Text("Resets \(reset.formatted(date: .abbreviated, time: .shortened))" as String)
+                        Text(String(localized: "Resets \(reset.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
-                    Text("Chat and AI recipes: \(usage.shortRequestCost) credit each. Meal plans, groceries and workouts are made on your iPhone and use no credits." as String)
+                    Text(String(localized: "Chat and AI recipes: \(usage.shortRequestCost) credit each. Meal plans, groceries and workouts are made on your iPhone and use no credits.", bundle: .app))
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
                 Button("Refresh allowance") { Task { try? await account.refreshAllowance() } }

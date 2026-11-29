@@ -72,7 +72,7 @@ final class OfflineSpeechModel {
             case .tooSlow: return "The connection is too slow right now. Try again on Wi-Fi."
             case .notEnoughSpace:
                 let needed = ByteCountFormatter.string(fromByteCount: OfflineSpeechModel.requiredSpace, countStyle: .file)
-                return "There isn't enough free space on this iPhone. The model needs about \(needed)."
+                return String(localized: "There isn't enough free space on this iPhone. The model needs about \(needed).", bundle: .app)
             case .server(let code?): return "Hugging Face, where the model is kept, didn't answer properly (error \(code)). Please try again later."
             case .server(nil): return "Hugging Face, where the model is kept, didn't answer properly. Please try again later."
             case .corrupt: return "A downloaded file was damaged, so it was removed. Try again to download it afresh."

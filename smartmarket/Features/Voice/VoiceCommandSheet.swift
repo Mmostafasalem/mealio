@@ -347,7 +347,7 @@ struct VoiceCommandSheet: View {
         } icon: {
             Image(systemName: "waveform").foregroundStyle(Color.labelSecondary)
         }
-        .accessibilityLabel("You said: \(model.transcript)" as String)
+        .accessibilityLabel(String(localized: "You said: \(model.transcript)", bundle: .app))
     }
 
     /// Offered when something was left unplaced and the person is signed in to Nourlo's online AI.
@@ -384,7 +384,7 @@ struct VoiceCommandSheet: View {
         switch plan {
         case .food(let matches, _, _):
             let kcal = matches.reduce(0) { $0 + $1.kcal }
-            return matches.count == 1 ? "Log · \((kcal).formatted()) kcal" : "Log \(matches.count) foods · \((kcal).formatted()) kcal"
+            return matches.count == 1 ? String(localized: "Log · \((kcal).formatted()) kcal", bundle: .app) : String(localized: "Log \(matches.count) foods · \((kcal).formatted()) kcal", bundle: .app)
         case .cart(let items, _): return items.count == 1 ? "Add to cart" : "Add \(items.count) to cart"
         case .checklist(let names): return names.count == 1 ? "Add to checklist" : "Add \(names.count) to checklist"
         case .stock(let matches, _): return matches.count == 1 ? "Add to My Stock" : "Add \(matches.count) to My Stock"
@@ -436,18 +436,18 @@ struct VoiceCommandSheet: View {
     static func stepTitle(_ plan: VoicePlan) -> String {
         switch plan {
         case .workout(let kind, let minutes):
-            return "Start a \(minutes.map { "\($0)-minute " } ?? "")\(kind.map { $0.title.lowercased() + " " } ?? "")workout"
+            return "Start a \(minutes.map { String(localized: "\($0)-minute ", bundle: .app) } ?? "")\(kind.map { $0.title.lowercased() + " " } ?? "")workout"
         case .focus(let focus, let minutes): return "Start a \(minutes.map { "\($0)-minute " } ?? "")\(focus.title.lowercased()) workout"
         case .open(let screen): return "Open \(screen.spokenName)"
-        case .exercise(let exercise): return "Show \(exercise.name)"
+        case .exercise(let exercise): return "Show \(exercise.name.localizedForApp)"
         case .reply(let answer): return answer.title
         case .undoLog(let entry): return "Take \(VoiceAnswers.displayName(entry.name)) off today's log"
         case .amendLog(let entry, let amount):
-            return "Change \(VoiceAnswers.displayName(entry.name)) to \(LogFoodSheet.amountText(amount, basis: entry.nutritionFood?.basis ?? .grams))"
+            return String(localized: "Change \(VoiceAnswers.displayName(entry.name)) to \(LogFoodSheet.amountText(amount, basis: entry.nutritionFood?.basis ?? .grams))", bundle: .app)
         case .water(let millilitres): return "Add \(Int(millilitres.rounded())) ml of water"
         case .weight(let kilograms): return "Set your weight to \(kilograms.formatted(.number.precision(.fractionLength(0...1)))) kg"
         case .reminder(let kind, let hour, let minute):
-            return "\(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).title) reminder at \(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).timeText)"
+            return String(localized: "\(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).title) reminder at \(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).timeText)", bundle: .app)
         case .regenerate: return "Build a new meal plan"
         case .recipes(let words): return "Find recipes with \(words)"
         case .chat: return "Ask Nourlo"
@@ -504,7 +504,7 @@ struct VoiceCommandSheet: View {
         switch typingField {
         case .kcal: return "Your calories"
         case .count: return "How many \(PieceWords.plural(match.pieceName ?? "piece"))"
-        case .amount: return "Amount of \(match.food.name)"
+        case .amount: return "Amount of \(match.food.name.localizedForApp)"
         }
     }
 
@@ -529,7 +529,7 @@ struct VoiceCommandSheet: View {
     }
 
     static func kcalHint(estimate: Int, amount: String) -> String {
-        "The estimate is \((estimate).formatted()) kcal for \(amount). Type your own figure if you know it better; protein, carbs and fat follow it."
+        String(localized: "The estimate is \((estimate).formatted()) kcal for \(amount). Type your own figure if you know it better; protein, carbs and fat follow it.", bundle: .app)
     }
 
     /// "Type an amount in g, from 1 to 5000."
@@ -537,7 +537,7 @@ struct VoiceCommandSheet: View {
         let unit = food.basis == .serving ? "servings" : food.basis.rawValue
         let low = food.minimumAmount.formatted(.number.precision(.fractionLength(0...2)))
         let high = food.maximumAmount.formatted(.number.grouping(.never))
-        return "Type an amount in \(unit), from \(low) to \(high)."
+        return String(localized: "Type an amount in \(unit), from \(low) to \(high).", bundle: .app)
     }
 
     private func foodRow(_ match: VoiceFoodMatch, showsStock: Bool = true) -> some View {
@@ -567,7 +567,7 @@ struct VoiceCommandSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Remove \(match.food.name)" as String)
+                .accessibilityLabel(String(localized: "Remove \(match.food.name.localizedForApp)", bundle: .app))
             }
             // "2 × veggie burger · 220 g · 493 kcal": how many, how much, and the calories.
             Text(match.summary)
@@ -581,7 +581,7 @@ struct VoiceCommandSheet: View {
                     stepButton("minus", name: "One fewer", disabled: count <= 0.5) { model.nudge(match, up: false) }
                     // Tap the count to type it.
                     Button { type(.count, for: match) } label: {
-                        Text("\(count.formatted(.number.precision(.fractionLength(0...2)))) ×" as String)
+                        Text(String(localized: "\(count.formatted(.number.precision(.fractionLength(0...2)))) ×", bundle: .app))
                             .font(.subheadline.weight(.semibold).monospacedDigit())
                             .foregroundStyle(Color.labelPrimary)
                             .lineLimit(1)
@@ -594,7 +594,7 @@ struct VoiceCommandSheet: View {
                             .contentTransition(.numericText())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Number of \(PieceWords.plural(pieceName))" as String)
+                    .accessibilityLabel(String(localized: "Number of \(PieceWords.plural(pieceName))", bundle: .app))
                     .accessibilityValue(PieceWords.count(count, pieceName))
                     .accessibilityHint("Type how many")
                     .accessibilityIdentifier("voice.food.count")
@@ -644,7 +644,7 @@ struct VoiceCommandSheet: View {
                             if match.kcalOverride != nil {
                                 Image(systemName: "pencil").font(.caption2.weight(.bold))
                             }
-                            Text("\((match.kcal).formatted()) kcal" as String)
+                            Text(String(localized: "\((match.kcal).formatted()) kcal", bundle: .app))
                                 .contentTransition(.numericText())
                         }
                         .font(.subheadline.monospacedDigit().weight(match.kcalOverride == nil ? .regular : .semibold))
@@ -661,7 +661,7 @@ struct VoiceCommandSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Calories")
-                .accessibilityValue(match.kcalOverride == nil ? "\((match.kcal).formatted()) kcal, estimated" : "\((match.kcal).formatted()) kcal, your value")
+                .accessibilityValue(match.kcalOverride == nil ? String(localized: "\((match.kcal).formatted()) kcal, estimated", bundle: .app) : String(localized: "\((match.kcal).formatted()) kcal, your value", bundle: .app))
                 .accessibilityHint("Type your own calories")
                 .accessibilityIdentifier("voice.food.kcal")
             }
@@ -731,7 +731,7 @@ struct VoiceCommandSheet: View {
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Not found: \(word)" as String)
+                    .accessibilityLabel(String(localized: "Not found: \(word)", bundle: .app))
                     .accessibilityHint("Type it another way")
                     .accessibilityIdentifier("voice.missing.chip")
                     Spacer(minLength: 0)
@@ -743,7 +743,7 @@ struct VoiceCommandSheet: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Leave out \(word)" as String)
+                    .accessibilityLabel(String(localized: "Leave out \(word)", bundle: .app))
                 }
                 let options = model.suggestions[word] ?? []
                 if options.isEmpty {
@@ -773,7 +773,7 @@ struct VoiceCommandSheet: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Use \(food.name)" as String)
+                        .accessibilityLabel(String(localized: "Use \(food.name.localizedForApp)", bundle: .app))
                         .accessibilityIdentifier("voice.missing.suggestion")
                     }
                 }

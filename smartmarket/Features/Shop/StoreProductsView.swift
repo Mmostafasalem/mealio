@@ -38,7 +38,7 @@ struct StoreProductsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(false)
         .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products")
+                    prompt: String(localized: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products", bundle: .app))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { CartView() } label: { CartBadge(count: cart.itemCount) }
@@ -154,7 +154,7 @@ struct StoreProductsView: View {
                                 lowerLabel: "Minimum price", upperLabel: "Maximum price", format: euro)
                         .padding(.horizontal, Spacing.xs)
                     HStack {
-                        Text("\(displayItems.count) of \(matchingCount) products" as String)
+                        Text(String(localized: "\(displayItems.count) of \(matchingCount) products", bundle: .app))
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(Color.labelSecondary)
@@ -215,7 +215,7 @@ struct StoreProductsView: View {
     private var hiddenLine: some View {
         HStack(spacing: Spacing.sm) {
             Label {
-                Text(showsHidden ? "Showing foods your diet hides, marked." : "Hidden for your diet: \(hidden.summary)")
+                Text(showsHidden ? "Showing foods your diet hides, marked." : String(localized: "Hidden for your diet: \(hidden.summary)", bundle: .app))
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: showsHidden ? "eye" : "eye.slash")
@@ -348,7 +348,7 @@ struct ProductShopRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Edit price for \(item.name)" as String)
+                .accessibilityLabel(String(localized: "Edit price for \(item.name.localizedForApp)", bundle: .app))
                 .accessibilityValue((isEstimated ? "Estimate " : "Your price ") + Money.format(eur: price))
             }
 

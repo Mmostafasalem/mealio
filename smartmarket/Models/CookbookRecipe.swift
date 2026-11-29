@@ -302,7 +302,7 @@ nonisolated enum CookbookSuggester {
             return recipe.ingredients.contains(where: \.isBasic)
                 ? "You have everything for this, plus the kitchen basics." : "You have everything for this."
         }
-        return "\(missing.count) missing from My Stock."
+        return String(localized: "\(missing.count) missing from My Stock.", bundle: .app)
     }
 
     /// A shop catalogue item for a missing ingredient, to put in the cart.

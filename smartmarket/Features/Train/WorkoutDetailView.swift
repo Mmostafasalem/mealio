@@ -30,7 +30,7 @@ struct WorkoutDetailView: View {
                     }
                     FlowLayout(spacing: Spacing.sm) {
                         fact(workout.kind.symbol, workout.kind.title)
-                        fact("clock", "\(workout.durationMinutes) min")
+                        fact("clock", String(localized: "\(workout.durationMinutes) min", bundle: .app))
                         fact("chart.bar.fill", workout.level.title)
                         fact("flame.fill", "~\((workout.estimatedCalories(weightKg: weight)).formatted()) kcal")
                     }
@@ -58,7 +58,7 @@ struct WorkoutDetailView: View {
                                     .frame(width: 72, height: 72)
                             }
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("\(index + 1). \(exercise.name)" as String)
+                                Text("\(index + 1). \(exercise.name.localizedForApp)" as String)
                                     .font(.headline)
                                     .foregroundStyle(Color.labelPrimary)
                                     .multilineTextAlignment(.leading)
@@ -138,7 +138,7 @@ struct WorkoutDetailView: View {
             Button("Stop without logging", role: .destructive) { stopWithoutLogging() }
             Button("Keep going", role: .cancel) {}
         } message: {
-            Text(setsDoneAtStop > 0 ? "\(setsDoneAtStop) set\(setsDoneAtStop == 1 ? " is" : "s are") done." : "No sets are done yet.")
+            Text(setsDoneAtStop == 0 ? "No sets are done yet." : setsDoneAtStop == 1 ? "1 set is done." : "\(setsDoneAtStop) sets are done.")
         }
         .fullScreenCover(isPresented: Binding(get: { mode != nil }, set: { if !$0 { mode = nil } })) {
             if let mode {
@@ -316,7 +316,7 @@ struct WorkoutHistoryView: View {
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(session.title)
-                        Text("\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\((session.calories).formatted()) kcal" as String)
+                        Text(String(localized: "\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\((session.calories).formatted()) kcal", bundle: .app))
                             .font(.caption).foregroundStyle(Color.labelSecondary)
                     }
                 }
@@ -348,6 +348,8 @@ struct ExerciseLibraryView: View {
         Exercise.catalog.filter { exercise in
             (kind == nil || exercise.kind == kind)
                 && (query.isEmpty || exercise.name.localizedStandardContains(query)
+                    || exercise.name.localizedForApp.localizedStandardContains(query)
+                    || exercise.muscles.localizedForApp.localizedStandardContains(query)
                     || exercise.muscles.localizedStandardContains(query)
                     || exercise.muscleGroup.title.localizedStandardContains(query))
         }
@@ -381,7 +383,7 @@ struct ExerciseLibraryView: View {
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(exercise.name).font(.headline).foregroundStyle(Color.labelPrimary)
-                                Text("\(exercise.kind.title) · \(exercise.muscles)" as String)
+                                Text("\(exercise.kind.title.localizedForApp) · \(exercise.muscles.localizedForApp)" as String)
                                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
                             Spacer(minLength: Spacing.sm)

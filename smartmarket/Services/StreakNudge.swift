@@ -29,9 +29,9 @@ enum StreakNudge {
             switch offset {
             case 0:
                 guard !todayKept else { continue }
-                body = "Nourlo's getting sleepy… one quest keeps your \(streak)-day streak."
+                body = String(localized: "Nourlo's getting sleepy… one quest keeps your \(streak)-day streak.", bundle: .app)
             case 1:
-                body = todayKept || saversHeld > 0 ? "Nourlo's getting sleepy… one quest keeps your \(streak)-day streak."
+                body = todayKept || saversHeld > 0 ? String(localized: "Nourlo's getting sleepy… one quest keeps your \(streak)-day streak.", bundle: .app)
                                                    : "Nourlo misses you. Log one thing to start a new streak."
             default:
                 body = "Nourlo saved you a spot. One quest is all it takes."

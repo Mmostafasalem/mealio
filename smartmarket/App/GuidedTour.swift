@@ -475,7 +475,7 @@ struct GuidedTourOverlay: View {
         if !reduceMotion, step.mood == .happy || step.mood == .idle { rig.react(.tap) }
         titleFocused = true
         AccessibilityNotification.Announcement(
-            "Step \((tour.index ?? 0) + 1) of \(tour.steps.count). \(step.title). \(step.detail)").post()
+            String(localized: "Step \((tour.index ?? 0) + 1) of \(tour.steps.count). \(step.title.localizedForApp). \(step.detail)", bundle: .app)).post()
     }
 
     /// The lit rectangle for a step, in the overlay's coordinates, a little larger than its part.
@@ -527,10 +527,10 @@ struct GuidedTourOverlay: View {
                     .accessibilityFocused($titleFocused)
                     .accessibilityIdentifier("tour.title")
                 Spacer(minLength: 0)
-                Text("\(index + 1) of \(tour.steps.count)" as String)
+                Text(String(localized: "\(index + 1) of \(tour.steps.count)", bundle: .app))
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Color.labelSecondary)
-                    .accessibilityLabel("Step \(index + 1) of \(tour.steps.count)" as String)
+                    .accessibilityLabel(String(localized: "Step \(index + 1) of \(tour.steps.count)", bundle: .app))
                     .accessibilityIdentifier("tour.progress")
             }
             Text(step.what)

@@ -296,7 +296,7 @@ enum SupportMail {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "Nourlo \(version) (\(build)) · iOS \(UIDevice.current.systemVersion)"
+        return String(localized: "Nourlo \(version) (\(build)) · iOS \(UIDevice.current.systemVersion)", bundle: .app)
     }
 
     private static func topViewController() -> UIViewController? {
@@ -324,7 +324,7 @@ enum SupportMail {
 #Preview("Morph Popover") {
     Form {
         Section("Privacy & Help") {
-            MorphPopover(footnote: "Opens Mail to \(Constants.Support.email)") { _ in
+            MorphPopover(footnote: String(localized: "Opens Mail to \(Constants.Support.email)", bundle: .app)) { _ in
                 try? await Task.sleep(for: .milliseconds(700))
                 return true
             }

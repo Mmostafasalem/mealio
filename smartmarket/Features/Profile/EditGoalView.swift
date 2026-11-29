@@ -11,7 +11,7 @@ struct EditGoalView: View {
             Section {
                 ForEach(vm.availableGoals) { goal in
                     choiceRow(symbol: goal.sfSymbol, title: goal.displayName, subtitle: goal.description,
-                              trailing: "\(vm.targets(goal: goal).dailyGoal.formatted()) kcal",
+                              trailing: String(localized: "\(vm.targets(goal: goal).dailyGoal.formatted()) kcal", bundle: .app),
                               isSelected: vm.profile.weightGoal == goal) { vm.setGoal(goal) }
                 }
             } header: {
@@ -39,7 +39,7 @@ struct EditGoalView: View {
                 HStack {
                     Text("Your daily target")
                     Spacer()
-                    Text("\(vm.profile.dailyCalorieGoal.formatted()) kcal" as String)
+                    Text(String(localized: "\(vm.profile.dailyCalorieGoal.formatted()) kcal", bundle: .app))
                         .fontWeight(.semibold)
                         .monospacedDigit()
                         .foregroundStyle(Color.brandPrimary)

@@ -74,20 +74,21 @@ struct StockSummary: Equatable {
 
     static func amount(_ value: Double, _ unit: NutritionFood.Basis) -> String {
         let number = value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))
-        return unit == .serving ? "\(number) serving\(value == 1 ? "" : "s")" : "\(number) \(unit.rawValue)"
+        guard unit == .serving else { return "\(number) \(unit.rawValue)" }
+        return value == 1 ? String(localized: "\(number) serving", bundle: .app) : String(localized: "\(number) servings", bundle: .app)
     }
 
     /// "From your stock: Bread, whole-wheat (150 g left after this, about 5 slices)" or "Not in your stock".
     var text: String {
         guard let name else { return "Not in your stock" }
-        if self.left < 0 { return "From your stock: \(name) (the recipe's ingredients)" }
-        var left = Self.amount(self.left, unit) + " left after this"
+        if self.left < 0 { return String(localized: "From your stock: \(name) (the recipe's ingredients)", bundle: .app) }
+        var left = String(localized: "\(Self.amount(self.left, unit)) left after this", bundle: .app)
         if let piece = pieceAmount, piece > 0, let word = pieceName, self.left > 0 {
             let count = (self.left / piece).rounded()
-            if count >= 1 { left += ", about \(Int(count)) \(count == 1 ? word : PieceWords.plural(word))" }
+            if count >= 1 { left += String(localized: ", about \(Int(count)) \(count == 1 ? word : PieceWords.plural(word))", bundle: .app) }
         }
-        if short > 0.05 { left += "; that's \(Self.amount(short, unit)) more than you had" }
-        return "From your stock: \(name) (\(left))"
+        if short > 0.05 { left += String(localized: "; that's \(Self.amount(short, unit)) more than you had", bundle: .app) }
+        return String(localized: "From your stock: \(name) (\(left))", bundle: .app)
     }
 }
 

@@ -60,7 +60,7 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
     var defaultAmount: Double { referenceAmount }
     var minimumAmount: Double { basis == .serving ? 0.25 : 1 }
     var maximumAmount: Double { basis == .serving ? 20 : 5000 }
-    var referenceLabel: String { basis == .serving ? "Per serving" : "Per 100 \(basis.rawValue)" }
+    var referenceLabel: String { basis == .serving ? "Per serving" : String(localized: "Per 100 \(basis.rawValue)", bundle: .app) }
 
     var sourceName: String {
         switch source {

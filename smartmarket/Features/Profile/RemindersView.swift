@@ -174,7 +174,7 @@ private struct ReminderRow: View {
     }
 
     private var timePicker: some View {
-        DatePicker(reminder.title + " time", selection: time, displayedComponents: .hourAndMinute)
+        DatePicker(String(localized: "\(reminder.title.localizedForApp) time", bundle: .app), selection: time, displayedComponents: .hourAndMinute)
             .labelsHidden()
             .disabled(!reminder.isOn)
     }
@@ -184,7 +184,7 @@ private struct ReminderRow: View {
         Toggle(isOn: isOn) { EmptyView() }
             .toggleStyle(.spring)
             .fixedSize()
-            .accessibilityLabel(reminder.title + " reminder")
+            .accessibilityLabel(String(localized: "\(reminder.title.localizedForApp) reminder", bundle: .app))
             .accessibilityIdentifier("reminders.toggle." + reminder.id)
     }
 }

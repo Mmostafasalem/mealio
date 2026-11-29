@@ -203,7 +203,7 @@ private struct SplitRow: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.labelPrimary)
             Spacer(minLength: Spacing.xs)
-            Text("\((dailyKcal * split[meal] / 100).formatted()) kcal" as String)
+            Text(String(localized: "\((dailyKcal * split[meal] / 100).formatted()) kcal", bundle: .app))
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(Color.labelSecondary)
@@ -219,7 +219,7 @@ private struct SplitRow: View {
         .animation(.snappyValue, value: split[meal])
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(meal.title)
-        .accessibilityValue("\(split[meal]) percent" as String)
+        .accessibilityValue(String(localized: "\(split[meal]) percent", bundle: .app))
         .accessibilityAdjustableAction { direction in
             change(direction == .increment ? 5 : -5)
         }
@@ -268,7 +268,7 @@ private struct AlertChip: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isOn)
-        .accessibilityLabel(title + " reminder")
+        .accessibilityLabel(String(localized: "\(title) reminder", bundle: .app))
         .accessibilityValue(isOn ? "On" : "Off")
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityIdentifier(identifier)

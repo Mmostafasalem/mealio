@@ -39,7 +39,7 @@ struct MacroProgressBarView: View {
                 .frame(width: 72, alignment: .trailing)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label): \(Int(current)) of \(Int(goal)) grams" as String)
+        .accessibilityLabel(String(localized: "\(label): \(Int(current)) of \(Int(goal)) grams", bundle: .app))
     }
 }
 

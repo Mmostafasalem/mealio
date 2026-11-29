@@ -51,8 +51,10 @@ enum CatalogSearch {
     static func matches(_ item: CatalogItem, readings: [String]) -> Bool {
         guard !readings.isEmpty else { return true }
         let name = fold(item.name)
+        // The name in the app's language too, so "Hähnchenbrust" finds Chicken breast.
+        let shown = fold(item.name.localizedForApp)
         return readings.contains { reading in
-            if name.contains(reading) { return true }
+            if name.contains(reading) || shown.contains(reading) { return true }
             // Every word somewhere in the name, in any order ("beef ground" finds Ground Beef).
             let words = reading.split(separator: " ")
             return words.count > 1 && words.allSatisfy { name.contains($0) }

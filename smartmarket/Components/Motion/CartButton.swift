@@ -46,14 +46,14 @@ struct CartButton: View {
                 // − (a bin at one), then the count; they slide in from the right.
                 HStack(spacing: 0) {
                     control(systemImage: quantity == 1 ? "trash" : "minus", delta: -1,
-                            label: quantity == 1 ? "Remove \(name) from cart" : "Decrease quantity")
+                            label: quantity == 1 ? String(localized: "Remove \(name) from cart", bundle: .app) : "Decrease quantity")
                     Text("\(quantity)" as String)
                         .font(.system(.callout, design: .rounded).weight(.bold))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(quantity)))
                         .frame(maxWidth: .infinity)
                         .offset(x: shake)
-                        .accessibilityLabel("\(quantity) \(name) in cart" as String)
+                        .accessibilityLabel(String(localized: "\(quantity) \(name) in cart", bundle: .app))
                     Color.clear.frame(width: Self.side)
                 }
                 .foregroundStyle(Color.onAccent)
@@ -80,7 +80,7 @@ struct CartButton: View {
         .onTapGesture { if !isOpen { step(1) } }
         .overlay(alignment: .topTrailing) {
             if showLimit {
-                Text("Limit \(max)" as String)
+                Text(String(localized: "Limit \(max)", bundle: .app))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Color.surface)
                     .padding(.horizontal, 8).padding(.vertical, 4)
@@ -169,7 +169,7 @@ struct CartButton: View {
     @Previewable @State var count = 0
     VStack(spacing: 24) {
         CartButton(quantity: count, max: 5, name: "Oats", onAdd: { count += 1 }, onRemove: { count -= 1 })
-        Text("In cart: \(count)" as String)
+        Text(String(localized: "In cart: \(count)", bundle: .app))
     }
     .padding(40)
 }

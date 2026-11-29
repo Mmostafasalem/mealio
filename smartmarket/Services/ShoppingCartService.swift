@@ -623,9 +623,9 @@ enum EuroInput {
     static func message(for problem: Problem, example: String) -> String {
         switch problem {
         case .unreadable:
-            return "Enter an amount like \(example)."
+            return String(localized: "Enter an amount like \(example).", bundle: .app)
         case .outOfRange(let range):
-            return "Enter an amount from \(format(range.lowerBound)) to \(format(range.upperBound))."
+            return String(localized: "Enter an amount from \(format(range.lowerBound)) to \(format(range.upperBound)).", bundle: .app)
         }
     }
 

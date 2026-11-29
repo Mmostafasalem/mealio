@@ -79,7 +79,7 @@ struct TrainingProgressView: View {
                                 Text(w.title).font(.subheadline.weight(.semibold))
                                 if !w.records.isEmpty { Image(systemName: "trophy.fill").font(.caption).foregroundStyle(Color.brandAmber) }
                             }
-                            Text("\(w.finishedAt.formatted(date: .abbreviated, time: .shortened)) · \(TrainingFormat.duration(Int(w.duration))) · \(w.setsDone) sets" as String)
+                            Text(String(localized: "\(w.finishedAt.formatted(date: .abbreviated, time: .shortened)) · \(TrainingFormat.duration(Int(w.duration))) · \(w.setsDone) sets", bundle: .app))
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
                         }
                     }
@@ -265,7 +265,7 @@ struct LoggedWorkoutView: View {
                     Text(workout.title).font(.title3.weight(.bold))
                     Text("\(workout.finishedAt.formatted(date: .complete, time: .shortened))" as String)
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    Text("\(TrainingFormat.duration(Int(workout.duration))) · \(workout.setsDone) sets\(workout.volumeKg > 0 ? " · \(TrainingFormat.weight(workout.volumeKg, unit)) lifted" : "")" as String)
+                    Text("\(TrainingFormat.duration(Int(workout.duration))) · \(workout.setsDone) sets\(workout.volumeKg > 0 ? String(localized: " · \(TrainingFormat.weight(workout.volumeKg, unit)) lifted", bundle: .app) : "")" as String)
                         .font(.subheadline)
                 }
             }
@@ -280,7 +280,7 @@ struct LoggedWorkoutView: View {
                 Section(ex.name) {
                     ForEach(Array(ex.doneSets.enumerated()), id: \.offset) { i, set in
                         HStack {
-                            Text("Set \(i + 1)" as String).foregroundStyle(Color.labelSecondary)
+                            Text(String(localized: "Set \(i + 1)", bundle: .app)).foregroundStyle(Color.labelSecondary)
                             Spacer()
                             Text(TrainingFormat.set(set, tracking: ex.tracking, unit: unit)).monospacedDigit()
                         }

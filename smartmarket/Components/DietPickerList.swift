@@ -64,7 +64,7 @@ struct DietPickerList: View {
     private var searchField: some View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(Color.labelSecondary)
-            TextField("Search \(DietaryPreference.allCases.count) diets and allergies", text: $query)
+            TextField(String(localized: "Search \(DietaryPreference.allCases.count) diets and allergies", bundle: .app), text: $query)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)

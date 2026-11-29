@@ -261,7 +261,7 @@ struct DataICloudPage: View {
                 NavigationLink {
                     HealthSettingsView(vm: vm)
                 } label: {
-                    Label("Health has a newer weight: \(WeightRuler.text(kg, weightUnit))" as String, systemImage: "scalemass")
+                    Label(String(localized: "Health has a newer weight: \(WeightRuler.text(kg, weightUnit))", bundle: .app), systemImage: "scalemass")
                         .font(.subheadline)
                 }
                 .accessibilityHint("Review it before it replaces your profile weight")
@@ -284,7 +284,7 @@ struct DataICloudPage: View {
             .accessibilityIdentifier("profile.icloudSync")
             Text(sync.status).font(.footnote).foregroundStyle(Color.labelSecondary)
             if let date = sync.lastSync {
-                Text("Last synced \(date.formatted(date: .abbreviated, time: .shortened))" as String)
+                Text(String(localized: "Last synced \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
                     .font(.caption).foregroundStyle(Color.labelSecondary)
             }
             if sync.isEnabled || sync.deletionPending {
@@ -360,9 +360,9 @@ struct HelpLegalPage: View {
                 Link(destination: Constants.Support.mailURL) {
                     Label("Email Support", systemImage: "envelope")
                 }
-                .accessibilityHint("Opens Mail to write to \(Constants.Support.email)" as String)
+                .accessibilityHint(String(localized: "Opens Mail to write to \(Constants.Support.email)", bundle: .app))
                 .accessibilityIdentifier("profile.emailSupport")
-                MorphPopover(footnote: "Opens Mail to \(Constants.Support.email). Nothing is sent until you tap Send there.") { message in
+                MorphPopover(footnote: String(localized: "Opens Mail to \(Constants.Support.email). Nothing is sent until you tap Send there.", bundle: .app)) { message in
                     await SupportMail.send(message)
                 }
                 .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.md, bottom: Spacing.sm, trailing: Spacing.md))
@@ -396,7 +396,7 @@ struct CurrencySettingsView: View {
         let hits = q.isEmpty ? [] : all.filter { $0.localizedCaseInsensitiveContains(q) }
         let ordered = hits + all.filter { !hits.contains($0) }
         let shown = ordered.prefix(3).joined(separator: ", ")
-        return ordered.count > 3 ? "\(shown) and \(ordered.count - 3) more" : shown
+        return ordered.count > 3 ? String(localized: "\(shown) and \(ordered.count - 3) more", bundle: .app) : shown
     }
 
     var body: some View {
@@ -434,11 +434,11 @@ struct CurrencySettingsView: View {
                     .accessibilityIdentifier("profile.currency." + currency.code)
                 }
                 if matches.isEmpty {
-                    Text("No currency or country matches “\(query)”." as String)
+                    Text(String(localized: "No currency or country matches “\(query)”.", bundle: .app))
                         .foregroundStyle(Color.labelSecondary)
                 }
             } header: {
-                Text(query.isEmpty ? "All \(Money.currencies.count) currencies" : "\(matches.count) found")
+                Text(query.isEmpty ? String(localized: "All \(Money.currencies.count) currencies", bundle: .app) : String(localized: "\(matches.count) found", bundle: .app))
             } footer: {
                 Link("Rates by ExchangeRate-API", destination: URL(string: "https://www.exchangerate-api.com")!)
                     .font(.footnote)

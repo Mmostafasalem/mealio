@@ -104,7 +104,7 @@ struct MealPlanView: View {
         if vm.selectedDay != 0 { select(0) }
         if step.target == .reviewRecipe,
            let meal = plan(forDay: 0)?.allMeals.first, let entry = meal.entries.first {
-            expandGroup.show("d0|\(meal.title)#0|\(entry.id)", animated: !reduceMotion)
+            expandGroup.show("d0|\(meal.title.localizedForApp)#0|\(entry.id)", animated: !reduceMotion)
         } else if step.target == .mealCard || step.target == .dayStrip {
             expandGroup.show(nil, animated: !reduceMotion)
         }
@@ -230,7 +230,7 @@ struct MealPlanView: View {
     /// Changes only when the plan's meals change (not on a reload of the same plan).
     private func planGenerationToken(_ plan: MealPlan) -> String {
         plan.allMeals
-            .flatMap { meal in meal.entries.map { "\(meal.title):\($0.foodName):\($0.portionG)" } }
+            .flatMap { meal in meal.entries.map { "\(meal.title.localizedForApp):\($0.foodName):\($0.portionG)" } }
             .joined(separator: "|")
     }
 }
@@ -339,7 +339,7 @@ private struct DaySummary: View {
             }
             Spacer(minLength: Spacing.sm)
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\((plan.totalCalories).formatted()) kcal" as String)
+                Text(String(localized: "\((plan.totalCalories).formatted()) kcal", bundle: .app))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.labelPrimary)
                     .contentTransition(.numericText(value: Double(plan.totalCalories)))
@@ -408,7 +408,7 @@ private struct MealSectionCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 Text(title).font(.headline)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-                Text("\((entries.reduce(0) { $0 + $1.calories }).formatted()) kcal" as String)
+                Text(String(localized: "\((entries.reduce(0) { $0 + $1.calories }).formatted()) kcal", bundle: .app))
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -447,7 +447,7 @@ private struct MealEntryRow: View {
 
     var body: some View {
         ExpandCard(id: cardID, group: expandGroup,
-                   accessibilityLabel: "\(entry.foodName), \(subtitle), \((entry.calories).formatted()) kcal",
+                   accessibilityLabel: String(localized: "\(entry.foodName), \(subtitle), \((entry.calories).formatted()) kcal", bundle: .app),
                    hint: "Shows ingredients, portions and macros", identifier: "mealPlan.meal") { p in
             header(p)
         } detail: {
@@ -488,7 +488,7 @@ private struct MealEntryRow: View {
             VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                 // The section's header already shows a lone meal's kcal.
                 if showsCalories {
-                    Text("\((entry.calories).formatted()) kcal" as String)
+                    Text(String(localized: "\((entry.calories).formatted()) kcal", bundle: .app))
                         .font(.caption).fontWeight(.semibold)
                         .foregroundStyle(Color.labelSecondary).monospacedDigit()
                 }
@@ -505,7 +505,7 @@ private struct MealEntryRow: View {
                     .lineLimit(1)
                     .fixedSize()
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Calculated from ingredient portions: protein \(Int(entry.proteinG)) g, carbs \(Int(entry.carbsG)) g, fat \(Int(entry.fatG)) g" as String)
+                    .accessibilityLabel(String(localized: "Calculated from ingredient portions: protein \(Int(entry.proteinG)) g, carbs \(Int(entry.carbsG)) g, fat \(Int(entry.fatG)) g", bundle: .app))
                     .modifier(FoldsAway(progress: q))
                 }
             }
@@ -545,7 +545,7 @@ private struct MealEntryRow: View {
                                 }
                             }
                             Spacer(minLength: Spacing.sm)
-                            Text("\(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue)" as String)
+                            Text(String(localized: "\(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue)", bundle: .app))
                                 .font(.caption.weight(.medium)).foregroundStyle(Color.labelSecondary)
                                 .monospacedDigit()
                         }
@@ -569,7 +569,7 @@ private struct MealEntryRow: View {
             let chips = [("Protein", entry.proteinG), ("Carbs", entry.carbsG), ("Fat", entry.fatG)]
             FlowLayout(spacing: 6) {
                 ForEach(chips, id: \.0) { chip in
-                    Text("\(chip.0) \(chip.1.formatted(.number.precision(.fractionLength(0...1)))) g" as String)
+                    Text(String(localized: "\(chip.0) \(chip.1.formatted(.number.precision(.fractionLength(0...1)))) g", bundle: .app))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(Color.labelPrimary)
                         .monospacedDigit()
@@ -707,7 +707,7 @@ private struct RecommendationsSection: View {
                     .font(.headline)
                 Spacer()
                 if !remaining.isEmpty {
-                    Text("\(remaining.count) left" as String)
+                    Text(String(localized: "\(remaining.count) left", bundle: .app))
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -716,7 +716,7 @@ private struct RecommendationsSection: View {
 
             SwipeDeck(items: remaining, acceptLabel: "Add to checklist", skipLabel: "Skip",
                       label: { item in
-                          "\(item.foodName). \(item.reason). \(Money.format(eur: item.estimatedPrice)). \(PriorityBadge.label(item.priority)) priority"
+                          String(localized: "\(item.foodName). \(item.reason). \(Money.format(eur: item.estimatedPrice)). \(PriorityBadge.label(item.priority)) priority", bundle: .app)
                       },
                       onDecide: { item, accepted in
                           if accepted { onAdd(item); addedTrigger.toggle() }
@@ -768,7 +768,7 @@ private struct RecommendationsSection: View {
                 .font(.subheadline).foregroundStyle(Color.labelSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Text("est. " + Money.format(eur: item.estimatedPrice))
+            Text(String(localized: "est. \(Money.format(eur: item.estimatedPrice))", bundle: .app))
                 .font(.caption).foregroundStyle(Color.labelSecondary)
         }
         .padding(Spacing.lg)
@@ -916,7 +916,7 @@ private struct MissingFoodsBanner: View {
                     AgentLoop.rebuildPlanNow()
                     added &+= 1
                 } label: {
-                    Label("Add \(missing.count) to cart and stock" as String, systemImage: "plus")
+                    Label(String(localized: "Add \(missing.count) to cart and stock", bundle: .app), systemImage: "plus")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, Spacing.lg).frame(minHeight: 44)
                         .background(Color.dullPink, in: Capsule())

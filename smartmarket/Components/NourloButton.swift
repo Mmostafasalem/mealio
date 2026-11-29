@@ -110,7 +110,7 @@ struct NourloButton: View {
                         .overlay(Capsule().strokeBorder(Color.surfaceGrouped, lineWidth: 2))
                         .contentTransition(.numericText())
                         .offset(x: 2, y: 2)
-                        .accessibilityLabel("\(loop.state.streak)-day streak" as String)
+                        .accessibilityLabel(String(localized: "\(loop.state.streak)-day streak", bundle: .app))
                         .accessibilityIdentifier("home.streakBadge")
                         .allowsHitTesting(false)
                         .transition(.scale.combined(with: .opacity))

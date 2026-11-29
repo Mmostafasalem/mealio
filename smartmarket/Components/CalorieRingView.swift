@@ -31,7 +31,7 @@ struct CalorieRingView: View {
                 .frame(width: diameter, height: diameter)
 
             if showsPercent {
-                Text("\(Int((rawFraction * 100).rounded()))%" as String)
+                Text(String(localized: "\(Int((rawFraction * 100).rounded()))%", bundle: .app))
                     .font(.system(size: size * 0.24, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.labelPrimary)
                     .monospacedDigit()
@@ -49,7 +49,7 @@ struct CalorieRingView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .contentTransition(.numericText())
-                Text("/ \((goal).formatted()) kcal" as String)
+                Text(String(localized: "/ \((goal).formatted()) kcal", bundle: .app))
                     .monospacedDigit()
                     .font(.system(size: size * 0.085, weight: .medium, design: .default))
                     .foregroundStyle(Color.labelSecondary)
@@ -71,8 +71,8 @@ struct CalorieRingView: View {
             withAnimation(reduceMotion ? .none : .snappyValue) { animatedProgress = rawFraction }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Consumed \(consumed) of \(goal) calories" as String)
-        .accessibilityValue("\(Int(rawFraction * 100)) percent" as String)
+        .accessibilityLabel(String(localized: "Consumed \(consumed) of \(goal) calories", bundle: .app))
+        .accessibilityValue(String(localized: "\(Int(rawFraction * 100)) percent", bundle: .app))
     }
 }
 

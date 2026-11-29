@@ -75,12 +75,15 @@ struct WorkoutProgram: Hashable, Identifiable {
     var symbol: String { category.symbol }
 
     /// "3 days a week · Intermediate".
-    var facts: String { "\(daysPerWeek) day\(daysPerWeek == 1 ? "" : "s") a week · \(level.title)" }
+    var facts: String {
+        daysPerWeek == 1 ? String(localized: "1 day a week · \(level.title.localizedForApp)", bundle: .app)
+            : String(localized: "\(daysPerWeek) days a week · \(level.title.localizedForApp)", bundle: .app)
+    }
 
     /// "Day 2 · Pull".
     func dayLabel(_ index: Int) -> String {
         guard days.indices.contains(index) else { return "" }
-        return "Day \(index + 1) · \(days[index].title)"
+        return String(localized: "Day \(index + 1) · \(days[index].title.localizedForApp)", bundle: .app)
     }
 
     /// The day as a workout to run in workout mode. The same day always gives the same

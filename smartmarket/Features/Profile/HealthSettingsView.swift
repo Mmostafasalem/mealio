@@ -109,15 +109,15 @@ struct HealthSettingsView: View {
     private func weightSection(_ kilograms: Double) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Health says \(WeightRuler.text(kilograms, weightUnit)). Use it?" as String)
+                Text(String(localized: "Health says \(WeightRuler.text(kilograms, weightUnit)). Use it?", bundle: .app))
                     .font(.body)
                     .foregroundStyle(Color.labelPrimary)
-                Text("Your profile says \(WeightRuler.text(vm.profile.weight, weightUnit)). Using Health's weight updates your daily targets." as String)
+                Text(String(localized: "Your profile says \(WeightRuler.text(vm.profile.weight, weightUnit)). Using Health's weight updates your daily targets.", bundle: .app))
                     .font(.footnote)
                     .foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let date = health.latestWeightDate {
-                    Text("Measured \(date.formatted(date: .abbreviated, time: .shortened))" as String)
+                    Text(String(localized: "Measured \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
                         .font(.caption)
                         .foregroundStyle(Color.labelSecondary)
                 }
@@ -125,7 +125,7 @@ struct HealthSettingsView: View {
             .padding(.vertical, Spacing.xs)
             .accessibilityElement(children: .combine)
 
-            Button("Use \(WeightRuler.text(kilograms, weightUnit))" as String) {
+            Button(String(localized: "Use \(WeightRuler.text(kilograms, weightUnit))", bundle: .app)) {
                 vm.applyHealthWeight(kilograms)
             }
             .font(.body.weight(.semibold))
@@ -148,7 +148,7 @@ struct HealthSettingsView: View {
                 }
             }
             if let date = health.lastSync {
-                Text("Last synced \(date.formatted(date: .abbreviated, time: .shortened))" as String)
+                Text(String(localized: "Last synced \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
                     .font(.caption)
                     .foregroundStyle(Color.labelSecondary)
             }

@@ -24,7 +24,7 @@ struct WeeklyGroceryCard: View {
     /// Said plainly when there is nothing to suggest.
     static func emptyMessage(_ plan: GroceryPlan, removedAny: Bool) -> String {
         if plan.available < WeeklyGroceryPlanner.fillUntil {
-            return "Your cart leaves \(Money.format(eur: plan.available)) of this week's budget, which is too little to plan more groceries."
+            return String(localized: "Your cart leaves \(Money.format(eur: plan.available)) of this week's budget, which is too little to plan more groceries.", bundle: .app)
         }
         return removedAny
             ? "You removed every suggestion that fits your diet and what's left. Show them again or raise the budget."
@@ -37,7 +37,7 @@ struct WeeklyGroceryCard: View {
             // Title and total on one line when both fit unbroken; otherwise the total goes
             // under the title, still on one line, instead of wrapping both.
             let title = Label("This week's groceries", systemImage: "list.bullet.clipboard").font(.headline)
-            let total = Text(Money.format(eur: plan.total) + " of " + Money.format(eur: plan.available))
+            let total = Text(Money.format(eur: plan.total) + String(localized: " of \(Money.format(eur: plan.available))", bundle: .app))
                 .font(.subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(Color.labelSecondary)
                 .contentTransition(.numericText())
@@ -59,7 +59,7 @@ struct WeeklyGroceryCard: View {
             } else {
                 Text(plan.tight
                      ? "Your budget is tight, so the basics for a balanced week come first, then your foods (two of a kind at most)."
-                     : "The foods you picked, what a balanced week still needs, and more for the week until less than \(Money.formatWhole(eur: WeeklyGroceryPlanner.fillUntil)) of your budget is left. Your meal plan is made from what you buy.")
+                     : String(localized: "The foods you picked, what a balanced week still needs, and more for the week until less than \(Money.formatWhole(eur: WeeklyGroceryPlanner.fillUntil)) of your budget is left. Your meal plan is made from what you buy.", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                 VStack(spacing: 0) {
                     ForEach(plan.lines) { line in
@@ -78,13 +78,13 @@ struct WeeklyGroceryCard: View {
                                     .frame(width: 36, height: 36)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Remove \(line.item.name) from the suggestions" as String)
+                            .accessibilityLabel(String(localized: "Remove \(line.item.name) from the suggestions", bundle: .app))
                         }
                         .padding(.vertical, 6)
                         if line.id != plan.lines.last?.id { Divider() }
                     }
                 }
-                PrimaryButton(title: "Add all \(plan.lines.reduce(0) { $0 + $1.quantity }) to cart", systemImage: "cart.badge.plus") {
+                PrimaryButton(title: String(localized: "Add all \(plan.lines.reduce(0) { $0 + $1.quantity }) to cart", bundle: .app), systemImage: "cart.badge.plus") {
                     for line in plan.lines {
                         for _ in 0..<line.quantity { cart.add(line.item, store: .catalog) }
                     }

@@ -31,13 +31,13 @@ struct EditTargetsView: View {
                         Label("Daily goal", systemImage: "target")
                         Spacer()
                         TypeNumberButton(title: "Daily goal", unit: "kcal", current: "\(kcal)",
-                                         hint: "Enter calories a day, from \(TargetOverrides.calorieRange.lowerBound) to \(TargetOverrides.calorieRange.upperBound).",
+                                         hint: String(localized: "Enter calories a day, from \(TargetOverrides.calorieRange.lowerBound) to \(TargetOverrides.calorieRange.upperBound).", bundle: .app),
                                          keyboard: .numberPad, identifier: "targets.calories.type") { text in
                             guard let n = TypedNumber.parse(text) else { return }
                             calories = TypedNumber.fitted(n, range: Self.calorieRange, step: 10)
                         }
                     }
-                    Text("\(kcal.formatted()) kcal" as String)
+                    Text(String(localized: "\(kcal.formatted()) kcal", bundle: .app))
                         .font(.system(.title, design: .rounded).weight(.semibold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -47,7 +47,7 @@ struct EditTargetsView: View {
                                 majorEvery: 10, midEvery: 5, spacing: 8,
                                 tickLabel: { "\(Int($0))" },
                                 accessibilityName: "Daily calorie goal",
-                                spokenValue: { "\(Int($0)) kilocalories" })
+                                spokenValue: { String(localized: "\(Int($0)) kilocalories", bundle: .app) })
                         .frame(height: 96)
                 }
                 .padding(.vertical, Spacing.xs)
@@ -55,9 +55,9 @@ struct EditTargetsView: View {
                 Text("Calories")
             } footer: {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Recommended for you: \(recommendedKcal.formatted()) kcal a day." as String)
+                    Text(String(localized: "Recommended for you: \(recommendedKcal.formatted()) kcal a day.", bundle: .app))
                     if kcal < floor {
-                        Text("This is below \((floor).formatted()) kcal, the least Nourlo plans for without a doctor's advice." as String)
+                        Text(String(localized: "This is below \((floor).formatted()) kcal, the least Nourlo plans for without a doctor's advice.", bundle: .app))
                             .foregroundStyle(Color.brandDanger)
                     }
                 }
@@ -71,7 +71,7 @@ struct EditTargetsView: View {
                 Text("Macros a day")
             } footer: {
                 let sum = TargetOverrides.kcal(protein: protein, carbs: carbs, fat: fat)
-                Text("These add up to about \(sum.formatted()) kcal (protein and carbs 4 kcal a gram, fat 9)." as String)
+                Text(String(localized: "These add up to about \(sum.formatted()) kcal (protein and carbs 4 kcal a gram, fat 9).", bundle: .app))
             }
 
             Section {
@@ -151,7 +151,7 @@ struct EditTargetsView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                    Text("Recommended \(recommended) g" as String)
+                    Text(String(localized: "Recommended \(recommended) g", bundle: .app))
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                 }
                 Spacer(minLength: Spacing.sm)
@@ -164,7 +164,7 @@ struct EditTargetsView: View {
                     .accessibilityIdentifier("targets.\(id).value")
             }
         }
-        .accessibilityValue("\(value.wrappedValue) grams, recommended \(recommended)" as String)
+        .accessibilityValue(String(localized: "\(value.wrappedValue) grams, recommended \(recommended)", bundle: .app))
         .accessibilityIdentifier("targets.\(id)")
     }
 }

@@ -62,6 +62,6 @@ struct ActivityCard: View {
     static func accessibilityText(steps: Double?, kcal: Double?) -> String {
         let stepsText = steps.map { "\(Int($0.rounded()).formatted(.number.grouping(.never))) steps" } ?? "steps not available"
         let kcalText = kcal.map { "\(Int($0.rounded()).formatted(.number.grouping(.never))) active kilocalories" } ?? "active energy not available"
-        return "Activity today from Apple Health: \(stepsText), \(kcalText)"
+        return String(localized: "Activity today from Apple Health: \(stepsText), \(kcalText)", bundle: .app)
     }
 }

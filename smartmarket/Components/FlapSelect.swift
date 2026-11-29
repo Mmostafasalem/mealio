@@ -197,7 +197,7 @@ struct FlapSelect<Value: Hashable>: View {
     @Previewable @State var slot: MealSlot = .lunch
     VStack(alignment: .leading, spacing: Spacing.lg) {
         FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
-        Text("Logged to \(slot.title)" as String).font(.footnote).foregroundStyle(Color.labelSecondary)
+        Text(String(localized: "Logged to \(slot.title.localizedForApp)", bundle: .app)).font(.footnote).foregroundStyle(Color.labelSecondary)
         Spacer()
     }
     .padding(Spacing.lg)

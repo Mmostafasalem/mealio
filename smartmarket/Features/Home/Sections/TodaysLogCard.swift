@@ -49,7 +49,7 @@ struct TodaysLogCard: View {
             Button("Remove", role: .destructive) { vm.removeLog(entry); pendingDelete = nil }
             Button("Keep it", role: .cancel) { pendingDelete = nil }
         } message: { entry in
-            Text("\((entry.calories).formatted()) kcal come off today's total." as String)
+            Text(String(localized: "\((entry.calories).formatted()) kcal come off today's total.", bundle: .app))
         }
     }
 
@@ -90,7 +90,7 @@ struct MealSlotRow: View {
                 Text(slot.title).font(.subheadline).fontWeight(.semibold)
                 Spacer()
                 if kcal > 0 {
-                    Text("\((kcal).formatted()) kcal" as String)
+                    Text(String(localized: "\((kcal).formatted()) kcal", bundle: .app))
                         .font(.footnote).fontWeight(.semibold)
                         .foregroundStyle(Color.labelSecondary).monospacedDigit()
                         .contentTransition(.numericText())
@@ -104,7 +104,7 @@ struct MealSlotRow: View {
                 // 44pt target, with the glyph on the card's right edge.
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
-                .accessibilityLabel("Add to \(slot.title)" as String)
+                .accessibilityLabel(String(localized: "Add to \(slot.title.localizedForApp)", bundle: .app))
             }
 
             ForEach(entries) { entry in
@@ -116,12 +116,12 @@ struct MealSlotRow: View {
                         Text(entry.name).font(.caption).foregroundStyle(Color.labelPrimary).lineLimit(2)
                         Spacer()
                         Text(Self.amountText(entry)).font(.caption2).foregroundStyle(Color.labelSecondary)
-                        Text("\((entry.calories).formatted()) kcal" as String)
+                        Text(String(localized: "\((entry.calories).formatted()) kcal", bundle: .app))
                             .font(.caption2).fontWeight(.semibold)
                             .foregroundStyle(Color.labelSecondary).monospacedDigit()
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(entry.name), \(Self.amountText(entry)), \(entry.calories) kilocalories")
+                    .accessibilityLabel("\(entry.name.localizedForApp), \(Self.amountText(entry)), \(entry.calories) kilocalories")
                     Button { onDelete(entry) } label: {
                         Image(systemName: "minus.circle.fill")
                             .font(.system(size: 16))
@@ -130,7 +130,7 @@ struct MealSlotRow: View {
                     .buttonStyle(.plain)
                     .frame(width: 44, height: 44, alignment: .trailing)
                     .contentShape(Rectangle())
-                    .accessibilityLabel("Remove \(entry.name)" as String)
+                    .accessibilityLabel(String(localized: "Remove \(entry.name.localizedForApp)", bundle: .app))
                 }
                 .padding(.leading, HomeGrid.textInset)
             }

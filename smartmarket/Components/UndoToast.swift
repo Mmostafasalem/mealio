@@ -24,7 +24,7 @@ struct UndoToast: View {
                     .contentShape(Rectangle())
             }
                 .accessibilityIdentifier("undoToast.undo")
-                .accessibilityLabel("Undo: \(message)" as String)
+                .accessibilityLabel(String(localized: "Undo: \(message)", bundle: .app))
                 .buttonStyle(ScalePressStyle())
         }
         .padding(.horizontal, Spacing.lg)

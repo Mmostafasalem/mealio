@@ -226,7 +226,7 @@ struct LetterLimitRing: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Characters left")
-        .accessibilityValue("\(left.formatted(.number.grouping(.never))) of \(limit.formatted(.number.grouping(.never)))" as String)
+        .accessibilityValue(String(localized: "\(left.formatted(.number.grouping(.never))) of \(limit.formatted(.number.grouping(.never)))", bundle: .app))
         .accessibilityHidden(!(isNear || isFull))
     }
 }

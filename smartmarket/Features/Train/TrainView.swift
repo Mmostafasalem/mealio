@@ -54,7 +54,7 @@ struct TrainView: View {
                     if let running = WorkoutSession.shared.workout, WorkoutSession.shared.state != nil {
                         Button { resumed = WorkoutModeModel(workout: running) } label: {
                             TrainLinkRow(symbol: "figure.run", title: "Workout in progress",
-                                         detail: "\(running.title) · tap to continue")
+                                         detail: String(localized: "\(running.title.localizedForApp) · tap to continue", bundle: .app))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("train.resume")
@@ -151,7 +151,7 @@ struct TrainView: View {
         .padding(Spacing.lg)
         .premiumCard()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("This week: \(week.count) sessions, \(week.reduce(0) { $0 + $1.minutes }) minutes, about \(week.reduce(0) { $0 + $1.calories }) kilocalories" as String)
+        .accessibilityLabel(String(localized: "This week: \(week.count) sessions, \(week.reduce(0) { $0 + $1.minutes }) minutes, about \(week.reduce(0) { $0 + $1.calories }) kilocalories", bundle: .app))
     }
 
     private func weekStat(_ value: String, _ label: String) -> some View {
@@ -194,7 +194,7 @@ struct TrainView: View {
                     if let m = TypedNumber.parse(text) { vm.minutes = TypedNumber.fitted(m, range: 10...90, step: 5) }
                 }
                 RulerPicker(value: $vm.minutes, range: 10...90, step: 5, majorEvery: 2, midEvery: 1, spacing: 22,
-                            accessibilityName: "Duration", spokenValue: { "\(Int($0)) minutes" })
+                            accessibilityName: "Duration", spokenValue: { String(localized: "\(Int($0)) minutes", bundle: .app) })
                     .frame(height: 96)
             }
 
@@ -253,8 +253,8 @@ struct TrainView: View {
                 NavigationLink { WorkoutDetailView(workout: workout, localReason: nil) } label: {
                     TrainLinkRow(symbol: workout.source == "custom" ? "person.crop.circle.fill" : workout.kind.symbol, title: workout.title,
                                  detail: workout.source == "custom"
-                                    ? "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · built by you"
-                                    : "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · \(workout.level.title)")
+                                    ? String(localized: "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · built by you", bundle: .app)
+                                    : String(localized: "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · \(workout.level.title.localizedForApp)", bundle: .app))
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
@@ -367,7 +367,7 @@ private struct ExerciseBrowserCard: View {
                     StackPanelSection(rows: [
                         StackPanelRow(id: exercise.id + ".works", label: "Works", detail: exercise.muscles),
                         StackPanelRow(id: exercise.id + ".group", label: "Group",
-                                      detail: "\(exercise.muscleGroup.title) · \(exercise.kind.title)"),
+                                      detail: "\(exercise.muscleGroup.title.localizedForApp) · \(exercise.kind.title.localizedForApp)"),
                         StackPanelRow(id: exercise.id + ".kit", label: "Equipment", detail: exercise.equipment),
                         StackPanelRow(id: exercise.id + ".typical", label: "Typical", detail: exercise.prescription),
                     ]),

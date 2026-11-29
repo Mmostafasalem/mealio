@@ -53,6 +53,9 @@ struct VoiceSettingsView: View {
         Section {
             FlapSelect(title: "Language", selection: $languageCode, options: VoiceLanguage.allCases.map(\.rawValue),
                        label: { VoiceLanguage(rawValue: $0)?.name ?? $0 }, accessibilityIdentifier: "voice.language")
+            Text("Nourlo's screens use this language too.")
+                .font(.footnote)
+                .foregroundStyle(Color.labelSecondary)
             if let route {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Listens with")
@@ -82,9 +85,9 @@ struct VoiceSettingsView: View {
     static func missingRouteHelp(_ route: SpeechCapture.Route, language: VoiceLanguage) -> String? {
         switch route {
         case .none(offlineModelWouldHelp: true):
-            return "Download the offline model below to speak in \(language.name)."
+            return String(localized: "Download the offline model below to speak in \(language.name).", bundle: .app)
         case .none(offlineModelWouldHelp: false):
-            return "This iPhone has no on-device speech model for \(language.name) yet. Add \(language.name) as a keyboard in Settings › General › Keyboard › Keyboards with Enable Dictation on, wait for it to download, then come back."
+            return String(localized: "This iPhone has no on-device speech model for \(language.name) yet. Add \(language.name) as a keyboard in Settings › General › Keyboard › Keyboards with Enable Dictation on, wait for it to download, then come back.", bundle: .app)
         default:
             return nil
         }
@@ -111,7 +114,7 @@ struct VoiceSettingsView: View {
             case .downloading(let progress):
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     ProgressView(value: progress) {
-                        Text("Downloading… \(Int((progress * 100).rounded()))%" as String).font(.subheadline)
+                        Text(String(localized: "Downloading… \(Int((progress * 100).rounded()))%", bundle: .app)).font(.subheadline)
                     }
                     .tint(Color.progress)
                     .accessibilityIdentifier("voice.offline.progress")
@@ -191,8 +194,8 @@ struct VoiceSettingsView: View {
     private var foodNamesDetail: String {
         let count = VoiceFoodNames.shared.count(for: language)
         let number = count.formatted(.number)
-        return language == .english ? "\(number) food names checked against the food list, on this iPhone"
-            : "\(number) \(language.name) food and dish names, on this iPhone"
+        return language == .english ? String(localized: "\(number) food names checked against the food list, on this iPhone", bundle: .app)
+            : String(localized: "\(number) \(language.name) food and dish names, on this iPhone", bundle: .app)
     }
 
     private func row(_ title: String, detail: String, symbol: String) -> some View {

@@ -74,18 +74,18 @@ enum VoiceAnswers {
         case .caloriesLeft:
             let summary = CaloriesLeftSummary.current(now: now)
             guard summary.hasGoal else {
-                return VoiceAnswer(symbol: "flame.fill", title: "Calories today", value: "\(summary.eaten) kcal",
+                return VoiceAnswer(symbol: "flame.fill", title: "Calories today", value: String(localized: "\(summary.eaten) kcal", bundle: .app),
                                    detail: "Finish setting up Nourlo to get a daily goal.", spoken: words.eaten(summary.eaten))
             }
             if summary.eaten > summary.goal {
-                return VoiceAnswer(symbol: "flame.fill", title: "Calories over today", value: "\(summary.over) kcal",
-                                   detail: "\(summary.eaten) of \(summary.goal) kcal eaten", spoken: words.over(summary.over))
+                return VoiceAnswer(symbol: "flame.fill", title: "Calories over today", value: String(localized: "\(summary.over) kcal", bundle: .app),
+                                   detail: String(localized: "\(summary.eaten) of \(summary.goal) kcal eaten", bundle: .app), spoken: words.over(summary.over))
             }
-            return VoiceAnswer(symbol: "flame.fill", title: "Calories left today", value: "\(summary.left) kcal",
-                               detail: "\(summary.eaten) of \(summary.goal) kcal eaten", spoken: words.left(summary.left))
+            return VoiceAnswer(symbol: "flame.fill", title: "Calories left today", value: String(localized: "\(summary.left) kcal", bundle: .app),
+                               detail: String(localized: "\(summary.eaten) of \(summary.goal) kcal eaten", bundle: .app), spoken: words.left(summary.left))
         case .caloriesEaten:
             let summary = CaloriesLeftSummary.current(now: now)
-            return VoiceAnswer(symbol: "flame.fill", title: "Calories eaten today", value: "\(summary.eaten) kcal",
+            return VoiceAnswer(symbol: "flame.fill", title: "Calories eaten today", value: String(localized: "\(summary.eaten) kcal", bundle: .app),
                                detail: summary.hasGoal ? "of \(summary.goal) kcal · \(entries.count) food\(entries.count == 1 ? "" : "s") logged" : "",
                                spoken: words.eaten(summary.eaten))
         case .protein, .carbs, .fat:
@@ -100,27 +100,27 @@ enum VoiceAnswers {
             let grams = Int(eaten.rounded())
             var detail = ""
             if goal > 0, target > 0 {
-                detail = grams >= target ? "of \(target) g · goal reached" : "of \(target) g · \(target - grams) g to go"
+                detail = grams >= target ? String(localized: "of \(target) g · goal reached", bundle: .app) : String(localized: "of \(target) g · \(target - grams) g to go", bundle: .app)
             }
-            return VoiceAnswer(symbol: "chart.bar.fill", title: "\(name) today", value: "\(grams) g", detail: detail,
+            return VoiceAnswer(symbol: "chart.bar.fill", title: String(localized: "\(name) today", bundle: .app), value: "\(grams) g", detail: detail,
                                spoken: words.macro(spokenName, grams, goal > 0 ? target : nil))
         case .water:
             let total = Int(WaterStore.shared.millilitres(on: now).rounded())
             let glasses = (Double(total) / WaterStore.glass * 10).rounded() / 10
-            return VoiceAnswer(symbol: "drop.fill", title: "Water today", value: total >= 1000 ? litres(Double(total)) : "\(total) ml",
+            return VoiceAnswer(symbol: "drop.fill", title: "Water today", value: total >= 1000 ? litres(Double(total)) : String(localized: "\(total) ml", bundle: .app),
                                detail: total == 0 ? "Say \u{201C}I drank a glass of water\u{201D} to count it."
                                    : "about \(glasses.formatted(.number.precision(.fractionLength(0...1)))) glasses",
                                spoken: words.water(total))
         case .weight:
             let weight = AppState.shared.userProfile.weight
             let value = weight.formatted(.number.precision(.fractionLength(0...1)))
-            return VoiceAnswer(symbol: "scalemass.fill", title: "Your weight", value: "\(value) kg",
+            return VoiceAnswer(symbol: "scalemass.fill", title: "Your weight", value: String(localized: "\(value) kg", bundle: .app),
                                detail: "From your profile. Say \u{201C}I weigh 80 kilos\u{201D} to update it.", spoken: words.weight(value))
         case .streak:
             DailyLoopStore.shared.refresh(now: now)
             let state = DailyLoopStore.shared.state
             return VoiceAnswer(symbol: "flame", title: "Your streak", value: "\(state.streak) day\(state.streak == 1 ? "" : "s")",
-                               detail: state.longest > state.streak ? "Longest: \(state.longest) days" : (state.todayKept ? "Today is counted." : "Log something today to keep it."),
+                               detail: state.longest > state.streak ? String(localized: "Longest: \(state.longest) days", bundle: .app) : (state.todayKept ? "Today is counted." : "Log something today to keep it."),
                                spoken: words.streak(state.streak))
         case .cartTotal:
             let cart = ShoppingCartService.shared
@@ -135,16 +135,16 @@ enum VoiceAnswers {
             let budget = Money.format(eur: cart.weeklyBudget)
             if left < 0 {
                 return VoiceAnswer(symbol: "eurosign.circle.fill", title: "Over your budget", value: Money.format(eur: -left),
-                                   detail: "Cart \(Money.format(eur: cart.total)) of \(budget) a week", spoken: words.overBudget(Money.format(eur: -left)))
+                                   detail: String(localized: "Cart \(Money.format(eur: cart.total)) of \(budget) a week", bundle: .app), spoken: words.overBudget(Money.format(eur: -left)))
             }
             return VoiceAnswer(symbol: "eurosign.circle.fill", title: "Budget left this week", value: Money.format(eur: left),
-                               detail: "Cart \(Money.format(eur: cart.total)) of \(budget) a week", spoken: words.budget(Money.format(eur: left)))
+                               detail: String(localized: "Cart \(Money.format(eur: cart.total)) of \(budget) a week", bundle: .app), spoken: words.budget(Money.format(eur: left)))
         case .stock:
             let items = StockStore.shared.items
             let names = items.map { displayName($0.food.name) }
             var seen = Set<String>()
             let unique = names.filter { seen.insert($0).inserted }
-            let listed = unique.prefix(6).joined(separator: ", ") + (unique.count > 6 ? " and \(unique.count - 6) more" : "")
+            let listed = unique.prefix(6).joined(separator: ", ") + (unique.count > 6 ? String(localized: " and \(unique.count - 6) more", bundle: .app) : "")
             return VoiceAnswer(symbol: "refrigerator.fill", title: "In My Stock", value: "\(unique.count) food\(unique.count == 1 ? "" : "s")",
                                detail: unique.isEmpty ? "Nothing yet. Say \u{201C}add rice to my stock\u{201D}." : listed,
                                spoken: words.stock(unique.count, Array(unique.prefix(4))))
@@ -159,11 +159,11 @@ enum VoiceAnswers {
             case .snack: meals = plan?.snacks ?? []
             }
             guard let meal = meals.first else {
-                return VoiceAnswer(symbol: "fork.knife", title: "\(slot.title) today", value: "Nothing planned",
+                return VoiceAnswer(symbol: "fork.knife", title: String(localized: "\(slot.title.localizedForApp) today", bundle: .app), value: "Nothing planned",
                                    detail: "Open Meals to build a plan.", spoken: words.nothingPlanned)
             }
-            return VoiceAnswer(symbol: "fork.knife", title: "\(slot.title) today", value: meal.foodName,
-                               detail: meal.calories > 0 ? "\(meal.calories) kcal" : "", spoken: words.planned(meal.foodName))
+            return VoiceAnswer(symbol: "fork.knife", title: String(localized: "\(slot.title.localizedForApp) today", bundle: .app), value: meal.foodName,
+                               detail: meal.calories > 0 ? String(localized: "\(meal.calories) kcal", bundle: .app) : "", spoken: words.planned(meal.foodName))
         }
     }
 
@@ -212,48 +212,48 @@ struct VoiceAnswerWords {
         switch language {
         case .english:
             return VoiceAnswerWords(
-                left: { "You have \($0) calories left today." }, over: { "You're \($0) calories over today." },
-                eaten: { "You've eaten \($0) calories today." }, protein: "protein", carbs: "carbs", fat: "fat",
-                macro: { name, grams, target in target.map { "\(grams) grams of \(name) today, out of \($0)." } ?? "\(grams) grams of \(name) today." },
-                water: { "You've had \($0) millilitres of water today." }, weight: { "Your weight is \($0) kilos." },
-                streak: { $0 == 1 ? "Your streak is 1 day." : "Your streak is \($0) days." },
-                cart: { total, count in count == 0 ? "Your cart is empty." : "Your cart comes to \(total), for \(count) items." },
-                budget: { "You have \($0) of your budget left." }, overBudget: { "You're \($0) over your budget." },
+                left: { String(localized: "You have \($0) calories left today.", bundle: .app) }, over: { String(localized: "You're \($0) calories over today.", bundle: .app) },
+                eaten: { String(localized: "You've eaten \($0) calories today.", bundle: .app) }, protein: "protein", carbs: "carbs", fat: "fat",
+                macro: { name, grams, target in target.map { String(localized: "\(grams) grams of \(name) today, out of \($0).", bundle: .app) } ?? String(localized: "\(grams) grams of \(name) today.", bundle: .app) },
+                water: { String(localized: "You've had \($0) millilitres of water today.", bundle: .app) }, weight: { String(localized: "Your weight is \($0) kilos.", bundle: .app) },
+                streak: { $0 == 1 ? "Your streak is 1 day." : String(localized: "Your streak is \($0) days.", bundle: .app) },
+                cart: { total, count in count == 0 ? "Your cart is empty." : String(localized: "Your cart comes to \(total), for \(count) items.", bundle: .app) },
+                budget: { String(localized: "You have \($0) of your budget left.", bundle: .app) }, overBudget: { String(localized: "You're \($0) over your budget.", bundle: .app) },
                 stock: { count, names in count == 0 ? "Your stock is empty." : "You have \(count) foods in stock, including \(names.joined(separator: ", "))." },
-                planned: { "The plan says: \($0)." }, nothingPlanned: "Nothing is planned for that meal.")
+                planned: { String(localized: "The plan says: \($0).", bundle: .app) }, nothingPlanned: "Nothing is planned for that meal.")
         case .german:
             return VoiceAnswerWords(
-                left: { "Du hast heute noch \($0) Kalorien übrig." }, over: { "Du bist heute \($0) Kalorien drüber." },
-                eaten: { "Du hast heute \($0) Kalorien gegessen." }, protein: "Eiweiß", carbs: "Kohlenhydrate", fat: "Fett",
-                macro: { name, grams, target in target.map { "Heute \(grams) Gramm \(name), von \($0)." } ?? "Heute \(grams) Gramm \(name)." },
-                water: { "Du hast heute \($0) Milliliter Wasser getrunken." }, weight: { "Dein Gewicht ist \($0) Kilo." },
-                streak: { $0 == 1 ? "Deine Serie ist 1 Tag." : "Deine Serie ist \($0) Tage." },
-                cart: { total, count in count == 0 ? "Dein Warenkorb ist leer." : "Dein Warenkorb kostet \(total), mit \(count) Artikeln." },
-                budget: { "Du hast noch \($0) von deinem Budget." }, overBudget: { "Du bist \($0) über deinem Budget." },
+                left: { String(localized: "Du hast heute noch \($0) Kalorien übrig.", bundle: .app) }, over: { String(localized: "Du bist heute \($0) Kalorien drüber.", bundle: .app) },
+                eaten: { String(localized: "Du hast heute \($0) Kalorien gegessen.", bundle: .app) }, protein: "Eiweiß", carbs: "Kohlenhydrate", fat: "Fett",
+                macro: { name, grams, target in target.map { String(localized: "Heute \(grams) Gramm \(name), von \($0).", bundle: .app) } ?? String(localized: "Heute \(grams) Gramm \(name).", bundle: .app) },
+                water: { String(localized: "Du hast heute \($0) Milliliter Wasser getrunken.", bundle: .app) }, weight: { String(localized: "Dein Gewicht ist \($0) Kilo.", bundle: .app) },
+                streak: { $0 == 1 ? "Deine Serie ist 1 Tag." : String(localized: "Deine Serie ist \($0) Tage.", bundle: .app) },
+                cart: { total, count in count == 0 ? "Dein Warenkorb ist leer." : String(localized: "Dein Warenkorb kostet \(total), mit \(count) Artikeln.", bundle: .app) },
+                budget: { String(localized: "Du hast noch \($0) von deinem Budget.", bundle: .app) }, overBudget: { String(localized: "Du bist \($0) über deinem Budget.", bundle: .app) },
                 stock: { count, names in count == 0 ? "Dein Vorrat ist leer." : "Du hast \(count) Lebensmittel im Vorrat, darunter \(names.joined(separator: ", "))." },
-                planned: { "Im Plan steht: \($0)." }, nothingPlanned: "Für diese Mahlzeit ist nichts geplant.")
+                planned: { String(localized: "Im Plan steht: \($0).", bundle: .app) }, nothingPlanned: "Für diese Mahlzeit ist nichts geplant.")
         case .spanish:
             return VoiceAnswerWords(
-                left: { "Te quedan \($0) calorías hoy." }, over: { "Te has pasado \($0) calorías hoy." },
-                eaten: { "Has comido \($0) calorías hoy." }, protein: "proteína", carbs: "carbohidratos", fat: "grasa",
-                macro: { name, grams, target in target.map { "Hoy llevas \(grams) gramos de \(name), de \($0)." } ?? "Hoy llevas \(grams) gramos de \(name)." },
-                water: { "Hoy has bebido \($0) mililitros de agua." }, weight: { "Tu peso es \($0) kilos." },
-                streak: { $0 == 1 ? "Tu racha es de 1 día." : "Tu racha es de \($0) días." },
-                cart: { total, count in count == 0 ? "Tu carrito está vacío." : "Tu carrito suma \(total), con \(count) artículos." },
-                budget: { "Te quedan \($0) de tu presupuesto." }, overBudget: { "Te has pasado \($0) del presupuesto." },
+                left: { String(localized: "Te quedan \($0) calorías hoy.", bundle: .app) }, over: { String(localized: "Te has pasado \($0) calorías hoy.", bundle: .app) },
+                eaten: { String(localized: "Has comido \($0) calorías hoy.", bundle: .app) }, protein: "proteína", carbs: "carbohidratos", fat: "grasa",
+                macro: { name, grams, target in target.map { String(localized: "Hoy llevas \(grams) gramos de \(name), de \($0).", bundle: .app) } ?? String(localized: "Hoy llevas \(grams) gramos de \(name).", bundle: .app) },
+                water: { String(localized: "Hoy has bebido \($0) mililitros de agua.", bundle: .app) }, weight: { String(localized: "Tu peso es \($0) kilos.", bundle: .app) },
+                streak: { $0 == 1 ? "Tu racha es de 1 día." : String(localized: "Tu racha es de \($0) días.", bundle: .app) },
+                cart: { total, count in count == 0 ? "Tu carrito está vacío." : String(localized: "Tu carrito suma \(total), con \(count) artículos.", bundle: .app) },
+                budget: { String(localized: "Te quedan \($0) de tu presupuesto.", bundle: .app) }, overBudget: { String(localized: "Te has pasado \($0) del presupuesto.", bundle: .app) },
                 stock: { count, names in count == 0 ? "Tu despensa está vacía." : "Tienes \(count) alimentos en la despensa, entre ellos \(names.joined(separator: ", "))." },
-                planned: { "En el plan hay: \($0)." }, nothingPlanned: "No hay nada planeado para esa comida.")
+                planned: { String(localized: "En el plan hay: \($0).", bundle: .app) }, nothingPlanned: "No hay nada planeado para esa comida.")
         case .french:
             return VoiceAnswerWords(
-                left: { "Il vous reste \($0) calories aujourd'hui." }, over: { "Vous avez dépassé de \($0) calories aujourd'hui." },
-                eaten: { "Vous avez mangé \($0) calories aujourd'hui." }, protein: "protéines", carbs: "glucides", fat: "lipides",
-                macro: { name, grams, target in target.map { "\(grams) grammes de \(name) aujourd'hui, sur \($0)." } ?? "\(grams) grammes de \(name) aujourd'hui." },
-                water: { "Vous avez bu \($0) millilitres d'eau aujourd'hui." }, weight: { "Votre poids est de \($0) kilos." },
-                streak: { $0 <= 1 ? "Votre série est de \($0) jour." : "Votre série est de \($0) jours." },
-                cart: { total, count in count == 0 ? "Votre panier est vide." : "Votre panier fait \(total), pour \(count) articles." },
-                budget: { "Il vous reste \($0) de votre budget." }, overBudget: { "Vous dépassez votre budget de \($0)." },
+                left: { String(localized: "Il vous reste \($0) calories aujourd'hui.", bundle: .app) }, over: { String(localized: "Vous avez dépassé de \($0) calories aujourd'hui.", bundle: .app) },
+                eaten: { String(localized: "Vous avez mangé \($0) calories aujourd'hui.", bundle: .app) }, protein: "protéines", carbs: "glucides", fat: "lipides",
+                macro: { name, grams, target in target.map { String(localized: "\(grams) grammes de \(name) aujourd'hui, sur \($0).", bundle: .app) } ?? String(localized: "\(grams) grammes de \(name) aujourd'hui.", bundle: .app) },
+                water: { String(localized: "Vous avez bu \($0) millilitres d'eau aujourd'hui.", bundle: .app) }, weight: { String(localized: "Votre poids est de \($0) kilos.", bundle: .app) },
+                streak: { $0 <= 1 ? String(localized: "Votre série est de \($0) jour.", bundle: .app) : String(localized: "Votre série est de \($0) jours.", bundle: .app) },
+                cart: { total, count in count == 0 ? "Votre panier est vide." : String(localized: "Votre panier fait \(total), pour \(count) articles.", bundle: .app) },
+                budget: { String(localized: "Il vous reste \($0) de votre budget.", bundle: .app) }, overBudget: { String(localized: "Vous dépassez votre budget de \($0).", bundle: .app) },
                 stock: { count, names in count == 0 ? "Votre stock est vide." : "Vous avez \(count) aliments en stock, dont \(names.joined(separator: ", "))." },
-                planned: { "Au programme : \($0)." }, nothingPlanned: "Rien n'est prévu pour ce repas.")
+                planned: { String(localized: "Au programme : \($0).", bundle: .app) }, nothingPlanned: "Rien n'est prévu pour ce repas.")
         case .russian:
             return VoiceAnswerWords(
                 left: { "На сегодня осталось \($0) калорий." }, over: { "Сегодня перебор на \($0) калорий." },
@@ -267,15 +267,15 @@ struct VoiceAnswerWords {
                 planned: { "По плану: \($0)." }, nothingPlanned: "На этот приём пищи ничего не запланировано.")
         case .lithuanian:
             return VoiceAnswerWords(
-                left: { "Šiandien liko \($0) kalorijų." }, over: { "Šiandien viršijote \($0) kalorijų." },
-                eaten: { "Šiandien suvalgėte \($0) kalorijų." }, protein: "baltymų", carbs: "angliavandenių", fat: "riebalų",
-                macro: { name, grams, target in target.map { "Šiandien \(grams) gramų \(name) iš \($0)." } ?? "Šiandien \(grams) gramų \(name)." },
-                water: { "Šiandien išgėrėte \($0) mililitrų vandens." }, weight: { "Jūsų svoris \($0) kilogramų." },
-                streak: { "Jūsų serija: \($0) dienų." },
-                cart: { total, count in count == 0 ? "Krepšelis tuščias." : "Krepšelyje prekių: \(count), suma \(total)." },
-                budget: { "Iš biudžeto liko \($0)." }, overBudget: { "Biudžetas viršytas \($0)." },
+                left: { String(localized: "Šiandien liko \($0) kalorijų.", bundle: .app) }, over: { String(localized: "Šiandien viršijote \($0) kalorijų.", bundle: .app) },
+                eaten: { String(localized: "Šiandien suvalgėte \($0) kalorijų.", bundle: .app) }, protein: "baltymų", carbs: "angliavandenių", fat: "riebalų",
+                macro: { name, grams, target in target.map { String(localized: "Šiandien \(grams) gramų \(name) iš \($0).", bundle: .app) } ?? String(localized: "Šiandien \(grams) gramų \(name).", bundle: .app) },
+                water: { String(localized: "Šiandien išgėrėte \($0) mililitrų vandens.", bundle: .app) }, weight: { String(localized: "Jūsų svoris \($0) kilogramų.", bundle: .app) },
+                streak: { String(localized: "Jūsų serija: \($0) dienų.", bundle: .app) },
+                cart: { total, count in count == 0 ? "Krepšelis tuščias." : String(localized: "Krepšelyje prekių: \(count), suma \(total).", bundle: .app) },
+                budget: { String(localized: "Iš biudžeto liko \($0).", bundle: .app) }, overBudget: { String(localized: "Biudžetas viršytas \($0).", bundle: .app) },
                 stock: { count, names in count == 0 ? "Atsargų nėra." : "Atsargose produktų: \(count), tarp jų \(names.joined(separator: ", "))." },
-                planned: { "Plane: \($0)." }, nothingPlanned: "Šiam valgiui nieko nesuplanuota.")
+                planned: { String(localized: "Plane: \($0).", bundle: .app) }, nothingPlanned: "Šiam valgiui nieko nesuplanuota.")
         case .arabic:
             return VoiceAnswerWords(
                 left: { "بقي لك \($0) سعرة حرارية اليوم." }, over: { "تجاوزت اليوم بمقدار \($0) سعرة حرارية." },

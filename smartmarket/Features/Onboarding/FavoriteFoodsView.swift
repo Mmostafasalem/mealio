@@ -44,7 +44,7 @@ struct FavoriteFoodsView: View {
             }
         }
         .onAppear { vm.prepareFavorites() }
-        .confirmationDialog(allergyQuestion.map { "Add \($0.name) anyway?" } ?? "", isPresented: Binding(
+        .confirmationDialog(allergyQuestion.map { String(localized: "Add \($0.name) anyway?", bundle: .app) } ?? "", isPresented: Binding(
             get: { allergyQuestion != nil }, set: { if !$0 { allergyQuestion = nil } }), titleVisibility: .visible) {
             Button("Add anyway", role: .destructive) {
                 if let item = allergyQuestion { vm.toggleFavorite(item) }
@@ -98,7 +98,7 @@ struct FavoriteFoodsView: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Color.labelPrimary)
                 Spacer()
-                Text("\(picked) picked · \(vm.starredFoodIDs.count) starred" as String)
+                Text(String(localized: "\(picked) picked · \(vm.starredFoodIDs.count) starred", bundle: .app))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.labelSecondary)
                     .monospacedDigit()
@@ -166,7 +166,7 @@ struct FavoriteFoodsView: View {
         let allPicked = picked == items.count
         return HStack(spacing: 8) {
             Text(title).font(.caption.weight(.bold)).foregroundStyle(Color.labelPrimary)
-            Text("\(picked) of \(items.count)" as String)
+            Text(String(localized: "\(picked) of \(items.count)", bundle: .app))
                 .font(.caption).foregroundStyle(Color.labelSecondary).monospacedDigit()
             Spacer()
             Button {
@@ -181,7 +181,7 @@ struct FavoriteFoodsView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(allPicked ? "Clear \(title)" : "Select all \(title)")
+            .accessibilityLabel(allPicked ? String(localized: "Clear \(title)", bundle: .app) : String(localized: "Select all \(title)", bundle: .app))
             .accessibilityIdentifier("favorites.selectAll.\(title)")
         }
         .accessibilityElement(children: .contain)
@@ -192,7 +192,7 @@ struct FavoriteFoodsView: View {
     private var searchField: some View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(Color.labelSecondary)
-            TextField("Search \(CatalogItem.countText(vm.showsHiddenFoods ? CatalogItem.all.count : vm.offeredItems.count)) foods", text: $vm.foodSearchQuery)
+            TextField(String(localized: "Search \(CatalogItem.countText(vm.showsHiddenFoods ? CatalogItem.all.count : vm.offeredItems.count)) foods", bundle: .app), text: $vm.foodSearchQuery)
                 .accessibilityIdentifier("favorites.search")
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -272,7 +272,7 @@ struct FavoriteFoodsView: View {
             Label {
                 Text(vm.showsHiddenFoods
                      ? "Showing foods your diet hides. They are greyed and marked; tap one to add it anyway."
-                     : "Hidden for your diet: \(vm.hiddenFoods.summary)")
+                     : String(localized: "Hidden for your diet: \(vm.hiddenFoods.summary)", bundle: .app))
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: vm.showsHiddenFoods ? "eye" : "eye.slash")
@@ -338,7 +338,7 @@ struct FavoriteFoodsView: View {
                 }
                 .buttonStyle(ScalePressStyle())
                 .accessibilityLabel(sec.title)
-                .accessibilityValue((picked > 0 ? "\(picked) of \(sec.items.count) picked" : "\(sec.items.count) foods")
+                .accessibilityValue((picked > 0 ? String(localized: "\(picked) of \(sec.items.count) picked", bundle: .app) : String(localized: "\(sec.items.count) foods", bundle: .app))
                                     + (allHidden ? ", hidden for your diet" : ""))
                 .accessibilityHint("Opens this section")
                 .accessibilityIdentifier("favorites.section.\(sec.id)")
@@ -353,8 +353,8 @@ struct FavoriteFoodsView: View {
             vm.continueFrom(.favorites)
         } label: {
             Text(vm.canFinish
-                 ? "Looks good — \(vm.favoritesCount) foods"
-                 : "Pick \(Constants.Onboarding.minimumFavorites - vm.favoritesCount) more to continue")
+                 ? String(localized: "Looks good — \(vm.favoritesCount) foods", bundle: .app)
+                 : String(localized: "Pick \(Constants.Onboarding.minimumFavorites - vm.favoritesCount) more to continue", bundle: .app))
                 .contentTransition(.numericText())
                 .primaryButtonLabel(enabled: vm.canFinish)
         }
@@ -492,7 +492,7 @@ private struct ListChip: View {
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.selection, trigger: isStarred)
-            .accessibilityLabel(isStarred ? "Remove star from \(item.name)" : "Star \(item.name)")
+            .accessibilityLabel(isStarred ? String(localized: "Remove star from \(item.name.localizedForApp)", bundle: .app) : String(localized: "Star \(item.name.localizedForApp)", bundle: .app))
             .accessibilityHint("Starred foods come first in your weekly groceries")
             .accessibilityHidden(!isSelected)
             .accessibilityIdentifier("favorite.star.\(item.id)")

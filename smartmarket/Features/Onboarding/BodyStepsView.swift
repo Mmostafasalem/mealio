@@ -186,7 +186,7 @@ struct NameStepView: View {
             }
             .sensoryFeedback(.selection, trigger: vm.age)
             if typedAge == nil {
-                Text("Enter an age from \(Self.ageRange.lowerBound) to \(Self.ageRange.upperBound)." as String)
+                Text(String(localized: "Enter an age from \(Self.ageRange.lowerBound) to \(Self.ageRange.upperBound).", bundle: .app))
                     .font(.caption)
                     .foregroundStyle(Color.brandDanger)
             }

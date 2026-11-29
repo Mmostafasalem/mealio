@@ -424,10 +424,10 @@ final class HealthService {
             if denied { return "Couldn't save to Apple Health. Allow access in the Health app → Sharing → Apps → Nourlo." }
             if failed { return "Some items couldn't be saved. Nourlo will try again." }
             var parts: [String] = []
-            if foods > 0 { parts.append(foods == 1 ? "1 food" : "\(foods) foods") }
-            if workouts > 0 { parts.append(workouts == 1 ? "1 workout" : "\(workouts) workouts") }
+            if foods > 0 { parts.append(foods == 1 ? "1 food" : String(localized: "\(foods) foods", bundle: .app)) }
+            if workouts > 0 { parts.append(workouts == 1 ? "1 workout" : String(localized: "\(workouts) workouts", bundle: .app)) }
             var text = parts.isEmpty ? "Up to date." : "Saved \(parts.joined(separator: " and "))."
-            if removed > 0 { text += removed == 1 ? " Removed 1 deleted item." : " Removed \(removed) deleted items." }
+            if removed > 0 { text += removed == 1 ? " Removed 1 deleted item." : String(localized: " Removed \(removed) deleted items.", bundle: .app) }
             return text
         }
 

@@ -21,7 +21,7 @@ enum MealPhotoAccess {
     /// What one photo costs, as the server says (2 when it doesn't say).
     static var costText: String {
         let cost = AIAccountService.shared.allowance?.photoCost ?? 2
-        return cost == 1 ? "1 credit" : "\(cost) credits"
+        return cost == 1 ? "1 credit" : String(localized: "\(cost) credits", bundle: .app)
     }
 }
 

@@ -134,7 +134,7 @@ struct StackPanel: View {
                 .padding(.leading, Spacing.md)
                 .frame(height: Self.headerHeight)
                 .opacity(progress)
-                .accessibilityLabel("Back to \(under.title)" as String)
+                .accessibilityLabel(String(localized: "Back to \(under.title.localizedForApp)", bundle: .app))
                 .accessibilityIdentifier("stackPanel.back")
             }
             Text(topTitle)

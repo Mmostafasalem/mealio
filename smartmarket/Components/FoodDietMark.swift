@@ -12,7 +12,7 @@ enum FoodDietMark {
     static func text(for diets: [DietaryPreference]) -> String {
         guard let first = diets.first else { return "" }
         if let allergy = diets.first(where: \.isAllergy) { return allergy.displayName }
-        return diets.count == 1 ? "Not for \(first.displayName)" : "Not for \(diets.map(\.displayName).joined(separator: ", "))"
+        return diets.count == 1 ? String(localized: "Not for \(first.displayName)", bundle: .app) : "Not for \(diets.map(\.displayName).joined(separator: ", "))"
     }
 
     /// For VoiceOver, after the food's name.
@@ -24,7 +24,7 @@ enum FoodDietMark {
     static func allergyWarning(for item: CatalogItem, diets: [DietaryPreference]) -> String {
         let allergies = diets.filter(\.isAllergy).map(\.displayName)
         let reason = allergies.isEmpty ? "your diet" : allergies.joined(separator: " and ")
-        return "\(item.name) is hidden because of \(reason). Nourlo will treat it as a food you chose to eat: it can show up in your groceries and meal plan."
+        return String(localized: "\(item.name.localizedForApp) is hidden because of \(reason). Nourlo will treat it as a food you chose to eat: it can show up in your groceries and meal plan.", bundle: .app)
     }
 }
 

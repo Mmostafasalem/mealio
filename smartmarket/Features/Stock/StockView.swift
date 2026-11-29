@@ -10,7 +10,7 @@ struct StockView: View {
     @State private var pendingRemoval: StockItem?
 
     private var filtered: [StockItem] {
-        store.items.filter { query.isEmpty || $0.food.name.localizedStandardContains(query) }
+        store.items.filter { query.isEmpty || $0.food.name.localizedStandardContains(query) || $0.food.name.localizedForApp.localizedStandardContains(query) }
             .sorted { StockItem.expiryOrder($0, $1) }
     }
 
@@ -40,7 +40,7 @@ struct StockView: View {
                 Button { selected = item } label: {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(item.food.name).foregroundStyle(.primary)
-                        Text("\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available" as String)
+                        Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
                             .font(.subheadline).foregroundStyle(.secondary)
                         if let expiry = item.expiryDay() {
                             let expired = item.isExpired()
@@ -107,8 +107,8 @@ private struct StockItemSheet: View {
         NavigationStack {
             Form {
                 Section(item.food.name) {
-                    Text("\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available" as String)
-                    TextField("Amount in \(item.food.basis.rawValue)", text: $amount).keyboardType(.decimalPad)
+                    Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
+                    TextField(String(localized: "Amount in \(item.food.basis.rawValue)", bundle: .app), text: $amount).keyboardType(.decimalPad)
                         .accessibilityIdentifier("stock.amount")
                     FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
                     Button("Log portion eaten") {
@@ -122,7 +122,7 @@ private struct StockItemSheet: View {
                 Section("Adjust stock") {
                     Text("Correct the total quantity or update it after buying more.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    TextField("Total remaining in \(item.food.basis.rawValue)", text: $remainingAmount).keyboardType(.decimalPad)
+                    TextField(String(localized: "Total remaining in \(item.food.basis.rawValue)", bundle: .app), text: $remainingAmount).keyboardType(.decimalPad)
                         .accessibilityIdentifier("stock.remainingAmount")
                     Toggle("Use-by date", isOn: $hasExpiry)
                         .toggleStyle(.spring)
@@ -131,7 +131,7 @@ private struct StockItemSheet: View {
                         perform { try store.update(id: item.id, amount: remainingValue ?? 0, expiresAt: hasExpiry ? expiry : nil) }
                     }.disabled(remainingValue == nil || (remainingValue ?? 0) <= 0)
                     Button("Remove from stock", role: .destructive) { confirmRemove = true }
-                        .confirmationDialog("Remove \(item.food.name) from your stock?", isPresented: $confirmRemove,
+                        .confirmationDialog(String(localized: "Remove \(item.food.name) from your stock?", bundle: .app), isPresented: $confirmRemove,
                                             titleVisibility: .visible) {
                             Button("Remove", role: .destructive) { perform { try store.remove(id: item.id) } }
                             Button("Cancel", role: .cancel) {}
@@ -177,9 +177,9 @@ struct FoodHistoryView: View {
             ForEach(log.allEntries.reversed()) { entry in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(entry.name)
-                    Text("\(entry.loggedAt.formatted(date: .abbreviated, time: .shortened)) · \(entry.slot.title)" as String)
+                    Text("\(entry.loggedAt.formatted(date: .abbreviated, time: .shortened)) · \(entry.slot.title.localizedForApp)" as String)
                         .font(.caption).foregroundStyle(.secondary)
-                    Text("\(entry.amount.formatted(.number.grouping(.never))) \(entry.amountUnit) · \((entry.calories).formatted()) kcal" as String)
+                    Text(String(localized: "\(entry.amount.formatted(.number.grouping(.never))) \(entry.amountUnit) · \((entry.calories).formatted()) kcal", bundle: .app))
                         .font(.subheadline)
                 }
                 .swipeActions { Button("Delete", role: .destructive) { log.remove(entry) } }

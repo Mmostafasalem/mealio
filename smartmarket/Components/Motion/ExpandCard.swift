@@ -240,14 +240,14 @@ struct ExpandCard<Header: View, Detail: View>: View {
     ScrollView {
         VStack(spacing: Spacing.sm) {
             ForEach(meals, id: \.0) { meal in
-                ExpandCard(id: meal.0, group: group, accessibilityLabel: "\(meal.0), \((meal.2).formatted()) kcal") { p in
+                ExpandCard(id: meal.0, group: group, accessibilityLabel: String(localized: "\(meal.0), \((meal.2).formatted()) kcal", bundle: .app)) { p in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(meal.0).font(.subheadline.weight(.medium)).foregroundStyle(Color.labelPrimary)
                             Text(meal.1).font(.caption).foregroundStyle(Color.labelSecondary)
                         }
                         Spacer()
-                        Text("\((meal.2).formatted()) kcal" as String).font(.caption.weight(.semibold)).foregroundStyle(Color.labelSecondary)
+                        Text(String(localized: "\((meal.2).formatted()) kcal", bundle: .app)).font(.caption.weight(.semibold)).foregroundStyle(Color.labelSecondary)
                         Image(systemName: "chevron.right").font(.caption2)
                             .foregroundStyle(Color.labelTertiary)
                             .rotationEffect(.degrees(90 * p))

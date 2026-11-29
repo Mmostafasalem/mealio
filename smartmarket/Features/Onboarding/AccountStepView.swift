@@ -25,7 +25,7 @@ struct AccountStepView: View {
                         Label(account.isGuest ? "Free guest account ready" : "Signed in with Apple", systemImage: "checkmark.seal.fill")
                             .font(.headline).foregroundStyle(Color.labelPrimary)
                         if let usage = account.allowance {
-                            Text("\(usage.remaining) AI credits today. A chat message or an AI recipe costs \(usage.shortRequestCost)." as String)
+                            Text(String(localized: "\(usage.remaining) AI credits today. A chat message or an AI recipe costs \(usage.shortRequestCost).", bundle: .app))
                                 .font(.subheadline).foregroundStyle(Color.labelSecondary)
                         }
                     }

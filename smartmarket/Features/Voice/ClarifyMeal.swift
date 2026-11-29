@@ -37,7 +37,7 @@ struct PendingMealRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(meal.slot.title) photo, \(Self.when(meal.takenAt)), to clarify" as String)
+        .accessibilityLabel(String(localized: "\(meal.slot.title.localizedForApp) photo, \(Self.when(meal.takenAt)), to clarify", bundle: .app))
         .task { image = PendingMealStore.shared.image(for: meal) }
     }
 
@@ -45,8 +45,8 @@ struct PendingMealRow: View {
     static func when(_ date: Date) -> String {
         let time = date.formatted(date: .omitted, time: .shortened)
         let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "Today, \(time)" }
-        if calendar.isDateInYesterday(date) { return "Yesterday, \(time)" }
+        if calendar.isDateInToday(date) { return String(localized: "Today, \(time)", bundle: .app) }
+        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday, \(time)", bundle: .app) }
         return date.formatted(.dateTime.day().month(.abbreviated)) + ", " + time
     }
 }
@@ -69,7 +69,7 @@ struct PendingMealsCard: View {
                         .accessibilityIdentifier("home.toClarify")
                 }
                 if store.meals.count > 3 {
-                    Text("\(store.meals.count - 3) more in Add Food" as String)
+                    Text(String(localized: "\(store.meals.count - 3) more in Add Food", bundle: .app))
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                 }
             }
@@ -129,7 +129,7 @@ struct ClarifyMealSheet: View {
                                 .accessibilityElement()
                                 .accessibilityLabel("Your meal photo")
                         }
-                        Label("Taken \(PendingMealRow.when(meal.takenAt).lowercased())" as String, systemImage: "clock")
+                        Label(String(localized: "Taken \(PendingMealRow.when(meal.takenAt).lowercased())", bundle: .app), systemImage: "clock")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                             .padding(.horizontal, 4)
                     }
@@ -144,7 +144,7 @@ struct ClarifyMealSheet: View {
 
                 if let logged {
                     Section {
-                        Label("Logged \(logged.count == 1 ? logged[0].name : "\(logged.count) foods"), \((logged.reduce(0) { $0 + $1.calories }).formatted()) kcal" as String,
+                        Label("Logged \(logged.count == 1 ? logged[0].name : String(localized: "\(logged.count) foods", bundle: .app)), \((logged.reduce(0) { $0 + $1.calories }).formatted()) kcal" as String,
                               systemImage: "checkmark.circle.fill")
                             .foregroundStyle(Color.ringProtein)
                             .accessibilityIdentifier("clarify.done")
@@ -155,7 +155,7 @@ struct ClarifyMealSheet: View {
                         ForEach(picks) { pick in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(pick.food.name).font(.subheadline.weight(.semibold))
-                                Text("\(LogFoodSheet.amountText(pick.amount, basis: pick.food.basis)) · \((pick.kcal).formatted()) kcal" as String)
+                                Text(String(localized: "\(LogFoodSheet.amountText(pick.amount, basis: pick.food.basis)) · \((pick.kcal).formatted()) kcal", bundle: .app))
                                     .font(.footnote.monospacedDigit())
                                 StockSummaryLine(summary: stock.summary(for: pick.food, amount: pick.amount))
                             }
@@ -189,7 +189,7 @@ struct ClarifyMealSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(logged == nil ? "Later" : "Close") { close() } }
                 if logged == nil {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(picks.isEmpty ? "Log" : "Log \((picks.reduce(0) { $0 + $1.kcal }).formatted()) kcal" as String) { log() }
+                        Button(picks.isEmpty ? "Log" : String(localized: "Log \((picks.reduce(0) { $0 + $1.kcal }).formatted()) kcal", bundle: .app)) { log() }
                             .fontWeight(.semibold)
                             .disabled(picks.isEmpty)
                             .accessibilityIdentifier("clarify.log")

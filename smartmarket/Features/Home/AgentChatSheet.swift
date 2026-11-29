@@ -381,7 +381,7 @@ private struct ChatBubble: View {
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .padding(.horizontal, Spacing.lg)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(isUser ? "You: \(message.content)" : "Nourlo: \(message.content)")
+        .accessibilityLabel(isUser ? String(localized: "You: \(message.content)", bundle: .app) : String(localized: "Nourlo: \(message.content)", bundle: .app))
     }
 }
 

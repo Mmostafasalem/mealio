@@ -74,11 +74,11 @@ struct CaloriesLeftSnippet: View {
                 if summary.hasGoal {
                     Text(summary.over > 0 ? "\(summary.over) kcal over" : "\(summary.left) kcal left")
                         .font(.title3.weight(.semibold)).monospacedDigit()
-                    Text("\(summary.eaten) of \(summary.goal) kcal eaten" as String)
+                    Text(String(localized: "\(summary.eaten) of \(summary.goal) kcal eaten", bundle: .app))
                         .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                 } else {
                     Text("No calorie goal yet").font(.headline)
-                    Text("\(summary.eaten) kcal eaten today" as String)
+                    Text(String(localized: "\(summary.eaten) kcal eaten today", bundle: .app))
                         .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
@@ -218,7 +218,7 @@ struct TodaysMealsSnippet: View {
                             Text(meal.name).font(.subheadline.weight(.medium)).lineLimit(2)
                         }
                         Spacer(minLength: 0)
-                        Text("\(meal.kcal) kcal" as String).font(.caption.weight(.semibold))
+                        Text(String(localized: "\(meal.kcal) kcal", bundle: .app)).font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary).monospacedDigit()
                     }
                     .accessibilityElement(children: .combine)

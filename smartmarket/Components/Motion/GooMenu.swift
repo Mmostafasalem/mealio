@@ -41,7 +41,7 @@ struct GooMenu: View {
     var openHint: String = "Shows meal choices"
     var closeHint: String = "Closes the meal choices"
     /// Spoken hint for a bubble; receives the bubble's title.
-    var itemHint: (String) -> String = { "Log food to \($0)" }
+    var itemHint: (String) -> String = { String(localized: "Log food to \($0)", bundle: .app) }
     /// UI-test identifiers: the main button, and a prefix for each bubble (`prefix + item.id`).
     var buttonIdentifier: String? = nil
     var itemIdentifierPrefix: String? = nil
@@ -423,7 +423,7 @@ final class GooMenuEngine {
             ]) { picked = $0.title }
         }
         .zIndex(1)
-        Text("Picked: \(picked)" as String).foregroundStyle(Color.labelSecondary)
+        Text(String(localized: "Picked: \(picked)", bundle: .app)).foregroundStyle(Color.labelSecondary)
         Spacer().frame(height: 160)
     }
     .padding(Spacing.lg)

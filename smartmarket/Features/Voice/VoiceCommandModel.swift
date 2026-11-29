@@ -380,7 +380,7 @@ final class VoiceCommandModel {
                 start(photoFoods: response.phrases)
             } catch {
                 guard session == self.session else { return }
-                phase = .savedForLater(Self.photoFailure(error) + " Your photo is saved under To clarify, so you can finish it later.")
+                phase = .savedForLater(String(localized: "\(Self.photoFailure(error)) Your photo is saved under To clarify, so you can finish it later.", bundle: .app))
             }
         }
     }

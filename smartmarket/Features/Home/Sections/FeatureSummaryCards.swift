@@ -20,7 +20,7 @@ struct GrocerySummaryCard: View {
             HomeSectionHeader(title: "This week's groceries", subtitle: subtitle, symbol: "cart.fill", section: .groceries)
 
             if cart.cartItems.isEmpty {
-                Text("Add what you need this week in Shop. Your budget is " + Money.formatWhole(eur: cart.weeklyBudget) + ".")
+                Text(String(localized: "Add what you need this week in Shop. Your budget is \(Money.formatWhole(eur: cart.weeklyBudget)).", bundle: .app))
                     .font(.subheadline)
                     .foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -30,14 +30,14 @@ struct GrocerySummaryCard: View {
                         Text(Money.format(eur: cart.total))
                             .font(.system(.title2, design: .rounded).weight(.bold))
                             .monospacedDigit()
-                        Text("of " + Money.formatWhole(eur: cart.weeklyBudget) + " budget")
+                        Text(String(localized: "of \(Money.formatWhole(eur: cart.weeklyBudget)) budget", bundle: .app))
                             .font(.subheadline)
                             .foregroundStyle(Color.labelSecondary)
                     }
                     BudgetBar(fraction: cart.budgetFraction, over: cart.budgetRemaining < 0)
                     Text(cart.budgetRemaining >= 0
-                         ? Money.format(eur: cart.budgetRemaining) + " left in your budget"
-                         : Money.format(eur: -cart.budgetRemaining) + " over your budget")
+                         ? String(localized: "\(Money.format(eur: cart.budgetRemaining)) left in your budget", bundle: .app)
+                         : String(localized: "\(Money.format(eur: -cart.budgetRemaining)) over your budget", bundle: .app))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(cart.budgetRemaining >= 0 ? Color.labelSecondary : Color.brandDanger)
                 }

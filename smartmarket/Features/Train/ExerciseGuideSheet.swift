@@ -17,11 +17,11 @@ struct ExerciseGuide: Identifiable {
     init(exercise: Exercise) {
         name = exercise.name
         picture = exercise.picture
-        steps = Self.sentences(exercise.howTo)
-        muscles = exercise.muscles
-        equipment = exercise.equipment
-        level = exercise.level.title
-        prescription = "Typical: \(exercise.prescription)"
+        steps = Self.sentences(exercise.howTo.localizedForApp)
+        muscles = exercise.muscles.localizedForApp
+        equipment = exercise.equipment.localizedForApp
+        level = exercise.level.title.localizedForApp
+        prescription = String(localized: "Typical: \(exercise.prescription.localizedForApp)", bundle: .app)
     }
 
     /// A step in a workout. Uses the catalogue entry when the name matches one.
@@ -32,10 +32,10 @@ struct ExerciseGuide: Identifiable {
         name = retired?.name ?? step.name
         picture = known?.picture
         let cue = step.note.isEmpty ? (known?.howTo ?? "") : step.note
-        steps = Self.sentences(cue)
-        muscles = known?.muscles
-        equipment = known?.equipment
-        prescription = step.restSeconds > 0 ? "\(step.prescription) · rest \(step.restSeconds) sec" : step.prescription
+        steps = Self.sentences(cue.localizedForApp)
+        muscles = known?.muscles.localizedForApp
+        equipment = known?.equipment.localizedForApp
+        prescription = step.restSeconds > 0 ? String(localized: "\(step.prescription.localizedForApp) · rest \(step.restSeconds) sec", bundle: .app) : step.prescription
     }
 
     /// The catalogue exercise a step is: by its name, or for an interval block
@@ -49,15 +49,17 @@ struct ExerciseGuide: Identifiable {
 
     /// What VoiceOver reads for the demo.
     var demoDescription: String {
-        guard let muscles, !muscles.isEmpty else { return "Demonstration of \(name)" }
-        return "Demonstration of \(name), works \(muscles.lowercased())"
+        guard let muscles, !muscles.isEmpty else { return String(localized: "Demonstration of \(name)", bundle: .app) }
+        return String(localized: "Demonstration of \(name), works \(muscles.lowercased())", bundle: .app)
     }
 
     private static func sentences(_ text: String) -> [String] {
-        text.split(whereSeparator: { ".;".contains($0) })
+        // Sentence ends in the app's languages too (Chinese and Japanese "。", Arabic "؛").
+        let stop = text.contains("。") ? "。" : "."
+        return text.split(whereSeparator: { ".;。؛！？!?".contains($0) })
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .map { $0.prefix(1).uppercased() + $0.dropFirst() + "." }
+            .map { $0.prefix(1).uppercased() + $0.dropFirst() + stop }
     }
 }
 
@@ -76,7 +78,7 @@ struct ExerciseGuideSheet: View {
                             .font(.system(.title, design: .rounded).weight(.bold))
                             .foregroundStyle(Color.labelPrimary)
                         if let muscles = guide.muscles {
-                            Text("Works: \(muscles)" as String).font(.subheadline).foregroundStyle(Color.labelSecondary)
+                            Text(String(localized: "Works: \(muscles)", bundle: .app)).font(.subheadline).foregroundStyle(Color.labelSecondary)
                         }
                         if let prescription = guide.prescription, !prescription.isEmpty {
                             Text(prescription)
@@ -131,8 +133,8 @@ struct ExerciseGuideSheet: View {
 
                     if guide.equipment != nil || guide.level != nil {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
-                            if let equipment = guide.equipment { Label("Equipment: \(equipment)" as String, systemImage: "wrench.and.screwdriver") }
-                            if let level = guide.level { Label("Level: \(level)" as String, systemImage: "chart.bar.fill") }
+                            if let equipment = guide.equipment { Label(String(localized: "Equipment: \(equipment)", bundle: .app), systemImage: "wrench.and.screwdriver") }
+                            if let level = guide.level { Label(String(localized: "Level: \(level)", bundle: .app), systemImage: "chart.bar.fill") }
                         }
                         .font(.subheadline)
                         .foregroundStyle(Color.labelSecondary)
@@ -168,7 +170,7 @@ struct ExerciseGuideSheet: View {
                 .foregroundStyle(Color.labelPrimary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) position" as String)
+        .accessibilityLabel(String(localized: "\(label) position", bundle: .app))
     }
 }
 

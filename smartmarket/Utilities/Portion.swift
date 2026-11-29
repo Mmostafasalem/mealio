@@ -49,12 +49,12 @@ enum Portion {
 
     private static func spoons(_ g: Double, gramsPerSpoon: Double) -> String {
         let n = max(Int((g / gramsPerSpoon).rounded()), 1)
-        return "≈ \(n) tbsp"
+        return String(localized: "≈ \(n) tbsp", bundle: .app)
     }
 
     private static func handfuls(_ g: Double, gramsPerHandful: Double) -> String {
         let n = max(Int((g / gramsPerHandful).rounded()), 1)
-        return "≈ \(n) handful" + (n > 1 ? "s" : "")
+        return String(localized: "≈ \(n) handful", bundle: .app) + (n > 1 ? "s" : "")
     }
 
     private static func pieces(_ g: Double, gramsPerPiece: Double, unit: String) -> String {

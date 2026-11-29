@@ -183,8 +183,8 @@ final class ReleaseSmokeTests: XCTestCase {
         advance("onboarding.start", to: "onboarding.name.continue", in: app)
         advance("onboarding.name.continue", to: "onboarding.features.continue", in: app)
         XCTAssertTrue(app.staticTexts["What do you want Nourlo for?"].exists)
-        // 10 screens, 11 when the server offers online AI (the account step).
-        XCTAssertTrue(app.staticTexts["2 / 10"].exists || app.staticTexts["2 / 11"].exists)
+        // Second of all the screens (how many depends on the features and whether online AI is offered).
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '2 / '")).firstMatch.exists)
         capture("onboarding-features-all")
         for feature in ["tracking", "meals", "groceries"] {
             let row = app.buttons["onboarding.feature." + feature]
@@ -362,7 +362,11 @@ final class ReleaseSmokeTests: XCTestCase {
                 XCTAssertFalse(app.buttons["favorites.section." + gone].exists, gone + " is not offered")
             }
             // What the diet hid is said, with a way to see it anyway.
-            XCTAssertTrue(app.descendants(matching: .any)["favorites.hiddenLine"].firstMatch.exists, "the hidden line")
+            // The line sits with the list, which draws lazily: scroll until it is drawn.
+            let hiddenLine = app.descendants(matching: .any)["favorites.hiddenLine"].firstMatch
+            for _ in 0..<8 where !hiddenLine.exists { app.swipeUp() }
+            for _ in 0..<10 where !hiddenLine.exists { app.swipeDown() }
+            XCTAssertTrue(hiddenLine.exists, "the hidden line")
             self.tap("favorites.section.plantMilk", in: app)
             XCTAssertTrue(app.buttons["favorites.selectMore"].waitForExistence(timeout: 15))
             self.proof("vegan-3-sections-grid-plant-milk-open")
@@ -825,13 +829,12 @@ final class ReleaseSmokeTests: XCTestCase {
     /// Profile › Voice offers all nine languages, each in its own name.
     func testVoiceSettingsOffersEveryLanguage() {
         let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
-                               "-voiceLanguage_v1", "ja"]
+        // Starts in English; choosing a language here switches the whole app to it.
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO"]
         launchForTesting(app)
         openProfile(in: app)
         tap("profile.voice", in: app)
         XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 5))
-        capture("voice-settings-japanese")
         let picker = app.buttons["voice.language"].firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.tap()
@@ -839,9 +842,18 @@ final class ReleaseSmokeTests: XCTestCase {
             XCTAssertTrue(app.buttons[name].firstMatch.waitForExistence(timeout: 3), "\(name) is offered")
         }
         capture("voice-languages")
-        app.buttons["Español"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 5))
-        capture("voice-settings-spanish")
+        app.buttons["日本語"].firstMatch.tap()
+        // The app is redrawn in Japanese, from Home.
+        XCTAssertTrue(app.buttons["home.profile"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["今日"].waitForExistence(timeout: 5) || app.otherElements["今日"].exists
+                      || app.descendants(matching: .any)["今日"].exists, "Home is in Japanese")
+        capture("home-japanese")
+        // Back to English for the tests that follow.
+        tap("home.profile", in: app)
+        tap("profile.voice", in: app)
+        app.buttons["voice.language"].firstMatch.tap()
+        app.buttons["English"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["home.profile"].waitForExistence(timeout: 10))
     }
 
     func testStockSearchAddConsumeAndHistory() {

@@ -42,7 +42,7 @@ struct WorkoutModeView: View {
             Button("Discard workout", role: .destructive) { model.discard(); onClose() }
             Button("Keep going", role: .cancel) {}
         } message: {
-            Text("\(model.setsDone) of \(model.setsTotal) sets are done." as String)
+            Text(String(localized: "\(model.setsDone) of \(model.setsTotal) sets are done.", bundle: .app))
         }
         // The Live Activity's Next and Finish change the session: follow it here.
         .onChange(of: WorkoutSession.shared.state?.index) { _, index in
@@ -93,7 +93,7 @@ struct WorkoutModeView: View {
             .accessibilityIdentifier("workoutMode.close")
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.workout.title).font(.headline).lineLimit(1)
-                Text("Exercise \(model.exerciseIndex + 1) of \(model.exercises.count) · \(model.setsDone)/\(model.setsTotal) sets" as String)
+                Text(String(localized: "Exercise \(model.exerciseIndex + 1) of \(model.exercises.count) · \(model.setsDone)/\(model.setsTotal) sets", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                     .contentTransition(.numericText())
             }
@@ -163,7 +163,7 @@ struct WorkoutModeView: View {
                     if let muscles = item.muscles, !muscles.isEmpty {
                         Text(muscles).font(.subheadline).foregroundStyle(Color.labelSecondary)
                     }
-                    Text("Target \(ex.target)\(ex.restSeconds > 0 ? " · rest \(ex.restSeconds) s" : "")" as String)
+                    Text("Target \(ex.target)\(ex.restSeconds > 0 ? String(localized: " · rest \(ex.restSeconds) s", bundle: .app) : "")" as String)
                         .font(.footnote.weight(.medium)).foregroundStyle(Color.labelSecondary)
                     if let best = bestText(bests, ex.tracking) {
                         Label(best, systemImage: "trophy.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandAmber)
@@ -301,21 +301,21 @@ struct WorkoutModeView: View {
             valueCell("\(set.reps ?? 0)" + (stacked ? " reps" : ""), width: stacked ? nil : 76, done: set.done) {
                 editing = EditTarget(set: index, field: .reps)
             }
-            .accessibilityLabel("Set \(index + 1) reps, \(set.reps ?? 0)" as String)
+            .accessibilityLabel(String(localized: "Set \(index + 1) reps, \(set.reps ?? 0)", bundle: .app))
             .accessibilityHint("Double-tap to change")
             .accessibilityIdentifier("workoutMode.reps.\(index + 1)")
         case .reps:
             valueCell("\(set.reps ?? 0)" + (stacked ? " reps" : ""), width: stacked ? nil : 96, done: set.done) {
                 editing = EditTarget(set: index, field: .reps)
             }
-            .accessibilityLabel("Set \(index + 1) reps, \(set.reps ?? 0)" as String)
+            .accessibilityLabel(String(localized: "Set \(index + 1) reps, \(set.reps ?? 0)", bundle: .app))
             .accessibilityHint("Double-tap to change")
             .accessibilityIdentifier("workoutMode.reps.\(index + 1)")
         case .time:
             valueCell(TrainingFormat.duration(set.seconds ?? 0), width: stacked ? nil : 96, done: set.done) {
                 editing = EditTarget(set: index, field: .seconds)
             }
-            .accessibilityLabel("Set \(index + 1) time, \(TrainingFormat.duration(set.seconds ?? 0))" as String)
+            .accessibilityLabel(String(localized: "Set \(index + 1) time, \(TrainingFormat.duration(set.seconds ?? 0))", bundle: .app))
             .accessibilityHint("Double-tap to change")
         }
     }
@@ -331,7 +331,7 @@ struct WorkoutModeView: View {
         }
         .buttonStyle(.plain)
         .disabled(!set.done && !isCurrent)
-        .accessibilityLabel(set.done ? "Set \(index + 1) done. Tap to edit." : "Complete set \(index + 1)")
+        .accessibilityLabel(set.done ? String(localized: "Set \(index + 1) done. Tap to edit.", bundle: .app) : String(localized: "Complete set \(index + 1)", bundle: .app))
     }
 
     /// `width` nil lets the cell share the row (the stacked layout).
@@ -365,7 +365,7 @@ struct WorkoutModeView: View {
         case nil: return ""
         }
     }
-    private var editMessage: String { "Set \((editing?.set ?? 0) + 1)" }
+    private var editMessage: String { String(localized: "Set \((editing?.set ?? 0) + 1)", bundle: .app) }
     private var editInitial: String {
         guard let e = editing, let ex = model.current, ex.sets.indices.contains(e.set) else { return "" }
         let s = ex.sets[e.set]
@@ -403,7 +403,7 @@ struct WorkoutModeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Rest").font(.headline)
                     if let ex = model.current, let i = model.currentSetIndex {
-                        Text("Next: \(ex.name), set \(i + 1)" as String).font(.footnote).foregroundStyle(Color.labelSecondary).lineLimit(2)
+                        Text(String(localized: "Next: \(ex.name.localizedForApp), set \(i + 1)", bundle: .app)).font(.footnote).foregroundStyle(Color.labelSecondary).lineLimit(2)
                     }
                 }
                 Spacer(minLength: 0)

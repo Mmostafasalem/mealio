@@ -69,15 +69,15 @@ struct GroceryListView: View {
         let count = vm.boughtItems.count, cartCount = vm.boughtCartCount
         let noun = count == 1 ? "item" : "items"
         return cartCount == count
-            ? "Remove \(count) bought \(noun) from your cart?"
-            : "Remove \(count) bought \(noun)?"
+            ? String(localized: "Remove \(count) bought \(noun) from your cart?", bundle: .app)
+            : String(localized: "Remove \(count) bought \(noun)?", bundle: .app)
     }
 
     private var clearBoughtMessage: String {
         let cartCount = vm.boughtCartCount
         guard cartCount > 0 else { return "They're removed from your checklist." }
         let noun = cartCount == 1 ? "item" : "items"
-        return "\(cartCount) \(noun) also leave your cart, so they no longer count toward your weekly budget."
+        return String(localized: "\(cartCount) \(noun) also leave your cart, so they no longer count toward your weekly budget.", bundle: .app)
     }
 
     /// Share and Clear bought, in the toolbar's springy menu.
@@ -180,12 +180,12 @@ private struct GrocerySummaryRow: View {
                 RollingNumber(value: bought)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.labelPrimary)
-                Text("of \(total) bought" as String)
+                Text(String(localized: "of \(total) bought", bundle: .app))
                     .foregroundStyle(Color.labelSecondary)
             }
             .font(.subheadline)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(bought) of \(total) bought" as String)
+            .accessibilityLabel(String(localized: "\(bought) of \(total) bought", bundle: .app))
             .accessibilityIdentifier("groceries.boughtCount")
             Spacer(minLength: Spacing.sm)
             CopyButton(title: "Copy list", doneTitle: "Copied", announcement: "Checklist copied") { copyText }

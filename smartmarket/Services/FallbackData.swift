@@ -273,13 +273,13 @@ enum FallbackData {
         let cartItems = ResilientStorage.loadArray(CartItem.self, key: "shoppingCart_v1")
         var message: String
         if !ownedInMeals {
-            message = "Nothing in your cart or stock makes a meal yet, so this plan uses catalogue foods (\(kcal) kcal a day)."
+            message = String(localized: "Nothing in your cart or stock makes a meal yet, so this plan uses catalogue foods (\(kcal) kcal a day).", bundle: .app)
         } else if !cartItems.isEmpty {
             let saved = UserDefaults.standard.double(forKey: "weeklyBudget")
             message = cartMessage(itemCount: cartItems.count, total: cartItems.reduce(0) { $0 + $1.lineTotal },
                                   budget: saved > 0 ? saved : 60)
         } else {
-            message = "Plan built from your stock: \(kcal) kcal a day."
+            message = String(localized: "Plan built from your stock: \(kcal) kcal a day.", bundle: .app)
         }
         if ownedInMeals, !missing.isEmpty {
             message += " Not in your cart or stock yet: \(missing.sorted().joined(separator: ", "))."
@@ -486,11 +486,11 @@ enum FallbackData {
         if budget <= 0 {
             budgetNote = ""
         } else if total <= budget {
-            budgetNote = " (\(Money.format(eur: total)), within your \(Money.format(eur: budget)) budget)"
+            budgetNote = String(localized: " (\(Money.format(eur: total)), within your \(Money.format(eur: budget)) budget)", bundle: .app)
         } else {
-            budgetNote = " (\(Money.format(eur: total)), \(Money.format(eur: total - budget)) over your \(Money.format(eur: budget)) budget)"
+            budgetNote = String(localized: " (\(Money.format(eur: total)), \(Money.format(eur: total - budget)) over your \(Money.format(eur: budget)) budget)", bundle: .app)
         }
-        return "Plan built around your cart — \(items)\(budgetNote)."
+        return String(localized: "Plan built around your cart — \(items)\(budgetNote).", bundle: .app)
     }
 
     // MARK: - Nutrition tables

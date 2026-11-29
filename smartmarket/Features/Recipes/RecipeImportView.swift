@@ -443,7 +443,9 @@ struct RecipeReviewView: View {
         Form {
             if let logged {
                 Section {
-                    Label("Logged \(RecipeDraft.number(logged.entry.amount)) serving\(logged.entry.amount == 1 ? "" : "s") of \(logged.food.name), \((logged.entry.calories).formatted()) kcal" as String,
+                    Label(logged.entry.amount == 1
+                          ? String(localized: "Logged 1 serving of \(logged.food.name), \((logged.entry.calories).formatted()) kcal", bundle: .app)
+                          : String(localized: "Logged \(RecipeDraft.number(logged.entry.amount)) servings of \(logged.food.name), \((logged.entry.calories).formatted()) kcal", bundle: .app),
                           systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Color.ringProtein)
                         .accessibilityIdentifier("recipe.done")
@@ -494,7 +496,7 @@ struct RecipeReviewView: View {
                     Button {
                         saveAndLog()
                     } label: {
-                        Text("Save and log \(Int((draft.perServing.kcal * draft.eaten).rounded())) kcal" as String)
+                        Text(String(localized: "Save and log \(Int((draft.perServing.kcal * draft.eaten).rounded())) kcal", bundle: .app))
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                     }
@@ -547,7 +549,7 @@ struct RecipeReviewView: View {
             Stepper(value: $draft.eaten, in: 0.25...20, step: 0.25) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("How many did you eat?")
-                    Text("\(RecipeDraft.number(draft.eaten)) serving\(draft.eaten == 1 ? "" : "s")" as String)
+                    Text(draft.eaten == 1 ? String(localized: "1 serving", bundle: .app) : String(localized: "\(RecipeDraft.number(draft.eaten)) servings", bundle: .app))
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                 }
             }
@@ -570,7 +572,7 @@ struct RecipeReviewView: View {
                 .accessibilityIdentifier("recipe.scale.custom")
             }
         } header: { Text("Cooking more or less?") } footer: {
-            Text("Scaling changes every amount and the servings it makes together, so a serving stays the same. Now it makes \(RecipeDraft.number(draft.servingsMade)) servings." as String)
+            Text(String(localized: "Scaling changes every amount and the servings it makes together, so a serving stays the same. Now it makes \(RecipeDraft.number(draft.servingsMade)) servings.", bundle: .app))
         }
     }
 
@@ -593,12 +595,12 @@ struct RecipeReviewView: View {
         let per = draft.perServing, total = draft.total
         return Section {
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(Int((per.kcal * draft.eaten).rounded())) kcal for what you ate" as String)
+                Text(String(localized: "\(Int((per.kcal * draft.eaten).rounded())) kcal for what you ate", bundle: .app))
                     .font(.title3.weight(.bold)).monospacedDigit()
                     .accessibilityIdentifier("recipe.eatenKcal")
-                Text("A serving: \(Int(per.kcal.rounded())) kcal · P \(ServingDetailView.oneDecimal(per.protein)) g · C \(ServingDetailView.oneDecimal(per.carbs)) g · F \(ServingDetailView.oneDecimal(per.fat)) g" as String)
+                Text(String(localized: "A serving: \(Int(per.kcal.rounded())) kcal · P \(ServingDetailView.oneDecimal(per.protein)) g · C \(ServingDetailView.oneDecimal(per.carbs)) g · F \(ServingDetailView.oneDecimal(per.fat)) g", bundle: .app))
                     .font(.footnote).monospacedDigit()
-                Text("Whole recipe: \(Int(total.kcal.rounded())) kcal, \(Int(draft.totalGrams.rounded())) g of ingredients" as String)
+                Text(String(localized: "Whole recipe: \(Int(total.kcal.rounded())) kcal, \(Int(draft.totalGrams.rounded())) g of ingredients", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary).monospacedDigit()
             }
             .accessibilityElement(children: .combine)
@@ -640,7 +642,7 @@ struct RecipeReviewView: View {
                     .accessibilityIdentifier("recipe.ingredient")
                 }
             }
-        } header: { Text("Ingredients (\(draft.counted.count))" as String) } footer: {
+        } header: { Text(String(localized: "Ingredients (\(draft.counted.count))", bundle: .app)) } footer: {
             Text("Amounts in cups and spoons are converted to grams and marked est. Tap an amount to type the weight.")
         }
     }

@@ -71,7 +71,7 @@ struct BuilderItem: Identifiable, Hashable {
 
     var step: WorkoutExercise {
         guard let source else {
-            return WorkoutExercise(name: name, sets: sets, reps: tracking == .time ? "\(seconds) sec" : "\(reps)", minutes: 0,
+            return WorkoutExercise(name: name, sets: sets, reps: tracking == .time ? String(localized: "\(seconds) sec", bundle: .app) : "\(reps)", minutes: 0,
                                    restSeconds: restSeconds, note: "", tracking: tracking,
                                    weightKg: tracking == .weightReps && weightKg > 0 ? weightKg : nil)
         }
@@ -84,7 +84,7 @@ struct BuilderItem: Identifiable, Hashable {
                                    restSeconds: restSeconds, note: source.note, tracking: tracking, weightKg: weight)
         }
         let suffix = source.minutes > 0 ? "" : Self.suffix(of: WorkoutModeModel.prescription(source).each)
-        return WorkoutExercise(name: name, sets: sets, reps: (tracking == .time ? "\(seconds) sec" : "\(reps)") + suffix,
+        return WorkoutExercise(name: name, sets: sets, reps: (tracking == .time ? String(localized: "\(seconds) sec", bundle: .app) : "\(reps)") + suffix,
                                minutes: 0, restSeconds: restSeconds, note: source.note, tracking: tracking, weightKg: weight)
     }
 
@@ -171,7 +171,7 @@ struct WorkoutBuilderView: View {
                     Text("Exercises")
                 } footer: {
                     Text(items.isEmpty ? "Add exercises from the library or make your own."
-                                       : "About \(minutes) min. Tap an exercise to set its sets, reps, weight and rest; drag to reorder.")
+                                       : String(localized: "About \(minutes) min. Tap an exercise to set its sets, reps, weight and rest; drag to reorder.", bundle: .app))
                 }
             }
             .environment(\.editMode, .constant(items.count > 1 ? .active : .inactive))
@@ -218,7 +218,7 @@ struct WorkoutBuilderView: View {
         case .reps: work = "\(item.sets) × \(item.reps)"
         case .time: work = "\(item.sets) × \(TrainingFormat.duration(item.seconds))"
         }
-        return "\(work) · rest \(item.restSeconds) s"
+        return String(localized: "\(work) · rest \(item.restSeconds) s", bundle: .app)
     }
 
     private func load() {
@@ -237,7 +237,7 @@ struct WorkoutBuilderView: View {
             return
         }
         let workout = Workout(id: editing?.id ?? UUID(),
-                              title: name.isEmpty ? "My \(kind.title.lowercased()) workout" : name,
+                              title: name.isEmpty ? String(localized: "My \(kind.title.lowercased()) workout", bundle: .app) : name,
                               summary: "Built by you · \(items.count) exercise\(items.count == 1 ? "" : "s")",
                               kind: kind, level: editing?.level ?? .intermediate, durationMinutes: minutes,
                               warmup: editing?.warmup ?? "5 minutes of easy movement to warm up.",
@@ -266,19 +266,19 @@ private struct BuilderItemEditor: View {
                                options: ExerciseTracking.allCases, label: \.title)
                 }
                 Section {
-                    Stepper("Sets: \(item.sets)" as String, value: $item.sets, in: 1...20)
+                    Stepper(String(localized: "Sets: \(item.sets)", bundle: .app), value: $item.sets, in: 1...20)
                     if item.tracking == .time {
                         // Up to two hours, for long steady blocks; whole minutes once past ten.
-                        Stepper("Time: \(TrainingFormat.duration(item.seconds))" as String, value: $item.seconds, in: 5...7200,
+                        Stepper(String(localized: "Time: \(TrainingFormat.duration(item.seconds))", bundle: .app), value: $item.seconds, in: 5...7200,
                                 step: item.seconds >= 600 ? 60 : 5)
                     } else {
-                        Stepper("Reps: \(item.reps)" as String, value: $item.reps, in: 1...100)
+                        Stepper(String(localized: "Reps: \(item.reps)", bundle: .app), value: $item.reps, in: 1...100)
                     }
                     if item.tracking == .weightReps {
                         Stepper("Weight: \(item.weightKg > 0 ? TrainingFormat.weight(item.weightKg, unit) : "none yet")" as String,
                                 value: $item.weightKg, in: 0...500, step: unit == .kg ? 2.5 : WeightUnit.kgPerPound * 5)
                     }
-                    Stepper("Rest: \(item.restSeconds) s" as String, value: $item.restSeconds, in: 0...600, step: 15)
+                    Stepper(String(localized: "Rest: \(item.restSeconds) s", bundle: .app), value: $item.restSeconds, in: 0...600, step: 15)
                 } footer: {
                     if item.tracking == .weightReps {
                         Text("Leave the weight empty to start from what you lifted last time.")
@@ -311,7 +311,8 @@ struct ExercisePickerView: View {
     private var library: [Exercise] {
         Exercise.catalog.filter { e in
             (focus == nil || e.focus == focus)
-                && (query.isEmpty || e.name.localizedStandardContains(query) || e.muscles.localizedStandardContains(query))
+                && (query.isEmpty || e.name.localizedStandardContains(query) || e.muscles.localizedStandardContains(query)
+                    || e.name.localizedForApp.localizedStandardContains(query) || e.muscles.localizedForApp.localizedStandardContains(query))
                 && custom.exercise(named: e.name) == nil
         }
     }
@@ -364,7 +365,7 @@ struct ExercisePickerView: View {
                 }
                 Section("Library") {
                     ForEach(library) { e in
-                        row(name: e.name, detail: "\(e.muscles) · \(e.equipment)", tracking: Self.tracking(of: e))
+                        row(name: e.name, detail: "\(e.muscles.localizedForApp) · \(e.equipment.localizedForApp)", tracking: Self.tracking(of: e))
                     }
                 }
             }
@@ -466,8 +467,8 @@ private struct NewExerciseView: View {
                 } footer: {
                     if let existing {
                         Text(existing.own
-                             ? "You already have an exercise called \(existing.name). It won't be made twice; Add puts it in the workout."
-                             : "\(existing.name) is already in the library. It won't be made twice; Add puts it in the workout.")
+                             ? String(localized: "You already have an exercise called \(existing.name). It won't be made twice; Add puts it in the workout.", bundle: .app)
+                             : String(localized: "\(existing.name) is already in the library. It won't be made twice; Add puts it in the workout.", bundle: .app))
                             .foregroundStyle(Color.brandDanger)
                             .accessibilityIdentifier("newExercise.clash")
                     }

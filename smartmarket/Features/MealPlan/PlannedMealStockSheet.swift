@@ -113,11 +113,11 @@ struct PlannedMealReview: View {
         Form {
             Section(entry.foodName) {
                 if entry.macrosAvailable {
-                    Text("\((entry.calories).formatted()) kcal · P \(Self.grams(entry.proteinG)) g · C \(Self.grams(entry.carbsG)) g · F \(Self.grams(entry.fatG)) g" as String)
+                    Text(String(localized: "\((entry.calories).formatted()) kcal · P \(Self.grams(entry.proteinG)) g · C \(Self.grams(entry.carbsG)) g · F \(Self.grams(entry.fatG)) g", bundle: .app))
                     Text("Calculated from these ingredient portions. Review the preparation and quantities before logging. Logging removes these amounts from My Stock.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } else {
-                    Text("\((entry.calories).formatted()) kcal · protein, carbs and fat not available" as String)
+                    Text(String(localized: "\((entry.calories).formatted()) kcal · protein, carbs and fat not available", bundle: .app))
                     Text("This meal has no ingredient portions, so it can't be logged from My Stock. Log what you ate from Add Food.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -127,7 +127,7 @@ struct PlannedMealReview: View {
                     ForEach(ingredients) { ingredient in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(ingredient.food.name)
-                            Text("\(ingredient.amount.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))) \(ingredient.food.basis.rawValue) · \(ingredient.food.sourceName)" as String)
+                            Text(String(localized: "\(ingredient.amount.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))) \(ingredient.food.basis.rawValue) · \(ingredient.food.sourceName)", bundle: .app))
                                 .font(.caption).foregroundStyle(.secondary)
                             if !logged {
                                 StockSummaryLine(summary: stock.summary(for: ingredient.food, amount: ingredient.amount, exactOnly: true))
@@ -143,7 +143,7 @@ struct PlannedMealReview: View {
                 } else if let missing, !missing.isEmpty {
                     Section("Needed before cooking") {
                         ForEach(missing) { ingredient in
-                            Text("\(ingredient.food.name) · \(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue) missing" as String)
+                            Text(String(localized: "\(ingredient.food.name) · \(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue) missing", bundle: .app))
                         }
                         Button("Add missing ingredients to checklist") { addMissing(missing) }
                             .accessibilityIdentifier("plannedMeal.addMissing")

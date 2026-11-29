@@ -17,7 +17,7 @@ struct FoodLikesView: View {
                 .padding(.horizontal, Spacing.xl)
         } footer: {
             Button { vm.continueFrom(.likes) } label: {
-                Text(vm.selectedLikes.isEmpty ? "Skip — use everyday foods" : "Next — about \(vm.likedFoodCount) foods")
+                Text(vm.selectedLikes.isEmpty ? "Skip — use everyday foods" : String(localized: "Next — about \(vm.likedFoodCount) foods", bundle: .app))
                     .contentTransition(.numericText())
                     .primaryButtonLabel(enabled: true)
             }

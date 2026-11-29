@@ -35,7 +35,7 @@ struct TypeNumberButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(ScalePressStyle())
-        .accessibilityLabel("Type \(title.lowercased())" as String)
+        .accessibilityLabel(String(localized: "Type \(title.lowercased())", bundle: .app))
         .accessibilityIdentifier(identifier)
         .alert(title, isPresented: $showing) {
             // Empty, with the current value as the hint, so typing replaces it.
@@ -46,7 +46,7 @@ struct TypeNumberButton: View {
             Button("Set") { if !text.isEmpty { apply(text) } }
                 .accessibilityIdentifier(identifier + ".set")
         } message: {
-            Text(hint ?? "Enter a number in \(unit).")
+            Text(hint ?? String(localized: "Enter a number in \(unit).", bundle: .app))
         }
     }
 }

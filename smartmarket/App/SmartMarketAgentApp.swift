@@ -5,6 +5,15 @@ import UserNotifications
 @main
 struct SmartMarketAgentApp: App {
 
+    /// The app's language, set before anything else is created or reads the locale, so this
+    /// launch's numbers and dates are in it too (a switch made in Profile is complete from the
+    /// next launch). Declared first: stored properties are set up in order.
+    private let languageApplied: Bool = {
+        AppLocalization.startUITestingInEnglishUnlessAsked()
+        AppLocalization.apply(VoiceLanguage.current)
+        return true
+    }()
+
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var appState = AppState.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -58,6 +67,8 @@ struct SmartMarketAgentApp: App {
             .preferredColorScheme(preferredScheme)
             .foregroundStyle(Color.labelPrimary)
             .environment(appState)
+            // The language chosen for voice is the app's language too (Profile › Language).
+            .appLanguage()
             .tint(Color.brandPrimary)
             // Every spinner is Nourlo's fruit slice, in the theme's colour.
             .progressViewStyle(FruitProgressStyle())

@@ -39,7 +39,7 @@ struct VoiceFoodMatch: Identifiable, Equatable {
         var parts: [String] = []
         if let count, let pieceName { parts.append("\(count.formatted(.number.precision(.fractionLength(0...2)))) × \(pieceName)") }
         parts.append(amountText)
-        parts.append("\((kcal).formatted()) kcal")
+        parts.append(String(localized: "\((kcal).formatted()) kcal", bundle: .app))
         return parts.joined(separator: " · ")
     }
 
@@ -225,7 +225,7 @@ enum VoiceCommandRunner {
             return .open(screen)
         case .showExercise(let name):
             if let exercise = ExerciseEntityQuery.search(name, limit: 1).first { return .exercise(exercise) }
-            return .notUnderstood("I couldn't find an exercise called \"\(name)\".")
+            return .notUnderstood(String(localized: "I couldn't find an exercise called \"\(name)\".", bundle: .app))
         case .caloriesLeft:
             return .reply(VoiceAnswers.answer(.caloriesLeft, language: language, now: now))
         case .ask(let question):
@@ -313,7 +313,7 @@ enum VoiceCommandRunner {
                !matches.isEmpty, missing.isEmpty {
                 return .food(matches: matches, missing: [], slot: slot)
             }
-            return .notUnderstood(text.isEmpty ? "I didn't catch that." : "I'm not sure what to do with \"\(text)\".")
+            return .notUnderstood(text.isEmpty ? "I didn't catch that." : String(localized: "I'm not sure what to do with \"\(text)\".", bundle: .app))
         }
     }
 
@@ -400,19 +400,19 @@ enum VoiceCommandRunner {
             guard !added.isEmpty else { return VoiceOutcome(message: "Nothing was logged.") }
             NourloTips.foodLogged()
             let kcal = added.reduce(0) { $0 + $1.calories }
-            let what = added.count == 1 ? added[0].name : "\(added.count) foods"
+            let what = added.count == 1 ? added[0].name : String(localized: "\(added.count) foods", bundle: .app)
             let fromStock = added.filter { !StockStore.shared.draws(for: $0.id).isEmpty }.count
-            let stockNote = fromStock == 0 ? "" : fromStock == added.count ? " Taken out of My Stock." : " \(fromStock) taken out of My Stock."
+            let stockNote = fromStock == 0 ? "" : fromStock == added.count ? " Taken out of My Stock." : String(localized: " \(fromStock) taken out of My Stock.", bundle: .app)
             // Undo takes the food off the log and puts what it took back into My Stock.
-            return VoiceOutcome(message: "Logged \(what) to \(slot.title.lowercased()), \((kcal).formatted()) kcal.\(stockNote)",
+            return VoiceOutcome(message: String(localized: "Logged \(what) to \(slot.title.lowercased()), \((kcal).formatted()) kcal.\(stockNote)", bundle: .app),
                                 undo: { added.forEach { FoodLogStore.shared.remove($0) } })
 
         case .cart(let items, _):
             guard !items.isEmpty else { return VoiceOutcome(message: "Nothing was added.") }
             let cart = ShoppingCartService.shared
             items.forEach { cart.add($0, store: .catalog) }
-            let what = items.count == 1 ? items[0].name : "\(items.count) items"
-            return VoiceOutcome(message: "Added \(what) to your cart.",
+            let what = items.count == 1 ? items[0].name : String(localized: "\(items.count) items", bundle: .app)
+            return VoiceOutcome(message: String(localized: "Added \(what) to your cart.", bundle: .app),
                                 undo: { items.forEach { cart.remove($0.id, store: ShopStore.catalog.name) } })
 
         case .checklist(let names):
@@ -427,22 +427,22 @@ enum VoiceCommandRunner {
             guard !addedIDs.isEmpty else { return VoiceOutcome(message: "Already on your checklist.") }
             GroceryStorage.save(list)
             NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
-            let what = addedIDs.count == 1 ? names.first ?? "1 item" : "\(addedIDs.count) items"
-            return VoiceOutcome(message: "Added \(what) to your checklist.", undo: {
+            let what = addedIDs.count == 1 ? names.first ?? "1 item" : String(localized: "\(addedIDs.count) items", bundle: .app)
+            return VoiceOutcome(message: String(localized: "Added \(what) to your checklist.", bundle: .app), undo: {
                 GroceryStorage.save(GroceryStorage.load().filter { !addedIDs.contains($0.id) })
                 NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
             })
 
         case .workout(let kind, let minutes):
-            let length = minutes.map { "\($0)-minute " } ?? ""
+            let length = minutes.map { String(localized: "\($0)-minute ", bundle: .app) } ?? ""
             let name = kind.map { $0.title.lowercased() + " " } ?? ""
-            return VoiceOutcome(message: "Opening a \(length)\(name)workout.", navigation: .workout(kind: kind, minutes: minutes))
+            return VoiceOutcome(message: String(localized: "Opening a \(length)\(name)workout.", bundle: .app), navigation: .workout(kind: kind, minutes: minutes))
 
         case .open(let screen):
-            return VoiceOutcome(message: "Opening \(screen.spokenName).", navigation: .screen(screen))
+            return VoiceOutcome(message: String(localized: "Opening \(screen.spokenName).", bundle: .app), navigation: .screen(screen))
 
         case .exercise(let exercise):
-            return VoiceOutcome(message: "Showing \(exercise.name).", navigation: .exercise(exercise.id))
+            return VoiceOutcome(message: String(localized: "Showing \(exercise.name).", bundle: .app), navigation: .exercise(exercise.id))
 
         case .reply(let answer):
             return VoiceOutcome(message: answer.text, answer: answer)
@@ -459,16 +459,16 @@ enum VoiceCommandRunner {
             }
             guard !names.isEmpty else { return VoiceOutcome(message: "Nothing was added.") }
             let added = store.items.map(\.id).filter { !before.contains($0) }
-            let what = names.count == 1 ? names[0] : "\(names.count) foods"
-            return VoiceOutcome(message: "Added \(what) to My Stock.", undo: { added.forEach { try? store.remove(id: $0) } })
+            let what = names.count == 1 ? names[0] : String(localized: "\(names.count) foods", bundle: .app)
+            return VoiceOutcome(message: String(localized: "Added \(what) to My Stock.", bundle: .app), undo: { added.forEach { try? store.remove(id: $0) } })
 
         case .removeCart(let lines, _):
             guard !lines.isEmpty else { return VoiceOutcome(message: "That isn't in your cart.") }
             let cart = ShoppingCartService.shared
             var restock: [String: Double] = [:]
             for line in lines { restock[line.catalogId] = cart.removeLine(catalogId: line.catalogId, store: line.store) }
-            let what = lines.count == 1 ? lines[0].name : "\(lines.count) items"
-            return VoiceOutcome(message: "Removed \(what) from your cart.", undo: { cart.restoreRemovedLines(lines, restock: restock) })
+            let what = lines.count == 1 ? lines[0].name : String(localized: "\(lines.count) items", bundle: .app)
+            return VoiceOutcome(message: String(localized: "Removed \(what) from your cart.", bundle: .app), undo: { cart.restoreRemovedLines(lines, restock: restock) })
 
         case .removeChecklist(let rows, _):
             guard !rows.isEmpty else { return VoiceOutcome(message: "That isn't on your checklist.") }
@@ -485,8 +485,8 @@ enum VoiceCommandRunner {
             let own = rows.filter { ShoppingCartService.parseCartRowId($0.id) == nil }
             GroceryStorage.save(GroceryStorage.load().filter { !ids.contains($0.id) })
             NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
-            let what = rows.count == 1 ? rows[0].foodName : "\(rows.count) items"
-            return VoiceOutcome(message: "Removed \(what) from your checklist.", undo: {
+            let what = rows.count == 1 ? rows[0].foodName : String(localized: "\(rows.count) items", bundle: .app)
+            return VoiceOutcome(message: String(localized: "Removed \(what) from your checklist.", bundle: .app), undo: {
                 if !lines.isEmpty { cart.restoreRemovedLines(lines, restock: restock) }
                 var list = GroceryStorage.load()
                 for row in own where !list.contains(where: { $0.id == row.id }) { list.append(row) }
@@ -498,15 +498,15 @@ enum VoiceCommandRunner {
             guard !items.isEmpty else { return VoiceOutcome(message: "That isn't in My Stock.") }
             let store = StockStore.shared
             items.forEach { try? store.remove(id: $0.id) }
-            let what = items.count == 1 ? VoiceAnswers.displayName(items[0].food.name) : "\(items.count) foods"
-            return VoiceOutcome(message: "Removed \(what) from My Stock.", undo: {
+            let what = items.count == 1 ? VoiceAnswers.displayName(items[0].food.name) : String(localized: "\(items.count) foods", bundle: .app)
+            return VoiceOutcome(message: String(localized: "Removed \(what) from My Stock.", bundle: .app), undo: {
                 items.forEach { try? store.add(food: $0.food, amount: $0.amount, expiresAt: $0.expiryDay()) }
             })
 
         case .undoLog(let entry):
             let log = FoodLogStore.shared
             log.remove(entry)
-            return VoiceOutcome(message: "Took \(VoiceAnswers.displayName(entry.name)) (\((entry.calories).formatted()) kcal) off today's log.",
+            return VoiceOutcome(message: String(localized: "Took \(VoiceAnswers.displayName(entry.name)) (\((entry.calories).formatted()) kcal) off today's log.", bundle: .app),
                                 undo: { log.add(entry) })
 
         case .amendLog(let entry, let amount):
@@ -516,23 +516,23 @@ enum VoiceCommandRunner {
             log.remove(entry)
             log.add(changed)
             let text = LogFoodSheet.amountText(amount, basis: food.basis)
-            return VoiceOutcome(message: "Changed \(VoiceAnswers.displayName(entry.name)) to \(text), \((changed.calories).formatted()) kcal.", undo: {
+            return VoiceOutcome(message: String(localized: "Changed \(VoiceAnswers.displayName(entry.name)) to \(text), \((changed.calories).formatted()) kcal.", bundle: .app), undo: {
                 log.remove(changed)
                 log.add(entry)
             })
 
         case .focus(let focus, let minutes):
-            let length = minutes.map { "\($0)-minute " } ?? ""
-            return VoiceOutcome(message: "Opening a \(length)\(focus.title.lowercased()) workout.", navigation: .focus(focus, minutes: minutes))
+            let length = minutes.map { String(localized: "\($0)-minute ", bundle: .app) } ?? ""
+            return VoiceOutcome(message: String(localized: "Opening a \(length)\(focus.title.lowercased()) workout.", bundle: .app), navigation: .focus(focus, minutes: minutes))
 
         case .water(let millilitres):
             let store = WaterStore.shared
             store.add(millilitres, on: now)
             let total = store.millilitres(on: now)
             func text(_ value: Double) -> String { value >= 1000 ? VoiceAnswers.litres(value) : "\(Int(value.rounded())) ml" }
-            let answer = VoiceAnswer(symbol: "drop.fill", title: "Water today", value: text(total), detail: "Added \(text(millilitres)).",
+            let answer = VoiceAnswer(symbol: "drop.fill", title: "Water today", value: text(total), detail: String(localized: "Added \(text(millilitres)).", bundle: .app),
                                      spoken: VoiceAnswerWords.words(for: language).water(Int(total.rounded())))
-            return VoiceOutcome(message: "Added \(text(millilitres)) of water. \(text(total)) today.", undo: { store.add(-millilitres, on: now) }, answer: answer)
+            return VoiceOutcome(message: String(localized: "Added \(text(millilitres)) of water. \(text(total)) today.", bundle: .app), undo: { store.add(-millilitres, on: now) }, answer: answer)
 
         case .weight(let kilograms):
             let model = ProfileViewModel()
@@ -542,7 +542,7 @@ enum VoiceCommandRunner {
             let value = kilograms.formatted(.number.precision(.fractionLength(0...1)))
             let change = kilograms - before
             let note = abs(change) < 0.05 ? "" : " \(change > 0 ? "Up" : "Down") \(abs(change).formatted(.number.precision(.fractionLength(0...1)))) kg; your targets follow it."
-            return VoiceOutcome(message: "Your weight is now \(value) kg.\(note)", undo: {
+            return VoiceOutcome(message: String(localized: "Your weight is now \(value) kg.\(note)", bundle: .app), undo: {
                 let model = ProfileViewModel()
                 model.profile.weight = before
                 _ = model.save()
@@ -558,7 +558,7 @@ enum VoiceCommandRunner {
             store.update(changed)
             let wasEnabled = store.isEnabled
             if !wasEnabled { Task { await store.setEnabled(true) } }
-            return VoiceOutcome(message: "\(changed.title) reminder set for \(changed.timeText), every day.", undo: {
+            return VoiceOutcome(message: String(localized: "\(changed.title) reminder set for \(changed.timeText), every day.", bundle: .app), undo: {
                 store.update(before)
                 if !wasEnabled { Task { await store.setEnabled(false) } }
             })
@@ -567,7 +567,7 @@ enum VoiceCommandRunner {
             return VoiceOutcome(message: "Building a new meal plan.", navigation: .regenerate)
 
         case .recipes(let words):
-            return VoiceOutcome(message: "Looking for recipes with \(words).", navigation: .recipes(words))
+            return VoiceOutcome(message: String(localized: "Looking for recipes with \(words).", bundle: .app), navigation: .recipes(words))
 
         case .chat(let text):
             guard AIAccountService.shared.offersOnlineAI else {

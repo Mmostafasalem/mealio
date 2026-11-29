@@ -88,17 +88,17 @@ enum WorkoutBuilder {
                                              minutes: 0, restSeconds: plan.rests[index], note: exercise.howTo))
         }
         let fewest = plan.sets.min() ?? usualSets, most = plan.sets.max() ?? usualSets
-        let setsText = fewest == most ? "\(most) set\(most == 1 ? "" : "s") each" : "\(fewest) to \(most) sets each"
+        let setsText = fewest == most ? "\(most) set\(most == 1 ? "" : "s") each" : String(localized: "\(fewest) to \(most) sets each", bundle: .app)
         let place = kind == .gym ? "gym" : "home"
         return Workout(
             title: "\(focus.title) \(place) session",
-            summary: "\(exercises.count) exercises, \(setsText). Pick loads that make the last two reps hard but clean.",
+            summary: String(localized: "\(exercises.count) exercises, \(setsText). Pick loads that make the last two reps hard but clean.", bundle: .app),
             kind: kind, level: level,
             // The time the sets and rests really add up to, so the label and calories are honest.
             durationMinutes: Workout.estimatedMinutes(of: exercises, extraSeconds: (warm + cool) * 60),
-            warmup: "\(warm) minutes of easy movement, then one light set of the first exercise.",
+            warmup: String(localized: "\(warm) minutes of easy movement, then one light set of the first exercise.", bundle: .app),
             cooldown: cool == 1 ? "A minute of slow breathing and light stretching."
-                                : "\(cool) minutes of slow breathing and light stretching.",
+                                : String(localized: "\(cool) minutes of slow breathing and light stretching.", bundle: .app),
             exercises: exercises, safetyNote: safetyNote)
     }
 

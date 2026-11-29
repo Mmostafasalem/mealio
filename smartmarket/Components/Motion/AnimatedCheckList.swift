@@ -352,7 +352,7 @@ final class RollingNumberModel {
             Spacer()
             HStack(spacing: 4) {
                 RollingNumber(value: done.count).foregroundStyle(Color.labelPrimary).fontWeight(.semibold)
-                Text("of \(items.count) bought" as String).foregroundStyle(Color.labelSecondary)
+                Text(String(localized: "of \(items.count) bought", bundle: .app)).foregroundStyle(Color.labelSecondary)
             }
             .font(.footnote)
         }

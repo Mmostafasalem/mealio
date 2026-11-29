@@ -18,7 +18,9 @@ struct CalorieSummaryCard: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Calories today", symbol: "flame.fill")
-                    Text("\((abs(vm.goal - vm.consumed)).formatted()) kcal \(vm.consumed > vm.goal ? "over" : "left")" as String)
+                    Text(vm.consumed > vm.goal
+                         ? String(localized: "\((vm.consumed - vm.goal).formatted()) kcal over", bundle: .app)
+                         : String(localized: "\((vm.goal - vm.consumed).formatted()) kcal left", bundle: .app))
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(Color.labelSecondary)
                         .contentTransition(.numericText())
@@ -56,9 +58,9 @@ struct CalorieSummaryCard: View {
                 // Four equal rows, together exactly as tall as the rings beside them.
                 VStack(alignment: .leading, spacing: 0) {
                     figure(label: "Calories", value: "\(vm.consumed.formatted())/\(vm.goal.formatted())", unit: "kcal", color: .ringCalories,
-                           spoken: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", tooltip: nil)
+                           spoken: String(localized: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", bundle: .app), tooltip: nil)
                     macroFigure(label: "Protein", current: vm.proteinCurrent, goal: vm.proteinGoal, color: .ringProtein,
-                                tooltip: "Protein builds and repairs muscle. Your target is \(Self.grams(vm.proteinGoal)) g a day: 30% of your daily calories (25% on a keto diet).")
+                                tooltip: String(localized: "Protein builds and repairs muscle. Your target is \(Self.grams(vm.proteinGoal)) g a day: 30% of your daily calories (25% on a keto diet).", bundle: .app))
                     macroFigure(label: "Carbs", current: vm.carbsCurrent, goal: vm.carbsGoal, color: .ringCarbs,
                                 tooltip: "Carbohydrates are your body's primary fuel. Choose complex sources like oats, rice, and legumes.")
                     macroFigure(label: "Fat", current: vm.fatCurrent, goal: vm.fatGoal, color: .ringFat,
@@ -75,7 +77,7 @@ struct CalorieSummaryCard: View {
                     HStack {
                         Text("Last 7 days").font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                         Spacer()
-                        Text(week.averageKcal.map { "avg \(($0).formatted()) kcal" } ?? "Nothing logged yet")
+                        Text(week.averageKcal.map { String(localized: "avg \(($0).formatted()) kcal", bundle: .app) } ?? "Nothing logged yet")
                             .font(.footnote.monospacedDigit()).foregroundStyle(Color.labelSecondary)
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                             .foregroundStyle(Color.labelTertiary)
@@ -144,7 +146,7 @@ struct CalorieSummaryCard: View {
         .popover(isPresented: $showCalorieDetail, attachmentAnchor: .point(.center), arrowEdge: .top) {
             CalorieDetailPopover(vm: vm)
         }
-        .accessibilityLabel("Calories: \(vm.consumed) of \(vm.goal) kilocalories" as String)
+        .accessibilityLabel(String(localized: "Calories: \(vm.consumed) of \(vm.goal) kilocalories", bundle: .app))
         .accessibilityHint("Tap for calorie breakdown")
     }
 
@@ -162,7 +164,7 @@ struct CalorieSummaryCard: View {
     }
 
     static func macroAccessibilityText(label: String, current: Double, goal: Double) -> String {
-        "\(label): \(grams(current)) of \(grams(goal)) grams"
+        String(localized: "\(label): \(grams(current)) of \(grams(goal)) grams", bundle: .app)
     }
 
     private func macroFigure(label: String, current: Double, goal: Double, color: Color, tooltip: String) -> some View {
@@ -226,13 +228,13 @@ private struct CalorieDetailPopover: View {
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Calorie summary").font(.headline)
             Divider()
-            row("Consumed", value: "\((vm.consumed).formatted()) kcal", color: .primary)
-            row("Daily goal", value: "\((vm.goal).formatted()) kcal", color: .secondary)
+            row("Consumed", value: String(localized: "\((vm.consumed).formatted()) kcal", bundle: .app), color: .primary)
+            row("Daily goal", value: String(localized: "\((vm.goal).formatted()) kcal", bundle: .app), color: .secondary)
             row(over > 0 ? "Over by" : "Remaining",
-                value: "\((over > 0 ? over : remaining).formatted()) kcal",
+                value: String(localized: "\((over > 0 ? over : remaining).formatted()) kcal", bundle: .app),
                 color: over > 0 ? .brandDanger : .brandPrimary)
             Divider()
-            Text("\(pct)% of daily goal" as String).font(.caption).foregroundStyle(Color.labelSecondary)
+            Text(String(localized: "\(pct)% of daily goal", bundle: .app)).font(.caption).foregroundStyle(Color.labelSecondary)
         }
         .font(.subheadline)
         .padding(Spacing.lg)

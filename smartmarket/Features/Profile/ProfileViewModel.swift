@@ -221,7 +221,7 @@ final class ProfileViewModel {
         if !localOnly {
             do { try await AIAccountService.shared.deleteAccountIfPresent() }
             catch {
-                serverDeletionFailure = "The online AI account on Nourlo's server could not be deleted (\(error.localizedDescription)). You can erase this iPhone's data anyway, but the server account and its AI usage record will remain. To delete it later, finish setup, sign in with the same Apple Account in Profile, then use Delete All Data again. Guest access can't be restored after erasing, so for a guest account write to \(Constants.Support.email) and we'll delete it. Or cancel, connect to the internet, sign in again and retry."
+                serverDeletionFailure = String(localized: "The online AI account on Nourlo's server could not be deleted (\(error.localizedDescription)). You can erase this iPhone's data anyway, but the server account and its AI usage record will remain. To delete it later, finish setup, sign in with the same Apple Account in Profile, then use Delete All Data again. Guest access can't be restored after erasing, so for a guest account write to \(Constants.Support.email) and we'll delete it. Or cancel, connect to the internet, sign in again and retry.", bundle: .app)
                 return
             }
         }

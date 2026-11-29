@@ -61,7 +61,7 @@ struct NotificationStack: View {
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Color.dullPink, in: Capsule())
                         .contentTransition(.numericText())
-                        .accessibilityLabel("\(notices.count) items" as String)
+                        .accessibilityLabel(String(localized: "\(notices.count) items", bundle: .app))
                 }
                 Spacer(minLength: Spacing.sm)
                 if isOpen {
@@ -124,7 +124,7 @@ struct NotificationStack: View {
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -12)))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
-            .accessibilityHint(notices.count > 1 && !isOpen ? "Shows all \(notices.count)" : "Opens it")
+            .accessibilityHint(notices.count > 1 && !isOpen ? String(localized: "Shows all \(notices.count)", bundle: .app) : "Opens it")
             .accessibilityAction(named: "Dismiss") { onDismiss(notice) }
             .accessibilityHidden(hidden)
     }

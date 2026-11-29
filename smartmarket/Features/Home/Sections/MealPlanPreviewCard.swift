@@ -55,7 +55,7 @@ struct MealPlanPreviewCard: View {
     private var subtitle: String? {
         guard let plan = vm.mealPlan else { return nil }
         let kcal = plan.allMeals.reduce(0) { $0 + $1.entries.reduce(0) { $0 + $1.calories } }
-        return "\(plan.allMeals.count) meals · \((kcal).formatted()) kcal planned"
+        return String(localized: "\(plan.allMeals.count) meals · \((kcal).formatted()) kcal planned", bundle: .app)
     }
 
     static func mealAccent(_ idx: Int) -> Color {
@@ -80,12 +80,12 @@ struct MealPreviewRow: View {
 
             Text(title).font(.subheadline).fontWeight(.semibold).lineLimit(1)
             Spacer()
-            Text("\((calories).formatted()) kcal" as String)
+            Text(String(localized: "\((calories).formatted()) kcal", bundle: .app))
                 .font(.footnote).fontWeight(.semibold)
                 .foregroundStyle(Color.labelSecondary).monospacedDigit()
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title), \(calories) kilocalories" as String)
+        .accessibilityLabel(String(localized: "\(title), \(calories) kilocalories", bundle: .app))
     }
 }

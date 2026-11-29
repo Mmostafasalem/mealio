@@ -4,6 +4,7 @@ import SwiftUI
 /// a short list of categories. Every setting lives on its category's own page
 /// (`ProfileCategoryPages.swift`), so this screen fits on one screen.
 struct ProfileView: View {
+    @AppStorage(VoiceLanguage.storageKey) private var languageCode = VoiceLanguage.deviceDefault.rawValue
 
     @State private var vm = ProfileViewModel()
     @State private var health = HealthService.shared
@@ -27,19 +28,20 @@ struct ProfileView: View {
                 }
 
                 Section {
-                    category(.goals, value: "\(vm.profile.dailyCalorieGoal.formatted()) kcal") {
+                    category(.goals, value: String(localized: "\(vm.profile.dailyCalorieGoal.formatted()) kcal", bundle: .app)) {
                         GoalsTargetsPage(vm: vm)
                     }
                     category(.food, value: nil) { FoodDietPage(vm: vm) }
                     category(.currency, value: Money.current.code) { CurrencySettingsView() }
-                    category(.features, value: "\(AppState.shared.enabledFeatures.count) of \(AppFeature.allCases.count)") {
+                    category(.features, value: String(localized: "\(AppState.shared.enabledFeatures.count) of \(AppFeature.allCases.count)", bundle: .app)) {
                         FeaturesPage()
                     }
                 }
 
                 Section {
                     category(.appearance, value: themes.theme.name) { AppearancePage() }
-                    category(.voice, value: VoiceLanguage.current.name) { VoiceSettingsView() }
+                    category(.language, value: VoiceLanguage(rawValue: languageCode)?.name) { LanguageSettingsView() }
+                    category(.voice, value: VoiceLanguage(rawValue: languageCode)?.name) { VoiceSettingsView() }
                     category(.notifications, value: reminders.isEnabled ? "On" : "Off") { RemindersView() }
                     if AIAccountService.shared.offersOnlineAI {
                         category(.ai, value: nil) { AIAccountPage() }
@@ -77,7 +79,7 @@ struct ProfileView: View {
 
 /// The categories on Profile's first screen, in order.
 enum ProfileCategory: String, CaseIterable {
-    case goals, food, currency, features, appearance, voice, notifications, ai, data, help
+    case goals, food, currency, features, appearance, language, voice, notifications, ai, data, help
 
     var title: String {
         switch self {
@@ -86,6 +88,7 @@ enum ProfileCategory: String, CaseIterable {
         case .currency: return "Currency & prices"
         case .features: return "Features"
         case .appearance: return "Appearance"
+        case .language: return "Language"
         case .voice: return "Voice"
         case .notifications: return "Notifications"
         case .ai: return "AI & account"
@@ -101,6 +104,7 @@ enum ProfileCategory: String, CaseIterable {
         case .currency: return "banknote.fill"
         case .features: return "square.grid.2x2.fill"
         case .appearance: return "paintpalette.fill"
+        case .language: return "globe"
         case .voice: return "mic.fill"
         case .notifications: return "bell.badge.fill"
         case .ai: return "sparkles"
@@ -117,6 +121,7 @@ enum ProfileCategory: String, CaseIterable {
         case .currency: return Color(red: 0.13, green: 0.6, blue: 0.45)
         case .features: return .indigo
         case .appearance: return .brandPrimary
+        case .language: return .blue
         case .voice: return .red
         case .notifications: return Color(red: 0.95, green: 0.3, blue: 0.3)
         case .ai: return .purple
@@ -174,7 +179,7 @@ private struct ProfileCard: View {
                 Text(vm.profile.name.isEmpty ? "Add your name" : vm.profile.name)
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
-                Text(vm.profile.weightGoal.displayName + " · \(vm.profile.dailyCalorieGoal.formatted()) kcal a day")
+                Text(vm.profile.weightGoal.displayName + String(localized: " · \(vm.profile.dailyCalorieGoal.formatted()) kcal a day", bundle: .app))
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
             }
         }

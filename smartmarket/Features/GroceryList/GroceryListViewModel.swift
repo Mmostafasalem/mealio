@@ -76,7 +76,7 @@ final class GroceryListViewModel {
     }
 
     func deleteItem(_ item: GroceryItem) {
-        removeItems([item], message: "\(item.foodName) removed")
+        removeItems([item], message: String(localized: "\(item.foodName) removed", bundle: .app))
     }
 
     private func prepareUndo(_ removed: [GroceryItem], lines: [CartItem], message: String) {
@@ -166,7 +166,7 @@ final class GroceryListViewModel {
     func clearBought() {
         let bought = GroceryStorage.load().filter(\.isBought)
         let noun = bought.count == 1 ? "item" : "items"
-        removeItems(bought, message: "\(bought.count) bought \(noun) removed")
+        removeItems(bought, message: String(localized: "\(bought.count) bought \(noun) removed", bundle: .app))
     }
 
     func clearCart() {

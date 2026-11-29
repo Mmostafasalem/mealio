@@ -70,17 +70,17 @@ private struct CurrentProgramCard: View {
                 HStack(spacing: Spacing.md) {
                     ProgramSymbol(symbol: program.symbol)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Your programme · week \(week)" as String)
+                        Text(String(localized: "Your programme · week \(week)", bundle: .app))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Color.labelSecondary)
                         Text(program.name)
                             .font(.headline)
                             .foregroundStyle(Color.labelPrimary)
                             .multilineTextAlignment(.leading)
-                        Text("Next: \(program.dayLabel(dayIndex))" as String)
+                        Text(String(localized: "Next: \(program.dayLabel(dayIndex))", bundle: .app))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.labelPrimary)
-                        Text("\(workout.exercises.count) exercises · about \(workout.durationMinutes) min" as String)
+                        Text(String(localized: "\(workout.exercises.count) exercises · about \(workout.durationMinutes) min", bundle: .app))
                             .font(.footnote)
                             .foregroundStyle(Color.labelSecondary)
                     }
@@ -94,12 +94,12 @@ private struct CurrentProgramCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Your programme, \(program.name), week \(week). Next: \(program.dayLabel(dayIndex))" as String)
+            .accessibilityLabel(String(localized: "Your programme, \(program.name), week \(week). Next: \(program.dayLabel(dayIndex))", bundle: .app))
             .accessibilityHint("Shows the programme's days")
             .accessibilityIdentifier("train.program.current")
 
-            PrimaryButton(title: "Start day \(dayIndex + 1)", systemImage: "play.fill", action: onStart)
-                .accessibilityLabel("Start \(program.dayLabel(dayIndex))" as String)
+            PrimaryButton(title: String(localized: "Start day \(dayIndex + 1)", bundle: .app), systemImage: "play.fill", action: onStart)
+                .accessibilityLabel(String(localized: "Start \(program.dayLabel(dayIndex))", bundle: .app))
                 .accessibilityIdentifier("train.program.next")
         }
         .padding(Spacing.lg)
@@ -230,20 +230,20 @@ struct ProgramDetailView: View {
                         .font(.subheadline)
                         .foregroundStyle(Color.labelSecondary)
                     FlowLayout(spacing: Spacing.sm) {
-                        fact("calendar", "\(program.daysPerWeek) days a week")
+                        fact("calendar", String(localized: "\(program.daysPerWeek) days a week", bundle: .app))
                         fact("chart.bar.fill", program.level.title)
-                        fact("list.number", "\(program.days.count) different days")
+                        fact("list.number", String(localized: "\(program.days.count) different days", bundle: .app))
                     }
                     Label(program.equipment, systemImage: "wrench.and.screwdriver")
                         .font(.footnote)
                         .foregroundStyle(Color.labelSecondary)
                     if program.days.count < program.daysPerWeek {
-                        Text("Go through the days in order and start again from day 1: about \(program.daysPerWeek) sessions a week." as String)
+                        Text(String(localized: "Go through the days in order and start again from day 1: about \(program.daysPerWeek) sessions a week.", bundle: .app))
                             .font(.footnote)
                             .foregroundStyle(Color.labelSecondary)
                     }
                     if isCurrent, let label = programs.nextDayLabel {
-                        Label("You're following this programme · week \(programs.week) · next: \(label)" as String,
+                        Label(String(localized: "You're following this programme · week \(programs.week) · next: \(label)", bundle: .app),
                               systemImage: "checkmark.circle.fill")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Color.labelPrimary)
@@ -276,7 +276,7 @@ struct ProgramDetailView: View {
                                     .font(.subheadline.weight(.medium))
                                     .monospacedDigit()
                                     .foregroundStyle(Color.labelPrimary)
-                                Text(workout.exercises.map { "\($0.name) \($0.minutes > 0 ? "\($0.minutes) min" : $0.prescription)" }.joined(separator: "\n"))
+                                Text(workout.exercises.map { "\($0.name) \($0.minutes > 0 ? String(localized: "\($0.minutes) min", bundle: .app) : $0.prescription)" }.joined(separator: "\n"))
                                     .font(.footnote)
                                     .foregroundStyle(Color.labelSecondary)
                                     .multilineTextAlignment(.leading)
@@ -340,10 +340,10 @@ struct ProgramDetailView: View {
         .safeAreaInset(edge: .bottom) {
             Group {
                 if isCurrent, let index = programs.nextDayIndex {
-                    PrimaryButton(title: "Start day \(index + 1)", systemImage: "play.fill") {
+                    PrimaryButton(title: String(localized: "Start day \(index + 1)", bundle: .app), systemImage: "play.fill") {
                         openDay = program.workout(day: index)
                     }
-                    .accessibilityLabel("Start \(program.dayLabel(index))" as String)
+                    .accessibilityLabel(String(localized: "Start \(program.dayLabel(index))", bundle: .app))
                     .accessibilityIdentifier("program.startNext")
                 } else {
                     PrimaryButton(title: "Start this programme", systemImage: "flag.fill") {
@@ -359,7 +359,7 @@ struct ProgramDetailView: View {
         }
         .sensoryFeedback(.success, trigger: isCurrent)
         .confirmationDialog("Switch programme?", isPresented: $confirmSwitch, titleVisibility: .visible) {
-            Button("Follow \(program.name) instead" as String) { start() }
+            Button(String(localized: "Follow \(program.name) instead", bundle: .app)) { start() }
             Button("Keep the current one", role: .cancel) {}
         } message: {
             Text("You're following \(programs.program?.name ?? "another programme"). Your logged workouts stay." as String)

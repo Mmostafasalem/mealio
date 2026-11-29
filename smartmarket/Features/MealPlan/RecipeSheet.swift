@@ -311,7 +311,7 @@ struct RecipeView: View {
                     NavigationLink { CookbookRecipeView(recipe: r, slot: slot) } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(r.title).font(.subheadline.weight(.semibold))
-                            Text([r.course.title, r.minutes.map { "\($0) min" }, "\((Int(r.perServing.kcal)).formatted()) kcal a serving"].compactMap { $0 }.joined(separator: " · "))
+                            Text([r.course.title, r.minutes.map { String(localized: "\($0) min", bundle: .app) }, "\((Int(r.perServing.kcal)).formatted()) kcal a serving"].compactMap { $0 }.joined(separator: " · "))
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
                         }
                     }

@@ -78,7 +78,7 @@ struct DailyQuestCard: View {
         }
         .foregroundStyle(Color.labelPrimary)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel((state.streak == 0 ? "No streak yet" : "\(state.streak)-day streak") + (state.saversHeld > 0 ? ", \(state.saversHeld) streak saver\(state.saversHeld == 1 ? "" : "s")" : ""))
+        .accessibilityLabel((state.streak == 0 ? "No streak yet" : String(localized: "\(state.streak)-day streak", bundle: .app)) + (state.saversHeld > 0 ? ", \(state.saversHeld) streak saver\(state.saversHeld == 1 ? "" : "s")" : ""))
         .accessibilityIdentifier("quests.streak")
     }
 }
@@ -89,7 +89,7 @@ private struct QuestRow: View {
     private var progressText: String {
         if quest.isDone { return "Done" }
         if quest.goal <= 1 { return "To do" }
-        let unit = quest.unit.isEmpty ? "" : " \(quest.unit)"
+        let unit = quest.unit.isEmpty ? "" : " \(quest.unit.localizedForApp)"
         return "\(Int(quest.current).formatted()) / \(Int(quest.goal).formatted())\(unit)"
     }
 
@@ -135,21 +135,29 @@ private struct QuestRow: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Quest, \(quest.title), " as String + (quest.goal > 1 ? "\(Int(quest.current)) of \(Int(quest.goal)) \(quest.unit), " : "") + (quest.isDone ? "done" : "not done"))
+        .accessibilityLabel(String(localized: "Quest, \(quest.title.localizedForApp), ", bundle: .app) + (quest.goal > 1 ? "\(Int(quest.current)) of \(Int(quest.goal)) \(quest.unit), " : "") + (quest.isDone ? "done" : "not done"))
         .accessibilityAddTraits(.isButton)
     }
 }
 
 private struct WeekDots: View {
     let days: [WeekDot]
-    private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
+    @Environment(\.locale) private var locale
+
+    /// Monday to Sunday, one letter each, in the app's language.
+    private var letters: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let sundayFirst = calendar.veryShortStandaloneWeekdaySymbols
+        return Array(sundayFirst.dropFirst()) + [sundayFirst[0]]
+    }
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { index, dot in
                 VStack(spacing: 4) {
                     marker(dot).frame(width: 20, height: 20)
-                    Text(Self.letters[index % 7])
+                    Text(verbatim: letters[index % 7])
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Color.labelSecondary)
                 }
@@ -157,7 +165,7 @@ private struct WeekDots: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("This week: \(days.filter { $0 == .kept || $0 == .today(kept: true) }.count) days counted" as String)
+        .accessibilityLabel(String(localized: "This week: \(days.filter { $0 == .kept || $0 == .today(kept: true) }.count) days counted", bundle: .app))
     }
 
     @ViewBuilder private func marker(_ dot: WeekDot) -> some View {

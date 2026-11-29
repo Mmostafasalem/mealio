@@ -29,7 +29,7 @@ struct DietaryPreferencesView: View {
             Text(chosen.isEmpty
                  ? "Nothing chosen: every kind of food is included."
                  : chosen.count <= 3 ? chosen.map(\.displayName).joined(separator: ", ")
-                 : "\(chosen.count) chosen")
+                 : String(localized: "\(chosen.count) chosen", bundle: .app))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())

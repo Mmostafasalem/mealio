@@ -121,11 +121,11 @@ struct StoreBrowserView: View {
             .frame(height: 8)
             .accessibilityElement()
             .accessibilityLabel("Weekly budget")
-            .accessibilityValue(Money.spoken(eur: cart.total) + " of " + Money.spoken(eur: cart.weeklyBudget) + " spent")
+            .accessibilityValue(Money.spoken(eur: cart.total) + String(localized: " of \(Money.spoken(eur: cart.weeklyBudget)) spent", bundle: .app))
 
             HStack {
                 Spacer()
-                Text(cart.budgetRemaining < 0 ? "\(Money.format(eur: -cart.budgetRemaining)) over" : "\(Money.format(eur: cart.budgetRemaining)) left")
+                Text(cart.budgetRemaining < 0 ? String(localized: "\(Money.format(eur: -cart.budgetRemaining)) over", bundle: .app) : String(localized: "\(Money.format(eur: cart.budgetRemaining)) left", bundle: .app))
                     .font(.caption).foregroundStyle(Color.labelSecondary)
             }
         }
@@ -143,7 +143,7 @@ struct StoreBrowserView: View {
                 CurrencySettingsView()
             } label: {
                 HStack {
-                    Text("Prices in \(Money.current.name) (\(Money.current.code))" as String)
+                    Text(String(localized: "Prices in \(Money.current.name) (\(Money.current.code))", bundle: .app))
                         .font(.footnote.weight(.semibold))
                     Spacer(minLength: Spacing.sm)
                     Text("Change").font(.footnote.weight(.semibold))
@@ -169,7 +169,7 @@ struct StoreBrowserView: View {
                 StoreProductsView(store: .catalog)
             } label: {
                 ShopLinkCard(symbol: "basket.fill", title: "Product catalogue",
-                             detail: "\(CatalogItem.countText(CatalogItem.all.count)) foods · estimated prices")
+                             detail: String(localized: "\(CatalogItem.countText(CatalogItem.all.count)) foods · estimated prices", bundle: .app))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("shop.catalog")
@@ -223,7 +223,7 @@ struct StoreBrowserView: View {
             }
 
             if cart.cartItems.count > 3 {
-                Text("+ \(cart.cartItems.count - 3) more items" as String)
+                Text(String(localized: "+ \(cart.cartItems.count - 3) more items", bundle: .app))
                     .font(.caption).foregroundStyle(Color.labelSecondary)
             }
         }
@@ -263,7 +263,7 @@ struct StoreBrowserView: View {
     private var budgetSheet: some View {
         NavigationStack {
             Form {
-                Section("Weekly grocery budget in \(Money.current.code)" as String) {
+                Section(String(localized: "Weekly grocery budget in \(Money.current.code)", bundle: .app)) {
                     RulerPicker(value: budgetSliderValue, range: budgetRulerRange, step: budgetRulerStep,
                                 majorEvery: 10, midEvery: 2, spacing: 12,
                                 tickLabel: { Money.formatLocalWhole($0) },
@@ -408,7 +408,7 @@ struct CartView: View {
                             Text(cart.budgetRemaining < 0 ? "Over budget" : "Budget remaining")
                             Spacer()
                             Text(cart.budgetRemaining < 0
-                                 ? (Money.format(eur: -cart.budgetRemaining) + " over budget")
+                                 ? (String(localized: "\(Money.format(eur: -cart.budgetRemaining)) over budget", bundle: .app))
                                  : Money.format(eur: cart.budgetRemaining))
                                 .foregroundStyle(cart.budgetColor).monospacedDigit()
                         }

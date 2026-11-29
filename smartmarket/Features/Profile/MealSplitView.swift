@@ -38,7 +38,7 @@ struct MealSplitView: View {
                 Text("Or set your own")
             } footer: {
                 if split.total != 100 {
-                    Text("These add up to \(split.total)%. Make them add up to 100% to save." as String)
+                    Text(String(localized: "These add up to \(split.total)%. Make them add up to 100% to save.", bundle: .app))
                         .foregroundStyle(Color.brandDanger)
                 } else {
                     Text("Each day of your plan follows this split. A snack of 0% leaves the snack out.")
@@ -62,13 +62,13 @@ struct MealSplitView: View {
             HStack {
                 Text(name)
                 Spacer()
-                Text("\(value.wrappedValue)% · \((target * value.wrappedValue / 100).formatted()) kcal" as String)
+                Text(String(localized: "\(value.wrappedValue)% · \((target * value.wrappedValue / 100).formatted()) kcal", bundle: .app))
                     .foregroundStyle(Color.labelSecondary).monospacedDigit()
             }
         }
     }
 
     private func describe(_ s: MealSplit) -> String {
-        "Breakfast \(s.breakfast)% · lunch \(s.lunch)% · dinner \(s.dinner)%" + (s.snack > 0 ? " · snack \(s.snack)%" : "")
+        String(localized: "Breakfast \(s.breakfast)% · lunch \(s.lunch)% · dinner \(s.dinner)%", bundle: .app) + (s.snack > 0 ? String(localized: " · snack \(s.snack)%", bundle: .app) : "")
     }
 }

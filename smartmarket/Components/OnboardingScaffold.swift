@@ -102,7 +102,7 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Setup progress")
-        .accessibilityValue("Step \(vm.number(of: step)) of \(vm.totalSteps)" as String)
+        .accessibilityValue(String(localized: "Step \(vm.number(of: step)) of \(vm.totalSteps)", bundle: .app))
     }
 }
 

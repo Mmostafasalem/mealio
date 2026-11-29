@@ -199,7 +199,7 @@ struct HomeView: View {
         case .backOnline:
             statusPill("Back online", systemImage: "wifi")
         case .milestone(let days):
-            statusPill("\(days)-day streak! Nourlo is proud of you.", systemImage: "sparkles")
+            statusPill(String(localized: "\(days)-day streak! Nourlo is proud of you.", bundle: .app), systemImage: "sparkles")
         case .deal(let deal):
             DealNotificationBanner(
                 deal: deal,
