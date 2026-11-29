@@ -494,13 +494,18 @@ private struct MealEntryRow: View {
                 }
                 // The macro summary moves into the details while open (shown there once).
                 // Nothing extra when a meal has only an estimated calorie figure.
+                // One line each, so the column stays narrow and the meal's name keeps the width.
                 if entry.macrosAvailable {
                     VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                        Text("Calculated from ingredient portions")
-                            .font(.caption2).foregroundStyle(Color.labelSecondary)
-                        Text("P\(Int(entry.proteinG))  C\(Int(entry.carbsG))  F\(Int(entry.fatG))" as String)
-                            .font(.caption2).foregroundStyle(Color.labelTertiary).monospacedDigit()
+                        Text("P\(Int(entry.proteinG)) · C\(Int(entry.carbsG)) · F\(Int(entry.fatG))" as String)
+                            .font(.caption2).foregroundStyle(Color.labelSecondary).monospacedDigit()
+                        Text("from ingredients")
+                            .font(.caption2).foregroundStyle(Color.labelTertiary)
                     }
+                    .lineLimit(1)
+                    .fixedSize()
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Calculated from ingredient portions: protein \(Int(entry.proteinG)) g, carbs \(Int(entry.carbsG)) g, fat \(Int(entry.fatG)) g" as String)
                     .modifier(FoldsAway(progress: q))
                 }
             }
