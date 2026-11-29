@@ -46,6 +46,7 @@ struct StoreBrowserView: View {
                     } label: {
                         CartBadge(count: cart.itemCount)
                     }
+                    .accessibilityIdentifier("shop.cart")
                     .tourTarget(.cart)
                 }
                 NourloToolbarItem()
