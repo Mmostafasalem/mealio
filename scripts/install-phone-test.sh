@@ -45,10 +45,22 @@ else
 
   # 2. Fallback: the existing phone-test profile (no Health / App Group), signed by hand.
   PROFILE=""
-  for candidate in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"/*.mobileprovision; do
+  # A profile for this bundle id, else the team's wildcard development profile ("TEAM.*").
+  for candidate in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"/*.mobileprovision \
+                   "$HOME/Library/MobileDevice/Provisioning Profiles"/*.mobileprovision; do
     [ -f "$candidate" ] || continue
     if security cms -D -i "$candidate" 2>/dev/null | grep -q "\.$BUNDLE<"; then PROFILE="$candidate"; fi
   done
+  if [ -z "$PROFILE" ]; then
+    for candidate in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"/*.mobileprovision \
+                     "$HOME/Library/MobileDevice/Provisioning Profiles"/*.mobileprovision; do
+      [ -f "$candidate" ] || continue
+      security cms -D -i "$candidate" 2>/dev/null > "${TMPDIR:-/tmp}/nourlo-profile.plist"
+      case "$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "${TMPDIR:-/tmp}/nourlo-profile.plist" 2>/dev/null)" in
+        *.\*) PROFILE="$candidate" ;;
+      esac
+    done
+  fi
   [ -n "$PROFILE" ] || { echo "No provisioning profile for $BUNDLE. Sign in to Xcode and follow docs/PHONE_TESTING.md."; exit 1; }
   IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*) \([0-9A-F]\{40\}\) "Apple Development.*/\1/p' | head -1)
   [ -n "$IDENTITY" ] || { echo "No Apple Development signing certificate in the keychain."; exit 1; }
@@ -62,6 +74,9 @@ else
   rm -rf "$APP/PlugIns/NourloWidgets.appex"
   security cms -D -i "$PROFILE" > "$OUT/profile.plist"
   /usr/libexec/PlistBuddy -x -c "Print :Entitlements" "$OUT/profile.plist" > "$OUT/sign.entitlements"
+  # A wildcard profile says "TEAM.*": the signature must name this app.
+  TEAM=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$OUT/profile.plist")
+  /usr/libexec/PlistBuddy -c "Set :application-identifier $TEAM.$BUNDLE" "$OUT/sign.entitlements"
   cp "$PROFILE" "$APP/embedded.mobileprovision"
   for lib in "$APP"/*.dylib; do [ -f "$lib" ] && codesign -f -s "$IDENTITY" "$lib" >/dev/null 2>&1; done
   codesign -f -s "$IDENTITY" --entitlements "$OUT/sign.entitlements" "$APP" >/dev/null 2>&1
