@@ -110,6 +110,7 @@ struct LogFoodSheet: View {
                                 .accessibilityIdentifier("logFood.browseRecipes")
                             } footer: {
                                 Text("Paste, link or photograph a recipe you're cooking and Nourlo works out a serving. Or log one of \(cookbook.isEmpty ? "about 1,500" : "\(cookbook.count)") Wikibooks recipes per serving. Nutrition is estimated from USDA values for the ingredients." as String)
+                                    .font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
                         }
                         if !catalog.customFoods.isEmpty {
@@ -368,13 +369,14 @@ struct LogFoodSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(food.name).font(.subheadline).fontWeight(.medium)
                             .foregroundStyle(Color.labelPrimary)
+                            .rowTitle()
                         Text(food.source == .usda ? "\(food.subtitle) · \(food.dataset == "survey" ? "as eaten" : food.dataset == "foundation" ? "lab-measured" : "reference")" : food.subtitle)
                             .font(.caption2).foregroundStyle(Color.labelSecondary)
+                            .lineLimit(1)
                     }
-                    Spacer()
-                    Text("\(Int(food.kcal.rounded())) kcal / \(food.basis == .serving ? "serving" : "100 " + food.basis.rawValue)" as String)
-                        .font(.caption).fontWeight(.semibold)
-                        .foregroundStyle(Color.labelSecondary).monospacedDigit()
+                    Spacer(minLength: 8)
+                    TrailingFigure(value: "\(Int(food.kcal.rounded()).formatted()) kcal",
+                                   caption: food.basis == .serving ? "per serving" : "per 100 " + food.basis.rawValue)
                 }
                 .contentShape(Rectangle())
             }
@@ -441,7 +443,7 @@ struct LogFoodSheet: View {
             var logged = 0
             for ingredient in ingredients where vm.logFood(ingredient.food, slot: slot, amount: ingredient.amount) { logged += 1 }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            showToast(logged == 0 ? "Couldn't log \(entry.foodName)" : "Logged \(entry.foodName) · \(entry.calories) kcal"
+            showToast(logged == 0 ? "Couldn't log \(entry.foodName)" : "Logged \(entry.foodName) · \((entry.calories).formatted()) kcal"
                       + (inStock > 0 ? " · from your stock" : ""))
         } label: {
             HStack(spacing: 12) {
@@ -451,7 +453,7 @@ struct LogFoodSheet: View {
                     .background(slot.accent.opacity(0.12), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.foodName).font(.subheadline.weight(.medium)).foregroundStyle(Color.labelPrimary)
-                    Text(ingredients.isEmpty ? "No portions to log" : "\(entry.calories) kcal · \(inStock) of \(ingredients.count) in your stock" as String)
+                    Text(ingredients.isEmpty ? "No portions to log" : "\((entry.calories).formatted()) kcal · \(inStock) of \(ingredients.count) in your stock" as String)
                         .font(.caption2).foregroundStyle(Color.labelSecondary)
                 }
                 Spacer()
@@ -463,7 +465,7 @@ struct LogFoodSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(ingredients.isEmpty)
-        .accessibilityLabel("Log \(entry.foodName), \(entry.calories) kcal" as String)
+        .accessibilityLabel("Log \(entry.foodName), \((entry.calories).formatted()) kcal" as String)
         .accessibilityIdentifier("logFood.plan")
     }
 
@@ -785,13 +787,13 @@ struct ServingDetailView: View {
                     .buttonStyle(.plain)
                     .disabled(!canTypeKcal)
                     .accessibilityLabel("Calories")
-                    .accessibilityValue(kcalOverride == nil ? "\(kcal) kcal, estimated" : "\(kcal) kcal, your value")
+                    .accessibilityValue(kcalOverride == nil ? "\((kcal).formatted()) kcal, estimated" : "\((kcal).formatted()) kcal, your value")
                     .accessibilityHint(canTypeKcal ? "Type your own calories" : "")
                     .accessibilityIdentifier("logFood.kcal")
                     Text("kcal · \(grams.formatted(.number.precision(.fractionLength(0...2)))) \(food.basis.rawValue)" as String).font(.subheadline).foregroundStyle(Color.labelSecondary)
                     if kcalOverride != nil {
                         HStack(spacing: Spacing.sm) {
-                            Label("Your value · estimate \(estimatedKcal) kcal" as String, systemImage: "pencil")
+                            Label("Your value · estimate \((estimatedKcal).formatted()) kcal" as String, systemImage: "pencil")
                                 .font(.footnote.weight(.semibold)).foregroundStyle(Color.brandPrimary)
                             Button("Use estimate") { kcalOverride = nil }
                                 .font(.footnote.weight(.semibold))
@@ -991,6 +993,7 @@ struct ServingDetailView: View {
             .disabled(didAdd)
             .accessibilityIdentifier("logFood.addServing")
             .padding(.horizontal, 16).padding(.bottom, 8)
+            .pinnedActionBackdrop()
         }
     }
 
