@@ -18,7 +18,8 @@ final class AlignmentShotTests: XCTestCase {
     /// Something only the intended screen shows.
     enum Mark {
         case id(String)       // an accessibility identifier
-        case title(String)    // a navigation title or a static text with exactly this label
+        case title(String)    // a navigation bar with this title
+        case text(String)     // a static text or button with exactly this label, for content only one page has
         case textLike(String) // a static text whose label matches this regular expression
     }
 
@@ -59,8 +60,12 @@ final class AlignmentShotTests: XCTestCase {
         case .id(let id):
             return [app.descendants(matching: .any).matching(identifier: id).firstMatch]
         case .title(let text):
-            return [app.navigationBars[text].firstMatch,
-                    app.staticTexts.matching(NSPredicate(format: "label == %@", text)).firstMatch]
+            // Only a navigation bar's title: the same words as a button or pill elsewhere
+            // ("Checklist" in quick actions) must not pass for the page.
+            return [app.navigationBars[text].firstMatch]
+        case .text(let text):
+            return [app.staticTexts.matching(NSPredicate(format: "label == %@", text)).firstMatch,
+                    app.buttons.matching(NSPredicate(format: "label == %@", text)).firstMatch]
         case .textLike(let pattern):
             return [app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch]
         }
@@ -91,6 +96,7 @@ final class AlignmentShotTests: XCTestCase {
             switch mark {
             case .id(let s): return "id " + s
             case .title(let s): return "title \"\(s)\""
+            case .text(let s): return "text \"\(s)\""
             case .textLike(let s): return "text /\(s)/"
             }
         }.joined(separator: " or ")
@@ -175,8 +181,11 @@ final class AlignmentShotTests: XCTestCase {
 
     /// Closes a sheet: its Done button when it has one, else a drag down.
     private func closeSheet(_ app: XCUIApplication, done: String? = nil, until marks: [Mark]) {
+        // The page under a sheet still shows its markers: also wait for the sheet's own
+        // control (its Done) to be gone.
+        func closed() -> Bool { showing(marks, in: app) && (done.map { !id($0, in: app).exists } ?? true) }
         for _ in 0..<3 {
-            if showing(marks, in: app) { return }
+            if closed() { return }
             if let done, id(done, in: app).exists, id(done, in: app).isHittable {
                 id(done, in: app).tap()
             } else if app.buttons["Done"].firstMatch.exists, app.buttons["Done"].firstMatch.isHittable {
@@ -185,7 +194,8 @@ final class AlignmentShotTests: XCTestCase {
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
             }
-            if wait(for: marks, in: app, timeout: 4) { return }
+            let deadline = Date().addingTimeInterval(4)
+            while Date() < deadline { if closed() { return }; pause(0.3) }
         }
     }
 
@@ -202,7 +212,12 @@ final class AlignmentShotTests: XCTestCase {
             if !row.exists { app.buttons["navigation.quickActions"].firstMatch.tap() }
             let deadline = Date().addingTimeInterval(5)
             while Date() < deadline {
-                if row.exists && row.isHittable { row.tap(); break }
+                // The pills cascade in: tap the words, left of the icon, once it has settled.
+                if row.exists && row.isHittable {
+                    pause(0.6)
+                    row.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)).tap()
+                    break
+                }
                 if !row.exists, more.exists, more.isHittable { more.tap() }
                 pause(0.3)
             }
@@ -241,8 +256,8 @@ final class AlignmentShotTests: XCTestCase {
 
     /// Home's sections, any one of which proves the page is Home when scrolled.
     private var homeSections: [Mark] {
-        [.title("Today's quests"), .title("Today's log"), .title("Today's meals"), .title("This week's groceries"),
-         .title("Workouts"), .title("Activity")]
+        [.text("Today's quests"), .text("Today's log"), .text("Today's meals"), .text("Your training"),
+         .text("Workouts"), .text("Activity")]
     }
 
     func testQuickActions() {
@@ -266,7 +281,12 @@ final class AlignmentShotTests: XCTestCase {
         shot("logger-2-scrolled", expect: logger + [.id("logFood.plan"), .id("logFood.browseRecipes")], in: app)
         let field = app.textFields["logFood.search"]
         guard field.waitForExistence(timeout: 5) else { return XCTFail("No search field") }
-        field.tap()
+        // A tap while the sheet is still settling can miss: tap until the keyboard is up.
+        for _ in 0..<4 where !app.keyboards.firstMatch.exists {
+            field.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
+        }
+        guard app.keyboards.firstMatch.exists else { return XCTFail("Search field never took the keyboard") }
         field.typeText("chicken breast")
         let food = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'logFood.food.'")).firstMatch
         shot("logger-3-search-long-names", expect: [.id("logFood.searchProducts")] + [.textLike("(?i).*chicken.*")], in: app)
@@ -293,7 +313,7 @@ final class AlignmentShotTests: XCTestCase {
         guard openQuickAction("stock", until: stock, in: app) else { return }
         shot("stock-1", expect: stock, in: app)
         app.swipeUp(velocity: .slow)
-        shot("stock-2", expect: stock + [.title("Cook with what I have")], in: app)
+        shot("stock-2", expect: stock + [.text("Cook with what I have")], in: app)
         toTop(app)
         let cook: [Mark] = [.title("Cook with what I have"), .id("cookbook.list")]
         if go(app.buttons["Cook with what I have"].firstMatch, until: [.id("cookbook.list")], in: app) {
@@ -354,11 +374,12 @@ final class AlignmentShotTests: XCTestCase {
             back(to: shop, in: app)
         }
         let cart: [Mark] = [.title("My Cart")]
-        if openQuickAction("cart", until: cart, in: app) {
+        toTop(app)
+        if go(id("shop.cart", in: app), until: cart, in: app, scroll: false) {
             shot("cart-1", expect: cart, in: app)
             app.swipeUp(velocity: .slow)
             shot("cart-2", expect: cart, in: app)
-            closeSheet(app, until: shop)
+            back(to: shop, in: app)
         }
         let checklist: [Mark] = [.title("Checklist")]
         if openQuickAction("groceries", until: checklist, in: app) {
@@ -426,7 +447,7 @@ final class AlignmentShotTests: XCTestCase {
             shot("train-workout-detail-2", expect: workout + [.title("Workout")], in: app)
             toTop(app)
             let mode: [Mark] = [.id("workoutMode.completeSet")]
-            if go(app.buttons["workout.start"], until: mode + [.title("Start this one instead")], in: app) {
+            if go(app.buttons["workout.start"], until: mode + [.text("Start this one instead")], in: app) {
                 let replace = app.buttons["Start this one instead"]
                 if replace.exists { replace.tap() }
                 shot("train-workout-mode", expect: mode, in: app)
@@ -526,9 +547,9 @@ final class AlignmentShotTests: XCTestCase {
             shot("empty-shop-2", expect: shop + [.id("shop.weeklyPlan"), .id("shop.catalog"), .id("shop.weeklyPlan.empty")], in: app)
         }
         toTop(app)
-        if openQuickAction("cart", until: [.title("My Cart")], in: app) {
+        if go(id("shop.cart", in: app), until: [.title("My Cart")], in: app, scroll: false) {
             shot("empty-cart", expect: [.title("My Cart")], in: app)
-            closeSheet(app, until: shop)
+            back(to: shop, in: app)
         }
         if openQuickAction("groceries", until: [.title("Checklist")], in: app) {
             shot("empty-checklist", expect: [.title("Checklist")], in: app)
