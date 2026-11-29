@@ -64,3 +64,38 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertTrue(options.contains("chicken"), "\(firstWord) -> \(options)")
     }
 }
+
+/// The legal documents read as headings, bullets and flowing paragraphs.
+final class LegalDocumentTests: XCTestCase {
+    func testMarkdownBlocks() {
+        let text = """
+        # Title
+
+        _Last updated: today_
+
+        ## Section
+        A paragraph that is
+        wrapped in the file.
+
+        - **First.** An item
+          that wraps.
+        - Second item.
+        1. Numbered
+        """
+        let blocks = LegalDocument.parse(text)
+        XCTAssertEqual(blocks, [
+            .title("Title"), .meta("_Last updated: today_"), .heading("Section", level: 2),
+            .paragraph("A paragraph that is wrapped in the file."),
+            .bullet("**First.** An item that wraps.", number: nil), .bullet("Second item.", number: nil),
+            .bullet("Numbered", number: 1),
+        ])
+    }
+
+    func testEveryDocumentHasAContentAfterEachHeading() {
+        for name in ["Privacy", "Support", "Acknowledgements"] {
+            let blocks = LegalDocument.blocks(resource: name)
+            XCTAssertFalse(blocks.isEmpty, name)
+            for case .heading(let text, _) in blocks { XCTAssertLessThan(text.count, 90, "\(name): a heading swallowed its paragraph: \(text)") }
+        }
+    }
+}
