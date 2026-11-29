@@ -85,6 +85,7 @@ struct CookWithWhatIHaveView: View {
         .scrollContentBackground(.hidden)
         .background { GrainyGradient().ignoresSafeArea() }
         .navigationTitle("Cook with what I have")
+        .translatesRecipeTexts(suggestions.prefix(60).map(\.recipe.title))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: all.isEmpty ? "Search recipes" : "Search \(all.count) recipes")
         .accessibilityIdentifier("cookbook.list")
@@ -108,7 +109,7 @@ struct CookWithWhatIHaveView: View {
             CookbookRecipeView(recipe: recipe)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(recipe.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
+                Text(verbatim: RecipeTranslations.shared.text(recipe.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                 Text(details(recipe, have: have)).font(.footnote).foregroundStyle(Color.labelSecondary)
                 if !missing.isEmpty {
                     Text("Missing: " + missing.map { $0.terms.first ?? $0.text }.joined(separator: ", "))
@@ -153,6 +154,8 @@ struct CookbookRecipeView: View {
     @State private var showCooked = false
     @State private var addedToCart = false
     @State private var noShopMatch: [String] = []
+    /// The recipe in the app's language, translated on this iPhone (`RecipeTranslation.swift`).
+    @State private var translations = RecipeTranslations.shared
 
     private var kitchen: KitchenMatcher { KitchenMatcher(names: stock.items.map(\.food.name)) }
 
@@ -161,7 +164,7 @@ struct CookbookRecipeView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(recipe.title).font(.title2.weight(.bold))
+                    Text(verbatim: translations.text(recipe.title)).font(.title2.weight(.bold))
                     Text(subtitle).font(.subheadline).foregroundStyle(Color.labelSecondary)
                     HStack(spacing: Spacing.sm) {
                         tile("\(Int(recipe.perServing.kcal))", "kcal")
@@ -182,7 +185,7 @@ struct CookbookRecipeView: View {
                         Image(systemName: state.symbol)
                             .foregroundStyle(state.color)
                             .frame(width: 20)
-                        Text(line.text).font(.subheadline)
+                        Text(verbatim: translations.text(line.text)).font(.subheadline)
                             .foregroundStyle(state.isAssumed ? Color.labelSecondary : Color.labelPrimary)
                         Spacer(minLength: Spacing.xs)
                         if let tag = state.tag {
@@ -229,7 +232,7 @@ struct CookbookRecipeView: View {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text("\(i + 1)" as String).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(Color.brandPrimary)
                             .frame(width: 22, alignment: .leading)
-                        Text(step).font(.subheadline)
+                        Text(verbatim: translations.text(step)).font(.subheadline)
                     }
                     .padding(.vertical, 2)
                 }
@@ -257,8 +260,9 @@ struct CookbookRecipeView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.surfaceGrouped.ignoresSafeArea())
-        .navigationTitle(recipe.title)
+        .navigationTitle(translations.text(recipe.title))
         .navigationBarTitleDisplayMode(.inline)
+        .translatesRecipeTexts([recipe.title] + recipe.ingredients.map(\.text) + recipe.steps)
         .sheet(isPresented: $showCooked) { CookedRecipeSheet(recipe: recipe, slot: slot ?? .suggested()) }
     }
 
@@ -486,7 +490,7 @@ struct CookbookBrowserView: View {
                         CookbookRecipeView(recipe: recipe, slot: slot)
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(recipe.title).font(.subheadline.weight(.semibold))
+                            Text(verbatim: RecipeTranslations.shared.text(recipe.title)).font(.subheadline.weight(.semibold))
                             Text([recipe.course.title, recipe.minutes.map { String(localized: "\($0) min", bundle: .app) }, "\((Int(recipe.perServing.kcal)).formatted()) kcal a serving"]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
@@ -502,6 +506,8 @@ struct CookbookBrowserView: View {
         }
         .navigationTitle("Recipes")
         .navigationBarTitleDisplayMode(.inline)
+        // Titles in the app's language (translated on this iPhone), as the list shows them.
+        .translatesRecipeTexts(shown.prefix(200).map(\.title))
         .searchable(text: $query, prompt: "Search recipes")
         .task {
             if query.isEmpty { query = startQuery }

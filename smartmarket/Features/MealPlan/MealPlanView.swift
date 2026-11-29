@@ -465,7 +465,7 @@ private struct MealEntryRow: View {
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         return rowLayout {
             VStack(alignment: .leading, spacing: 2) {
-                ScrambleText(text: entry.foodName, key: slotKey, memory: titleMemory,
+                ScrambleText(text: entry.foodName.localizedForApp, key: slotKey, memory: titleMemory,
                              font: .subheadline.weight(.medium))
                     .fixedSize(horizontal: false, vertical: true)
                 // The summary: while open, the ingredients list below says it once instead.
@@ -474,7 +474,7 @@ private struct MealEntryRow: View {
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let missing = entry.missing, !missing.isEmpty {
-                        Label("Not in your stock: \(missing.joined(separator: ", "))" as String, systemImage: "cart.badge.plus")
+                        Label(String(localized: "Not in your stock: \(missing.map(\.localizedForApp).joined(separator: ", "))", bundle: .app), systemImage: "cart.badge.plus")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.brandAmber)
                             .fixedSize(horizontal: false, vertical: true)

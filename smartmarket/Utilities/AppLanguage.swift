@@ -63,6 +63,9 @@ nonisolated enum AppLocalization {
 
     nonisolated(unsafe) private static var applied: VoiceLanguage?
 
+    /// The app's language now.
+    static var current: VoiceLanguage { applied ?? .english }
+
     /// UI tests start in English unless a test passes `-voiceLanguage_v1`: a language an earlier
     /// test chose (and the system language it set) stays on the simulator otherwise.
     static func startUITestingInEnglishUnlessAsked() {
@@ -80,7 +83,22 @@ nonisolated enum AppLocalization {
     /// (names people typed, foods, numbers).
     static func translate(_ english: String) -> String {
         guard let bundle, !english.isEmpty else { return english }
-        return bundle.localizedString(forKey: english, value: english, table: "Localizable")
+        let found = bundle.localizedString(forKey: english, value: english, table: "Localizable")
+        if found != english { return found }
+        // A food from the food list ("Chicken, broilers or fryers, breast, raw"): built from its parts.
+        let language = applied ?? .english
+        return FoodNameParts.translate(english, language: language)
+            ?? MealText.translate(english, language: language)
+            ?? english
+    }
+
+    /// Text whose English word has more than one meaning ("Back": the muscle group, not "go back").
+    /// The table holds it as "context::English"; without one, the plain lookup is used.
+    static func translate(_ english: String, context: String) -> String {
+        guard let bundle else { return english }
+        let key = "\(context)::\(english)"
+        let found = bundle.localizedString(forKey: key, value: key, table: "Localizable")
+        return found == key ? translate(english) : found
     }
 }
 

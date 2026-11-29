@@ -165,7 +165,8 @@ struct ExerciseGuideSheet: View {
                 .frame(maxWidth: .infinity)
                 .background(tile ? ExercisePictureColor.tile : Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
-            Text("\(number). \(label)" as String)
+            // "Start" and "Finish" here are positions, not buttons.
+            Text(verbatim: "\(number). \(AppLocalization.translate(label, context: "position"))")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.labelPrimary)
         }

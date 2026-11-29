@@ -872,7 +872,7 @@ struct ServingDetailView: View {
                             .strokeBorder(amountFocused ? Color.progress : Color.hairline, lineWidth: amountFocused ? 2 : 1))
                         .contentShape(Rectangle())
                         .onTapGesture { amountFocused = true }
-                        amountStepButton("plus", label: "More", id: "logFood.amount.more",
+                        amountStepButton("plus", label: AppLocalization.translate("More", context: "amount"), id: "logFood.amount.more",
                                          enabled: amountSteps.wrappedValue < amountStepRange.upperBound) {
                             amountSteps.wrappedValue = min(amountStepRange.upperBound, amountSteps.wrappedValue + amountButtonSteps)
                         }

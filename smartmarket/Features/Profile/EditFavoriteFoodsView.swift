@@ -240,7 +240,7 @@ struct EditFavoriteFoodsView: View {
                 StarredFoods.save(starred)
             }
         } label: {
-            Text(allPicked ? "Clear" : "Select all")
+            Text(allPicked ? AppLocalization.translate("Clear", context: "selection") : "Select all".localizedForApp)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(allPicked ? Color.labelSecondary : Color.brandPrimary)
                 .padding(.horizontal, 10).padding(.vertical, 5)

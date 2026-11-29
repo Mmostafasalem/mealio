@@ -456,7 +456,7 @@ struct RecipeReviewView: View {
                 }
             } else {
                 Section("Recipe") {
-                    TextField("Name", text: $draft.name)
+                    TextField(AppLocalization.translate("Name", context: "recipe"), text: $draft.name)
                         .accessibilityIdentifier("recipe.name")
                 }
                 servingsSection

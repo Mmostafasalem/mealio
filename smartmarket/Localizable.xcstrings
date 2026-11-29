@@ -13558,7 +13558,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous"
+            "value" : "À propos de vous"
           }
         },
         "ru" : {
@@ -15019,7 +15019,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "承認"
+            "value" : "採用"
           }
         }
       }
@@ -15384,7 +15384,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "活动"
+            "value" : "活动量"
           }
         },
         "ja" : {
@@ -16485,7 +16485,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pridėti pratimų"
+            "value" : "Pridėti pratimus"
           }
         },
         "ar" : {
@@ -22662,37 +22662,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antwort"
+            "value" : "Antworten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta"
+            "value" : "Responder"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réponse"
+            "value" : "Répondre"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ответ"
+            "value" : "Ответить"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atsakymas"
+            "value" : "Atsakyti"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إجابة"
+            "value" : "أجب"
           }
         },
         "zh-Hans" : {
@@ -25354,7 +25354,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自宅で"
+            "value" : "自宅"
           }
         }
       }
@@ -26137,7 +26137,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متوسط العناصر الغذائية"
+            "value" : "متوسط المغذيات الكبرى"
           }
         },
         "zh-Hans" : {
@@ -27509,7 +27509,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Batonas"
+            "value" : "Bagetė"
           }
         },
         "ar" : {
@@ -32921,7 +32921,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أعمدة"
+            "value" : "ألواح"
           }
         },
         "zh-Hans" : {
@@ -32944,31 +32944,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einfach"
+            "value" : "Grundzutat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Básico"
+            "value" : "Básico de cocina"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simple"
+            "value" : "Ingrédient de base"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Базовый"
+            "value" : "Базовый продукт"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagrindinis"
+            "value" : "Bazinis"
           }
         },
         "ar" : {
@@ -32980,13 +32980,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基础"
+            "value" : "常备"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基本"
+            "value" : "常備品"
           }
         }
       }
@@ -33728,7 +33728,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ビーフハンバーグ"
+            "value" : "ビーフパティ"
           }
         }
       }
@@ -40765,7 +40765,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تقسيم Bro split"
+            "value" : "تقسيم برو"
           }
         },
         "zh-Hans" : {
@@ -41348,7 +41348,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تصفح المشتريات"
+            "value" : "تصفّح البقالة"
           }
         },
         "zh-Hans" : {
@@ -42938,7 +42938,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فاصولياء الزبدة"
+            "value" : "فاصولياء ليما"
           }
         },
         "zh-Hans" : {
@@ -43150,7 +43150,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قرع الجوز"
+            "value" : "قرع العسل"
           }
         },
         "zh-Hans" : {
@@ -43574,7 +43574,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الطحن بالكابل"
+            "value" : "كرانش بالكابل"
           }
         },
         "zh-Hans" : {
@@ -46595,7 +46595,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عدسة الكاميرا"
+            "value" : "معاين الكاميرا"
           }
         },
         "zh-Hans" : {
@@ -47908,7 +47908,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тушёнка"
+            "value" : "Рагу консервированное"
           }
         },
         "lt" : {
@@ -48815,13 +48815,13 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mėsėdžio"
+            "value" : "Mėsėdžių dieta"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آكل اللحوم"
+            "value" : "نظام اللحوم فقط"
           }
         },
         "zh-Hans" : {
@@ -49875,7 +49875,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lapinis salieras"
+            "value" : "Lapkotinis salieras"
           }
         },
         "ar" : {
@@ -51995,7 +51995,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyšnios"
+            "value" : "Trešnės"
           }
         },
         "ar" : {
@@ -53879,25 +53879,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Küken"
+            "value" : "Hähn"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pollito"
+            "value" : "Pol"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pois chiche"
+            "value" : "Pou"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chick"
+            "value" : "Кури"
           }
         },
         "lt" : {
@@ -54333,7 +54333,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أرجل دجاج"
+            "value" : "فخذ دجاج كامل"
           }
         },
         "zh-Hans" : {
@@ -58337,13 +58337,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Borrar"
+            "value" : "Vaciar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer"
+            "value" : "Vider"
           }
         },
         "ru" : {
@@ -58367,13 +58367,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清除"
+            "value" : "清空"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消去"
+            "value" : "空にする"
           }
         }
       }
@@ -58461,25 +58461,25 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Išvalyti viską"
+            "value" : "Atžymėti visus"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مسح الكل"
+            "value" : "إلغاء تحديد الكل"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部清除"
+            "value" : "取消全选"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべて消去"
+            "value" : "すべて解除"
           }
         }
       }
@@ -58514,25 +58514,25 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Išvalyti visus "
+            "value" : "Atžymėti visus "
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مسح الكل "
+            "value" : "إلغاء تحديد الكل "
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部清除 "
+            "value" : "取消全选 "
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべて消去 "
+            "value" : "すべて解除 "
           }
         }
       }
@@ -58691,7 +58691,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "検索を消去"
+            "value" : "検索をクリア"
           }
         }
       }
@@ -59768,7 +59768,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cm"
+            "value" : "cm"
           }
         },
         "fr" : {
@@ -59780,7 +59780,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "См"
+            "value" : "см"
           }
         },
         "lt" : {
@@ -61217,7 +61217,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komandos prisitraukimai"
+            "value" : "Komandosų prisitraukimai"
           }
         },
         "ar" : {
@@ -61488,7 +61488,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ثني التركيز"
+            "value" : "ثني البايسبس المركّز"
           }
         },
         "zh-Hans" : {
@@ -61712,7 +61712,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確認"
+            "value" : "確定"
           }
         }
       }
@@ -61806,7 +61806,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المتناوَل"
+            "value" : "المُستهلَك"
           }
         },
         "zh-Hans" : {
@@ -61818,7 +61818,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "摂取"
+            "value" : "摂取量"
           }
         }
       }
@@ -62200,37 +62200,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kochen"
+            "value" : "Garzeit"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cocinar"
+            "value" : "Cocción"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuisiner"
+            "value" : "Cuisson"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Готовить"
+            "value" : "Готовка"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gaminti"
+            "value" : "Gaminimas"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اطبخ"
+            "value" : "الطهي"
           }
         },
         "zh-Hans" : {
@@ -62242,7 +62242,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "料理する"
+            "value" : "調理"
           }
         }
       }
@@ -62648,7 +62648,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atvėsimas"
+            "value" : "Atsipalaidavimas"
           }
         },
         "ar" : {
@@ -63113,7 +63113,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gainage"
+            "value" : "Sangle abdominale"
           }
         },
         "ru" : {
@@ -63125,7 +63125,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilvo preso raumenys"
+            "value" : "Liemens raumenys"
           }
         },
         "ar" : {
@@ -63231,19 +63231,19 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liemens tėkmė"
+            "value" : "Liemens pratimų seka"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تدفق عضلات الجذع"
+            "value" : "سلسلة تمارين الجذع"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "核心流动"
+            "value" : "核心连贯练习"
           }
         },
         "ja" : {
@@ -67159,7 +67159,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الطحن عبر الجسم"
+            "value" : "كرانش عبر الجسم"
           }
         },
         "zh-Hans" : {
@@ -67424,7 +67424,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الطحن (كرانش)"
+            "value" : "كرانش"
           }
         },
         "zh-Hans" : {
@@ -68372,7 +68372,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Savas"
+            "value" : "Pasirinktinis"
           }
         },
         "ar" : {
@@ -70286,7 +70286,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الطحن على البنش المائل للأسفل"
+            "value" : "كرانش على البنش المائل للأسفل"
           }
         },
         "zh-Hans" : {
@@ -70769,7 +70769,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赤字硬拉"
+            "value" : "垫高硬拉"
           }
         },
         "ja" : {
@@ -73307,7 +73307,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متوقف"
+            "value" : "معطّل"
           }
         },
         "zh-Hans" : {
@@ -73360,7 +73360,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تجاهل التمرين"
+            "value" : "حذف التمرين"
           }
         },
         "zh-Hans" : {
@@ -73866,7 +73866,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hacer después"
+            "value" : "Hacer a continuación"
           }
         },
         "fr" : {
@@ -73878,25 +73878,25 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Следующее"
+            "value" : "Сделать следующим"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atlikti kitą"
+            "value" : "Daryti kitą kartą"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التالي"
+            "value" : "اجعله التالي"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一个做"
+            "value" : "设为下次"
           }
         },
         "ja" : {
@@ -73996,7 +73996,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الآن"
+            "value" : "قيد التنفيذ الآن"
           }
         },
         "zh-Hans" : {
@@ -83565,13 +83565,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Motor"
+            "value" : "Resistencia"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moteur"
+            "value" : "Endurance"
           }
         },
         "ru" : {
@@ -83595,13 +83595,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "体能引擎"
+            "value" : "心肺耐力"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エンジン"
+            "value" : "持久力"
           }
         }
       }
@@ -84855,7 +84855,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sutirštintas pienas"
+            "value" : "Sutirštintas nesaldintas pienas"
           }
         },
         "ar" : {
@@ -86027,7 +86027,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سحب الوجه"
+            "value" : "فيس بول (سحب نحو الوجه)"
           }
         },
         "zh-Hans" : {
@@ -86292,7 +86292,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فريكة إيطالية (فارو)"
+            "value" : "قمح فارو"
           }
         },
         "zh-Hans" : {
@@ -86828,7 +86828,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "女"
+            "value" : "女性"
           }
         },
         "ja" : {
@@ -87693,49 +87693,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beenden"
+            "value" : "Endposition"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminar"
+            "value" : "Posición final"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminer"
+            "value" : "Position finale"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить"
+            "value" : "Конечное положение"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baigti"
+            "value" : "Pabaiga"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إنهاء"
+            "value" : "وضعية النهاية"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成"
+            "value" : "结束姿势"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終了"
+            "value" : "終わりの姿勢"
           }
         }
       }
@@ -89466,7 +89466,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dėmesys"
+            "value" : "Akcentas"
           }
         },
         "ar" : {
@@ -89654,7 +89654,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folgt"
+            "value" : "Aktiv"
           }
         },
         "es" : {
@@ -89684,7 +89684,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المتابَع"
+            "value" : "قيد المتابعة"
           }
         },
         "zh-Hans" : {
@@ -96798,7 +96798,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "冷凍ハンバーグ"
+            "value" : "冷凍バーガーパティ"
           }
         }
       }
@@ -99495,7 +99495,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水果蜜饯"
+            "value" : "糖煮水果"
           }
         },
         "ja" : {
@@ -99730,7 +99730,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ft"
+            "value" : "ft"
           }
         },
         "fr" : {
@@ -99742,7 +99742,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фт"
+            "value" : "фт"
           }
         },
         "lt" : {
@@ -101079,7 +101079,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جن"
+            "value" : "جين"
           }
         },
         "zh-Hans" : {
@@ -104971,7 +104971,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zuckerrübensirup (hell)"
+            "value" : "Golden Syrup (heller Sirup)"
           }
         },
         "es" : {
@@ -105242,7 +105242,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buenos días"
+            "value" : "Good morning"
           }
         },
         "fr" : {
@@ -105260,7 +105260,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Labas rytas"
+            "value" : "Pasilenkimai su štanga („Labas rytas“)"
           }
         },
         "ar" : {
@@ -106084,7 +106084,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soßenbinder (Bratensoße)"
+            "value" : "Bratensoße (Instant)"
           }
         },
         "es" : {
@@ -114182,7 +114182,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心臓、ふくらはぎ"
+            "value" : "心肺、ふくらはぎ"
           }
         }
       }
@@ -114500,7 +114500,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心臓、お尻"
+            "value" : "心肺、お尻"
           }
         }
       }
@@ -114712,7 +114712,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心臓、脚"
+            "value" : "心肺、脚"
           }
         }
       }
@@ -114924,7 +114924,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心臓、大腿四頭筋"
+            "value" : "心肺、大腿四頭筋"
           }
         }
       }
@@ -115253,19 +115253,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schwerstes"
+            "value" : "Höchstes Gewicht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Más pesado"
+            "value" : "Mayor peso"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plus lourd"
+            "value" : "Charge maximale"
           }
         },
         "ru" : {
@@ -116172,7 +116172,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зелень"
+            "value" : "Травы"
           }
         },
         "lt" : {
@@ -123816,13 +123816,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "طريقة"
+            "value" : "طريقة الأداء"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "做法"
+            "value" : "动作要领"
           }
         },
         "ja" : {
@@ -129298,25 +129298,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter so"
+            "value" : "Weitermachen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue así"
+            "value" : "Continuar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuez"
+            "value" : "Continuer"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Продолжайте"
+            "value" : "Продолжить"
           }
         },
         "lt" : {
@@ -132537,7 +132537,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kg"
+            "value" : "kg"
           }
         },
         "fr" : {
@@ -132549,7 +132549,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кг"
+            "value" : "кг"
           }
         },
         "lt" : {
@@ -132838,7 +132838,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ブラックタイガー"
+            "value" : "大えび"
           }
         }
       }
@@ -135111,7 +135111,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "蛋奶素中的奶素"
+            "value" : "奶素"
           }
         },
         "ja" : {
@@ -138102,7 +138102,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lb"
+            "value" : "lb"
           }
         },
         "fr" : {
@@ -138114,7 +138114,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фунты"
+            "value" : "фунты"
           }
         },
         "lt" : {
@@ -140034,7 +140034,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عصير ليمون"
+            "value" : "ليموناضة"
           }
         },
         "zh-Hans" : {
@@ -140676,7 +140676,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水平"
+            "value" : "难度"
           }
         },
         "ja" : {
@@ -147000,7 +147000,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gehoben"
+            "value" : "Bewegtes Gewicht"
           }
         },
         "es" : {
@@ -147030,13 +147030,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المرفوع"
+            "value" : "الوزن المرفوع"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已举起"
+            "value" : "总负重"
           }
         },
         "ja" : {
@@ -149409,25 +149409,25 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vietinis vadovas"
+            "value" : "Vadovas šiame telefone"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "دليل محلي"
+            "value" : "دليل على الجهاز"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本地指南"
+            "value" : "本机向导"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ローカルガイド"
+            "value" : "端末内ガイド"
           }
         }
       }
@@ -151346,25 +151346,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Längste"
+            "value" : "Längste Dauer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La más larga"
+            "value" : "Mayor duración"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La plus longue"
+            "value" : "Plus longue durée"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Самая длинная"
+            "value" : "Самая долгая"
           }
         },
         "lt" : {
@@ -152660,7 +152660,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低糖質"
+            "value" : "低糖"
           }
         }
       }
@@ -152695,7 +152695,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apačia A"
+            "value" : "Apatinė dalis A"
           }
         },
         "ar" : {
@@ -152748,7 +152748,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apačia B"
+            "value" : "Apatinė dalis B"
           }
         },
         "ar" : {
@@ -155557,7 +155557,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Makaronai"
+            "value" : "Makaronai vamzdeliai"
           }
         },
         "ar" : {
@@ -156841,7 +156841,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "男"
+            "value" : "男性"
           }
         },
         "ja" : {
@@ -157306,7 +157306,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žygiavimas"
+            "value" : "Žygiavimas vietoje"
           }
         },
         "ar" : {
@@ -159803,7 +159803,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بذور البطيخ"
+            "value" : "بذور الشمام"
           }
         },
         "zh-Hans" : {
@@ -160056,7 +160056,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Способ"
+            "value" : "Приготовление"
           }
         },
         "lt" : {
@@ -160080,7 +160080,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "方法"
+            "value" : "手順"
           }
         }
       }
@@ -161434,7 +161434,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мобильность"
+            "value" : "Подвижность"
           }
         },
         "lt" : {
@@ -161446,7 +161446,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الحركية"
+            "value" : "المرونة الحركية"
           }
         },
         "zh-Hans" : {
@@ -164243,13 +164243,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Название"
+            "value" : "Имя"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pavadinimas"
+            "value" : "Vardas"
           }
         },
         "ar" : {
@@ -164261,7 +164261,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名称"
+            "value" : "姓名"
           }
         },
         "ja" : {
@@ -170102,6 +170102,59 @@
         }
       }
     },
+    "Not in your stock: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in deinem Vorrat: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en tu despensa: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas dans votre stock : %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет в запасах: %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nėra jūsų atsargose: %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير موجود في مخزونك: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "库存中没有：%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在庫にありません：%@"
+          }
+        }
+      }
+    },
     "Not now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -175597,7 +175650,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متوقف"
+            "value" : "معطّل"
           }
         },
         "zh-Hans" : {
@@ -176050,43 +176103,43 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vale"
+            "value" : "Regular"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D'accord"
+            "value" : "Correct"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хорошо"
+            "value" : "Нормально"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerai"
+            "value" : "Neblogai"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حسنًا"
+            "value" : "مقبول"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "好的"
+            "value" : "一般"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK"
+            "value" : "まあまあ"
           }
         }
       }
@@ -179595,49 +179648,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen"
+            "value" : "Geöffnet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir"
+            "value" : "Abierto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir"
+            "value" : "Ouvert"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть"
+            "value" : "Открыто"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atidaryti"
+            "value" : "Atidaryta"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح"
+            "value" : "مفتوح"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开"
+            "value" : "已打开"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開く"
+            "value" : "開いています"
           }
         }
       }
@@ -182934,13 +182987,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drüber um"
+            "value" : "Überschritten um"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pasado por"
+            "value" : "Excedido en"
           }
         },
         "fr" : {
@@ -183812,7 +183865,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معلّب"
+            "value" : "معبّأ"
           }
         },
         "zh-Hans" : {
@@ -183865,7 +183918,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مكوّنات معلّبة"
+            "value" : "مكوّنات معبّأة"
           }
         },
         "zh-Hans" : {
@@ -183918,7 +183971,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "منتجات معلّبة"
+            "value" : "منتجات معبّأة"
           }
         },
         "zh-Hans" : {
@@ -191762,7 +191815,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قرص الأصابع (ضغط الأقراص)"
+            "value" : "مسك الأقراص بالأصابع"
           }
         },
         "zh-Hans" : {
@@ -194677,7 +194730,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ثني الواعظ"
+            "value" : "ثني البايسبس على بنش الواعظ"
           }
         },
         "zh-Hans" : {
@@ -196120,7 +196173,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "進捗"
+            "value" : "推移"
           }
         }
       }
@@ -200053,7 +200106,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magerquark"
+            "value" : "Quark"
           }
         },
         "es" : {
@@ -200477,25 +200530,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wettkampfübung"
+            "value" : "Wettkampfsimulation"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Práctica de carrera"
+            "value" : "Simulacro de carrera"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînement course"
+            "value" : "Simulation de course"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тренировка забега"
+            "value" : "Симуляция забега"
           }
         },
         "lt" : {
@@ -200901,49 +200954,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spanne"
+            "value" : "Zeitraum"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rango"
+            "value" : "Periodo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fourchette"
+            "value" : "Période"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Диапазон"
+            "value" : "Период"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intervalas"
+            "value" : "Laikotarpis"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النطاق"
+            "value" : "الفترة"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "范围"
+            "value" : "时间范围"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "範囲"
+            "value" : "期間"
           }
         }
       }
@@ -202639,7 +202692,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近の記録"
+            "value" : "最近の自己ベスト"
           }
         }
       }
@@ -203381,7 +203434,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録"
+            "value" : "自己ベスト"
           }
         }
       }
@@ -207874,7 +207927,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الطحن العكسي"
+            "value" : "كرانش عكسي"
           }
         },
         "zh-Hans" : {
@@ -210795,7 +210848,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "卷起"
+            "value" : "卷体起身"
           }
         },
         "ja" : {
@@ -211183,49 +211236,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seil"
+            "value" : "Springseil"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuerda"
+            "value" : "Comba"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corde"
+            "value" : "Corde à sauter"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Канат"
+            "value" : "Скакалка"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Virvė"
+            "value" : "Šokdynė"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حبل"
+            "value" : "حبل القفز"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "绳索"
+            "value" : "跳绳"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロープ"
+            "value" : "縄跳び"
           }
         }
       }
@@ -211684,19 +211737,19 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Irklavimo treniruoklis"
+            "value" : "Traukos treniruoklis"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جهاز التجديف"
+            "value" : "جهاز التجديف الجالس"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "划船机"
+            "value" : "坐姿划船机"
           }
         },
         "ja" : {
@@ -218444,7 +218497,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitzend"
+            "value" : "Überwiegend sitzend"
           }
         },
         "es" : {
@@ -218474,7 +218527,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "خامل"
+            "value" : "قليل الحركة"
           }
         },
         "zh-Hans" : {
@@ -218515,7 +218568,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все"
+            "value" : "Смотреть все"
           }
         },
         "lt" : {
@@ -219864,7 +219917,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "人前"
+            "value" : "人数"
           }
         }
       }
@@ -220246,49 +220299,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satz"
+            "value" : "Übernehmen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serie"
+            "value" : "Aplicar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Série"
+            "value" : "Valider"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подход"
+            "value" : "Применить"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serija"
+            "value" : "Nustatyti"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المجموعة"
+            "value" : "تعيين"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "组"
+            "value" : "确定"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "セット"
+            "value" : "設定"
           }
         }
       }
@@ -223786,7 +223839,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "セット"
+            "value" : "セット数"
           }
         }
       }
@@ -224245,13 +224298,13 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jūros gėrybės"
+            "value" : "Vėžiagyviai ir moliuskai"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المحار"
+            "value" : "القشريات والمحار"
           }
         },
         "zh-Hans" : {
@@ -224298,13 +224351,13 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alergija jūros gėrybėms"
+            "value" : "Alergija vėžiagyviams ir moliuskams"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حساسية المحار"
+            "value" : "حساسية القشريات والمحار"
           }
         },
         "zh-Hans" : {
@@ -224410,7 +224463,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الساقان الأماميتان"
+            "value" : "مقدمة الساقين"
           }
         },
         "zh-Hans" : {
@@ -224510,7 +224563,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pirkiniai"
+            "value" : "Parduotuvė"
           }
         },
         "ar" : {
@@ -235363,7 +235416,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas chassés"
+            "value" : "Sautillés"
           }
         },
         "ru" : {
@@ -235599,7 +235652,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雪橇拉"
+            "value" : "拉雪橇"
           }
         },
         "ja" : {
@@ -238284,7 +238337,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Горох снежный"
+            "value" : "Сахарный горошек (стручки)"
           }
         },
         "lt" : {
@@ -240204,7 +240257,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ثني العنكبوت"
+            "value" : "ثني البايسبس العنكبوتي"
           }
         },
         "zh-Hans" : {
@@ -241635,13 +241688,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نبضات السكوات"
+            "value" : "سكوات نبضي"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深蹲脉冲"
+            "value" : "深蹲小幅弹动"
           }
         },
         "ja" : {
@@ -252205,7 +252258,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stern"
+            "value" : "Mit Stern markieren"
           }
         },
         "es" : {
@@ -252217,7 +252270,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étoile"
+            "value" : "Marquer d'une étoile"
           }
         },
         "ru" : {
@@ -252235,13 +252288,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نجمة"
+            "value" : "تمييز بنجمة"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "星标"
+            "value" : "加星标"
           }
         },
         "ja" : {
@@ -254408,13 +254461,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قوة المحطات"
+            "value" : "تمارين القوة في المحطات"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "站点力量"
+            "value" : "分站力量训练"
           }
         },
         "ja" : {
@@ -254620,7 +254673,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كارديو ثابت"
+            "value" : "كارديو بوتيرة ثابتة"
           }
         },
         "zh-Hans" : {
@@ -256516,7 +256569,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прекратить"
+            "value" : "Отказаться от программы"
           }
         },
         "lt" : {
@@ -257788,7 +257841,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Силовая"
+            "value" : "Сила"
           }
         },
         "lt" : {
@@ -257812,7 +257865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "筋トレ"
+            "value" : "筋力"
           }
         }
       }
@@ -257853,7 +257906,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تمدد"
+            "value" : "إطالة"
           }
         },
         "zh-Hans" : {
@@ -257959,7 +258012,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التمدد"
+            "value" : "تمارين الإطالة"
           }
         },
         "zh-Hans" : {
@@ -258065,7 +258118,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الثني الصارم"
+            "value" : "ثني البايسبس الصارم"
           }
         },
         "zh-Hans" : {
@@ -258159,7 +258212,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сильно"
+            "value" : "Сильный"
           }
         },
         "lt" : {
@@ -259313,7 +259366,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muy muy activo"
+            "value" : "Extremadamente activo"
           }
         },
         "fr" : {
@@ -263877,7 +263930,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clémentine"
+            "value" : "Tangerine"
           }
         },
         "ru" : {
@@ -266345,7 +266398,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "紅茶"
+            "value" : "お茶"
           }
         }
       }
@@ -266380,7 +266433,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erzintojas"
+            "value" : "Teaser"
           }
         },
         "ar" : {
@@ -270361,7 +270414,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفكر"
+            "value" : "جارٍ التفكير"
           }
         },
         "zh-Hans" : {
@@ -270414,7 +270467,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفكر…"
+            "value" : "جارٍ التفكير…"
           }
         },
         "zh-Hans" : {
@@ -272893,7 +272946,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уточнить"
+            "value" : "Нужно уточнить"
           }
         },
         "lt" : {
@@ -272946,7 +272999,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сделать"
+            "value" : "Нужно сделать"
           }
         },
         "lt" : {
@@ -272958,7 +273011,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "للقيام به"
+            "value" : "للإنجاز"
           }
         },
         "zh-Hans" : {
@@ -275343,7 +275396,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التمرين"
+            "value" : "التدريب"
           }
         },
         "zh-Hans" : {
@@ -279589,7 +279642,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "典型"
+            "value" : "常规"
           }
         },
         "ja" : {
@@ -281061,7 +281114,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viršus A"
+            "value" : "Viršutinė dalis A"
           }
         },
         "ar" : {
@@ -281114,7 +281167,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viršus B"
+            "value" : "Viršutinė dalis B"
           }
         },
         "ar" : {
@@ -282992,6 +283045,59 @@
         }
       }
     },
+    "Veg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemüse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verduras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Légumes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овощи"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daržovės"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خضار"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蔬菜"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野菜"
+          }
+        }
+      }
+    },
     "Vegan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -283352,7 +283458,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "纯素块"
+            "value" : "纯素鸡块"
           }
         },
         "ja" : {
@@ -284323,31 +284429,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansehen"
+            "value" : "Ansicht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver"
+            "value" : "Vista"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir"
+            "value" : "Vue"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смотреть"
+            "value" : "Вид"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žiūrėti"
+            "value" : "Rodinys"
           }
         },
         "ar" : {
@@ -284359,7 +284465,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看"
+            "value" : "视图"
           }
         },
         "ja" : {
@@ -284447,7 +284553,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Корзина"
+            "value" : "Открыть корзину"
           }
         },
         "lt" : {
@@ -284665,7 +284771,7 @@
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vinegretas (actinis užpilas)"
+            "value" : "Actinis padažas (vinaigrette)"
           }
         },
         "ar" : {
@@ -284906,7 +285012,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stimme"
+            "value" : "Sprachsteuerung"
           }
         },
         "es" : {
@@ -288275,7 +288381,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الطحن بالوزن"
+            "value" : "كرانش بالوزن"
           }
         },
         "zh-Hans" : {
@@ -288546,13 +288652,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重量"
+            "value" : "负重训练"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重量"
+            "value" : "ウェイト"
           }
         }
       }
@@ -294134,25 +294240,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciona"
+            "value" : "Trabaja"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Travaille"
+            "value" : "Sollicite"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Работает"
+            "value" : "Нагружает"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veikia"
+            "value" : "Treniruojami raumenys"
           }
         },
         "ar" : {
@@ -294164,7 +294270,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可用"
+            "value" : "锻炼部位"
           }
         },
         "ja" : {
@@ -298368,31 +298474,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eigene"
+            "value" : "Eigene Aufteilung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los tuyos"
+            "value" : "Personalizado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le vôtre"
+            "value" : "Personnalisé"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Своё"
+            "value" : "Своё распределение"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jūsų"
+            "value" : "Jūsų nustatytas"
           }
         },
         "ar" : {
@@ -299352,7 +299458,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تمرينك"
+            "value" : "تدريبك"
           }
         },
         "zh-Hans" : {
@@ -300058,6 +300164,59 @@
         }
       }
     },
+    "amount::More" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daugiau"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكثر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多一些"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "増やす"
+          }
+        }
+      }
+    },
     "avg %@ kcal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -300107,6 +300266,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平均%@ kcal"
+          }
+        }
+      }
+    },
+    "badge::Next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochain"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kita"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التالي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回"
           }
         }
       }
@@ -300641,6 +300853,165 @@
         }
       }
     },
+    "keyboard::Type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įvesti"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力"
+          }
+        }
+      }
+    },
+    "meal:: & " : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " und "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " y "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " et "
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " и "
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " ir "
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " و"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "と"
+          }
+        }
+      }
+    },
+    "meal:: with " : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " mit "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " con "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " avec "
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " с "
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " su "
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " مع "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "と"
+          }
+        }
+      }
+    },
     "meals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -300689,7 +301060,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食"
+            "value" : "食事"
           }
         }
       }
@@ -300800,6 +301171,748 @@
         }
       }
     },
+    "muscle::Back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rücken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espalda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спина"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nugara"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الظهر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背部"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背中"
+          }
+        }
+      }
+    },
+    "muscle::Biceps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bizeps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bíceps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biceps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бицепсы"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicepsai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البايسبس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肱二头肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上腕二頭筋"
+          }
+        }
+      }
+    },
+    "muscle::Calves" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mollets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Икры"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blauzdos"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السمانة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小腿"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ふくらはぎ"
+          }
+        }
+      }
+    },
+    "muscle::Cardio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кардио"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kardio"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كارديو"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有氧"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有酸素運動"
+          }
+        }
+      }
+    },
+    "muscle::Chest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brust"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pectoraux"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Грудь"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krūtinė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصدر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胸肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胸"
+          }
+        }
+      }
+    },
+    "muscle::Core and abs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumpf und Bauch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core y abdominales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gainage et abdos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кор и пресс"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liemuo ir pilvo presas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضلات الجذع والبطن"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核心与腹肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体幹と腹筋"
+          }
+        }
+      }
+    },
+    "muscle::Forearms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterarme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antebrazos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant-bras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предплечья"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dilbiai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الساعدان"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前臂"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前腕"
+          }
+        }
+      }
+    },
+    "muscle::Full body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganzkörper"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuerpo completo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corps entier"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё тело"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visas kūnas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجسم كاملًا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全身"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全身"
+          }
+        }
+      }
+    },
+    "muscle::Glutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesäß"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glúteos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fessiers"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ягодицы"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sėdmenys"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأرداف"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "臀肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お尻"
+          }
+        }
+      }
+    },
+    "muscle::Hamstrings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oberschenkel hinten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isquiotibiales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ischio-jambiers"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задняя поверхность бедра"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šlaunies dvigalviai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضلات الفخذ الخلفية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腘绳肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハムストリングス"
+          }
+        }
+      }
+    },
+    "muscle::Mobility and Pilates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobilität und Pilates"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movilidad y Pilates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobilité et Pilates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мобильность и пилатес"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobilumas ir pilatesas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحركية والبيلاتس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灵活性与普拉提"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モビリティとピラティス"
+          }
+        }
+      }
+    },
+    "muscle::Quads" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oberschenkel vorne"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuádriceps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadriceps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квадрицепсы"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keturgalviai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضلات الفخذ الأمامية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "股四头肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大腿四頭筋"
+          }
+        }
+      }
+    },
+    "muscle::Shoulders" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schultern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hombros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épaules"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плечи"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pečiai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتفان"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肩部"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肩"
+          }
+        }
+      }
+    },
+    "muscle::Triceps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizeps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tríceps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triceps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трицепсы"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tricepsai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الترايسبس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肱三头肌"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上腕三頭筋"
+          }
+        }
+      }
+    },
     "none" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -300849,6 +301962,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "なし"
+          }
+        }
+      }
+    },
+    "notifications::Clear all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout effacer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить всё"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Išvalyti viską"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح الكل"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部清除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて消去"
           }
         }
       }
@@ -301118,6 +302284,218 @@
         }
       }
     },
+    "position::Finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endposition"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición final"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position finale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конечное положение"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pabaiga"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضعية النهاية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束姿势"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終わりの姿勢"
+          }
+        }
+      }
+    },
+    "position::Start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startposition"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición inicial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position de départ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходное положение"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pradžia"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضعية البداية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起始姿势"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始めの姿勢"
+          }
+        }
+      }
+    },
+    "recipe::Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pavadinimas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        }
+      }
+    },
+    "selection::Clear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abwählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desmarcar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désélectionner"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять выбор"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atžymėti visus"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء التحديد"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消全选"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択解除"
+          }
+        }
+      }
+    },
     "serves %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -301273,6 +302651,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セッション"
+          }
+        }
+      }
+    },
+    "shop::Snacks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snacks & Süßes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snacks y dulces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snacks et confiseries"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снеки и сладости"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Užkandžiai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوجبات الخفيفة والتسالي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "零食"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スナック・お菓子"
+          }
+        }
+      }
+    },
+    "workout::Set" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подход"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serija"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المجموعة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "组"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セット"
+          }
+        }
+      }
+    },
+    "workoutKind::Home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Hause"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À la maison"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дома"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namuose"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في المنزل"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "居家"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自宅"
           }
         }
       }
@@ -301525,7 +303062,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عدّة شالتيبارشتشاي (حساء الشمندر البارد)"
+            "value" : "مجموعة مكونات شالتيبارشتشاي (حساء الشمندر البارد)"
           }
         },
         "zh-Hans" : {

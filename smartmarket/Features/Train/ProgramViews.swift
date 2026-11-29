@@ -265,7 +265,7 @@ struct ProgramDetailView: View {
                                         .font(.headline)
                                         .foregroundStyle(Color.labelPrimary)
                                     if isNext {
-                                        Text("Next")
+                                        Text(verbatim: AppLocalization.translate("Next", context: "badge"))
                                             .font(.caption2.weight(.semibold))
                                             .padding(.horizontal, 8).padding(.vertical, 3)
                                             .background(Color.brandLight, in: Capsule())

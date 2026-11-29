@@ -66,7 +66,7 @@ struct NotificationStack: View {
                 Spacer(minLength: Spacing.sm)
                 if isOpen {
                     Button("Show less") { withAnimation(Self.layout) { expanded = false } }
-                    Button("Clear all") { withAnimation(Self.layout) { expanded = false; onClearAll() } }
+                    Button(AppLocalization.translate("Clear all", context: "notifications")) { withAnimation(Self.layout) { expanded = false; onClearAll() } }
                 } else if notices.count > 1 {
                     Button("Show all") { withAnimation(Self.layout) { expanded = true } }
                 }

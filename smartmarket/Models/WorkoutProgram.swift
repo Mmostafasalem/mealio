@@ -83,7 +83,7 @@ struct WorkoutProgram: Hashable, Identifiable {
     /// "Day 2 · Pull".
     func dayLabel(_ index: Int) -> String {
         guard days.indices.contains(index) else { return "" }
-        return String(localized: "Day \(index + 1) · \(days[index].title.localizedForApp)", bundle: .app)
+        return String(localized: "Day \(index + 1) · \(AppLocalization.translate(days[index].title, context: "muscle"))", bundle: .app)
     }
 
     /// The day as a workout to run in workout mode. The same day always gives the same

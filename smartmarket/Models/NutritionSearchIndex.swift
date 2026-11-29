@@ -78,7 +78,9 @@ nonisolated struct NutritionSearchIndex: Sendable {
     func search(_ query: String, limit: Int = 60) -> [NutritionFood] {
         let words = Self.normalize(query).split(whereSeparator: { $0.isWhitespace }).map(String.init)
         guard !words.isEmpty else { return [] }
-        let groups = words.map { word in [word] + (Self.aliases[word] ?? []) }
+        // Words in the app's language find the English names too ("vistiena" -> chicken).
+        let language = AppLocalization.current
+        let groups = words.map { word in [word] + (Self.aliases[word] ?? []) + FoodNameParts.englishOptions(for: word, language: language) }
         var scored: [(score: Int, food: NutritionFood)] = []
         for row in rows {
             var score = 0

@@ -26,7 +26,7 @@ struct TypeNumberButton: View {
             text = ""
             showing = true
         } label: {
-            Label("Type", systemImage: "keyboard")
+            Label(AppLocalization.translate("Type", context: "keyboard"), systemImage: "keyboard")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.labelPrimary)
                 .padding(.horizontal, 14)

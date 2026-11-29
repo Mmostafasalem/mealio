@@ -30,4 +30,37 @@ final class AppLanguageTests: XCTestCase {
         AppLocalization.apply(.english)
         XCTAssertEqual(AppLocalization.translate("Next"), "Next")
     }
+
+    func testFoodListNamesAreBuiltFromTheirParts() {
+        AppLocalization.apply(.arabic)
+        let name = "Chicken, broilers or fryers, breast, meat only, cooked, roasted"
+        let shown = AppLocalization.translate(name)
+        XCTAssertNotEqual(shown, name)
+        XCTAssertTrue(shown.contains("، "), shown)
+        XCTAssertFalse(shown.contains("Chicken"), shown)
+        // A name with an unknown part stays English rather than half translated.
+        XCTAssertEqual(AppLocalization.translate("Chicken, made-up part"), "Chicken, made-up part")
+    }
+
+    func testMealNamesAndIngredientLinesFollowTheLanguage() {
+        AppLocalization.apply(.arabic)
+        let meal = AppLocalization.translate("Chicken breast with brown rice & veg")
+        XCTAssertFalse(meal.contains("with"), meal)
+        let line = AppLocalization.translate("Chicken, breast, boneless, skinless, raw · 322 g, Broccoli, raw · 214 g")
+        XCTAssertTrue(line.contains("322 g") && line.contains("214 g") && !line.contains("Broccoli"), line)
+    }
+
+    func testTheBackMuscleIsTheBodyPartNotGoingBack() {
+        AppLocalization.apply(.arabic)
+        XCTAssertEqual(MuscleGroup.back.title, "الظهر")
+        XCTAssertNotEqual(MuscleGroup.back.title, AppLocalization.translate("Back"))
+    }
+
+    func testFoodSearchUnderstandsTheAppLanguage() {
+        AppLocalization.apply(.arabic)
+        let shown = AppLocalization.translate("Chicken, broilers or fryers, breast, meat only, raw")
+        let firstWord = String(shown.split(separator: "،").first ?? "").trimmingCharacters(in: .whitespaces)
+        let options = FoodNameParts.englishOptions(for: NutritionSearchIndex.normalize(firstWord), language: .arabic)
+        XCTAssertTrue(options.contains("chicken"), "\(firstWord) -> \(options)")
+    }
 }

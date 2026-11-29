@@ -25,6 +25,8 @@ def main():
         extra = os.path.join(folder, f"{lang}.json")
         if os.path.exists(extra):
             tables[lang].update(json.load(open(extra)))
+    # Keys that only exist in the language files (context keys such as "muscle::Back").
+    keys = sorted(set(keys) | {k for table in tables.values() for k in table if "::" in k})
     strings = {}
     for key in keys:
         localizations = {}

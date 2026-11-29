@@ -14,7 +14,7 @@ enum ExerciseKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .gym:      return "Gym"
         case .cardio:   return "Cardio"
-        case .home:     return "Home"
+        case .home:     return AppLocalization.translate("Home", context: "workoutKind")
         case .mobility: return "Mobility"
         }
     }
@@ -556,20 +556,20 @@ enum MuscleGroup: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .chest:      return "Chest"
-        case .back:       return "Back"
-        case .shoulders:  return "Shoulders"
-        case .biceps:     return "Biceps"
-        case .triceps:    return "Triceps"
-        case .forearms:   return "Forearms"
-        case .core:       return "Core and abs"
-        case .glutes:     return "Glutes"
-        case .quads:      return "Quads"
-        case .hamstrings: return "Hamstrings"
-        case .calves:     return "Calves"
-        case .fullBody:   return "Full body"
-        case .cardio:     return "Cardio"
-        case .mobility:   return "Mobility and Pilates"
+        case .chest:      return AppLocalization.translate("Chest", context: "muscle")
+        case .back:       return AppLocalization.translate("Back", context: "muscle")
+        case .shoulders:  return AppLocalization.translate("Shoulders", context: "muscle")
+        case .biceps:     return AppLocalization.translate("Biceps", context: "muscle")
+        case .triceps:    return AppLocalization.translate("Triceps", context: "muscle")
+        case .forearms:   return AppLocalization.translate("Forearms", context: "muscle")
+        case .core:       return AppLocalization.translate("Core and abs", context: "muscle")
+        case .glutes:     return AppLocalization.translate("Glutes", context: "muscle")
+        case .quads:      return AppLocalization.translate("Quads", context: "muscle")
+        case .hamstrings: return AppLocalization.translate("Hamstrings", context: "muscle")
+        case .calves:     return AppLocalization.translate("Calves", context: "muscle")
+        case .fullBody:   return AppLocalization.translate("Full body", context: "muscle")
+        case .cardio:     return AppLocalization.translate("Cardio", context: "muscle")
+        case .mobility:   return AppLocalization.translate("Mobility and Pilates", context: "muscle")
         }
     }
 

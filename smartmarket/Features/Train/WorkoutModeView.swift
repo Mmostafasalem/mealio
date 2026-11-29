@@ -193,7 +193,8 @@ struct WorkoutModeView: View {
         let previous = TrainingLogStore.shared.lastSets(of: ex.name)
         return VStack(spacing: 0) {
             HStack {
-                Text("Set").frame(width: 40, alignment: .leading)
+                // A set of reps (the plain "Set" is the button that applies a typed number).
+                Text(verbatim: AppLocalization.translate("Set", context: "workout")).frame(width: 40, alignment: .leading)
                 Text("Last time").frame(maxWidth: .infinity, alignment: .leading)
                 // At the largest text sizes the values sit on their own line and carry their units.
                 if !stacksSetRows {

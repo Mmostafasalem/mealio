@@ -172,7 +172,7 @@ struct FavoriteFoodsView: View {
             Button {
                 withAnimation(.snappy) { vm.toggleAll(items) }
             } label: {
-                Text(allPicked ? "Clear" : "Select all")
+                Text(allPicked ? AppLocalization.translate("Clear", context: "selection") : "Select all".localizedForApp)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(allPicked ? Color.labelSecondary : Color.labelPrimary)
                     .padding(.horizontal, 10).padding(.vertical, 5)

@@ -41,7 +41,7 @@ enum CatalogCategory: String, CaseIterable, Identifiable {
         case .condiments: return "Condiments & Sauces"
         case .spices:     return "Spices & Herbs"
         case .nuts:       return "Nuts & Seeds"
-        case .snacks:     return "Snacks"
+        case .snacks:     return AppLocalization.translate("Snacks", context: "shop")
         case .beverages:  return "Beverages"
         case .baking:     return "Baking"
         }
