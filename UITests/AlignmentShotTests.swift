@@ -4,12 +4,22 @@ import XCTest
 /// alignment by eye. Pictures go to `NOURLO_SHOTS_DIR` (pass it as
 /// `TEST_RUNNER_NOURLO_SHOTS_DIR=…`); `NOURLO_SHOTS_STYLE` = `dark` or `large` runs the
 /// same walk in dark mode or at a large Dynamic Type size (names get that prefix).
-/// Nothing here asserts layout: a step that can't be reached is skipped, not failed.
+///
+/// Every picture is taken only once a marker that exists on the intended screen alone
+/// (its title or one of its controls) is on screen. When it isn't, the test fails and
+/// no picture is saved, so a screenshot of the wrong screen can't pass for the right one.
 @MainActor
 final class AlignmentShotTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = true
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Something only the intended screen shows.
+    enum Mark {
+        case id(String)       // an accessibility identifier
+        case title(String)    // a navigation title or a static text with exactly this label
+        case textLike(String) // a static text whose label matches this regular expression
     }
 
     private var style: String { ProcessInfo.processInfo.environment["NOURLO_SHOTS_STYLE"] ?? "light" }
@@ -22,14 +32,19 @@ final class AlignmentShotTests: XCTestCase {
         }
     }
 
+    private static let baseArguments = ["-NourloUITesting", "YES", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
+                                        "-aiSharingConsent_v1", "NO", "-bowlGuideVisible_v2", "YES"]
+
     private func launch(_ extra: [String] = [], onboarded: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-NourloUITesting", "YES", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
-                               "-hasSeenWelcome", onboarded ? "YES" : "NO",
-                               "-hasCompletedOnboarding", onboarded ? "YES" : "NO",
-                               "-aiSharingConsent_v1", "NO", "-bowlGuideVisible_v2", "YES"] + styleArguments + extra
+        app.launchArguments = Self.baseArguments
+            + ["-hasSeenWelcome", onboarded ? "YES" : "NO", "-hasCompletedOnboarding", onboarded ? "YES" : "NO"]
+            + styleArguments + extra
         app.launch()
-        if onboarded { _ = app.tabBars.firstMatch.waitForExistence(timeout: 30) }
+        if onboarded {
+            XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 60), "App did not reach the tab bar")
+            XCTAssertTrue(wait(for: [.id("home.logFood")], in: app, timeout: 30), "Home did not load")
+        }
         return app
     }
 
@@ -37,10 +52,64 @@ final class AlignmentShotTests: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     }
 
-    private func shot(_ name: String) {
+    // MARK: Markers
+
+    private func elements(_ mark: Mark, in app: XCUIApplication) -> [XCUIElement] {
+        switch mark {
+        case .id(let id):
+            return [app.descendants(matching: .any).matching(identifier: id).firstMatch]
+        case .title(let text):
+            return [app.navigationBars[text].firstMatch,
+                    app.staticTexts.matching(NSPredicate(format: "label == %@", text)).firstMatch]
+        case .textLike(let pattern):
+            return [app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch]
+        }
+    }
+
+    /// True when the element exists and some of it is inside the screen.
+    private func onScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists else { return false }
+        let frame = element.frame
+        return !frame.isEmpty && app.frame.intersects(frame)
+    }
+
+    private func showing(_ marks: [Mark], in app: XCUIApplication) -> Bool {
+        marks.contains { mark in elements(mark, in: app).contains { onScreen($0, in: app) } }
+    }
+
+    private func wait(for marks: [Mark], in app: XCUIApplication, timeout: TimeInterval = 12) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if showing(marks, in: app) { return true }
+            pause(0.3)
+        } while Date() < deadline
+        return false
+    }
+
+    private func describe(_ marks: [Mark]) -> String {
+        marks.map { mark -> String in
+            switch mark {
+            case .id(let s): return "id " + s
+            case .title(let s): return "title \"\(s)\""
+            case .textLike(let s): return "text /\(s)/"
+            }
+        }.joined(separator: " or ")
+    }
+
+    /// Saves a picture named `name`, but only once `marks` say the intended screen is up.
+    private func shot(_ name: String, expect marks: [Mark], in app: XCUIApplication,
+                      file: StaticString = #filePath, line: UInt = #line) {
+        let full = style == "light" ? name : style + "-" + name
+        guard wait(for: marks, in: app) else {
+            let wrong = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            wrong.name = "WRONG-SCREEN-" + full
+            wrong.lifetime = .keepAlways
+            add(wrong)
+            XCTFail("\(full): expected \(describe(marks)) on screen", file: file, line: line)
+            return
+        }
         pause(0.8)
         let screenshot = XCUIScreen.main.screenshot()
-        let full = style == "light" ? name : style + "-" + name
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = full
         attachment.lifetime = .keepAlways
@@ -51,163 +120,212 @@ final class AlignmentShotTests: XCTestCase {
         }
     }
 
-    private func any(_ id: String, in app: XCUIApplication) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
+    // MARK: Navigation
+
+    /// Scrolls until `element` can be tapped; tries downwards first, then back up.
+    private func bringIntoView(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bottom = app.frame.maxY * 0.85
+        func ready() -> Bool { element.exists && element.isHittable && element.frame.midY < bottom && element.frame.midY > 60 }
+        if ready() { return true }
+        for _ in 0..<10 where !ready() { app.swipeUp(velocity: .slow) }
+        if ready() { return true }
+        for _ in 0..<12 where !ready() { app.swipeDown(velocity: .slow) }
+        return ready()
     }
 
-    /// Taps `element` if it shows up; returns whether it did.
+    /// Taps `target` until `marks` show, up to three times; fails the test if they never do.
     @discardableResult
-    private func tapIfThere(_ element: XCUIElement, timeout: TimeInterval = 8, scroll app: XCUIApplication? = nil) -> Bool {
-        guard element.waitForExistence(timeout: timeout) else { return false }
-        if let app {
-            for _ in 0..<10 where !element.isHittable { app.swipeUp(velocity: .slow) }
+    private func go(_ target: XCUIElement, until marks: [Mark], in app: XCUIApplication,
+                    file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        for _ in 0..<3 {
+            if showing(marks, in: app) { return true }
+            _ = target.waitForExistence(timeout: 8)
+            guard target.exists else { continue }
+            if !bringIntoView(target, in: app) { continue }
+            target.tap()
+            if wait(for: marks, in: app, timeout: 10) { return true }
         }
-        guard element.isHittable else { return false }
-        element.tap()
-        return true
+        XCTFail("Could not reach \(describe(marks))", file: file, line: line)
+        return false
     }
 
-    private func back(_ app: XCUIApplication) {
-        let button = app.navigationBars.buttons.firstMatch
-        if button.exists && button.isHittable { button.tap() } else {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
-        }
-        pause(1)
+    private func id(_ id: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
-    /// Closes a sheet by dragging it down.
-    private func dismissSheet(_ app: XCUIApplication) {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
-            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
-        pause(1.2)
+    @discardableResult
+    private func tab(_ name: String, until marks: [Mark], in app: XCUIApplication) -> Bool {
+        go(app.tabBars.buttons[name].firstMatch, until: marks, in: app)
     }
 
-    private func scrollShots(_ prefix: String, in app: XCUIApplication, pages: Int = 3) {
-        shot(prefix + "-1")
-        for page in 2...max(2, pages) {
-            app.swipeUp(velocity: .slow)
-            shot(prefix + "-\(page)")
+    /// Back out of a pushed page until `marks` show again.
+    private func back(to marks: [Mark], in app: XCUIApplication) {
+        for _ in 0..<3 {
+            if showing(marks, in: app) { return }
+            let button = app.navigationBars.buttons["BackButton"].firstMatch.exists
+                ? app.navigationBars.buttons["BackButton"].firstMatch : app.navigationBars.buttons.firstMatch
+            if button.exists && button.isHittable { button.tap() } else {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+            }
+            if wait(for: marks, in: app, timeout: 4) { return }
         }
     }
 
-    private func openQuickAction(_ action: String, in app: XCUIApplication) -> Bool {
+    /// Closes a sheet: its Done button when it has one, else a drag down.
+    private func closeSheet(_ app: XCUIApplication, done: String? = nil, until marks: [Mark]) {
+        for _ in 0..<3 {
+            if showing(marks, in: app) { return }
+            if let done, id(done, in: app).exists, id(done, in: app).isHittable {
+                id(done, in: app).tap()
+            } else if app.buttons["Done"].firstMatch.exists, app.buttons["Done"].firstMatch.isHittable {
+                app.buttons["Done"].firstMatch.tap()
+            } else {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            }
+            if wait(for: marks, in: app, timeout: 4) { return }
+        }
+    }
+
+    private func toTop(_ app: XCUIApplication) {
+        for _ in 0..<4 { app.swipeDown(velocity: .fast) }
+    }
+
+    private func openQuickAction(_ action: String, until marks: [Mark], in app: XCUIApplication,
+                                 file: StaticString = #filePath, line: UInt = #line) -> Bool {
         let row = app.buttons["quickActions." + action].firstMatch
         let more = app.buttons["quickActions.more"].firstMatch
         for _ in 0..<3 {
-            if !row.exists { _ = tapIfThere(app.buttons["navigation.quickActions"].firstMatch, timeout: 5) }
-            let deadline = Date().addingTimeInterval(4)
+            if showing(marks, in: app) { return true }
+            if !row.exists { app.buttons["navigation.quickActions"].firstMatch.tap() }
+            let deadline = Date().addingTimeInterval(5)
             while Date() < deadline {
-                if row.exists && row.isHittable { row.tap(); pause(1.5); return true }
+                if row.exists && row.isHittable { row.tap(); break }
                 if !row.exists, more.exists, more.isHittable { more.tap() }
                 pause(0.3)
             }
+            if wait(for: marks, in: app, timeout: 8) { return true }
         }
+        XCTFail("Quick action \(action) did not open \(describe(marks))", file: file, line: line)
         return false
     }
+
+    // Markers of the main places.
+    private let home: [Mark] = [.id("home.logFood")]
+    private let meals: [Mark] = [.title("Meal plan")]
+    private let shop: [Mark] = [.title("Shop")]
+    private let train: [Mark] = [.title("Train")]
+    private let profile: [Mark] = [.title("Profile")]
 
     // MARK: - Home
 
     func testHome() {
         let app = launch()
-        pause(2)
-        shot("home-1-top")
-        app.swipeUp(velocity: .slow)
-        shot("home-2-middle")
-        app.swipeUp(velocity: .slow)
-        shot("home-3-lower")
-        app.swipeUp(velocity: .slow)
-        app.swipeUp(velocity: .slow)
-        shot("home-4-bottom")
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        if tapIfThere(app.buttons["home.insights"]) {
-            shot("insights-1")
+        shot("home-1-top", expect: home, in: app)
+        for (index, name) in ["home-2-middle", "home-3-lower", "home-4-bottom"].enumerated() {
             app.swipeUp(velocity: .slow)
-            shot("insights-2")
-            app.swipeUp(velocity: .slow)
-            shot("insights-3")
-            back(app)
+            if index == 2 { app.swipeUp(velocity: .slow) }
+            shot(name, expect: [.id("home.profile"), .id("home.logFood"), .id("home.insights")] + homeSections, in: app)
         }
+        toTop(app)
+        if go(id("home.insights", in: app), until: [.id("insights.screen")], in: app) {
+            shot("insights-1", expect: [.id("insights.screen")], in: app)
+            app.swipeUp(velocity: .slow)
+            shot("insights-2", expect: [.id("insights.screen")], in: app)
+            app.swipeUp(velocity: .slow)
+            shot("insights-3", expect: [.id("insights.screen")], in: app)
+        }
+    }
+
+    /// Home's sections, any one of which proves the page is Home when scrolled.
+    private var homeSections: [Mark] {
+        [.title("Today's quests"), .title("Today's log"), .title("Today's meals"), .title("This week's groceries"),
+         .title("Workouts"), .title("Activity")]
     }
 
     func testQuickActions() {
         let app = launch()
-        if tapIfThere(app.buttons["navigation.quickActions"].firstMatch) {
+        if go(app.buttons["navigation.quickActions"].firstMatch, until: [.id("quickActions.done")], in: app) {
             pause(1.5)
-            shot("quick-actions-1")
-            if tapIfThere(app.buttons["quickActions.more"].firstMatch, timeout: 3) {
+            shot("quick-actions-1", expect: [.id("quickActions.done")], in: app)
+            if go(app.buttons["quickActions.more"].firstMatch, until: [.id("quickActions.stock"), .id("quickActions.cart")], in: app) {
                 pause(1.5)
-                shot("quick-actions-2-more")
+                shot("quick-actions-2-more", expect: [.id("quickActions.done")], in: app)
             }
         }
     }
 
     func testFoodLogger() {
         let app = launch()
-        guard tapIfThere(app.buttons["home.logFood"]) else { return }
-        pause(1.5)
-        shot("logger-1-open")
+        let logger: [Mark] = [.id("logFood.search")]
+        guard go(id("home.logFood", in: app), until: logger, in: app) else { return }
+        shot("logger-1-open", expect: logger, in: app)
         app.swipeUp(velocity: .slow)
-        shot("logger-2-scrolled")
-        let field = app.searchFields.firstMatch.exists ? app.searchFields.firstMatch : app.textFields.firstMatch
-        if field.waitForExistence(timeout: 5) {
-            field.tap()
-            field.typeText("egg")
-            pause(2)
-            shot("logger-3-search")
-            let food = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'logFood.food.'")).firstMatch
-            if tapIfThere(food, timeout: 5) {
-                pause(1.5)
-                shot("logger-4-portion")
-                app.swipeUp(velocity: .slow)
-                shot("logger-5-portion-scrolled")
-            }
+        shot("logger-2-scrolled", expect: logger + [.id("logFood.plan"), .id("logFood.browseRecipes")], in: app)
+        let field = app.textFields["logFood.search"]
+        guard field.waitForExistence(timeout: 5) else { return XCTFail("No search field") }
+        field.tap()
+        field.typeText("chicken breast")
+        let food = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'logFood.food.'")).firstMatch
+        shot("logger-3-search-long-names", expect: [.id("logFood.searchProducts")] + [.textLike("(?i).*chicken.*")], in: app)
+        if go(food, until: [.id("logFood.addServing")], in: app) {
+            shot("logger-4-portion", expect: [.id("logFood.addServing")], in: app)
+            app.swipeUp(velocity: .slow)
+            shot("logger-5-portion-scrolled", expect: [.id("logFood.addServing")], in: app)
         }
     }
 
     func testVoiceSheet() {
         let app = launch(["-NourloVoiceTestPhrase", "log 2 eggs and a banana"])
-        guard tapIfThere(app.buttons["home.voice"]) else { return }
-        pause(4)
-        shot("voice-1-review")
+        let voice: [Mark] = [.id("voice.done")]
+        guard go(id("home.voice", in: app), until: voice, in: app) else { return }
+        _ = wait(for: [.id("voice.food"), .id("voice.result"), .id("voice.confirm")], in: app, timeout: 15)
+        shot("voice-1-review", expect: voice, in: app)
         app.swipeUp(velocity: .slow)
-        shot("voice-2-scrolled")
+        shot("voice-2-scrolled", expect: voice, in: app)
     }
 
     func testMyStock() {
         let app = launch()
-        guard openQuickAction("stock", in: app) else { return }
-        shot("stock-1")
+        let stock: [Mark] = [.title("My Stock")]
+        guard openQuickAction("stock", until: stock, in: app) else { return }
+        shot("stock-1", expect: stock, in: app)
         app.swipeUp(velocity: .slow)
-        shot("stock-2")
+        shot("stock-2", expect: stock + [.title("Cook with what I have")], in: app)
+        toTop(app)
+        let cook: [Mark] = [.title("Cook with what I have"), .id("cookbook.list")]
+        if go(app.buttons["Cook with what I have"].firstMatch, until: [.id("cookbook.list")], in: app) {
+            shot("stock-cookbook", expect: cook, in: app)
+        }
     }
 
     // MARK: - Meals
 
     func testMeals() {
         let app = launch()
-        app.tab("Meals").tap()
-        pause(3)
-        shot("meals-1-top")
+        guard tab("Meals", until: meals, in: app) else { return }
+        pause(2)
+        shot("meals-1-top", expect: meals, in: app)
         app.swipeUp(velocity: .slow)
-        shot("meals-2-scrolled")
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        if tapIfThere(app.buttons["meals.day.2"], timeout: 3) { pause(1); shot("meals-3-day3") }
+        shot("meals-2-scrolled", expect: meals + [.id("mealPlan.meal"), .id("meals.daySummary")], in: app)
+        toTop(app)
+        if go(app.buttons["meals.day.2"].firstMatch, until: meals, in: app) {
+            shot("meals-3-day3", expect: meals, in: app)
+        }
         let meal = app.buttons.matching(identifier: "mealPlan.meal").firstMatch
-        if tapIfThere(meal, timeout: 10) {
-            pause(1.5)
-            shot("meals-4-expanded")
-            let review = app.buttons["mealPlan.reviewRecipeLog"]
-            if tapIfThere(review, timeout: 5, scroll: app) {
+        if go(meal, until: [.id("mealPlan.reviewRecipeLog")], in: app) {
+            shot("meals-4-expanded", expect: [.id("mealPlan.reviewRecipeLog")], in: app)
+            let sheet: [Mark] = [.id("mealReview.tabs")]
+            if go(app.buttons["mealPlan.reviewRecipeLog"], until: sheet, in: app) {
                 pause(2)
-                shot("meals-5-recipe-sheet")
+                shot("meals-5-recipe-sheet", expect: sheet, in: app)
                 app.swipeUp(velocity: .slow)
-                shot("meals-6-recipe-sheet-scrolled")
+                shot("meals-6-recipe-sheet-scrolled", expect: sheet + [.id("recipe.log"), .id("recipe.credit"), .id("cookbook.credit")], in: app)
                 let tabs = app.segmentedControls["mealReview.tabs"]
-                if tabs.exists, tabs.buttons.count > 1 {
-                    tabs.buttons.element(boundBy: 1).tap()
-                    pause(1)
-                    shot("meals-7-review-tab")
+                for index in 1..<min(tabs.buttons.count, 3) {
+                    tabs.buttons.element(boundBy: index).tap()
+                    shot("meals-7-review-tab-\(index + 1)", expect: sheet, in: app)
                 }
             }
         }
@@ -217,32 +335,35 @@ final class AlignmentShotTests: XCTestCase {
 
     func testShop() {
         let app = launch()
-        app.tab("Shop").tap()
+        guard tab("Shop", until: shop, in: app) else { return }
         pause(2)
-        scrollShots("shop-main", in: app, pages: 4)
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        if tapIfThere(app.buttons["shop.catalog"], scroll: app) {
+        let shopPage: [Mark] = shop + [.id("shop.weeklyPlan"), .id("shop.catalog"), .id("shop.editBudget"), .id("prices.about")]
+        shot("shop-main-1", expect: shop, in: app)
+        for page in 2...4 {
+            app.swipeUp(velocity: .slow)
+            shot("shop-main-\(page)", expect: shopPage, in: app)
+        }
+        toTop(app)
+        let catalogue: [Mark] = [.title("Catalogue")]
+        if go(app.buttons["shop.catalog"], until: catalogue, in: app) {
             pause(2)
-            shot("shop-catalogue-1")
+            shot("shop-catalogue-1", expect: catalogue, in: app)
             app.swipeUp(velocity: .slow)
-            shot("shop-catalogue-2")
-            if tapIfThere(app.buttons["shop.viewCart"], timeout: 3) {
-                pause(1.5)
-                shot("shop-cart-from-toast")
-                back(app)
-            }
-            back(app)
+            shot("shop-catalogue-2", expect: catalogue + [.id("shop.priceFilter")], in: app)
+            back(to: shop, in: app)
         }
-        if openQuickAction("cart", in: app) {
-            shot("cart-1")
+        let cart: [Mark] = [.title("My Cart")]
+        if openQuickAction("cart", until: cart, in: app) {
+            shot("cart-1", expect: cart, in: app)
             app.swipeUp(velocity: .slow)
-            shot("cart-2")
-            dismissSheet(app)
+            shot("cart-2", expect: cart, in: app)
+            closeSheet(app, until: shop)
         }
-        if openQuickAction("groceries", in: app) {
-            shot("checklist-1")
+        let checklist: [Mark] = [.title("Checklist")]
+        if openQuickAction("groceries", until: checklist, in: app) {
+            shot("checklist-1", expect: checklist, in: app)
             app.swipeUp(velocity: .slow)
-            shot("checklist-2")
+            shot("checklist-2", expect: checklist + [.id("groceries.done"), .id("groceries.actions")], in: app)
         }
     }
 
@@ -250,51 +371,65 @@ final class AlignmentShotTests: XCTestCase {
 
     func testTrain() {
         let app = launch(["-trainExercisesByMuscle_v1", "YES"])
-        app.tab("Train").tap()
+        guard tab("Train", until: train, in: app) else { return }
         pause(2)
-        scrollShots("train", in: app, pages: 6)
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        app.swipeDown(velocity: .fast)
-        if tapIfThere(app.buttons["program.ppl-3"], scroll: app) {
-            pause(1.5)
-            shot("train-programme-detail-1")
+        let trainPage: [Mark] = train + [.id("train.programmes.all"), .id("train.generate"), .id("train.createWorkout"),
+                                         .id("train.exercises.grouping"), .id("train.progress"), .id("train.kind.gym")]
+        shot("train-1", expect: train, in: app)
+        for page in 2...6 {
             app.swipeUp(velocity: .slow)
-            shot("train-programme-detail-2")
-            back(app)
+            shot("train-\(page)", expect: trainPage, in: app)
         }
-        if tapIfThere(app.buttons["train.programmes.all"], timeout: 3, scroll: app) {
-            pause(1.5)
-            shot("train-programmes-all")
-            back(app)
+        toTop(app)
+        let programme: [Mark] = [.id("program.start"), .id("program.stop"), .title("Programme")]
+        if go(app.buttons["program.ppl-3"], until: programme, in: app) {
+            shot("train-programme-detail-1", expect: programme, in: app)
+            app.swipeUp(velocity: .slow)
+            shot("train-programme-detail-2", expect: programme + [.id("program.day.0"), .id("program.day.1")], in: app)
+            back(to: train, in: app)
+        }
+        toTop(app)
+        if go(app.buttons["train.programmes.all"], until: [.title("Programmes")], in: app) {
+            shot("train-programmes-all", expect: [.title("Programmes")], in: app)
+            back(to: train, in: app)
         }
         let chest = app.buttons["stackPanel.row.muscle.chest"]
-        if tapIfThere(chest, timeout: 3, scroll: app) {
-            pause(1.5)
-            shot("train-exercises-chest")
-            let bench = app.buttons["stackPanel.row.chest.bench-press"]
-            if tapIfThere(bench, timeout: 5) {
+        let bench = app.buttons["stackPanel.row.chest.bench-press"]
+        if go(chest, until: [.id("stackPanel.row.chest.bench-press")], in: app) {
+            shot("train-exercises-chest", expect: [.id("stackPanel.row.chest.bench-press")], in: app)
+            let howTo: [Mark] = [.id("exerciseGuide.done")]
+            if go(bench, until: howTo, in: app) {
                 pause(2)
-                shot("train-exercise-guide")
-                dismissSheet(app)
+                shot("train-how-to-1", expect: howTo, in: app)
+                app.swipeUp(velocity: .slow)
+                shot("train-how-to-2", expect: howTo, in: app)
+                closeSheet(app, done: "exerciseGuide.done", until: [.id("stackPanel.row.chest.bench-press")])
             }
         }
-        if tapIfThere(app.buttons["train.progress"], timeout: 3, scroll: app) {
-            pause(1.5)
-            shot("train-progress")
-            back(app)
+        toTop(app)
+        if go(app.buttons["train.progress"], until: [.title("Progress")], in: app) {
+            shot("train-progress", expect: [.title("Progress")], in: app)
+            back(to: train, in: app)
         }
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        app.swipeDown(velocity: .fast)
-        if tapIfThere(app.buttons["train.generate"], timeout: 3, scroll: app) {
-            pause(3)
-            shot("train-workout-detail-1")
+        toTop(app)
+        if go(app.buttons["train.createWorkout"], until: [.id("builder.title")], in: app) {
+            shot("train-builder", expect: [.id("builder.title")], in: app)
+            back(to: train, in: app)
+        }
+        toTop(app)
+        let workout: [Mark] = [.id("workout.start")]
+        if go(app.buttons["train.generate"], until: workout, in: app) {
+            pause(2)
+            shot("train-workout-detail-1", expect: workout, in: app)
             app.swipeUp(velocity: .slow)
-            shot("train-workout-detail-2")
-            back(app)
-        }
-        if tapIfThere(app.buttons["train.createWorkout"], timeout: 3, scroll: app) {
-            pause(1.5)
-            shot("train-builder")
+            shot("train-workout-detail-2", expect: workout + [.title("Workout")], in: app)
+            toTop(app)
+            let mode: [Mark] = [.id("workoutMode.completeSet")]
+            if go(app.buttons["workout.start"], until: mode + [.title("Start this one instead")], in: app) {
+                let replace = app.buttons["Start this one instead"]
+                if replace.exists { replace.tap() }
+                shot("train-workout-mode", expect: mode, in: app)
+            }
         }
     }
 
@@ -302,40 +437,42 @@ final class AlignmentShotTests: XCTestCase {
 
     func testProfile() {
         let app = launch(["-onlineAIOffered_v1", "YES"])
-        guard tapIfThere(app.buttons["home.profile"]) else { return }
-        pause(1.5)
-        shot("profile-1-main")
+        guard go(id("home.profile", in: app), until: profile, in: app) else { return }
+        shot("profile-1-main", expect: profile, in: app)
         app.swipeUp(velocity: .slow)
-        shot("profile-2-main-scrolled")
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        let pages = ["profile.card", "profile.category.goals", "profile.category.food", "profile.category.currency",
-                     "profile.category.features", "profile.category.appearance", "profile.reminders",
-                     "profile.category.ai", "profile.category.data", "profile.category.help"]
-        for id in pages {
-            let row = app.buttons[id]
-            guard tapIfThere(row, timeout: 5, scroll: app) else { continue }
-            pause(1.5)
-            let name = id.replacingOccurrences(of: "profile.category.", with: "").replacingOccurrences(of: "profile.", with: "")
-            shot("profile-page-\(name)-1")
+        shot("profile-2-main-scrolled", expect: profile + [.id("profile.category.help"), .id("profile.category.data")], in: app)
+        let pages: [(String, String)] = [
+            ("profile.card", "Edit profile"), ("profile.category.goals", "Goals & targets"),
+            ("profile.category.food", "Food & diet"), ("profile.category.currency", "Currency & prices"),
+            ("profile.category.features", "Features"), ("profile.category.appearance", "Appearance"),
+            ("profile.voice", "Voice"), ("profile.reminders", "Reminders"), ("profile.category.ai", "AI & account"),
+            ("profile.category.data", "Data & iCloud"), ("profile.category.help", "Help & legal"),
+        ]
+        // Pages one level further in, by the page they're on.
+        let inner: [String: [(String, String)]] = [
+            "profile.category.goals": [("profile.goal", "Goal"), ("profile.targets", "Daily targets"),
+                                       ("profile.bodyStats", "Body Stats"), ("profile.mealSplit", "Daily calorie split")],
+            "profile.category.food": [("profile.diet", "Dietary Preferences"), ("profile.favourites", "Favourite foods")],
+            "profile.category.data": [("profile.appleHealth", "Apple Health")],
+            "profile.category.help": [("profile.acknowledgements", "Acknowledgements")],
+        ]
+        for (rowID, title) in pages {
+            toTop(app)
+            let page: [Mark] = [.title(title)]
+            guard go(app.buttons[rowID].firstMatch, until: page, in: app) else { continue }
+            let name = rowID.replacingOccurrences(of: "profile.category.", with: "").replacingOccurrences(of: "profile.", with: "")
+            shot("profile-page-\(name)-1", expect: page, in: app)
             app.swipeUp(velocity: .slow)
-            shot("profile-page-\(name)-2")
-            if id == "profile.category.goals", tapIfThere(app.buttons["profile.targets"], timeout: 3, scroll: app) {
-                pause(1.5)
-                shot("profile-goals-targets")
-                back(app)
+            shot("profile-page-\(name)-2", expect: page, in: app)
+            for (innerID, innerTitle) in inner[rowID] ?? [] {
+                toTop(app)
+                if go(app.buttons[innerID].firstMatch, until: [.title(innerTitle)], in: app) {
+                    let innerName = innerID.replacingOccurrences(of: "profile.", with: "")
+                    shot("profile-\(name)-\(innerName)", expect: [.title(innerTitle)], in: app)
+                    back(to: page, in: app)
+                }
             }
-            if id == "profile.category.goals", tapIfThere(app.buttons["profile.bodyStats"], timeout: 3, scroll: app) {
-                pause(1.5)
-                shot("profile-goals-bodystats")
-                back(app)
-            }
-            if id == "profile.category.help", tapIfThere(app.buttons["profile.acknowledgements"], timeout: 3, scroll: app) {
-                pause(1.5)
-                shot("profile-help-acknowledgements")
-                back(app)
-            }
-            back(app)
-            app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
+            back(to: profile, in: app)
         }
     }
 
@@ -343,18 +480,33 @@ final class AlignmentShotTests: XCTestCase {
 
     func testOnboarding() {
         let welcome = launch(onboarded: false)
-        pause(2)
-        shot("onboarding-00-welcome")
+        shot("onboarding-00-welcome", expect: [.id("onboarding.start")], in: welcome)
         welcome.terminate()
+        // Each step shows its own progress ("3 / 10"); the name step also has its field.
         let steps = ["name", "features", "height", "weight", "activity", "goal", "pace", "diet", "favorites", "week", "alerts"]
+        var seen = Set<String>()
         for (index, step) in steps.enumerated() {
             let app = XCUIApplication()
-            app.launchArguments = ["-NourloUITesting", "YES", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
-                                   "-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "NO", "-aiSharingConsent_v1", "NO",
-                                   "-NourloOnboardingJump", step] + styleArguments
+            app.launchArguments = Self.baseArguments + ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "NO",
+                                                        "-NourloOnboardingJump", step] + styleArguments
             app.launch()
-            pause(step == "favorites" ? 6 : 3)
-            shot(String(format: "onboarding-%02d-%@", index + 1, step))
+            let progress: [Mark] = [.textLike("[0-9]+ / [0-9]+")]
+            var marks = progress
+            switch step {
+            case "name": marks = [.id("onboarding.name.continue")]
+            case "features": marks = [.id("onboarding.features.continue")]
+            case "favorites": marks = [.id("onboarding.favorites.finish"), .id("favorites.list")]
+            case "alerts": marks = [.id("onboarding.alerts.finish")]
+            default: break
+            }
+            pause(step == "favorites" ? 4 : 1)
+            shot(String(format: "onboarding-%02d-%@", index + 1, step), expect: marks, in: app)
+            // Two jumps that land on the same progress label landed on the same screen.
+            let label = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ / [0-9]+")).firstMatch
+            if label.exists {
+                XCTAssertFalse(seen.contains(label.label), "\(step) shows the same step as an earlier jump (\(label.label))")
+                seen.insert(label.label)
+            }
             app.terminate()
         }
     }
@@ -363,20 +515,62 @@ final class AlignmentShotTests: XCTestCase {
 
     func testEmptyStates() {
         let app = launch(["-NourloEmptyKitchen"])
-        pause(2)
-        shot("empty-home-1")
+        shot("empty-home-1", expect: home, in: app)
         app.swipeUp(velocity: .slow)
-        shot("empty-home-2")
-        app.tab("Meals").tap()
-        pause(2)
-        shot("empty-meals")
-        app.tab("Shop").tap()
-        pause(2)
-        shot("empty-shop-1")
+        shot("empty-home-2", expect: home + homeSections, in: app)
+        if tab("Meals", until: meals, in: app) { shot("empty-meals", expect: meals, in: app) }
+        if tab("Shop", until: shop, in: app) {
+            shot("empty-shop-1", expect: shop, in: app)
+            app.swipeUp(velocity: .slow)
+            shot("empty-shop-2", expect: shop + [.id("shop.weeklyPlan"), .id("shop.catalog"), .id("shop.weeklyPlan.empty")], in: app)
+        }
+        toTop(app)
+        if openQuickAction("cart", until: [.title("My Cart")], in: app) {
+            shot("empty-cart", expect: [.title("My Cart")], in: app)
+            closeSheet(app, until: shop)
+        }
+        if openQuickAction("groceries", until: [.title("Checklist")], in: app) {
+            shot("empty-checklist", expect: [.title("Checklist")], in: app)
+            closeSheet(app, done: "groceries.done", until: shop)
+        }
+        if openQuickAction("stock", until: [.title("My Stock")], in: app) {
+            shot("empty-stock", expect: [.title("My Stock")], in: app)
+        }
+    }
+
+    // MARK: - Long values
+
+    /// Large numbers, a long currency symbol and long names: 12,000+ kcal eaten,
+    /// 600 g macro targets, prices in Canadian dollars (CA$) over a thousand.
+    func testLongValues() {
+        let app = launch(["-targetCalories_v1", "6000", "-targetProtein_v1", "600", "-targetCarbs_v1", "600",
+                          "-targetFat_v1", "300", "-currencyCode_v1", "CAD", "-weeklyBudget", "840",
+                          "-NourloVoiceTestPhrase", "log 1700 g butter"])
+        // The phrase logs about 12,200 kcal of butter through the voice sheet.
+        if go(id("home.voice", in: app), until: [.id("voice.done")], in: app) {
+            if wait(for: [.id("voice.confirm")], in: app, timeout: 15) { id("voice.confirm", in: app).tap() }
+            _ = wait(for: [.id("voice.undo")], in: app, timeout: 15)
+            shot("long-voice", expect: [.id("voice.done")], in: app)
+            closeSheet(app, done: "voice.done", until: home)
+        }
+        shot("long-home-1", expect: home, in: app)
         app.swipeUp(velocity: .slow)
-        shot("empty-shop-2")
-        if openQuickAction("cart", in: app) { shot("empty-cart"); dismissSheet(app) }
-        if openQuickAction("groceries", in: app) { shot("empty-checklist"); dismissSheet(app) }
-        if openQuickAction("stock", in: app) { shot("empty-stock") }
+        shot("long-home-2", expect: home + homeSections, in: app)
+        toTop(app)
+        if go(id("home.insights", in: app), until: [.id("insights.screen")], in: app) {
+            shot("long-insights", expect: [.id("insights.screen")], in: app)
+            back(to: home, in: app)
+        }
+        if tab("Shop", until: shop, in: app) {
+            shot("long-shop-1", expect: shop, in: app)
+            app.swipeUp(velocity: .slow)
+            shot("long-shop-2", expect: shop + [.id("shop.weeklyPlan"), .id("shop.catalog")], in: app)
+            toTop(app)
+            if go(app.buttons["shop.catalog"], until: [.title("Catalogue")], in: app) {
+                shot("long-catalogue", expect: [.title("Catalogue")], in: app)
+                back(to: shop, in: app)
+            }
+        }
+        if tab("Meals", until: meals, in: app) { shot("long-meals", expect: meals, in: app) }
     }
 }
