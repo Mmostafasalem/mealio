@@ -123,13 +123,18 @@ User adds deal to grocery:
 | `lang` | String | `"en"` or `"lt"` |
 
 ## Brand Colors
-**Colour themes** (27 Nov 2026): the accent and its tints (`dullPink`, `onAccent`, `progress`, `almond`, `brandLight`, `surfaceGrouped`/`surfaceSecondary`/`hairline`, macro rings) are computed `Color` tokens that read `ThemeStore.shared` (`@Observable`, `Utilities/ThemeStore.swift`), so views redraw on change. The 8 palettes (`AppTheme`: Nourlo Pink default, Ocean Blue, Forest Green, Graphite, Sunset Orange, Royal Purple, Teal, Berry Red) live in `Shared/NourloTheme.swift`, stored in `appTheme_v1` and mirrored to the App Group for the widgets. Picked in Profile › Appearance (`ThemePickerView`). Never write an accent hex in a view; never cache a themed token in a `static let`. Ink (`brandPrimary`, `labelPrimary`), Rhino, danger red, the mascot, the app icon and the Siri tile stay as they are. `ThemeTests` checks AA contrast of every palette.
+**The design system is written down in `DESIGN.md`** (tokens, all 8 themes in light and dark, computed contrast, type, spacing, shapes, shadows, components, do's and don'ts): read it before designing a screen and update it when a token changes.
+
+**Colour themes** (27 Nov 2026): the accent and its tints (`dullPink`, `onAccent`, `progress`, `almond`, `brandLight`, `surfaceGrouped`/`surfaceSecondary`/`hairline`, macro rings) are computed `Color` tokens that read `ThemeStore.shared` (`@Observable`, `Utilities/ThemeStore.swift`), so views redraw on change. The 8 palettes (`AppTheme`: Nourlo Pink default, Ocean Blue, Forest Green, Graphite, Sunset Orange, Royal Purple, Teal, Berry Red) live in `Shared/NourloTheme.swift`, stored in `appTheme_v1` and mirrored to the App Group for the widgets. Picked in Profile › Appearance (`ThemePickerView`). Never write an accent hex in a view; never cache a themed token in a `static let`. Ink, Rhino, danger red, the mascot, the app icon and the Siri tile stay as they are. `ThemeTests` checks AA contrast of every palette.
 ```swift
-Color.brandPrimary    // #E8698A  pink — buttons, active states
-Color.brandDark       // #C94E70  darker pink — nav bars
-Color.brandAmber      // #EF9F27  amber — discounts, warnings
-Color.brandAmberLight // #FAEEDA  soft amber — chip backgrounds
-Color.brandDanger     // #E24B4A  red — over-limit, errors
+Color.labelPrimary    // ink #111111 / dark #F4ECE9: text, icons, dark buttons (brandPrimary is the same)
+Color.labelSecondary  // #6E6E73 / #A1A1A6: supporting text (5.1:1 on white)
+Color.labelTertiary   // #808085 / #86868B: chevrons and marks only (3.9:1, not for small text)
+Color.dullPink        // theme accent, Nourlo Pink #DD8C96: the main button and selected states
+Color.onAccent        // text on the accent, #111111 in Nourlo Pink (7.4:1)
+Color.progress        // theme accent for things filling up: rings, budget bars, ticks
+Color.surface         // cards #FFFFFF / #151516;  Color.surfaceGrouped: canvas #F8F4F2 / #000000
+Color.brandDanger     // #B4535F / #F0A0AA: destructive actions and errors, always with a label
 ```
 
 ## Xcode / Build Info
