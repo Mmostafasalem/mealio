@@ -245,6 +245,10 @@ extension VoiceIntentWords {
         halfHourPhrases: ["demi heure", "demie heure", "une demi heure", "30 min"],
         quarterHourPhrases: ["un quart de heure", "quart de heure", "un quart d heure", "quart d heure"],
         calorieCues: ["reste", "restent", "restantes", "encore manger", "droit", "disponibles", "peux manger"],
-        withWords: ["avec", "avec du", "avec de la", "avec des", "avec de", "avec un", "avec une"]
+        withWords: ["avec", "avec du", "avec de la", "avec des", "avec de", "avec un", "avec une"],
+        eachWords: [#"(?:pour|sur|dans|a) chaque(?: (?!(?:et|avec|plus|puis)(?: |$))\p{L}+)?"#, #"chaque (?!(?:et|avec|plus|puis)(?: |$))\p{L}+"#,
+                    #"chacun(?:e)?(?: d'entre eux| d'entre elles)?"#, #"tous les deux|toutes les deux"#, #"les deux(?= avec)"#,
+                    #"par (?:burger|hamburger|personne|piece|tranche|tartine|sandwich|unite|tete|portion|assiette|crepe|toast)s?"#],
+        totalWords: [#"en tout"#, #"au total"#, #"pour les deux"#, #"pour tous|pour tout le monde"#, #"a nous deux|a eux deux|a elles deux"#]
     )
 }

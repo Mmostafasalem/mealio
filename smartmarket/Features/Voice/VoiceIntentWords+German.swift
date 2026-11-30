@@ -230,6 +230,9 @@ extension VoiceIntentWords {
         quarterHourPhrases: ["viertelstunde", "viertel stunde"],
         calorieCues: ["übrig", "offen", "frei", "drin"],
         joinsWords: true,
-        withWords: ["mit", "mit einem", "mit einer", "mit einen"]
+        withWords: ["mit", "mit einem", "mit einer", "mit einen"],
+        eachWords: [#"(?:auf|für|in|zu) (?:jede[nmrs]?|jedes)(?: (?!(?:und|mit|dazu|plus)(?: |$))\p{L}+)?"#, "jeweils", "je",
+                    #"pro (?!(?:und|mit|dazu|plus)(?: |$))\p{L}+"#, #"jede[nmrs]?(?: davon| einzelne[nmrs]?)?"#, #"beide(?: davon)?"#, #"alle beide"#],
+        totalWords: ["insgesamt", #"im ganzen"#, #"in summe"#, #"für (?:beide|alle|uns beide)"#, #"zusammen(?! mit)"#, "gesamt"]
     )
 }

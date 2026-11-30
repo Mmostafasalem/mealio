@@ -191,7 +191,11 @@ extension VoiceIntentWords {
         calorieCues: ["还剩", "剩下", "剩余", "还能吃", "还可以吃", "剩", "余额"],
         exerciseNoise: ["怎么做", "如何做", "怎样做", "才", "标准", "才对", "才标准", "的", "动作", "一下", "做"],
         scaledUnits: ["斤": (.gram, 500)],
-        piecesAreSlices: true
+        piecesAreSlices: true,
+        // Read over the cut words, so a phrase allows a space between its characters.
+        eachWords: [#"每 ?(?:1 ?)?(?:个|只|份|块|片|人|位)?(?: ?(?:汉堡包?|三明治|面包|个))?"#, #"各(?!种|样|式|类|位|地)"#, "分别"],
+        totalWords: [#"一 ?共"#, #"总 ?共"#, #"总 ?计"#, #"合 ?计"#, #"加 ?起来"#],
+        attachWords: ["加", "加了", "配", "配上", "夹", "抹", "蘸", "拌", "外加", "搭配", "就着"]
     )
 
     static let japanese = VoiceIntentWords(
@@ -381,6 +385,10 @@ extension VoiceIntentWords {
         calorieCues: ["あと", "残り", "残って", "余って", "食べられる", "食べれる", "まで"],
         exerciseNoise: ["正しい", "って", "は", "の", "やり方", "フォーム"],
         verbLast: true,
-        piecesAreSlices: true
+        piecesAreSlices: true,
+        // "1つにつき" reaches the rules as "1 つき" (the counter and particle cut off).
+        eachWords: [#"(?<=^|, )(?:1|ひと) ?(?:つ|個|こ)? ?に? ?つき"#, #"(?:(?:1|ひと) ?(?:つ|個|こ)? ?)?(?:に ?つき|あたり)"#, #"それ ?ぞれ"#, "おのおの", "ずつ"],
+        totalWords: [#"合計 ?で?"#, #"全部 ?で"#, #"合わせて"#, #"トータル ?で?"#],
+        attachWords: ["に", "と", "付き", "つき", "添え", "のせ", "入り", "と一緒に", "といっしょに"]
     )
 }

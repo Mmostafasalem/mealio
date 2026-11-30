@@ -142,6 +142,11 @@ extension VoiceIntentWords {
             (.lunch, ["at noon", "at midday", "this afternoon"]),
             (.dinner, ["tonight", "this evening", "in the evening", "last night"]),
         ],
-        timeNoise: ["yesterday", "just now", "earlier today", "earlier", "a minute ago", "a moment ago", "so far", "right now", "already", "today"]
+        timeNoise: ["yesterday", "just now", "earlier today", "earlier", "a minute ago", "a moment ago", "so far", "right now", "already", "today"],
+        eachWords: [#"(?:for|on|in) (?:each|every)(?: one| (?!(?:and|with|plus|then|also|a|an)(?: |$))\p{L}+)?"#, #"each(?: one| of them)?"#, #"both(?: of them)?"#,
+                    "apiece", #"per (?:one|piece|item|person|portion|serving|\p{L}+)"#],
+        totalWords: [#"in total"#, #"all together"#, "altogether", #"in all"#, #"between (?:them|the two|both|us)"#,
+                     #"for (?:both|all)(?: of them)?"#, #"total"#],
+        attachWords: ["with", "topped", "with a", "with an", "with some"]
     )
 }

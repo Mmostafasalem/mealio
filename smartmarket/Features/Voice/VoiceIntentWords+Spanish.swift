@@ -236,6 +236,10 @@ extension VoiceIntentWords {
         halfHourPhrases: ["media hora", "media horita"],
         quarterHourPhrases: ["un cuarto de hora", "cuarto de hora"],
         calorieCues: ["quedan", "queda", "restan", "puedo comer", "me faltan", "libres", "disponibles"],
-        withWords: ["con", "con un", "con una", "con unos", "con unas"]
+        withWords: ["con", "con un", "con una", "con unos", "con unas"],
+        eachWords: [#"(?:para|en|por|sobre) cada(?: un[oa]| (?!(?:y|con|mas)(?: |$))\p{L}+)?"#, #"cada un[oa](?: de ellos| de ellas)?"#,
+                    #"cada (?!(?:y|con|mas)(?: |$))\p{L}+"#, #"ambos|ambas"#, #"(?:los|las) dos(?= con)"#,
+                    #"por (?:hamburguesa|unidad|pieza|persona|cabeza|bocadillo|sandwich|tostada|perrito|taco|arepa|empanada|porcion|plato)s?"#],
+        totalWords: [#"en total"#, #"entre (?:los|las) dos"#, #"entre tod[oa]s"#, #"para (?:los|las) dos"#, #"para (?:ambos|ambas|tod[oa]s)"#, #"en conjunto"#]
     )
 }

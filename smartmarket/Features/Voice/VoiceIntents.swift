@@ -130,6 +130,17 @@ struct VoiceIntentWords {
     var withWords: Set<String> = []
     /// The word for a piece is the one said for a slice of pizza or cake ("кусок", "块", "切れ").
     var piecesAreSlices = false
+    /// Words that make an amount count once for each of the foods counted before
+    /// it: "two burgers, each with a tablespoon of mayo" is two tablespoons.
+    /// Regexes over whole words (Chinese and Japanese: over the cut words, with
+    /// their own edges), tried in order, so a longer phrase goes before a shorter one.
+    var eachWords: [String] = []
+    /// Words that say an amount is for all of them together ("in total"):
+    /// dropped, and the amount stays as said. Regexes, as `eachWords`.
+    var totalWords: [String] = []
+    /// Words besides `withWords` that tie what follows to the food before it
+    /// ("topped with", "加"), so "… with a tablespoon of mayo each" is per food.
+    var attachWords: Set<String> = []
 
     static func words(for language: VoiceLanguage) -> VoiceIntentWords {
         switch language {
