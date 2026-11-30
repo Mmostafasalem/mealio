@@ -27,6 +27,8 @@ struct FlapSelect<Value: Hashable>: View {
     /// Shows the title above the plate; off when the row already names it.
     var showsTitle = true
     var accessibilityIdentifier: String? = nil
+    /// Off for values that are already in their own language (each language's own name).
+    var translatesLabels = true
 
     /// The rows take up their space.
     @State private var open = false
@@ -165,7 +167,9 @@ struct FlapSelect<Value: Hashable>: View {
 
     /// The value in the app's language. Translated before it is put in capitals: the table has
     /// "Breakfast", not "BREAKFAST", so capitals first left every language showing English.
-    private func shown(_ value: Value) -> String { AppLocalization.translate(label(value)) }
+    private func shown(_ value: Value) -> String {
+        translatesLabels ? AppLocalization.translate(label(value)) : label(value)
+    }
 
     /// The board's spaced capitals. Arabic letters join to their neighbours, so Arabic is
     /// drawn whole, without tracking (DESIGN.md › Layout, right-to-left).
