@@ -17,6 +17,9 @@ struct NameStepView: View {
 
     private static let ageRange = Constants.Onboarding.minimumAge...Constants.Onboarding.maximumAge
 
+    /// Something typed that isn't an age; an empty box is not an error (Next just waits).
+    private var ageInvalid: Bool { typedAge == nil && !ageText.isEmpty }
+
     private var typedAge: Int? {
         // Any keyboard's digits ("٣٠") read as a number.
         guard let age = Int(TypedNumber.western(ageText)), Self.ageRange.contains(age) else { return nil }
@@ -25,7 +28,7 @@ struct NameStepView: View {
 
     var body: some View {
         OnboardingScaffold(vm: vm, step: .name, title: "About you",
-                           subtitle: "Age and gender set your daily calories. Your name is optional.") {
+                           subtitle: "Age and gender set your calorie estimate; you can change them in Profile later. Your name is optional.") {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 HStack(alignment: .top, spacing: Spacing.md) {
                     field("First name", text: $vm.firstName, field: .firstName, contentType: .givenName)
@@ -47,6 +50,13 @@ struct NameStepView: View {
                     label("Gender")
                     SpringSegmentedControl(selection: $vm.gender, options: Gender.allCases,
                                            label: \.displayName, accessibilityName: "Gender")
+                    // What the choice does (UX review N19). True to `BMRCalculator.bmr`: Other
+                    // uses the midpoint of the male and female constants of Mifflin-St Jeor.
+                    Text("Gender only changes your calorie estimate. Other uses the midpoint between the male and female formulas.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("onboarding.genderNote")
                 }
             }
             .animation(reduceMotion ? nil : .smoothCard, value: focusedField == nil)
@@ -76,12 +86,15 @@ struct NameStepView: View {
                 .accessibilityIdentifier("onboarding.keyboardNext")
             }
         }
-        .onAppear { if ageText.isEmpty { ageText = String(vm.age) } }
+        // The box starts empty: no age is assumed (UX review N19). Coming back to this
+        // page shows the age the person gave.
+        .onAppear { if ageText.isEmpty, vm.ageEntered { ageText = String(vm.age) } }
         .onChange(of: ageText) { _, text in
             // Western digits only, three at most.
             let digits = String(TypedNumber.western(text).filter { $0.isASCII && $0.isNumber }.prefix(3))
             if digits != text { ageText = digits; return }
             if let typedAge { vm.age = typedAge }
+            vm.ageEntered = typedAge != nil
         }
     }
 
@@ -123,11 +136,19 @@ struct NameStepView: View {
     // MARK: Age
 
     /// One year down or up from the current age (or from the nearest limit when
-    /// the box is empty or out of range).
+    /// out of range). In an empty box the first tap writes `Self.emptyStart`, shown
+    /// for the person to change or accept; nothing is assumed before that.
     private func step(_ delta: Int) {
-        let current = Int(TypedNumber.western(ageText)).map { min(max($0, Self.ageRange.lowerBound), Self.ageRange.upperBound) } ?? vm.age
+        guard let typed = Int(TypedNumber.western(ageText)) else {
+            ageText = String(Self.emptyStart)
+            return
+        }
+        let current = min(max(typed, Self.ageRange.lowerBound), Self.ageRange.upperBound)
         ageText = String(min(max(current + delta, Self.ageRange.lowerBound), Self.ageRange.upperBound))
     }
+
+    /// What minus or plus writes into an empty age box.
+    private static let emptyStart = 30
 
     private func stepButton(_ symbol: String, name: String, delta: Int, disabled: Bool) -> some View {
         Button { step(delta) } label: {
@@ -148,7 +169,7 @@ struct NameStepView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             label("Age")
             HStack(spacing: Spacing.md) {
-                fieldFrame(focused: focusedField == .age, invalid: typedAge == nil && focusedField != .age, padding: 0) {
+                fieldFrame(focused: focusedField == .age, invalid: ageInvalid && focusedField != .age, padding: 0) {
                     HStack(spacing: 0) {
                         stepButton("minus", name: "One year younger", delta: -1,
                                    disabled: (typedAge ?? Self.ageRange.upperBound) <= Self.ageRange.lowerBound)
@@ -178,7 +199,7 @@ struct NameStepView: View {
                 }
             }
             .sensoryFeedback(.selection, trigger: vm.age)
-            if typedAge == nil {
+            if ageInvalid {
                 // An error says so with an icon too, not by colour alone.
                 Label(String(localized: "Enter an age from \(Self.ageRange.lowerBound) to \(Self.ageRange.upperBound).", bundle: .app),
                       systemImage: "exclamationmark.circle.fill")
