@@ -7,6 +7,16 @@ import Foundation
 /// map, and meal plan always have something to show. When the backend IS
 /// reachable, live data is used instead.
 enum FallbackData {
+    /// A food's name inside a meal name: lower case ("brown rice"), except words that keep their
+    /// capital in English ("Greek yogurt", "Basmati" stays "basmati").
+    static func inSentence(_ name: String) -> String {
+        let proper: Set<String> = ["Greek", "Mediterranean", "Italian", "French", "Lithuanian", "Turkish", "Thai",
+                                   "Mexican", "Swiss", "Dutch", "Danish", "English", "Spanish", "Indian", "Chinese",
+                                   "Japanese", "Korean", "Cajun", "Dijon", "Parmesan", "Cheddar", "Gouda", "Brie", "Feta"]
+        let words = name.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        return words.map { proper.contains($0) ? $0 : $0.lowercased() }.joined(separator: " ")
+    }
+
 
     // Vilnius store coordinates (match the backend's STORES table).
     private static let storeCoord: [String: (lat: Double, lon: Double)] = [
@@ -252,7 +262,7 @@ enum FallbackData {
                     v.map { ($0, 120, 200, "¼ plate") },
                 ], target: target) { foods in
                     guard let first = foods.first else { return "Vegetables" }
-                    let rest = foods.dropFirst().map { $0.name == v?.name ? "veg" : $0.name.lowercased() }
+                    let rest = foods.dropFirst().map { $0.name == v?.name ? "veg" : Self.inSentence($0.name) }
                     return rest.isEmpty ? first.name : "\(first.name) with \(rest.joined(separator: " & "))"
                 }
             }
@@ -305,7 +315,7 @@ enum FallbackData {
 
     /// "Oats, banana & greek yogurt" from the meal's component names.
     private static func title(_ foods: [StockFood]) -> String {
-        let names = foods.enumerated().map { $0.offset == 0 ? $0.element.name : $0.element.name.lowercased() }
+        let names = foods.enumerated().map { $0.offset == 0 ? $0.element.name : Self.inSentence($0.element.name) }
         guard names.count > 1 else { return names.first ?? "" }
         return names.dropLast().joined(separator: ", ") + " & " + names.last!
     }

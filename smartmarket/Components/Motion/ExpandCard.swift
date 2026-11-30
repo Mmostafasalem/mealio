@@ -49,7 +49,8 @@ final class ExpandCardGroup {
     }
 
     /// How far the other rows dim and sink while one is open.
-    static let dimOpacity = 0.45
+    /// 0.6 keeps the dimmed rows' secondary text readable (0.45 put it near 2:1).
+    static let dimOpacity = 0.6
     static let dimScale = 0.97
 
     init() {
