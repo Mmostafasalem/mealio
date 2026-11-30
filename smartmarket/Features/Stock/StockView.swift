@@ -7,7 +7,9 @@ struct StockView: View {
     @State private var selected: StockItem?
     @State private var errorMessage: String?
     @State private var query = ""
-    @State private var pendingRemoval: StockItem?
+    /// The item just removed, offered back for a few seconds (Undo instead of a confirmation).
+    @State private var lastRemoved: StockItem?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var filtered: [StockItem] {
         store.items.filter { query.isEmpty || $0.food.name.localizedStandardContains(query) || $0.food.name.localizedForApp.localizedStandardContains(query) }
@@ -76,13 +78,14 @@ struct StockView: View {
                 .accessibilityHint("Log a portion, adjust the amount or remove it")
                 .accessibilityIdentifier("stock.item." + item.food.id)
                 .swipeActions(allowsFullSwipe: false) {
-                    Button("Remove", role: .destructive) { pendingRemoval = item }
-                        .tint(Color.brandDanger)
+                    Button("Remove", role: .destructive) { remove(item) }
+                        .tint(Color.brandDangerFill)
+                        .accessibilityLabel(String(localized: "Remove \(item.food.name.localizedForApp)", bundle: .app))
                 }
                 .contextMenu {
-                    Button("Remove from stock", systemImage: "trash", role: .destructive) { pendingRemoval = item }
+                    Button("Remove from stock", systemImage: "trash", role: .destructive) { remove(item) }
                 }
-                .accessibilityAction(named: "Remove from stock") { pendingRemoval = item }
+                .accessibilityAction(named: "Remove from stock") { remove(item) }
             }
         }
         .scrollContentBackground(.hidden)
@@ -101,20 +104,35 @@ struct StockView: View {
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(Radius.sheet)
         }
-        .confirmationDialog(String(localized: "Remove \(pendingRemoval?.food.name.localizedForApp ?? String(localized: "this food", bundle: .app)) from your stock?", bundle: .app),
-                            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
-                            titleVisibility: .visible, presenting: pendingRemoval) { item in
-            Button("Remove", role: .destructive) {
-                do { try store.remove(id: item.id) } catch { errorMessage = error.localizedDescription }
-                pendingRemoval = nil
+        // Removed food can be put back for a few seconds.
+        .overlay(alignment: .bottom) {
+            if let removed = lastRemoved {
+                UndoToast(message: String(localized: "\(removed.food.name.localizedForApp) removed", bundle: .app)) {
+                    do { try store.restore(removed) } catch { errorMessage = error.localizedDescription }
+                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { lastRemoved = nil }
+                }
+                .padding(.bottom, Spacing.sm)
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                .accessibilityIdentifier("stock.undoRemove")
             }
-            Button("Cancel", role: .cancel) { pendingRemoval = nil }
-        } message: { _ in
-            Text("Food you have already logged stays in your history.")
+        }
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: lastRemoved?.id)
+        .task(id: lastRemoved?.id) {
+            guard lastRemoved != nil else { return }
+            try? await Task.sleep(for: .seconds(6))
+            withAnimation(reduceMotion ? .reducedFade : .snappyValue) { lastRemoved = nil }
         }
         .alert("Could not update stock", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
+    }
+
+    /// Removes at once and offers Undo (no confirmation for something that can be undone).
+    private func remove(_ item: StockItem) {
+        do {
+            try store.remove(id: item.id)
+            withAnimation(reduceMotion ? .reducedFade : .snappyValue) { lastRemoved = item }
+        } catch { errorMessage = error.localizedDescription }
     }
 }
 

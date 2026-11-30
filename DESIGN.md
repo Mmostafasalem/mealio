@@ -16,7 +16,7 @@ colors:
   accent-tint: "#F6E1E3"
   danger: "#B4535F"
   rhino: "#1C1C1E"
-  ring-protein: "#1FA98C"
+  ring-protein: "#1A9A80"
   ring-carbs: "#2F8DE4"
   ring-fat: "#9A6BE0"
 typography:
@@ -150,7 +150,7 @@ changes).
 | Fill (`surfaceSecondary`, `progressTrack`) | `#EFE8E6` | `#2C2C2E` | Tracks, icon tiles, secondary fills |
 | Hairline (`hairline`) | `#ECE5E2` | `#303033` | Card borders, dividers |
 
-**Macro rings** on Home: calories use the accent; protein mint `#1FA98C` / `#6FE0C8`, carbs sky
+**Macro rings** on Home: calories use the accent; protein mint `#1A9A80` / `#6FE0C8`, carbs sky
 `#2F8DE4` / `#6FB7FF`, fat violet `#9A6BE0` / `#C9A2FF`. A ring changes colour only in a theme
 whose accent would clash with it.
 

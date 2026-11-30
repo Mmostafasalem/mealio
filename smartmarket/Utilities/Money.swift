@@ -129,6 +129,20 @@ enum Money {
     }
 
     /// Whole units only ("$96", "€60"), for ruler ticks and short budget labels.
+    /// What is left of a budget (or how far over it is), worked out from the two amounts as they
+    /// are shown, so budget − spent = left adds up on screen in every currency (also ones without
+    /// cents). Always positive; the caller says "left" or "over".
+    static func formatRemaining(budgetEUR: Double, spentEUR: Double, in currency: Currency = current,
+                                locale: Locale = formattingLocale) -> String {
+        let digits: Int = {
+            let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = currency.code
+            return f.maximumFractionDigits
+        }()
+        let scale = pow(10, Double(digits))
+        func shown(_ eur: Double) -> Double { (local(fromEUR: eur, in: currency) * scale).rounded() / scale }
+        return formatLocal(abs(shown(budgetEUR) - shown(spentEUR)), in: currency, locale: locale)
+    }
+
     static func formatWhole(eur: Double, in currency: Currency = current, locale: Locale = formattingLocale) -> String {
         formatLocalWhole(local(fromEUR: eur, in: currency), in: currency, locale: locale)
     }

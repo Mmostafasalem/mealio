@@ -790,6 +790,16 @@ struct ServingDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xl) {
+                // Adding to My Stock asks how much you HAVE, not what you ate (UX review N04):
+                // no calorie hero, the amount comes first and nutrition is a quiet line below it.
+                if isStocking {
+                    Text("How much do you have?")
+                        .font(.system(.title2, design: .rounded).weight(.bold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, Spacing.md)
+                        .accessibilityAddTraits(.isHeader)
+                } else {
                 // Calorie hero for this serving; tap the number to type your own.
                 VStack(spacing: Spacing.xs) {
                     Button { if canTypeKcal { typingField = .kcal; showEntry = true } } label: {
@@ -843,6 +853,7 @@ struct ServingDetailView: View {
                     macroChip("Carbs", portion.carbs, .carbsAccent)
                     macroChip("Fat", portion.fat, .fatAccent)
                 }
+                }
 
                 if slotSelection != nil { mealPicker }
                 // Counted food first: "2 slices" is how people think of it.
@@ -857,7 +868,7 @@ struct ServingDetailView: View {
                 // Serving stepper
                 VStack(spacing: Spacing.md) {
                     VStack(alignment: .leading, spacing: Spacing.xs / 2) {
-                        Text(isStocking ? "Amount in package" : "Portion").font(.headline)
+                        Text(isStocking ? "In the package" : "Portion").font(.headline)
                         Text(amountLabel)
                             .font(.caption).foregroundStyle(Color.labelSecondary)
                     }
@@ -944,6 +955,14 @@ struct ServingDetailView: View {
                 .premiumCard()
 
                 if isStocking, food.basis != .serving { packagePieces }
+                if isStocking {
+                    // Nutrition stays available but quiet: adding to stock logs nothing.
+                    Label(String(localized: "Adds nothing to your food log. All of it: \(kcal.formatted()) kcal.", bundle: .app),
+                          systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(Color.labelSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
 
                 if food.packageAmount != nil || food.servingLabel != nil || food.servingAmount != nil {
                     packageFacts

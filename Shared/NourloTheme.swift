@@ -65,7 +65,7 @@ nonisolated enum AppTheme: String, CaseIterable, Codable, Identifiable, Sendable
     }
 
     // Macro ring defaults (mint, sky, violet), and tangerine where one would clash (never pink, so a non-pink theme stays free of pink).
-    private static let mint = ThemeHex(0x1FA98C, 0x6FE0C8)
+    private static let mint = ThemeHex(0x1A9A80, 0x6FE0C8)   // 3.5:1 on white (UX review: 0x1FA98C was 2.95:1)
     private static let sky = ThemeHex(0x2F8DE4, 0x6FB7FF)
     private static let violet = ThemeHex(0x9A6BE0, 0xC9A2FF)
     private static let gold = ThemeHex(0xD99A1E, 0xF2C14E)

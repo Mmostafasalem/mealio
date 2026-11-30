@@ -91,7 +91,7 @@ struct EditBodyStatsView: View {
 
             Section {
                 HStack {
-                    Text("Estimated BMR")
+                    Text("Calories your body uses at rest (BMR)")
                     Spacer()
                     Text(String(localized: "\((liveBMR).formatted()) kcal", bundle: .app))
                         .fontWeight(.semibold)

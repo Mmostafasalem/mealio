@@ -132,7 +132,7 @@ struct StoreBrowserView: View {
                         .foregroundStyle(Color.brandDanger)
                         .accessibilityHidden(true)
                 }
-                Text(cart.budgetRemaining < 0 ? String(localized: "\(Money.format(eur: -cart.budgetRemaining)) over", bundle: .app) : String(localized: "\(Money.format(eur: cart.budgetRemaining)) left", bundle: .app))
+                Text(cart.budgetRemaining < 0 ? String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) over", bundle: .app) : String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) left", bundle: .app))
                     .monospacedDigit()
                     .foregroundStyle(cart.budgetRemaining < 0 ? Color.brandDanger : Color.labelSecondary)
                     .contentTransition(.numericText())
@@ -454,7 +454,7 @@ struct CartView: View {
                             .contentTransition(.numericText())
                     }
                     LabeledContent {
-                        Text(Money.format(eur: abs(cart.budgetRemaining)))
+                        Text(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total))
                             .monospacedDigit()
                             .foregroundStyle(cart.budgetRemaining < 0 ? Color.brandDanger : Color.labelSecondary)
                             .contentTransition(.numericText())

@@ -32,7 +32,7 @@ struct GoalsTargetsPage: View {
             }
 
             Section("Your body and goal") {
-                MetricTile(title: "BMR", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
+                MetricTile(title: "Calories at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
                 NavigationLink {
                     EditGoalView(vm: vm)
                 } label: {

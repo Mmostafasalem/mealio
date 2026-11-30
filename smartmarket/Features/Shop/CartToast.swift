@@ -37,7 +37,7 @@ struct CartToast: View {
     private var budgetHint: String? {
         guard cart.budgetFraction > 0.01 else { return nil }
         return cart.budgetRemaining < 0
-            ? (String(localized: "\(Money.format(eur: -cart.budgetRemaining)) over budget", bundle: .app))
+            ? (String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) over budget", bundle: .app))
             : String(localized: "\(Int(cart.budgetFraction * 100))% of budget", bundle: .app)
     }
 

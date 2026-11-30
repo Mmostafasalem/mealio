@@ -236,6 +236,15 @@ final class StockStore {
         NotificationCenter.default.post(name: .planInputsDidChange, object: nil)   // the plan is built from stock too
     }
 
+    /// Puts a removed item back exactly as it was (amount, use-by date): the undo after Remove.
+    func restore(_ item: StockItem) throws {
+        guard !snapshot.items.contains(where: { $0.id == item.id }) else { return }
+        var next = snapshot
+        next.items.append(item)
+        try save(next)
+        NotificationCenter.default.post(name: .planInputsDidChange, object: nil)
+    }
+
     func consume(id: UUID, amount: Double, slot: MealSlot) throws {
         guard amount.isFinite, amount > 0 else { throw StockError.invalidAmount }
         guard let index = snapshot.items.firstIndex(where: { $0.id == id }) else { throw StockError.missingItem }

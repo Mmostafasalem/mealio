@@ -58,6 +58,9 @@ extension Color {
     static let brandAmber = brandPrimary
     static var brandAmberLight: Color { brandLight }
     static let brandDanger = Color(light: "#B4535F", dark: "#F0A0AA")
+    /// A fill behind white text (swipe actions, destructive buttons): the light danger red in both
+    /// modes, because the dark-mode danger pink under white text is unreadable (1.2:1). White on it: 4.8:1.
+    static let brandDangerFill = Color(hex: "#B4535F")
     static var brandDangerLight: Color { brandLight }
     static var calorieAccent: Color { progress }
     /// The accent is reserved for things filling up: rings, budget bars, ticks.

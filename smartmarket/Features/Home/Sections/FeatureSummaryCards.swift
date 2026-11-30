@@ -33,14 +33,14 @@ struct GrocerySummaryCard: View {
                             .font(.system(.title2, design: .rounded).weight(.bold))
                             .monospacedDigit()
                             .foregroundStyle(Color.labelPrimary)
-                        Text(String(localized: "of \(Money.formatWhole(eur: cart.weeklyBudget)) budget", bundle: .app))
+                        Text(String(localized: "of \(Money.format(eur: cart.weeklyBudget)) budget", bundle: .app))
                             .font(.subheadline)
                             .foregroundStyle(Color.labelSecondary)
                     }
                     BudgetBar(fraction: cart.budgetFraction, over: cart.budgetRemaining < 0)
                     Text(cart.budgetRemaining >= 0
-                         ? String(localized: "\(Money.format(eur: cart.budgetRemaining)) left in your budget", bundle: .app)
-                         : String(localized: "\(Money.format(eur: -cart.budgetRemaining)) over your budget", bundle: .app))
+                         ? String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) left in your budget", bundle: .app)
+                         : String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) over your budget", bundle: .app))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(cart.budgetRemaining >= 0 ? Color.labelSecondary : Color.brandDanger)
                 }

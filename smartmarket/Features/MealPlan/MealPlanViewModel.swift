@@ -5,7 +5,7 @@ enum MealPlanTab: String, CaseIterable, Identifiable {
     case today
     case week
     var id: String { rawValue }
-    var displayName: String { self == .today ? "Today" : "This Week" }
+    var displayName: String { self == .today ? "Today" : "This week" }
 }
 
 @MainActor

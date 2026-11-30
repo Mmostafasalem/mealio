@@ -9,11 +9,23 @@ import Foundation
 enum FallbackData {
     /// A food's name inside a meal name: lower case ("brown rice"), except words that keep their
     /// capital in English ("Greek yogurt", "Basmati" stays "basmati").
+    /// A shop product's name as part of a dish: pack sizes and amounts belong in Shop, not in a
+    /// meal's name ("Eggs 10-pack" -> "Eggs", "Rice (1 kg)" -> "Rice").
+    static func dishName(_ name: String) -> String {
+        var s = name
+        for pattern in [#"\s*\((\d+[^)]*)\)"#, #"\s+\d+(\.\d+)?\s*-?\s*(pack|pk|pcs|pieces)\b"#,
+                        #"\s+\d+(\.\d+)?\s*(g|kg|ml|l|cl|oz|lb)\b"#] {
+            s = s.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
+        }
+        s = s.trimmingCharacters(in: .whitespaces)
+        return s.isEmpty ? name : s
+    }
+
     static func inSentence(_ name: String) -> String {
         let proper: Set<String> = ["Greek", "Mediterranean", "Italian", "French", "Lithuanian", "Turkish", "Thai",
                                    "Mexican", "Swiss", "Dutch", "Danish", "English", "Spanish", "Indian", "Chinese",
                                    "Japanese", "Korean", "Cajun", "Dijon", "Parmesan", "Cheddar", "Gouda", "Brie", "Feta"]
-        let words = name.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        let words = dishName(name).split(separator: " ", omittingEmptySubsequences: false).map(String.init)
         return words.map { proper.contains($0) ? $0 : $0.lowercased() }.joined(separator: " ")
     }
 
@@ -263,7 +275,7 @@ enum FallbackData {
                 ], target: target) { foods in
                     guard let first = foods.first else { return "Vegetables" }
                     let rest = foods.dropFirst().map { $0.name == v?.name ? "veg" : Self.inSentence($0.name) }
-                    return rest.isEmpty ? first.name : "\(first.name) with \(rest.joined(separator: " & "))"
+                    return rest.isEmpty ? Self.dishName(first.name) : "\(Self.dishName(first.name)) with \(rest.joined(separator: " & "))"
                 }
             }
             let lunch = plate(0, carbShare: 100, target: t.lunch)
@@ -315,7 +327,7 @@ enum FallbackData {
 
     /// "Oats, banana & greek yogurt" from the meal's component names.
     private static func title(_ foods: [StockFood]) -> String {
-        let names = foods.enumerated().map { $0.offset == 0 ? $0.element.name : Self.inSentence($0.element.name) }
+        let names = foods.enumerated().map { $0.offset == 0 ? Self.dishName($0.element.name) : Self.inSentence($0.element.name) }
         guard names.count > 1 else { return names.first ?? "" }
         return names.dropLast().joined(separator: ", ") + " & " + names.last!
     }
