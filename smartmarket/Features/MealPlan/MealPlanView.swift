@@ -447,7 +447,6 @@ private struct MealEntryRow: View {
     @State private var addedNotice: String?
     @State private var addedTrigger = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.layoutDirection) private var layoutDirection
 
     private var ingredients: [NutritionIngredient] { entry.nutritionIngredients ?? [] }
     private var cardID: String { slotKey + "|" + entry.id }
@@ -473,7 +472,9 @@ private struct MealEntryRow: View {
         let q = motionClamp(p, 0, 1)
         let rowLayout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Spacing.md))
+            // Top-aligned: the macros and chevron sit beside the meal's name, not floating
+            // halfway down a long ingredient summary.
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.md))
         return rowLayout {
             VStack(alignment: .leading, spacing: 2) {
                 ScrambleText(text: entry.foodName.localizedForApp, key: slotKey, memory: titleMemory,
@@ -525,9 +526,10 @@ private struct MealEntryRow: View {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.labelTertiary)
-                    // Points to the trailing side, and turns down as the card opens (both ways round).
+                    // Points to the trailing side, and turns down as the card opens (both ways
+                    // round: the mirroring applies to the turn as well, so one angle serves both).
                     .flipsForRightToLeftLayoutDirection(true)
-                    .rotationEffect(.degrees(90 * q * (layoutDirection == .rightToLeft ? -1 : 1)))
+                    .rotationEffect(.degrees(90 * q))
                     .accessibilityHidden(true)
             }
         }
