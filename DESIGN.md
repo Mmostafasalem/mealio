@@ -261,7 +261,7 @@ All corners are continuous (squircle) curves.
 
 | Radius (code name) | Value | Use |
 | --- | --- | --- |
-| Chip (`Radius.chip`) | 12 pt | Chips, small controls, badges, icon tiles |
+| Chip (`Radius.chip`) | 12 pt | Small controls, badges and icon tiles (chips themselves are pills) |
 | Tile (`Radius.tile`) | 16 pt | Inner tiles, secondary cards, pictures |
 | Card (`Radius.card`) | 20 pt | Main cards, option rows |
 | Sheet (`Radius.sheet`) | 28 pt | Sheets and large containers |
@@ -277,11 +277,11 @@ All corners are continuous (squircle) curves.
 | Home section card | `homeSectionCard(_:)` | Card tinted 13 % with the section's colour; icon badge, title, call to action. Only when groceries or training lead Home |
 | Home line | `HomeLine` | One tappable row on a card: 36 pt icon tile, title, one-line detail, trailing action word and chevron; stacks at accessibility sizes |
 | Option row | `OnboardingOptionRow` | 44 pt icon tile, title and optional detail, 68 pt minimum height. Selected: an accent outline draws itself around the row; no tick boxes |
-| Selection outline | `selectionOutline(_:)` | The one way to show "chosen" on rows and chips |
+| Selection outline | `selectionOutline(_:)` | Shows "chosen" on rows and chips, always together with the tint background (the accent outline alone is only 2.3–2.5:1 on light surfaces, so it never carries the state by itself) |
 | Chips | food and diet chips | Pill, wrap with `FlowLayout`; selected uses tint background and the selection outline |
 | Flip-board select | `FlapSelect` | Compact picker for one value from a list (language, currency) |
 | Ruler | `RulerPicker` | Drag to pick a number (height, weight, budget). Replaces sliders, except the two-thumb price range |
-| Quick actions | `NourloButton` + `QuickActionsMenu` | The animated bowl at top right; tapping makes it hop and frosted pills cascade down |
+| Quick actions | `NourloButton` + `QuickActionsMenu` | The animated bowl at top right; tapping makes it hop and solid surface pills cascade down (no blur behind their text) |
 | Exercise picture | `ExercisePictureView` | RepDB start and finish pictures, clothes tinted with `progress`, on a light tile; credit line underneath |
 | Shopping list row | `ShoppingListRow` | A 44 pt bought circle (open: secondary ink; ticked: `progress` fill), the name (body) with why Nourlo added it under it (footnote, sparkles), "2 ×" in secondary ink and the estimated price. Tapping "2 ×" opens a neutral − / + (ink on the grey fill, 44 pt each) and Remove in the row; never an accent stepper on every row. Rows sit in aisle cards; bought food moves to a "Bought" group, struck through, until cleared. Stacks at accessibility sizes |
 | At home row | `StockView` rows | Name, amount ("500 g available"), use-by date (red with an icon once past), chevron to its details; grouped Use soon (past or within 3 days) and Everything else, Cook with what I have first, Add food last |
