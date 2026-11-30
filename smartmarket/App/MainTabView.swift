@@ -81,7 +81,8 @@ struct MainTabView: View {
         requiring(tab.feature) { present(nil); selection = tab.rawValue }
     }
 
-    /// The system tab bar (Liquid Glass on iOS 26), icons only, like Apple's own apps.
+    /// The system tab bar (Liquid Glass on iOS 26), each tab's icon with its name under
+    /// it (UX review N14: names say what a tab is, the icon alone left people guessing).
     /// Only the tabs for the features the person chose; Home is always there. Quick
     /// actions is Nourlo at the top of each tab (`NourloButton`), not a tab.
     @ViewBuilder private var tabs: some View {
@@ -91,14 +92,14 @@ struct MainTabView: View {
                 ForEach(all) { tab in
                     Tab(value: tab.rawValue) {
                         tabContent(tab)
-                    } label: { TabIcon(symbol: tab.symbol, name: tab.name) }
+                    } label: { TabLabel(symbol: tab.symbol, name: tab.name) }
                 }
             }
         } else {
             TabView(selection: $selection) {
                 ForEach(all) { tab in
                     tabContent(tab)
-                        .tabItem { TabIcon(symbol: tab.symbol, name: tab.name) }
+                        .tabItem { TabLabel(symbol: tab.symbol, name: tab.name) }
                         .tag(tab.rawValue)
                 }
             }
@@ -453,16 +454,21 @@ enum PresentedScreens {
 
 // MARK: - System tab bar
 
-/// One tab's icon. The name isn't shown (icons only, like Apple's own apps) but
-/// VoiceOver and Voice Control still use it.
-private struct TabIcon: View {
+/// One tab: its icon with its name under it, in the app's language. The system
+/// bar lays them out (side by side on iPad and in landscape) and VoiceOver, Voice
+/// Control and the UI tests (`app.tabBars.buttons["Home"]`) use the name.
+private struct TabLabel: View {
     let symbol: String
+    /// The English name; translated here (the tab names are in the string catalogue).
     let name: String
 
     var body: some View {
-        Image(systemName: symbol)
-            .environment(\.symbolVariants, .fill)
-            .accessibilityLabel(name)
+        Label {
+            Text(name.localizedForApp)
+        } icon: {
+            Image(systemName: symbol)
+                .environment(\.symbolVariants, .fill)
+        }
     }
 }
 

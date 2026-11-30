@@ -637,7 +637,7 @@ final class ReleaseSmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["onboarding.alerts.finish"].waitForExistence(timeout: 5))
     }
 
-    func testSystemTabBarShowsIconsOnly() throws {
+    func testSystemTabBarShowsIconsAndNames() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "iPad shows the tabs in a floating bar at the top, not a tab bar")
         let app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO"]
@@ -647,7 +647,9 @@ final class ReleaseSmokeTests: XCTestCase {
         for name in ["Home", "Meals", "Shop", "Train"] {
             XCTAssertTrue(bar.buttons[name].exists, "\(name) is named for VoiceOver")
         }
-        XCTAssertEqual(bar.staticTexts.count, 0, "icons only: no visible tab titles")
+        // UX review N14: each tab's name shows under its icon (the system bar draws the
+        // title; the accessibility tree has only the buttons, so the picture shows it).
+        capture("tab-bar-names")
         // Quick actions is Nourlo at the top of the screen, not a tab or a button by the bar.
         XCTAssertEqual(bar.buttons.count, 4, "just Home, Meals, Shop and Train")
         let nourlo = control("navigation.quickActions", in: app)
