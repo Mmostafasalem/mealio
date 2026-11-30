@@ -98,17 +98,22 @@ struct SmartMarketAgentApp: App {
                 if phase == .active { Task { await PrivateSyncService.shared.sync() } }
                 // The daily loop: apply savers on open, line up tonight's nudge on leaving.
                 if phase == .active { DailyLoopStore.shared.refresh(); appState.recoverProfileIfNeeded() }
-                if phase == .background { ReminderStore.shared.scheduleStreakNudges(DailyLoopStore.shared.stateForNudge()) }
+                if phase == .background {
+                    ReminderStore.shared.scheduleStreakNudges(DailyQuestsSetting.shared.nudgeState(DailyLoopStore.shared.stateForNudge()))
+                }
             }
             .task(id: appState.isOnboarded) {
                 // Let the screen swap finish before the start-up work begins, so it stays smooth.
                 try? await Task.sleep(for: .milliseconds(800))
                 SpotlightIndexer.shared.indexIfNeeded()
-                ReminderStore.shared.streakState = { DailyLoopStore.shared.state }
+                // No evening nudge while daily quests are off.
+                ReminderStore.shared.streakState = { DailyQuestsSetting.shared.nudgeState(DailyLoopStore.shared.state) }
                 // A new week brings new lines to the workout reminder.
                 Task { await ReminderStore.shared.reschedule() }
                 DailyLoopStore.shared.startObservingCart()
-                DailyLoopStore.shared.onTodayKeptChange = { ReminderStore.shared.scheduleStreakNudges($0) }
+                DailyLoopStore.shared.onTodayKeptChange = {
+                    ReminderStore.shared.scheduleStreakNudges(DailyQuestsSetting.shared.nudgeState($0))
+                }
                 // Whether online AI is switched on, so its entries show only when it can work.
                 Task { await AIAccountService.shared.prepare() }
                 await PrivateSyncService.shared.start()
@@ -132,6 +137,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         MotionSettings.prepare()
+        // Daily quests: on for people who already had quest progress, off for new installs (UX review N15).
+        DailyQuestsSetting.migrate()
         // The Keychain outlives the app: a fresh install starts clean, not signed in as
         // whoever used it before. (An update of an existing install is left alone.)
         let launchedKey = "hasLaunchedBefore_v1"

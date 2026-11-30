@@ -34,6 +34,37 @@ struct FeaturesSection: View {
         } footer: {
             Text(footer)
         }
+
+        // Quests come from food tracking and workouts; without either there are none to show.
+        if !appState.enabledFeatures.isDisjoint(with: [.tracking, .workouts]) {
+            Section {
+                Toggle(isOn: Binding(get: { quests.isOn }, set: setQuests)) {
+                    Label {
+                        VStack(alignment: .leading, spacing: Spacing.xs / 2) {
+                            Text("Daily quests")
+                            Text("Small goals for today on Home")
+                                .font(.caption)
+                                .foregroundStyle(Color.labelSecondary)
+                        }
+                    } icon: {
+                        Image(systemName: "checkmark.seal.fill")
+                    }
+                }
+                .toggleStyle(.spring)
+                .accessibilityIdentifier("profile.dailyQuests")
+            } footer: {
+                Text("Like logging breakfast or a short workout. Turning them off keeps your progress.")
+            }
+        }
+    }
+
+    @State private var quests = DailyQuestsSetting.shared
+
+    /// Off also clears tonight's quest nudge; on lines it up again.
+    private func setQuests(_ on: Bool) {
+        quests.set(on)
+        DailyLoopStore.shared.refresh()
+        ReminderStore.shared.scheduleStreakNudges(quests.nudgeState(DailyLoopStore.shared.state))
     }
 
     /// Each sentence is looked up on its own (a glued-together string has no translation).
