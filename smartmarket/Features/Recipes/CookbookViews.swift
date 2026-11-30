@@ -121,9 +121,13 @@ struct CookWithWhatIHaveView: View {
                 Text(details(recipe, have: have)).font(.footnote).foregroundStyle(Color.labelSecondary)
                 if !missing.isEmpty {
                     // One translatable sentence, with an icon so it isn't carried by weight alone.
-                    Label(String(localized: "Missing: \(missing.map { $0.terms.first ?? $0.text }.joined(separator: ", "))", bundle: .app),
-                          systemImage: "cart.badge.plus")
-                        .font(.footnote.weight(.medium)).foregroundStyle(Color.labelPrimary)
+                    // An inline icon, not a Label: in a list a Label gets the wide icon column
+                    // and the row's separator jumps in to its text.
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                        Image(systemName: "cart.badge.plus").accessibilityHidden(true)
+                        Text(String(localized: "Missing: \(missing.map { $0.terms.first ?? $0.text }.joined(separator: ", "))", bundle: .app))
+                    }
+                    .font(.footnote.weight(.medium)).foregroundStyle(Color.labelPrimary)
                 }
             }
             .padding(.vertical, Spacing.xs)
