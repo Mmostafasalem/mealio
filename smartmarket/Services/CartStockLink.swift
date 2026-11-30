@@ -1,11 +1,13 @@
 import Foundation
 
-// MARK: - Cart → My Stock
+// MARK: - Shopping list → At home (My Stock)
 //
-// Putting a food in the cart also puts it in My Stock, so nobody has to add it
-// twice. Each cart unit is one typical pack of that food. Taking a unit out of
-// the cart takes that pack back out of the stock it created (never more than the
-// cart added, and never what the person added themselves).
+// A food ticked bought on the Shopping list can go At home with its amount (one
+// typical pack per unit), so nobody has to add it twice. The link remembers which
+// stock item the list filled, so an undo takes exactly that back out (never more
+// than the list added, and never what the person added themselves). Lists saved
+// before "bought → At home" filled the kitchen as food was added; those links are
+// still honoured (a linked food counts as At home already).
 
 @MainActor
 enum CartStockLink {
@@ -57,19 +59,40 @@ enum CartStockLink {
         }
     }
 
-    /// Undo: `amount` goes back into the stock the cart fills for `catalogId`.
-    static func restore(_ catalogId: String, amount: Double, stock: StockStore? = nil) {
+    /// `amount` goes into the stock the list fills for `catalogId` (bought → At home, or an
+    /// undo putting back what a removal took). Returns whether anything went in.
+    @discardableResult
+    static func restore(_ catalogId: String, amount: Double, stock: StockStore? = nil) -> Bool {
         let stock = stock ?? .shared
-        guard amount > 0.0001 else { return }
+        guard amount > 0.0001 else { return false }
         if let id = links[catalogId], let existing = stock.items.first(where: { $0.id == id }) {
-            try? stock.update(id: id, amount: existing.amount + amount, expiresAt: existing.expiryDay())
-            return
+            return (try? stock.update(id: id, amount: existing.amount + amount, expiresAt: existing.expiryDay())) != nil
         }
-        guard let item = CatalogItem.all.first(where: { $0.id == catalogId }), let food = food(for: item) else { return }
+        guard let item = CatalogItem.byID[catalogId], let food = food(for: item) else { return false }
         let before = Set(stock.items.map(\.id))
-        guard (try? stock.add(food: food, amount: amount)) != nil,
-              let created = stock.items.first(where: { !before.contains($0.id) }) else { return }
-        links[catalogId] = created.id
+        guard (try? stock.add(food: food, amount: amount)) != nil else { return false }
+        if let created = stock.items.first(where: { !before.contains($0.id) }) { links[catalogId] = created.id }
+        return true
+    }
+
+    /// Undo of a put-away: exactly `amount` comes back out of the stock the list filled.
+    static func takeBack(_ catalogId: String, amount: Double, stock: StockStore? = nil) {
+        let stock = stock ?? .shared
+        guard amount > 0.0001, let id = links[catalogId], let existing = stock.items.first(where: { $0.id == id }) else { return }
+        let left = existing.amount - amount
+        if left <= 0.0001 {
+            try? stock.remove(id: id)
+            links[catalogId] = nil
+        } else {
+            try? stock.update(id: id, amount: left, expiresAt: existing.expiryDay())
+        }
+    }
+
+    /// The list already put this food At home (a pack bought, or a list from before
+    /// "bought → At home" that filled the kitchen when food was added), and it's still there.
+    static func isLinked(_ catalogId: String, stock: StockStore? = nil) -> Bool {
+        guard let id = links[catalogId] else { return false }
+        return (stock ?? .shared).items.contains { $0.id == id }
     }
 
     /// The cart let go of the item, but its food stays in My Stock as the person's own
