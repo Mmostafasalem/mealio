@@ -6,20 +6,22 @@ struct DietChipView: View {
     let preference: DietaryPreference
     let isSelected: Bool
     let onTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: {
             onTap()
         }) {
-            HStack(spacing: 5) {
+            HStack(spacing: Spacing.xs) {
                 Image(systemName: preference.sfSymbol)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.caption.weight(.medium))
+                    .accessibilityHidden(true)
                 Text(preference.displayName)
                     .font(.subheadline)
                     .fontWeight(.medium)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
             .frame(minHeight: 44)
             .background(Color.surfaceSecondary, in: Capsule())
             .foregroundStyle(Color.labelPrimary)
@@ -27,7 +29,7 @@ struct DietChipView: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isSelected)
-        .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("onboarding.diet.\(preference.rawValue)")
     }

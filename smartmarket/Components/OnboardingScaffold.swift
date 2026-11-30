@@ -158,8 +158,9 @@ struct OnboardingOptionRow: View {
                         Text(subtitle)
                             .font(.footnote)
                             .foregroundStyle(Color.labelSecondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            // Two lines rather than shrinking: German and Russian run long.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -209,11 +210,13 @@ struct OnboardingOptionList<Content: View>: View {
 struct OnboardingReadout: View {
     let number: String
     var unit: String = ""
+    /// 56 pt at the default text size, growing and shrinking with Dynamic Type.
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 56
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(number)
-                .font(.system(size: 56, weight: .semibold, design: .rounded))
+                .font(.system(size: numberSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(Color.labelPrimary)
                 .contentTransition(.numericText())
