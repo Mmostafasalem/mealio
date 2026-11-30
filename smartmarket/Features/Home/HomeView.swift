@@ -7,6 +7,9 @@ struct HomeView: View {
     @State private var reminders = ReminderStore.shared
     @State private var loop = DailyLoopStore.shared
     @State private var showStock = false
+    /// Nourlo's one-line hello, once for new people (UX review N06, instead of the tour).
+    @State private var showWelcome = NourloWelcome.shouldShow()
+    @State private var quickActions = QuickActionsCenter.shared
 
     @State private var vm = HomeViewModel()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -43,6 +46,12 @@ struct HomeView: View {
         }
     }
 
+    private func closeWelcome() {
+        NourloWelcome.dismiss()
+        NourloTips.welcomeDone()   // Home's own tip may show now
+        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { showWelcome = false }
+    }
+
     /// What the person uses Nourlo for (onboarding, Profile › Features).
     private func has(_ feature: AppFeature) -> Bool { AppState.shared.isEnabled(feature) }
     private var showsStock: Bool { FeatureLayout.showsStock(AppState.shared.enabledFeatures) }
@@ -74,6 +83,12 @@ struct HomeView: View {
                     VStack(spacing: Spacing.md) {
                         HomeHeaderView(vm: vm, onProfile: { showProfile = true })
                             .id(TourTarget.nourlo)
+                        if showWelcome {
+                            NourloWelcomeBubble(dismiss: closeWelcome)
+                                .padding(.horizontal, Spacing.lg)
+                                .padding(.top, -Spacing.md)
+                                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
+                        }
                         // One hero (calories today, or the first thing the person chose), then
                         // sections that each have their own colour, icon and call to action.
                         VStack(spacing: Spacing.lg) {
@@ -150,6 +165,8 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showStock) { StockView() }
             .onReceive(NotificationCenter.default.publisher(for: .openProfile)) { _ in showProfile = true }
+            // Tapping Nourlo is what the hello asks for: it has done its job.
+            .onChange(of: quickActions.opens) { _, _ in if showWelcome { closeWelcome() } }
             // The guided tour shows Profile itself, and starts on Home's first screen.
             .onChange(of: GuidedTour.shared.current?.page) { _, page in
                 guard let page else { return }

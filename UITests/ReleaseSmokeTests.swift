@@ -505,22 +505,18 @@ final class ReleaseSmokeTests: XCTestCase {
         capture("nourlo-log-shortcut")
     }
 
-    func testTourFromQuickActionsVisitsEveryTab() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
-                               "-enabledFeatures_v1", "tracking,meals,groceries,workouts"]
-        launchForTesting(app)
-        chooseQuickAction("tour", in: app)
+    /// Steps through the open tour with Next until `last` is shown (or it ends),
+    /// noting which tabs it showed.
+    private func stepThroughTour(in app: XCUIApplication, until last: String?) -> (titles: [String], tabs: Set<String>) {
         let title = app.staticTexts["tour.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 8))
-        XCTAssertEqual(title.label, "Hi, I'm Nourlo!")
-        capture("tour-hello")
+        var titles: [String] = []
         var selected: Set<String> = []
         for _ in 0..<45 {
             guard title.waitForExistence(timeout: 5) else { break }
             for name in ["Home", "Meals", "Shop", "Train"] where app.tabBars.buttons[name].isSelected { selected.insert(name) }
             if title.label == "Your profile" { XCTAssertTrue(app.navigationBars["Profile"].exists, "the tour opens Profile") }
-            if title.label == "That's everything!" { break }
+            titles.append(title.label)
+            if let last, title.label == last { break }
             let label = title.label
             // Nourlo's bubble springs to each part; tap Next once it has settled.
             RunLoop.current.run(until: Date().addingTimeInterval(1.2))
@@ -528,8 +524,41 @@ final class ReleaseSmokeTests: XCTestCase {
             let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false OR label != %@", label), object: title)
             XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 8), .completed)
         }
+        return (titles, selected)
+    }
+
+    /// UX review N06: no tour by itself; "Help with this page" explains the page on
+    /// screen only, and Profile › Help & legal › Take the tour still shows every page.
+    func testPageHelpStaysOnItsPageAndProfileTakesTheWholeTour() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
+                               "-enabledFeatures_v1", "tracking,meals,groceries,workouts"]
+        launchForTesting(app)
+        let title = app.staticTexts["tour.title"]
+        XCTAssertFalse(title.waitForExistence(timeout: 3), "no tour after launch")
+
+        // Help with Meals: only Meals' steps, without leaving Meals.
+        app.tabBars.buttons["Meals"].tap()
+        chooseQuickAction("pageHelp", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertEqual(title.label, "Your week of meals", "starts on this page, not with the whole tour's hello")
+        capture("page-help-meals")
+        let meals = stepThroughTour(in: app, until: nil)
+        XCTAssertEqual(meals.tabs, ["Meals"], "page help stays on its page")
+        XCTAssertFalse(meals.titles.contains("Hi, I'm Nourlo!"))
+        XCTAssertLessThanOrEqual(meals.titles.count, 6)
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5), "Done ends the page help")
+
+        // The whole tour lives in Profile › Help & legal.
+        openProfile(in: app)
+        tap("profile.category.help", in: app)
+        tap("profile.replayTour", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertEqual(title.label, "Hi, I'm Nourlo!")
+        capture("tour-hello")
+        let whole = stepThroughTour(in: app, until: "That's everything!")
         XCTAssertEqual(title.label, "That's everything!")
-        XCTAssertEqual(selected, ["Home", "Meals", "Shop", "Train"], "the tour switches tabs itself")
+        XCTAssertEqual(whole.tabs, ["Home", "Meals", "Shop", "Train"], "the tour switches tabs itself")
         RunLoop.current.run(until: Date().addingTimeInterval(1.2))
         app.buttons["tour.next"].tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5), "Done ends the tour")
@@ -637,7 +666,7 @@ final class ReleaseSmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["onboarding.alerts.finish"].waitForExistence(timeout: 5))
     }
 
-    func testSystemTabBarShowsIconsOnly() throws {
+    func testSystemTabBarShowsIconsAndNames() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "iPad shows the tabs in a floating bar at the top, not a tab bar")
         let app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO"]
@@ -647,7 +676,9 @@ final class ReleaseSmokeTests: XCTestCase {
         for name in ["Home", "Meals", "Shop", "Train"] {
             XCTAssertTrue(bar.buttons[name].exists, "\(name) is named for VoiceOver")
         }
-        XCTAssertEqual(bar.staticTexts.count, 0, "icons only: no visible tab titles")
+        // UX review N14: each tab's name shows under its icon (the system bar draws the
+        // title; the accessibility tree has only the buttons, so the picture shows it).
+        capture("tab-bar-names")
         // Quick actions is Nourlo at the top of the screen, not a tab or a button by the bar.
         XCTAssertEqual(bar.buttons.count, 4, "just Home, Meals, Shop and Train")
         let nourlo = control("navigation.quickActions", in: app)

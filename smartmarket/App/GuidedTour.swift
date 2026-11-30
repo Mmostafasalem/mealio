@@ -11,8 +11,13 @@ import UIKit
 // switches tabs, opens the pills and Profile, and scrolls to each part by itself.
 // Next / Back / Skip and "n of N"; only the features the person chose; Reduce
 // Motion: no walking, each step fades in; VoiceOver reads each step.
-// It runs once after onboarding and can be replayed from Profile › Help & legal
-// (`ReplayTourRow`) and the quick actions ("Take the tour").
+//
+// UX review N06 (owner, 30 Nov 2026): the tour no longer starts by itself after
+// onboarding. New people get one short hello from Nourlo on Home (`NourloWelcome`)
+// and one-time tips where a feature is first used (`NourloTips`). The tour runs
+// for one page from the quick actions ("Help with this page", `startPage`), and
+// whole from Profile › Help & legal ("Take the tour", `ReplayTourRow`).
+// `-NourloShowTour YES` still starts the whole tour at launch for the UI tests.
 
 /// Which screen a step is on. The tour opens it itself.
 enum TourPage: String, Equatable, Sendable {
@@ -25,6 +30,16 @@ enum TourPage: String, Equatable, Sendable {
         case .meals: return .meals
         case .shop: return .shop
         case .train: return .train
+        }
+    }
+
+    /// The page a tab shows (for "Help with this page").
+    init(tab: AppTab) {
+        switch tab {
+        case .home: self = .home
+        case .meals: self = .meals
+        case .shop: self = .shop
+        case .train: self = .train
         }
     }
 }
@@ -119,9 +134,9 @@ struct GuidedTourStep: Equatable, Identifiable {
             (GuidedTourStep(id: "qaRecipe", page: .quickActions, target: .qaRecipe, title: "Add a recipe",
                             what: "Keep your own recipes next to the ones I suggest.",
                             how: "Paste the text, share a link or take a photo of the page.", mood: .happy, scrollTo: .nourlo, scrollAnchor: .top), tracking),
-            (GuidedTourStep(id: "qaTour", page: .quickActions, target: .qaTour, title: "Take the tour",
-                            what: "This tour lives here too.",
-                            how: "Tap it whenever you want me to show you around again.", mood: .help, scrollTo: .nourlo, scrollAnchor: .top), always),
+            (GuidedTourStep(id: "qaTour", page: .quickActions, target: .qaTour, title: "Help with this page",
+                            what: "Not sure what something does?",
+                            how: "Open me on any page and tap Help with this page; I'll show you how that page works.", mood: .help, scrollTo: .nourlo, scrollAnchor: .top), always),
             // Meals
             (GuidedTourStep(id: "dayStrip", page: .meals, target: .dayStrip, title: "Your week of meals",
                             what: "Today and the next six days.",
@@ -180,7 +195,7 @@ struct GuidedTourStep: Equatable, Identifiable {
                             how: "Tap it and pick the look you like.", mood: .happy), always),
             (GuidedTourStep(id: "profileHelp", page: .profile, target: .profileHelp, title: "Help & legal",
                             what: "Support, privacy, and this tour.",
-                            how: "Tap Replay the tour in here whenever you like.", mood: .help), always),
+                            how: "Tap Take the tour in here whenever you like.", mood: .help), always),
             // The end, back on Home
             (GuidedTourStep(id: "bye", page: .home, target: .nourlo, title: "That's everything!",
                             what: "You know your way around now.",
@@ -192,6 +207,14 @@ struct GuidedTourStep: Equatable, Identifiable {
     /// The steps for the features the person chose.
     static func steps(for features: Set<AppFeature>, offersChat: Bool = false) -> [GuidedTourStep] {
         all(offersChat: offersChat).filter { $0.needs(features) }.map(\.step)
+    }
+
+    /// The whole tour's opening and closing words, left out of a single page's help.
+    static let wholeTourOnly: Set<String> = ["hello", "bye"]
+
+    /// "Help with this page": only the steps on `page`, for the features the person chose.
+    static func pageSteps(_ page: TourPage, for features: Set<AppFeature>, offersChat: Bool = false) -> [GuidedTourStep] {
+        steps(for: features, offersChat: offersChat).filter { $0.page == page && !wholeTourOnly.contains($0.id) }
     }
 
     static func == (lhs: GuidedTourStep, rhs: GuidedTourStep) -> Bool { lhs.id == rhs.id }
@@ -222,27 +245,34 @@ final class GuidedTour {
     var current: GuidedTourStep? { index.flatMap { steps.indices.contains($0) ? steps[$0] : nil } }
     var hasSeen: Bool { defaults.bool(forKey: Self.seenKey) }
 
-    /// Once after onboarding: the first time the main screen appears.
-    func startIfNeeded(features: Set<AppFeature>) {
-        guard !hasSeen, !isRunning else { return }
-        let args = ProcessInfo.processInfo.arguments
-        // UI tests drive the app themselves; the tour would cover what they tap.
-        if args.contains("-NourloUITesting"), !args.contains(Self.showArgument) { return }
+    /// The whole tour no longer starts by itself (UX review N06). Only the UI tests that
+    /// drive it ask for it at launch (`-NourloShowTour YES`), once, as before.
+    func startIfNeeded(features: Set<AppFeature>, arguments: [String] = ProcessInfo.processInfo.arguments) {
+        guard !hasSeen, !isRunning, arguments.contains(Self.showArgument) else { return }
         start(features: features, after: 0.9)
     }
 
-    /// From Profile › Help or the quick actions: back to Home, then the tour again.
+    /// From Profile › Help ("Take the tour"): back to Home, then the whole tour.
     func replay() {
         NotificationCenter.default.post(name: .openHome, object: nil)
         start(features: AppState.shared.enabledFeatures, after: 0.7)
     }
 
     func start(features: Set<AppFeature>, after delay: Double = 0) {
+        begin(after: delay) { GuidedTourStep.steps(for: features, offersChat: $0) }
+    }
+
+    /// "Help with this page" from the quick actions: the tour's steps for `page` only.
+    func startPage(_ page: TourPage, features: Set<AppFeature>, after delay: Double = 0) {
+        begin(after: delay) { GuidedTourStep.pageSteps(page, for: features, offersChat: $0) }
+    }
+
+    private func begin(after delay: Double, steps make: @escaping @MainActor (Bool) -> [GuidedTourStep]) {
         pendingStart?.cancel()
         pendingStart = Task { @MainActor [weak self] in
             if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
             guard let self, !Task.isCancelled else { return }
-            self.steps = GuidedTourStep.steps(for: features, offersChat: AIAccountService.shared.offersOnlineAI)
+            self.steps = make(AIAccountService.shared.offersOnlineAI)
             self.index = self.steps.isEmpty ? nil : 0
         }
     }

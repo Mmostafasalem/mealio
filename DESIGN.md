@@ -214,9 +214,14 @@ Rules:
 - **Spacing scale (4-pt):** 4, 8, 12, 16, 24, 32. 16 is the default screen and card padding; 24
   separates sections; 32 is hero spacing. No one-off values.
 - **Screen margins:** 16 pt on main screens, 24 pt on onboarding.
-- **Navigation:** the system tab bar, icons only (names kept for VoiceOver): Home, Meals, Shop,
-  Train, showing only the features the person chose. Profile opens from the avatar at the top of
-  Home. Quick actions open from the animated Nourlo at the top right of each tab.
+- **Navigation:** the system tab bar, each tab's icon with its name under it (Home, Meals, Shop,
+  Train, translated), showing only the features the person chose. Keep the native bar so it adapts
+  to each device; never hide the names (UX review N14). Profile opens from the avatar at the top
+  of Home. Quick actions open from the animated Nourlo at the top right of each tab.
+- **Help:** no tour before real use (UX review N06). One short hello from Nourlo on Home, once;
+  one-time tips (TipKit, inline `TipView`) where a feature is first used, one per screen,
+  dismissible; "Help with this page" in Nourlo's quick actions; the whole tour only from
+  Profile › Help & legal.
 - **Home structure:** one hero card (calories today with rings and a 7-day chart), then sections in
   a fixed order, each with its own colour, icon badge and call to action.
 - **Cards:** one leading edge and one trailing edge per card: icon column, text and controls align
@@ -271,7 +276,7 @@ All corners are continuous (squircle) curves.
 | Exercise picture | `ExercisePictureView` | RepDB start and finish pictures, clothes tinted with `progress`, on a light tile; credit line underneath |
 | Lists and settings | system `List(.insetGrouped)` | Profile pages, libraries; rows use the 44 pt minimum height |
 | Legal pages | `LegalDocumentView` | Markdown read as title, date, headings, bullets and flowing paragraphs |
-| Mascot | `MascotGuideView`, `MascotRig` | Nourlo greets, guides the tour and reacts. Always optional to interact with |
+| Mascot | `MascotGuideView`, `MascotRig` | Nourlo greets once, helps with the page you're on and reacts. Always optional to interact with |
 
 **Motion vocabulary** (`Theme.swift`): `snappyValue` spring (0.28 s) for values and toggles,
 `smoothCard` spring (0.42 s) for cards, `rootSwap` (0.75 s, no bounce) between welcome, onboarding

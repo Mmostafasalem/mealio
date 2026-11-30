@@ -92,7 +92,7 @@ struct NourloButton: View {
         MascotGuideView(mood: mood, size: 44, onTap: {
             center.toggle(from: frame)
         }, trigger: pose,
-           hint: center.isOpen ? "Closes quick actions" : "Opens chat, voice commands, shortcuts and the tour",
+           hint: center.isOpen ? "Closes quick actions" : "Opens chat, voice commands, shortcuts and help with this page",
            label: "Quick actions",
            identifier: "navigation.quickActions")
             // The character's own padding makes a 68 pt button; keep the row at 44.

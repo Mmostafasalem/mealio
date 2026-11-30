@@ -81,7 +81,8 @@ struct MainTabView: View {
         requiring(tab.feature) { present(nil); selection = tab.rawValue }
     }
 
-    /// The system tab bar (Liquid Glass on iOS 26), icons only, like Apple's own apps.
+    /// The system tab bar (Liquid Glass on iOS 26), each tab's icon with its name under
+    /// it (UX review N14: names say what a tab is, the icon alone left people guessing).
     /// Only the tabs for the features the person chose; Home is always there. Quick
     /// actions is Nourlo at the top of each tab (`NourloButton`), not a tab.
     @ViewBuilder private var tabs: some View {
@@ -91,14 +92,14 @@ struct MainTabView: View {
                 ForEach(all) { tab in
                     Tab(value: tab.rawValue) {
                         tabContent(tab)
-                    } label: { TabIcon(symbol: tab.symbol, name: tab.name) }
+                    } label: { TabLabel(symbol: tab.symbol, name: tab.name) }
                 }
             }
         } else {
             TabView(selection: $selection) {
                 ForEach(all) { tab in
                     tabContent(tab)
-                        .tabItem { TabIcon(symbol: tab.symbol, name: tab.name) }
+                        .tabItem { TabLabel(symbol: tab.symbol, name: tab.name) }
                         .tag(tab.rawValue)
                 }
             }
@@ -108,7 +109,10 @@ struct MainTabView: View {
     /// What a quick-action pill does.
     private func handleQuickChoice(_ choice: QuickActionsMenu.Choice) {
         switch choice {
-        case .tour: GuidedTour.shared.replay()
+        case .pageHelp:
+            // The tour's steps for the tab on screen, once the pills have folded away.
+            let tab = AppTab(rawValue: selection) ?? .home
+            GuidedTour.shared.startPage(TourPage(tab: tab), features: features, after: 0.25)
         case .chat: present(.chat)
         case .voice: present(.voice)
         case .mealPhoto: present(.mealPhoto)
@@ -135,8 +139,8 @@ struct MainTabView: View {
         // A sheet or a tab change closes them.
         .onChange(of: sheet) { _, now in if now != nil, tour.current?.page != .quickActions { quickActions.requestClose() } }
         .onChange(of: selection) { _, _ in if tour.current?.page != .quickActions { quickActions.requestClose() } }
-        // The guided tour (once after onboarding, again from Profile › Help or the
-        // quick actions) dims everything, the bar and the pills too.
+        // The guided tour (one page from the quick actions' "Help with this page", the
+        // whole tour from Profile › Help) dims everything, the bar and the pills too.
         .overlay { GuidedTourOverlay() }
         .onChange(of: tour.current?.page) { _, page in followTour(page) }
         .background(Color.surfaceGrouped)
@@ -453,16 +457,21 @@ enum PresentedScreens {
 
 // MARK: - System tab bar
 
-/// One tab's icon. The name isn't shown (icons only, like Apple's own apps) but
-/// VoiceOver and Voice Control still use it.
-private struct TabIcon: View {
+/// One tab: its icon with its name under it, in the app's language. The system
+/// bar lays them out (side by side on iPad and in landscape) and VoiceOver, Voice
+/// Control and the UI tests (`app.tabBars.buttons["Home"]`) use the name.
+private struct TabLabel: View {
     let symbol: String
+    /// The English name; translated here (the tab names are in the string catalogue).
     let name: String
 
     var body: some View {
-        Image(systemName: symbol)
-            .environment(\.symbolVariants, .fill)
-            .accessibilityLabel(name)
+        Label {
+            Text(name.localizedForApp)
+        } icon: {
+            Image(systemName: symbol)
+                .environment(\.symbolVariants, .fill)
+        }
     }
 }
 
