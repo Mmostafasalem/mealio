@@ -72,6 +72,19 @@ final class PolishShellShotTests: XCTestCase {
                 let age = app.textFields["onboarding.age"]
                 if age.waitForExistence(timeout: 5) { age.tap(); pause(1.5); shot("01-name-keyboard") }
             }
+            if name == "11-favorites-edit" && full {
+                // A section opens without choosing anything; Select all, then the same button undoes it.
+                let tile = app.buttons["favorites.section.vegetables"]
+                for _ in 0..<6 where !(tile.exists && tile.isHittable) { app.swipeUp(velocity: .slow) }
+                if tile.exists {
+                    tile.tap(); pause(1.5); shot("11b-section-open")
+                    let all = app.buttons["favorites.selectAll.vegetables"]
+                    if all.waitForExistence(timeout: 5) {
+                        all.tap(); pause(1.2); shot("11c-select-all")
+                        all.tap(); pause(1.2); shot("11d-undo")
+                    }
+                }
+            }
             if name == "06-goal" && full {
                 let lose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Lose weight'")).firstMatch
                 if lose.waitForExistence(timeout: 5) {
