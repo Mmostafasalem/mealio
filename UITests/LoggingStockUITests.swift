@@ -54,8 +54,11 @@ final class LoggingStockUITests: XCTestCase {
         let plus = app.buttons["navigation.quickActions"].firstMatch
         XCTAssertTrue(wait(plus, "plus"))
         let row = app.buttons["quickActions." + id].firstMatch
+        let more = app.buttons["quickActions.more"].firstMatch
         for _ in 0..<3 {
-            if !row.exists { plus.tap() }
+            if !row.exists, !more.exists { plus.tap() }
+            // Shortcuts wait behind "More" in Nourlo's menu (UX review N09).
+            if !row.exists, more.waitForExistence(timeout: 4), more.isHittable { more.tap() }
             if row.waitForExistence(timeout: 8), row.isHittable {
                 row.tap()
                 // A tap while the panel is still settling can be lost: tap again until it closes.
@@ -93,7 +96,10 @@ final class LoggingStockUITests: XCTestCase {
         XCTAssertTrue(line.label.contains("From your stock: Veggie burger, on bun (220 g left after this)"), line.label)
         shot("G3-G2b-voice-card-2-veggie-burgers")
 
-        // The count can be changed: one more burger is 330 g.
+        // A tap on the food opens its details (UX review N17); there the count can be changed:
+        // one more burger is 330 g.
+        app.buttons["voice.food.row"].firstMatch.tap()
+        XCTAssertTrue(wait(app.buttons["One more"].firstMatch, "one-more"))
         app.buttons["One more"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["3 × veggie burger · 330 g · 739 kcal"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.descendants(matching: .any)["stockLine.from"].firstMatch.label.contains("110 g left after this"))

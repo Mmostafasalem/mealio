@@ -85,7 +85,7 @@ struct VoiceSettingsView: View {
         } header: {
             Text("Language")
         } footer: {
-            Text("Speech is turned into text on this iPhone. The sound is never recorded, stored or sent anywhere. Tap + and choose Speak a command to use it.")
+            Text("Speech is turned into text on this iPhone. The sound is never recorded, stored or sent anywhere. To use it, tap the microphone on Home, or tap Nourlo and choose Log by voice.")
         }
     }
 

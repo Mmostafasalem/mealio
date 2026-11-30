@@ -56,7 +56,11 @@ final class OnboardingViewModel {
     var lastName: String         = ""
     var weight: Double           = 70.0
     var height: Double           = 170.0
+    /// Only a working value until the person types their age on About you (the box
+    /// starts empty and Next waits for it, so 25 is never saved as theirs; UX review N19).
     var age: Int                 = 25
+    /// Whether the person gave their age on About you.
+    var ageEntered = false
     var gender: Gender           = .male
     var activityLevel: ActivityLevel = .moderatelyActive
 

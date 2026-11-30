@@ -49,7 +49,7 @@ enum TourTarget: String, CaseIterable, Sendable {
     // Home
     case nourlo, calories, insights, logFood, voice, quests, todaysMeals, groceries, training
     // Quick actions
-    case qaChat, qaVoice, qaPhoto, qaRecipe, qaTour
+    case qaChat, qaVoice, qaTour
     // Meals
     case dayStrip, mealCard, reviewRecipe, mealsStock, regenerate
     // Shop
@@ -130,18 +130,12 @@ struct GuidedTourStep: Equatable, Identifiable {
                             how: "Tap me and your quick actions drop down. Tap me again to close them.", mood: .help,
                             scrollTo: .nourlo, scrollAnchor: .top), always),
             // Quick actions
+            (GuidedTourStep(id: "qaVoice", page: .quickActions, target: .qaVoice, title: "Log by voice",
+                            what: "Log food, fill your shopping list or start a workout with your voice.",
+                            how: "Tap it, speak, and check what I heard before it's saved.", mood: .happy, scrollTo: .nourlo, scrollAnchor: .top), { FeatureLayout.showsVoice($0) }),
             (GuidedTourStep(id: "qaChat", page: .quickActions, target: .qaChat, title: "Ask Nourlo",
                             what: "Chat with me about meals, swaps, food or training.",
                             how: "Type a question and I'll answer.", mood: .cheeky, scrollTo: .nourlo, scrollAnchor: .top), { _ in offersChat }),
-            (GuidedTourStep(id: "qaVoice", page: .quickActions, target: .qaVoice, title: "Speak a command",
-                            what: "Log food, fill your shopping list or start a workout with your voice.",
-                            how: "Tap it, speak, and check what I heard before it's saved.", mood: .happy, scrollTo: .nourlo, scrollAnchor: .top), { FeatureLayout.showsVoice($0) }),
-            (GuidedTourStep(id: "qaPhoto", page: .quickActions, target: .qaPhoto, title: "Snap a meal",
-                            what: "A photo of your plate becomes a food log.",
-                            how: "Take the photo, then check the foods and grams and save.", mood: .love, scrollTo: .nourlo, scrollAnchor: .top), tracking),
-            (GuidedTourStep(id: "qaRecipe", page: .quickActions, target: .qaRecipe, title: "Add a recipe",
-                            what: "Keep your own recipes next to the ones I suggest.",
-                            how: "Paste the text, share a link or take a photo of the page.", mood: .happy, scrollTo: .nourlo, scrollAnchor: .top), tracking),
             (GuidedTourStep(id: "qaTour", page: .quickActions, target: .qaTour, title: "Help with this page",
                             what: "Not sure what something does?",
                             how: "Open me on any page and tap Help with this page; I'll show you how that page works.", mood: .help, scrollTo: .nourlo, scrollAnchor: .top), always),

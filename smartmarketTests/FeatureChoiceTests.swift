@@ -133,15 +133,36 @@ final class FeatureChoiceTests: XCTestCase {
     // MARK: Quick actions
 
     func testEveryFeatureKeepsAllQuickActions() {
+        // One Nourlo menu (UX review N09): voice, chat and page help first, then the shortcuts.
         XCTAssertEqual(FeatureLayout.quickActionIDs(for: AppFeature.all),
-                       ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "groceries", "meals", "stock", "train", "profile"])
+                       ["voice", "chat", "pageHelp", "logFood", "groceries", "stock"])
     }
 
     func testQuickActionsFollowTheChoice() {
-        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.workouts]), ["chat", "voice", "train", "profile"])
-        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.meals]), ["chat", "meals", "stock", "profile"])
-        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.tracking]), ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "profile"])
-        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.groceries]), ["chat", "voice", "groceries", "stock", "profile"])
+        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.workouts]), ["voice", "chat", "pageHelp"])
+        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.meals]), ["chat", "pageHelp", "stock"])
+        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.tracking]), ["voice", "chat", "pageHelp", "logFood"])
+        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.groceries]), ["voice", "chat", "pageHelp", "groceries", "stock"])
+    }
+
+    func testNourloMenuOffersNoDestinationTwice() {
+        for size in 1...AppFeature.allCases.count {
+            for features in combinations(AppFeature.allCases, size) {
+                let ids = FeatureLayout.quickActionIDs(for: Set(features))
+                XCTAssertEqual(ids.count, Set(ids).count, "\(features)")
+                // A tab or the avatar is never a pill too.
+                XCTAssertTrue(Set(ids).isDisjoint(with: ["meals", "train", "profile", "cart", "mealPhoto", "addRecipe"]), "\(features)")
+                XCTAssertEqual(Array(ids.prefix(while: FeatureLayout.nourloMenuFirst.contains)),
+                               FeatureLayout.nourloMenuFirst.filter(ids.contains), "the first three lead")
+            }
+        }
+    }
+
+    private func combinations(_ all: [AppFeature], _ size: Int) -> [[AppFeature]] {
+        guard size > 0 else { return [[]] }
+        guard let first = all.first else { return [] }
+        let rest = Array(all.dropFirst())
+        return combinations(rest, size - 1).map { [first] + $0 } + combinations(rest, size)
     }
 
     func testLinksAndActionsNameTheirFeature() {
@@ -261,13 +282,17 @@ final class FeatureChoiceTests: XCTestCase {
     }
 
     func testQuickActionPillsFollowTheChoice() {
-        let all = QuickActionsMenu.items(for: AppFeature.all, offersChat: true).map(\.id)
-        XCTAssertEqual(all, ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "stock", "groceries",
-                             "meals", "train", "profile", "pageHelp"])
-        XCTAssertEqual(QuickActionsMenu.items(for: AppFeature.all, offersChat: false).first?.id, "voice",
-                       "no chat pill while online AI isn't offered")
-        XCTAssertEqual(QuickActionsMenu.items(for: [.workouts], offersChat: false).map(\.id), ["voice", "train", "profile", "pageHelp"])
-        XCTAssertEqual(QuickActionsMenu.items(for: [.meals], offersChat: false).map(\.id), ["stock", "meals", "profile", "pageHelp"])
+        let all = QuickActionsMenu.items(for: AppFeature.all, offersChat: true)
+        XCTAssertEqual(all.map(\.id), ["voice", "chat", "pageHelp", "logFood", "groceries", "stock"])
+        let split = QuickActionsMenu.split(all)
+        XCTAssertEqual(split.head.map(\.title), ["Log by voice", "Ask Nourlo", "Help with this page"])
+        XCTAssertEqual(split.rest.map(\.id), ["logFood", "groceries", "stock"], "behind More")
+        XCTAssertEqual(QuickActionsMenu.items(for: AppFeature.all, offersChat: false).map(\.id),
+                       ["voice", "pageHelp", "logFood", "groceries", "stock"], "no chat pill while online AI isn't offered")
+        XCTAssertEqual(QuickActionsMenu.items(for: [.workouts], offersChat: false).map(\.id), ["voice", "pageHelp"])
+        XCTAssertTrue(QuickActionsMenu.split(QuickActionsMenu.items(for: [.workouts], offersChat: false)).rest.isEmpty,
+                      "no More without shortcuts")
+        XCTAssertEqual(QuickActionsMenu.items(for: [.meals], offersChat: false).map(\.id), ["pageHelp", "stock"])
     }
 }
 

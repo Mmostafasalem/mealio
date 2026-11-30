@@ -145,6 +145,8 @@ final class ReleaseSmokeTests: XCTestCase {
     }
 
     private func advance(_ source: String, to destination: String, in app: XCUIApplication) {
+        // About you starts with an empty age and Next waits for one (UX review N19).
+        if source == "onboarding.name.continue" { enterAge(in: app) }
         // A scroll can consume the first physical tap on iOS. Retry only an
         // unchanged navigation screen, never a selection or destructive action.
         for _ in 0..<2 {
@@ -159,6 +161,17 @@ final class ReleaseSmokeTests: XCTestCase {
             _ = app.buttons[destination].waitForExistence(timeout: 5)
         }
         XCTAssertTrue(app.buttons[destination].exists, "Navigation did not reach \(destination)")
+    }
+
+    /// Types an age into About you's empty age box and closes the keyboard.
+    private func enterAge(_ years: String = "34", in app: XCUIApplication) {
+        let age = app.textFields["onboarding.age"]
+        guard age.waitForExistence(timeout: 5) else { return }
+        if let value = age.value as? String, !value.isEmpty { return }
+        age.tap()
+        age.typeText(years)
+        let done = app.buttons["onboarding.keyboardDone"]
+        if done.waitForExistence(timeout: 2) { done.tap() }
     }
 
     /// Every launch goes through here so TipKit tips never cover controls under test.
@@ -249,6 +262,13 @@ final class ReleaseSmokeTests: XCTestCase {
         // Name, age and gender share the first page; age is a number with minus and plus.
         XCTAssertTrue(app.textFields["onboarding.age"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["One year older"].exists)
+        // No age is assumed: the box is empty and Next waits for one (UX review N19).
+        XCTAssertEqual((app.textFields["onboarding.age"].value as? String) ?? "", "")
+        XCTAssertFalse(app.buttons["onboarding.name.continue"].isEnabled, "Next waits for an age")
+        // One line says what gender does, Other included.
+        XCTAssertTrue(app.staticTexts["onboarding.genderNote"].exists)
+        enterAge(in: app)
+        XCTAssertTrue(app.buttons["onboarding.name.continue"].isEnabled)
         // What Nourlo is for: every feature starts on, so the full app (and every other test) stays the same.
         advance("onboarding.name.continue", to: "onboarding.features.continue", in: app)
         for feature in ["tracking", "meals", "groceries", "workouts"] {
@@ -496,11 +516,16 @@ final class ReleaseSmokeTests: XCTestCase {
         // A tap in the first moments after a cold launch can be lost while Home
         // finishes its first layout. Retry once.
         tap("navigation.quickActions", in: app)
-        if !app.buttons["quickActions.logFood"].waitForExistence(timeout: 4) { tap("navigation.quickActions", in: app) }
-        XCTAssertTrue(app.buttons["quickActions.logFood"].waitForExistence(timeout: 5))
+        if !app.buttons["quickActions.voice"].waitForExistence(timeout: 4) { tap("navigation.quickActions", in: app) }
+        // One Nourlo menu (UX review N09): Log by voice, Help with this page, then More.
+        XCTAssertTrue(app.buttons["quickActions.voice"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["quickActions.pageHelp"].exists)
         XCTAssertTrue(app.buttons["quickActions.done"].exists, "a close badge on Nourlo")
+        XCTAssertFalse(app.buttons["quickActions.logFood"].exists, "shortcuts wait behind More")
+        XCTAssertFalse(app.buttons["quickActions.profile"].exists, "Profile opens from the avatar")
+        XCTAssertFalse(app.buttons["quickActions.meals"].exists, "Meals is a tab")
         capture("nourlo-pills")
-        tap("quickActions.logFood", in: app)
+        chooseQuickAction("logFood", in: app)
         XCTAssertTrue(app.textFields["Search foods"].waitForExistence(timeout: 8))
         capture("nourlo-log-shortcut")
     }
@@ -577,7 +602,7 @@ final class ReleaseSmokeTests: XCTestCase {
         if !app.buttons["quickActions.done"].waitForExistence(timeout: 4) { tap("navigation.quickActions", in: app) }
         XCTAssertTrue(app.buttons["quickActions.done"].waitForExistence(timeout: 5))
         capture("quick-actions-large-text")
-        tap("quickActions.logFood", in: app)
+        chooseQuickAction("logFood", in: app)
         XCTAssertTrue(app.textFields["Search foods"].waitForExistence(timeout: 8))
     }
 
@@ -609,7 +634,7 @@ final class ReleaseSmokeTests: XCTestCase {
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
                                "-favoriteFoodIDs", "(chicken-breast)"]
         launchForTesting(app)
-        chooseQuickAction("profile", in: app)
+        tap("home.profile", in: app)
         // Favourite foods lives under Profile › Food & diet.
         let food = app.buttons["profile.category.food"].firstMatch
         XCTAssertTrue(food.waitForExistence(timeout: 10))
@@ -687,12 +712,12 @@ final class ReleaseSmokeTests: XCTestCase {
         XCTAssertGreaterThan(nourlo.frame.midX, app.frame.width * 0.5, "on the right")
         // Nourlo opens the quick actions without leaving the current tab.
         tap("navigation.quickActions", in: app)
-        XCTAssertTrue(app.buttons["quickActions.logFood"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["quickActions.pageHelp"].waitForExistence(timeout: 5))
         XCTAssertTrue(bar.buttons["Home"].isSelected)
         tap("quickActions.done", in: app)
         waitUntilGone(app.buttons["quickActions.done"])
-        // The sheet also leads to Profile, which has no tab of its own.
-        chooseQuickAction("profile", in: app)
+        // Profile, which has no tab of its own, opens from the avatar on Home.
+        tap("home.profile", in: app)
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 8))
         // Shop provides an unobstructed header independent of transient Home banners.
         tap("tab.shop", in: app)

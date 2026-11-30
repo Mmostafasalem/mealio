@@ -86,6 +86,10 @@ final class MealsReviewUITests: XCTestCase {
         mic.tap()
         XCTAssertTrue(app.buttons["voice.confirm"].waitForExistence(timeout: 60))
 
+        // The amount and calories are in the food's details, opened with a tap (UX review N17).
+        let row = app.buttons["voice.food.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
         let amount = app.buttons["voice.food.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
         amount.tap()

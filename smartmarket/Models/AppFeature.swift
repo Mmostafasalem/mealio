@@ -139,25 +139,24 @@ enum FeatureLayout {
         [.home] + [AppTab.meals, .shop, .train].filter { $0.feature.map(features.contains) ?? true }
     }
 
-    /// Tile ids in the quick actions panel (matching `quickActions.<id>` identifiers),
-    /// most useful first: the first two the panel can offer become its large tiles.
-    /// Tiles that also depend on AI or the camera are filtered again by the panel.
+    /// The Nourlo menu's first pills (UX review N09: one Nourlo menu with "Log by voice",
+    /// "Ask Nourlo" and "Help with this page"). Everything else waits behind "More".
+    static let nourloMenuFirst: [String] = ["voice", "chat", "pageHelp"]
+
+    /// Pill ids in Nourlo's menu (matching `quickActions.<id>` identifiers), in order:
+    /// the three first pills, then the shortcuts behind "More". Only actions for the
+    /// features that are on; chat is filtered again by the menu (online AI offered).
+    /// Nothing that is only a tab or the avatar (Explore meals, Start workout, Profile)
+    /// and nothing reached from another pill (Snap a meal and Add a recipe are in Log food).
     static func quickActionIDs(for features: Set<AppFeature>) -> [String] {
-        var ids: [String] = ["chat"]
+        var ids: [String] = []
         if showsVoice(features) { ids.append("voice") }
-        if features.contains(.tracking) {
-            ids.append(MealioQuickAction.logFood.rawValue)
-            ids.append("mealPhoto")
-            ids.append("addRecipe")
-        }
-        if features.contains(.groceries) {
-            // One Shopping list (the cart and the checklist were two pills).
-            ids.append(MealioQuickAction.groceries.rawValue)
-        }
-        if features.contains(.meals) { ids.append(MealioQuickAction.meals.rawValue) }
+        ids.append("chat")
+        ids.append("pageHelp")
+        if features.contains(.tracking) { ids.append(MealioQuickAction.logFood.rawValue) }
+        // One Shopping list (the cart and the checklist were two pills).
+        if features.contains(.groceries) { ids.append(MealioQuickAction.groceries.rawValue) }
         if showsStock(features) { ids.append("stock") }
-        if features.contains(.workouts) { ids.append(MealioQuickAction.train.rawValue) }
-        ids.append(MealioQuickAction.profile.rawValue)
         return ids
     }
 

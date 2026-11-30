@@ -217,10 +217,10 @@ Rules:
 - **Navigation:** the system tab bar, each tab's icon with its name under it (Home, Meals, Shop,
   Train, translated), showing only the features the person chose. Keep the native bar so it adapts
   to each device; never hide the names (UX review N14). Profile opens from the avatar at the top
-  of Home. Quick actions open from the animated Nourlo at the top right of each tab.
+  of Home. Nourlo's menu opens from the animated Nourlo at the top right of each tab.
 - **Help:** no tour before real use (UX review N06). One short hello from Nourlo on Home, once;
   one-time tips (TipKit, inline `TipView`) where a feature is first used, one per screen,
-  dismissible; "Help with this page" in Nourlo's quick actions; the whole tour only from
+  dismissible; "Help with this page" in Nourlo's menu; the whole tour only from
   Profile › Help & legal.
 - **Home structure** (UX review N07, N15, N21; `FeatureLayout.homeRows`): the header (date, Today,
   Nourlo, avatar); the calorie card (calories left, rings, Insights, the one primary button Log food
@@ -281,7 +281,8 @@ All corners are continuous (squircle) curves.
 | Chips | food and diet chips | Pill, wrap with `FlowLayout`; selected uses tint background and the selection outline |
 | Flip-board select | `FlapSelect` | Compact picker for one value from a list (language, currency) |
 | Ruler | `RulerPicker` | Drag to pick a number (height, weight, budget). Replaces sliders, except the two-thumb price range |
-| Quick actions | `NourloButton` + `QuickActionsMenu` | The animated bowl at top right; tapping makes it hop and solid surface pills cascade down (no blur behind their text) |
+| Nourlo menu | `NourloButton` + `QuickActionsMenu` | The animated Nourlo at top right; tapping makes it hop and solid pills cascade down (no blur behind their text): "Log by voice", "Ask Nourlo" (only while online AI is offered) and "Help with this page", then "More" with the shortcuts Log food, Shopping list and At home. Only actions for features that are on; never a tab, the avatar or another pill's destination twice (UX review N09; `FeatureLayout.quickActionIDs`, `nourloMenuFirst`) |
+| Voice review food row | `VoiceCommandSheet.foodRow` | The food's name, then one plain line ("2 × veggie burger · 220 g · 493 kcal", "2 tbsp · about 30 g · …") and "Estimated amount" when the amount is a typical size; a tap (or the chevron, `voice.food.row`) opens the details: other foods it could be, − / + with count and amount boxes, Calories in the same kind of box with a line saying whether it's the estimate or their own figure (never an unexplained underline), and Remove. One food open at a time (UX review N17) |
 | Exercise picture | `ExercisePictureView` | RepDB start and finish pictures, clothes tinted with `progress`, on a light tile; credit line underneath |
 | Shopping list row | `ShoppingListRow` | A 44 pt bought circle (open: secondary ink; ticked: `progress` fill), the name (body) with why Nourlo added it under it (footnote, sparkles), "2 ×" in secondary ink and the estimated price. Tapping "2 ×" opens a neutral − / + (ink on the grey fill, 44 pt each) and Remove in the row; never an accent stepper on every row. Rows sit in aisle cards; bought food moves to a "Bought" group, struck through, until cleared. Stacks at accessibility sizes |
 | At home row | `StockView` rows | Name, amount ("500 g available"), use-by date (red with an icon once past), chevron to its details; grouped Use soon (past or within 3 days) and Everything else, Cook with what I have first, Add food last |
@@ -302,6 +303,9 @@ and the app, `reducedFade` (0.2 s) when Reduce Motion is on. Haptics: selection 
 - Keep one primary (accent) button per screen; everything else is secondary or plain.
 - Use the accent for actions and progress only, and pair any colour meaning with a word or icon.
 - Use SF Symbols for all icons; give every icon-only control an accessibility label.
+- Onboarding never assumes a value the person didn't give: About you's age box starts empty and
+  Next waits for an age; one line under Gender says it only changes the calorie estimate and that
+  Other uses the midpoint between the male and female formulas (UX review N19)
 - Test light and dark, the largest text size, Reduce Motion, and at least one other language
   (German for long words, Arabic for right-to-left).
 - Write interface text so it can be translated: no sentences built by gluing strings, no English

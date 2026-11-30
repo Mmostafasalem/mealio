@@ -107,7 +107,7 @@ struct CalorieSummaryCard: View {
                     .accessibilityIdentifier("home.logFood")
                     .tourTarget(.logFood)
                 if showsVoice {
-                    // One tap to speak a command (the same sheet as quick actions › Speak a command).
+                    // One tap to speak a command (the same sheet as Nourlo › Log by voice).
                     Button { NotificationCenter.default.post(name: .openVoice, object: nil) } label: {
                         Image(systemName: "mic.fill")
                             .font(.title3.weight(.semibold))
@@ -117,7 +117,7 @@ struct CalorieSummaryCard: View {
                             .contentShape(Circle())
                     }
                     .buttonStyle(ScalePressStyle())
-                    .accessibilityLabel("Speak a command")
+                    .accessibilityLabel("Log by voice")
                     .accessibilityHint("Say what you ate or want, like two eggs for breakfast. The sheet shows examples.")
                     .accessibilityIdentifier("home.voice")
                     .tourTarget(.voice)

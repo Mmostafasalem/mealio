@@ -67,11 +67,9 @@ final class TipsUITests: XCTestCase {
         let hello = app.staticTexts["home.welcome"]
         XCTAssertTrue(hello.waitForExistence(timeout: 15))
         app.descendants(matching: .any)["navigation.quickActions"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["quickActions.logFood"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["quickActions.done"].waitForExistence(timeout: 5))
         XCTAssertTrue(hello.waitForNonExistence(timeout: 5), "tapping Nourlo is what the hello asked for")
-        // "Help with this page" replaces "Take the tour" (behind More with every feature on).
-        let more = app.buttons["quickActions.more"]
-        if !app.buttons["quickActions.pageHelp"].exists, more.exists { more.tap() }
+        // "Help with this page" replaces "Take the tour" (one of the first pills, UX review N09).
         XCTAssertTrue(app.buttons["quickActions.pageHelp"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["quickActions.tour"].exists)
         pause(1)
@@ -114,9 +112,6 @@ final class TipsUITests: XCTestCase {
         app.tabBars.buttons["Shop"].tap()
         pause(1)
         app.descendants(matching: .any)["navigation.quickActions"].firstMatch.tap()
-        let more = app.buttons["quickActions.more"]
-        XCTAssertTrue(more.waitForExistence(timeout: 5))
-        more.tap()
         let help = app.buttons["quickActions.pageHelp"]
         XCTAssertTrue(help.waitForExistence(timeout: 5))
         help.tap()

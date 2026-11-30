@@ -106,6 +106,9 @@ final class HomeLayoutUITests: XCTestCase {
     func testMyStockIsReachableFromQuickActionsMealsAndShop() {
         let app = launch()
         app.buttons["navigation.quickActions"].tap()
+        // At home waits behind "More" in Nourlo's menu (UX review N09).
+        XCTAssertTrue(app.buttons["quickActions.more"].waitForExistence(timeout: 5))
+        app.buttons["quickActions.more"].tap()
         XCTAssertTrue(app.buttons["quickActions.stock"].waitForExistence(timeout: 5))
         capture("b3-quick-actions-grid")
         app.buttons["quickActions.done"].tap()
@@ -169,7 +172,7 @@ final class HomeLayoutUITests: XCTestCase {
         }
         XCTAssertEqual(titles.first, "Hi, I'm Nourlo!")
         XCTAssertEqual(titles.last, "That's everything!")
-        for page in ["Calories today", "Speak a command", "Your week of meals", "Weekly budget", "Build a workout", "Your profile"] {
+        for page in ["Calories today", "Log by voice", "Your week of meals", "Weekly budget", "Build a workout", "Your profile"] {
             XCTAssertTrue(titles.contains(page), "the tour covers \(page)")
         }
         XCTAssertFalse(title.waitForExistence(timeout: 2), "Done ends the tour")
