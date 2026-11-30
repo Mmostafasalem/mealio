@@ -88,7 +88,10 @@ nonisolated enum AppLocalization {
     /// test chose (and the system language it set) stays on the simulator otherwise.
     static func startUITestingInEnglishUnlessAsked() {
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "NourloUITesting") else { return }
+        // Unit tests run inside the app on a simulator where a UI test may have left Arabic or
+        // German chosen: they always start in English too, since they compare English text.
+        let unitTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        guard unitTesting || defaults.bool(forKey: "NourloUITesting") else { return }
         let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
         guard arguments[VoiceLanguage.storageKey] == nil else { return }
         defaults.removeObject(forKey: VoiceLanguage.storageKey)
