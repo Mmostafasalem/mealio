@@ -26,7 +26,7 @@ struct LegalDocumentView: View {
             .padding(.top, Spacing.md)
             .padding(.bottom, Spacing.xxl)
         }
-        .background(Color.surfaceGrouped.ignoresSafeArea())
+        .background { GrainyGradient().ignoresSafeArea() }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }

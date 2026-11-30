@@ -5,6 +5,9 @@ import SwiftUI
 struct EditGoalView: View {
 
     @Bindable var vm: ProfileViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         List {
@@ -54,9 +57,10 @@ struct EditGoalView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
-        .animation(.snappyValue, value: vm.profile.weightGoal)
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.profile.weightGoal)
     }
 
     private func choiceRow(symbol: String, title: String, subtitle: String?, trailing: String,
@@ -65,21 +69,28 @@ struct EditGoalView: View {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: symbol)
                     .foregroundStyle(Color.brandPrimary)
-                    .frame(width: 22)
+                    .frame(width: iconColumn)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                let kcal = Text(trailing)
+                    .font(.footnote.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.labelSecondary)
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(title).foregroundStyle(Color.labelPrimary)
                     if let subtitle {
                         Text(subtitle).font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
+                    // Large text: the calories join the column instead of squeezing it.
+                    if dynamicTypeSize.isAccessibilitySize { kcal }
                 }
                 Spacer(minLength: Spacing.sm)
-                Text(trailing)
-                    .font(.footnote.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.labelSecondary)
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? Color.dullPink : Color(.tertiaryLabel))
+                if !dynamicTypeSize.isAccessibilitySize { kcal }
+                // The list's own checkmark, as in Activity level, the calorie split and currency;
+                // kept in place (hidden) so the kcal column doesn't move when the choice changes.
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.labelPrimary)
+                    .opacity(isSelected ? 1 : 0)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())

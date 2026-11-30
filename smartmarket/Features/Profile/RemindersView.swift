@@ -38,8 +38,13 @@ struct RemindersView: View {
                 .padding(.vertical, Spacing.xs)
             }
 
-            Section("Meals") {
+            Section {
                 ForEach(store.reminders.filter { $0.mealSlot != nil }) { ReminderRow(reminder: $0, store: store) }
+            } header: {
+                Text("Meals")
+            } footer: {
+                // The switches below keep their own state; the bell above decides whether any arrive.
+                if !store.isEnabled { Text("Turn on reminders above to get the ones switched on here.") }
             }
             Section("Training and logging") {
                 ForEach(store.reminders.filter { $0.mealSlot == nil }) { ReminderRow(reminder: $0, store: store) }
@@ -50,7 +55,7 @@ struct RemindersView: View {
                         .foregroundStyle(Color.labelPrimary)
                         .frame(width: 26)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                         Text("Streak nudge")
                         Text("One evening note if today doesn't count yet")
                             .font(.footnote)
@@ -70,11 +75,9 @@ struct RemindersView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background { GrainyGradient().ignoresSafeArea() }
+        .profileCanvas()
         .navigationTitle("Reminders")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarHidden(false)
         .task { await store.refreshPermission() }
         // Back from Settings: the permission may have changed there.
         .onChange(of: scenePhase) { _, phase in
@@ -87,10 +90,19 @@ private struct ReminderRow: View {
     let reminder: Reminder
     let store: ReminderStore
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .footnote) private var dayCircle: CGFloat = 36
 
     private static let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]      // Monday first
-    private static let weekdayLetters = [1: "S", 2: "M", 3: "T", 4: "W", 5: "T", 6: "F", 7: "S"]
-    private static let weekdayNames = [1: "Sunday", 2: "Monday", 3: "Tuesday", 4: "Wednesday", 5: "Thursday", 6: "Friday", 7: "Saturday"]
+
+    /// Day letters and names in the app's language (they were English letters in every language).
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        return calendar
+    }
+    private func letter(_ day: Int) -> String { calendar.veryShortStandaloneWeekdaySymbols[day - 1] }
+    private func name(_ day: Int) -> String { calendar.standaloneWeekdaySymbols[day - 1] }
 
     private var time: Binding<Date> {
         Binding(
@@ -132,7 +144,7 @@ private struct ReminderRow: View {
                 }
             }
             if reminder.kind == .workout && reminder.isOn {
-                HStack(spacing: 6) {
+                HStack(spacing: Spacing.xs) {
                     ForEach(Self.weekdayOrder, id: \.self) { day in
                         let chosen = reminder.weekdays.contains(day)
                         Button {
@@ -140,9 +152,9 @@ private struct ReminderRow: View {
                             if chosen { next.weekdays.remove(day) } else { next.weekdays.insert(day) }
                             store.update(next)
                         } label: {
-                            Text(Self.weekdayLetters[day] ?? "")
+                            Text(letter(day))
                                 .font(.footnote.weight(.semibold))
-                                .frame(width: 36, height: 36)
+                                .frame(width: min(dayCircle, 44), height: min(dayCircle, 44))
                                 .background(chosen ? Color.dullPink : Color.surfaceSecondary, in: Circle())
                                 .foregroundStyle(chosen ? Color.onAccent : Color.labelPrimary)
                                 // The circle stays small; the touch target is 44 pt.
@@ -150,7 +162,7 @@ private struct ReminderRow: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(Self.weekdayNames[day] ?? "")
+                        .accessibilityLabel(name(day))
                         .accessibilityAddTraits(chosen ? .isSelected : [])
                     }
                 }
@@ -159,7 +171,7 @@ private struct ReminderRow: View {
                     .foregroundStyle(Color.labelSecondary)
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Spacing.xs / 2)
     }
 
     private var title: some View {

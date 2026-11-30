@@ -54,8 +54,7 @@ struct ProfileView: View {
             .listSectionSpacing(.compact)
             .environment(\.defaultMinListRowHeight, 44)
             .contentMargins(.top, Spacing.xs, for: .scrollContent)
-            .scrollContentBackground(.hidden)
-            .background { GrainyGradient().ignoresSafeArea() }
+            .profileCanvas()
             .navigationTitle("Profile")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -70,10 +69,11 @@ struct ProfileView: View {
         } label: {
             ProfileCategoryRow(kind: kind, value: value)
         }
-        .listRowInsets(EdgeInsets(top: 4, leading: Spacing.lg, bottom: 4, trailing: Spacing.lg))
         .accessibilityIdentifier(kind.identifier)
         .accessibilityValue(value ?? "")
         .modifier(ProfileTourTarget(kind: kind))
+        // Outermost, so the list reads it on every row: rows the tour points at were taller.
+        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
     }
 }
 
@@ -113,19 +113,20 @@ enum ProfileCategory: String, CaseIterable {
         }
     }
 
-    /// Settings-style tile colours, so each row is easy to find at a glance.
+    /// Settings-style tile colours (system colours, one hue per row), so each row is easy
+    /// to find at a glance. Never ink: in dark mode ink is near-white under a white glyph.
     var tint: Color {
         switch self {
         case .goals: return .orange
         case .food: return .green
-        case .currency: return Color(red: 0.13, green: 0.6, blue: 0.45)
+        case .currency: return .mint
         case .features: return .indigo
-        case .appearance: return .brandPrimary
+        case .appearance: return .cyan
         case .language: return .blue
-        case .voice: return .red
-        case .notifications: return Color(red: 0.95, green: 0.3, blue: 0.3)
+        case .voice: return .pink
+        case .notifications: return .red
         case .ai: return .purple
-        case .data: return .blue
+        case .data: return .teal
         case .help: return .gray
         }
     }
@@ -143,7 +144,10 @@ enum ProfileCategory: String, CaseIterable {
 private struct ProfileCategoryRow: View {
     let kind: ProfileCategory
     let value: String?
-    @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var scaledTile: CGFloat = 28
+    /// Grows with the text but stops at 44 pt, so the name keeps the width at the largest sizes.
+    private var tile: CGFloat { min(scaledTile, 44) }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: Spacing.md) {
@@ -153,29 +157,45 @@ private struct ProfileCategoryRow: View {
                 .frame(width: tile, height: tile)
                 .background(kind.tint.gradient, in: RoundedRectangle(cornerRadius: tile * 0.26, style: .continuous))
                 .accessibilityHidden(true)
-            Text(kind.title)
-                .foregroundStyle(Color.labelPrimary)
-            Spacer(minLength: Spacing.sm)
-            if let value {
-                Text(value)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.labelSecondary)
-                    .lineLimit(1)
-                    .accessibilityHidden(true)
+            if dynamicTypeSize.isAccessibilitySize {
+                // Large text: the value goes under the name instead of squeezing it.
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(kind.title)
+                        .foregroundStyle(Color.labelPrimary)
+                    if let value { valueText(value) }
+                }
+                Spacer(minLength: 0)
+            } else {
+                Text(kind.title)
+                    .foregroundStyle(Color.labelPrimary)
+                Spacer(minLength: Spacing.sm)
+                if let value { valueText(value).lineLimit(1) }
             }
         }
-        .padding(.vertical, 0)
+    }
+
+    private func valueText(_ value: String) -> some View {
+        Text(value)
+            .font(.subheadline)
+            .foregroundStyle(Color.labelSecondary)
+            .accessibilityHidden(true)
     }
 }
 
 /// The person's card at the top of Profile: photo or initials, name, goal.
 private struct ProfileCard: View {
     let vm: ProfileViewModel
+    @ScaledMetric(relativeTo: .headline) private var avatar: CGFloat = 52
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: Spacing.md) {
-            ProfileAvatar(size: 52, name: vm.profile.name)
-            VStack(alignment: .leading, spacing: 4) {
+        // Large text: the photo goes above the name, which then gets the card's full width.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: Spacing.md))
+        layout {
+            ProfileAvatar(size: min(avatar, 80), name: vm.profile.name)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(vm.profile.name.isEmpty ? "Add your name" : vm.profile.name)
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
@@ -183,7 +203,6 @@ private struct ProfileCard: View {
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
             }
         }
-        .padding(.vertical, 0)
         .accessibilityElement(children: .combine)
     }
 }
@@ -202,5 +221,14 @@ private struct ProfileTourTarget: ViewModifier {
         case .help: content.tourTarget(.profileHelp)
         default: content
         }
+    }
+}
+
+extension View {
+    /// The one background for Profile and every page under it: the app's grainy canvas
+    /// instead of the system's grey, so pushing a page doesn't change the colour behind it.
+    func profileCanvas() -> some View {
+        scrollContentBackground(.hidden)
+            .background { GrainyGradient().ignoresSafeArea() }
     }
 }

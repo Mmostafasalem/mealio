@@ -32,7 +32,7 @@ struct ThemePickerView: View {
             guard !chosen else { return }
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { store.theme = theme }
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: Spacing.sm) {
                 ZStack {
                     Circle().fill(colors.accent)
                     Circle().strokeBorder(Color.labelPrimary.opacity(0.12), lineWidth: 1)

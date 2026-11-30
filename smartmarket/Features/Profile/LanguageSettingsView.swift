@@ -14,6 +14,7 @@ struct LanguageSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Language")
         .navigationBarTitleDisplayMode(.inline)
     }

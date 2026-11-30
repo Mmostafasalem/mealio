@@ -17,14 +17,20 @@ struct MealSplitView: View {
                 ForEach(MealSplit.presets, id: \.name) { preset in
                     Button { split = preset.split } label: {
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                                 Text(preset.name).foregroundStyle(Color.labelPrimary)
                                 Text(describe(preset.split)).font(.caption).foregroundStyle(Color.labelSecondary)
                             }
                             Spacer()
-                            if split == preset.split { Image(systemName: "checkmark").foregroundStyle(Color.labelPrimary) }
+                            if split == preset.split {
+                                Image(systemName: "checkmark")
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(Color.labelPrimary)
+                                    .accessibilityHidden(true)
+                            }
                         }
                     }
+                    .accessibilityAddTraits(split == preset.split ? .isSelected : [])
                     .accessibilityIdentifier("mealSplit.preset.\(preset.name)")
                 }
             } header: { Text("Choose a split") }
@@ -38,13 +44,15 @@ struct MealSplitView: View {
                 Text("Or set your own")
             } footer: {
                 if split.total != 100 {
-                    Text(String(localized: "These add up to \(split.total)%. Make them add up to 100% to save.", bundle: .app))
+                    Label(String(localized: "These add up to \(split.total)%. Make them add up to 100% to save.", bundle: .app),
+                          systemImage: "exclamationmark.circle.fill")
                         .foregroundStyle(Color.brandDanger)
                 } else {
                     Text("Each day of your plan follows this split. A snack of 0% leaves the snack out.")
                 }
             }
         }
+        .profileCanvas()
         .navigationTitle("Daily calorie split")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

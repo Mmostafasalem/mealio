@@ -88,8 +88,7 @@ struct HealthSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background { GrainyGradient().ignoresSafeArea() }
+        .profileCanvas()
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -158,16 +157,17 @@ struct HealthSettingsView: View {
         }
     }
 
+    /// A Label, so its icon and text share the column of the Apple Health switch above.
     private func infoRow(_ text: String, symbol: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: symbol)
-                .foregroundStyle(Color.labelPrimary)
-                .frame(width: 26)
-                .accessibilityHidden(true)
+        Label {
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(Color.labelPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: symbol)
+                .foregroundStyle(Color.labelPrimary)
+                .accessibilityHidden(true)
         }
     }
 }

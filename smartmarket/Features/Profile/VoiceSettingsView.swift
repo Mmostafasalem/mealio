@@ -11,6 +11,7 @@ struct VoiceSettingsView: View {
     @State private var confirmDelete = false
     @AppStorage(VoiceSpeaker.storageKey) private var speaksAnswers = true
     @State private var showExamples = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var provider = VoiceAIKeyStore.Provider.anthropic
     @State private var model = ""
@@ -29,6 +30,8 @@ struct VoiceSettingsView: View {
             understandingSection
             ownKeySection
         }
+        .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Voice")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: languageCode + String(describing: offline.state)) {
@@ -57,12 +60,16 @@ struct VoiceSettingsView: View {
                 .font(.footnote)
                 .foregroundStyle(Color.labelSecondary)
             if let route {
-                HStack(alignment: .firstTextBaseline) {
+                // Large text: the engine's name goes under the label instead of a narrow right column.
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm))
+                layout {
                     Text("Listens with")
-                    Spacer(minLength: Spacing.sm)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                     Text(route.name)
                         .foregroundStyle(routeIsMissing ? Color.brandDanger : Color.labelSecondary)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                 }
                 .font(.subheadline)
                 .accessibilityElement(children: .combine)
@@ -164,6 +171,7 @@ struct VoiceSettingsView: View {
     private var answersSection: some View {
         Section {
             Toggle("Read answers aloud", isOn: $speaksAnswers)
+                .toggleStyle(.spring)
                 .accessibilityIdentifier("voice.speakAnswers")
             Button("What can I say?") { showExamples = true }
                 .accessibilityIdentifier("voice.settings.examples")
@@ -200,7 +208,7 @@ struct VoiceSettingsView: View {
 
     private func row(_ title: String, detail: String, symbol: String) -> some View {
         Label {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(detail).font(.footnote).foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -216,7 +224,7 @@ struct VoiceSettingsView: View {
     @ViewBuilder private var ownKeySection: some View {
         Section {
             if !keys.signedIn {
-                Label("Sign in to your Nourlo account first (Profile › AI account). Your own key can be added after that.", systemImage: "person.crop.circle.badge.exclamationmark")
+                Label("Sign in to your Nourlo account first (Profile › AI & account). Your own key can be added after that.", systemImage: "person.crop.circle.badge.exclamationmark")
                     .font(.subheadline)
                     .foregroundStyle(Color.labelSecondary)
                     .accessibilityIdentifier("voice.key.signInFirst")

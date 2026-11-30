@@ -23,7 +23,7 @@ struct EditProfileView: View {
         List {
             Section {
                 ProfileAvatar(size: 112, name: fullName)
-                    .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+                    .shadow(color: Elevation.high.color, radius: Elevation.high.radius, y: Elevation.high.y)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Spacing.xs)
                     .listRowBackground(Color.clear)
@@ -48,7 +48,8 @@ struct EditProfileView: View {
                     .accessibilityIdentifier("editProfile.removePhoto")
                 }
                 if let photoError {
-                    Text(photoError).font(.footnote).foregroundStyle(Color.brandDanger)
+                    Label(photoError, systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote).foregroundStyle(Color.brandDanger)
                 }
             } header: {
                 Text("Photo")
@@ -80,6 +81,7 @@ struct EditProfileView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Edit profile")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
