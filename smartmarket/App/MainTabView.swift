@@ -109,7 +109,10 @@ struct MainTabView: View {
     /// What a quick-action pill does.
     private func handleQuickChoice(_ choice: QuickActionsMenu.Choice) {
         switch choice {
-        case .tour: GuidedTour.shared.replay()
+        case .pageHelp:
+            // The tour's steps for the tab on screen, once the pills have folded away.
+            let tab = AppTab(rawValue: selection) ?? .home
+            GuidedTour.shared.startPage(TourPage(tab: tab), features: features, after: 0.25)
         case .chat: present(.chat)
         case .voice: present(.voice)
         case .mealPhoto: present(.mealPhoto)
@@ -136,8 +139,8 @@ struct MainTabView: View {
         // A sheet or a tab change closes them.
         .onChange(of: sheet) { _, now in if now != nil, tour.current?.page != .quickActions { quickActions.requestClose() } }
         .onChange(of: selection) { _, _ in if tour.current?.page != .quickActions { quickActions.requestClose() } }
-        // The guided tour (once after onboarding, again from Profile › Help or the
-        // quick actions) dims everything, the bar and the pills too.
+        // The guided tour (one page from the quick actions' "Help with this page", the
+        // whole tour from Profile › Help) dims everything, the bar and the pills too.
         .overlay { GuidedTourOverlay() }
         .onChange(of: tour.current?.page) { _, page in followTour(page) }
         .background(Color.surfaceGrouped)

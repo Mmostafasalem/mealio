@@ -13,7 +13,7 @@ import SwiftUI
 // Reduce Motion: the pills fade in and out.
 
 struct QuickActionsMenu: View {
-    enum Choice: Equatable { case action(MealioQuickAction), chat, voice, mealPhoto, stock, addRecipe, tour }
+    enum Choice: Equatable { case action(MealioQuickAction), chat, voice, mealPhoto, stock, addRecipe, pageHelp }
 
     struct Item: Identifiable, Equatable {
         let id: String
@@ -48,18 +48,21 @@ struct QuickActionsMenu: View {
              symbol: "figure.run", choice: .action(.train)),
         Item(id: MealioQuickAction.profile.rawValue, title: "Profile", detail: "Goals and settings",
              symbol: "person.crop.circle.fill", choice: .action(.profile)),
-        Item(id: "tour", title: "Take the tour", detail: "Nourlo shows you every page and how to use it",
-             symbol: "sparkles", choice: .tour),
+        // UX review N06/N09: help for the page you're on, not the whole tour (that one
+        // is in Profile › Help & legal).
+        Item(id: "pageHelp", title: "Help with this page", detail: "Nourlo shows you how this page works",
+             symbol: "questionmark.circle.fill", choice: .pageHelp),
     ]
 
     /// The pills this person can use now: the chosen features' actions
-    /// (`FeatureLayout.quickActionIDs`), chat only while online AI is offered, and the tour.
+    /// (`FeatureLayout.quickActionIDs`), chat only while online AI is offered, and help
+    /// with the current page.
     @MainActor static func items(for features: Set<AppFeature>) -> [Item] {
         items(for: features, offersChat: AIAccountService.shared.offersOnlineAI)
     }
 
     static func items(for features: Set<AppFeature>, offersChat: Bool) -> [Item] {
-        let offered = Set(FeatureLayout.quickActionIDs(for: features) + ["tour"])
+        let offered = Set(FeatureLayout.quickActionIDs(for: features) + ["pageHelp"])
         return catalog.filter { offered.contains($0.id) && ($0.choice != .chat || offersChat) }
     }
 
@@ -273,7 +276,7 @@ struct QuickActionsMenu: View {
         case MealioQuickAction.groceries.rawValue: return Color(.systemGreen)
         case MealioQuickAction.meals.rawValue: return Color(.systemPink)
         case MealioQuickAction.train.rawValue: return Color(.systemRed)
-        case "tour": return Color(.systemYellow)
+        case "pageHelp": return Color(.systemYellow)
         default: return Color(.systemGray)
         }
     }
@@ -365,7 +368,7 @@ private struct PillTourTarget: ViewModifier {
         case "voice": content.tourTarget(.qaVoice)
         case "mealPhoto": content.tourTarget(.qaPhoto)
         case "addRecipe": content.tourTarget(.qaRecipe)
-        case "tour": content.tourTarget(.qaTour)
+        case "pageHelp": content.tourTarget(.qaTour)
         default: content
         }
     }

@@ -260,11 +260,11 @@ final class FeatureChoiceTests: XCTestCase {
     func testQuickActionPillsFollowTheChoice() {
         let all = QuickActionsMenu.items(for: AppFeature.all, offersChat: true).map(\.id)
         XCTAssertEqual(all, ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "stock", "cart", "groceries",
-                             "meals", "train", "profile", "tour"])
+                             "meals", "train", "profile", "pageHelp"])
         XCTAssertEqual(QuickActionsMenu.items(for: AppFeature.all, offersChat: false).first?.id, "voice",
                        "no chat pill while online AI isn't offered")
-        XCTAssertEqual(QuickActionsMenu.items(for: [.workouts], offersChat: false).map(\.id), ["voice", "train", "profile", "tour"])
-        XCTAssertEqual(QuickActionsMenu.items(for: [.meals], offersChat: false).map(\.id), ["stock", "meals", "profile", "tour"])
+        XCTAssertEqual(QuickActionsMenu.items(for: [.workouts], offersChat: false).map(\.id), ["voice", "train", "profile", "pageHelp"])
+        XCTAssertEqual(QuickActionsMenu.items(for: [.meals], offersChat: false).map(\.id), ["stock", "meals", "profile", "pageHelp"])
     }
 }
 
