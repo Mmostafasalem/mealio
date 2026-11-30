@@ -14,7 +14,7 @@ struct FeaturesSection: View {
                 Toggle(isOn: Binding(get: { appState.isEnabled(feature) },
                                      set: { appState.setFeature(feature, enabled: $0) })) {
                     Label {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                             Text(feature.name)
                             Text(feature.detail)
                                 .font(.caption)
@@ -36,12 +36,11 @@ struct FeaturesSection: View {
         }
     }
 
+    /// Each sentence is looked up on its own (a glued-together string has no translation).
     private var footer: String {
-        var text = "Choose what you use Nourlo for. Turned-off parts leave the tab bar, Home and quick actions; your data stays."
+        let text = String(localized: "Choose what you use Nourlo for. Turned-off parts leave the tab bar, Home and quick actions; your data stays.", bundle: .app)
         // Groceries alone skips the body questions in onboarding.
-        if !FeatureLayout.asksBodyStats(appState.enabledFeatures) {
-            text += " Tracking, meals and workouts use your body stats: check them under Edit when you turn one on."
-        }
-        return text
+        guard !FeatureLayout.asksBodyStats(appState.enabledFeatures) else { return text }
+        return text + " " + String(localized: "Tracking, meals and workouts use your body stats: check them in Goals & targets › Body stats when you turn one on.", bundle: .app)
     }
 }

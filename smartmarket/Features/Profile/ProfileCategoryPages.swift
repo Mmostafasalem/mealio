@@ -50,6 +50,7 @@ struct GoalsTargetsPage: View {
             }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Goals & targets")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -69,7 +70,7 @@ struct FoodDietPage: View {
             Section("Your food") {
                 NavigationLink {
                     EditDietaryPrefsView(vm: vm)
-                } label: { Label("Dietary Preferences", systemImage: "leaf") }
+                } label: { Label("Dietary preferences", systemImage: "leaf") }
                 .accessibilityIdentifier("profile.diet")
                 NavigationLink {
                     EditFavoriteFoodsView(vm: vm)
@@ -85,6 +86,7 @@ struct FoodDietPage: View {
             if FeatureLayout.asksWeek(AppState.shared.enabledFeatures) { weekSection }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Food & diet")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -118,6 +120,7 @@ struct FeaturesPage: View {
     var body: some View {
         List { FeaturesSection() }
             .listStyle(.insetGrouped)
+            .profileCanvas()
             .navigationTitle("Features")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -157,6 +160,8 @@ struct AppearancePage: View {
                         Button("Follow iPhone setting") { appearanceOverride = "" }
                             .font(.footnote.weight(.semibold))
                             .buttonStyle(.borderless)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                             .accessibilityIdentifier("profile.followSystemAppearance")
                     }
                 }
@@ -164,6 +169,7 @@ struct AppearancePage: View {
             }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -196,6 +202,7 @@ struct AIAccountPage: View {
             AIAccountSection()
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("AI & account")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -216,6 +223,7 @@ struct DataICloudPage: View {
             dangerSection
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Data & iCloud")
         .navigationBarTitleDisplayMode(.inline)
         .alert("Delete all Nourlo data?", isPresented: $vm.showResetAlert) {
@@ -290,8 +298,8 @@ struct DataICloudPage: View {
             if sync.isEnabled || sync.deletionPending {
                 Button { Task { await sync.sync() } } label: {
                     HStack {
-                        Text(sync.deletionPending ? "Retry iCloud Deletion" : "Sync Now")
-                        if sync.isSyncing { Spacer(); ProgressView() }
+                        Text(sync.deletionPending ? "Retry iCloud deletion" : "Sync now")
+                        if sync.isSyncing { Spacer(); ProgressView().accessibilityLabel("Syncing") }
                     }
                 }
                 .disabled(sync.isSyncing)
@@ -332,15 +340,11 @@ struct DataICloudPage: View {
 // MARK: - Help & legal
 
 struct HelpLegalPage: View {
-    @State private var tourRequested = false
-
     var body: some View {
         List {
             Section {
                 // Closes Profile, goes Home and runs the guided tour again.
                 ReplayTourRow()
-            } footer: {
-                if tourRequested { Text("The tour starts on Home.") }
             }
             Section {
                 NavigationLink {
@@ -375,6 +379,8 @@ struct HelpLegalPage: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
+        .profileCanvas()
         .navigationTitle("Help & legal")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -404,22 +410,20 @@ struct CurrencySettingsView: View {
         let regional = Money.regionalDefault()
         List {
             if query.isEmpty {
-            Section {
-                AboutPricesNote()
-            }
-            }
-            if query.isEmpty {
-            Section {
-                Button {
-                    Money.setCurrent(nil)
-                } label: {
-                    row(title: "Your region's currency", detail: "\(regional.name) (\(regional.code))", places: nil,
-                        isSelected: Money.followsRegion)
+                Section {
+                    AboutPricesNote()
                 }
-                .accessibilityIdentifier("profile.currency.region")
-            } footer: {
-                Text("Nourlo starts with your iPhone's region. Pick another currency below to use it everywhere instead.")
-            }
+                Section {
+                    Button {
+                        Money.setCurrent(nil)
+                    } label: {
+                        row(title: "Your region's currency", detail: "\(regional.name) (\(regional.code))", places: nil,
+                            isSelected: Money.followsRegion)
+                    }
+                    .accessibilityIdentifier("profile.currency.region")
+                } footer: {
+                    Text("Nourlo starts with your iPhone's region. Pick another currency below to use it everywhere instead.")
+                }
             }
             Section {
                 ForEach(matches) { currency in
@@ -447,6 +451,8 @@ struct CurrencySettingsView: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Currency or country")
         .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
+        .profileCanvas()
         .navigationTitle("Currency & prices")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: store.code)
@@ -458,7 +464,7 @@ struct CurrencySettingsView: View {
                 Text(title).foregroundStyle(Color.labelPrimary)
                 Text(detail).font(.caption).foregroundStyle(Color.labelSecondary)
                 if let places {
-                    Text(places).font(.caption).foregroundStyle(Color.labelTertiary).lineLimit(2)
+                    Text(places).font(.caption).foregroundStyle(Color.labelSecondary).lineLimit(2)
                 }
             }
             Spacer(minLength: Spacing.sm)
