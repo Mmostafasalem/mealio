@@ -7,6 +7,7 @@ import SwiftUI
 struct FoodLikesView: View {
 
     @Bindable var vm: OnboardingViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         OnboardingScaffold(vm: vm, step: .likes, title: "What do you like to eat?",
@@ -23,7 +24,7 @@ struct FoodLikesView: View {
             }
             .buttonStyle(ScalePressStyle())
             .accessibilityIdentifier("onboarding.likes.continue")
-            .animation(.snappyValue, value: vm.selectedLikes)
+            .animation(reduceMotion ? nil : .snappyValue, value: vm.selectedLikes)
         }
         .onAppear { vm.prepareLikes() }
     }
@@ -54,6 +55,7 @@ struct FoodLikeChips: View {
             .padding(.bottom, Spacing.xl)
         }
         .scrollIndicators(.hidden)
+        .bottomScrollFade()
         .accessibilityIdentifier("likes.list")
     }
 
@@ -62,7 +64,7 @@ struct FoodLikeChips: View {
             Label(title, systemImage: symbol)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.labelPrimary)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Spacing.lg)
                 .frame(minHeight: 44)
                 .background(Color.surface, in: Capsule())
                 .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
@@ -80,7 +82,7 @@ struct FoodLikeChips: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Color.labelPrimary)
                     .accessibilityAddTraits(.isHeader)
-                FlowLayout(spacing: 10) {
+                FlowLayout(spacing: Spacing.sm) {
                     ForEach(likes) { like in
                         LikeChip(like: like, isSelected: selected.contains(like.id)) { onToggle(like) }
                     }
@@ -96,27 +98,28 @@ private struct LikeChip: View {
     let like: FoodLike
     let isSelected: Bool
     let onTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 8) {
+            HStack(spacing: Spacing.sm) {
                 Image(systemName: like.symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .accessibilityHidden(true)
                 Text(like.title)
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Spacing.lg)
             .frame(minHeight: 52)
-            .background(Color.surface, in: Capsule())
+            .background(isSelected ? Color.brandLight : Color.surface, in: Capsule())
             .foregroundStyle(Color.labelPrimary)
             .selectionOutline(isSelected, cornerRadius: .infinity)
             .contentShape(Capsule())
         }
         .buttonStyle(ScalePressStyle())
         .sensoryFeedback(.selection, trigger: isSelected)
-        .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .accessibilityLabel(like.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("likes.chip.\(like.id)")

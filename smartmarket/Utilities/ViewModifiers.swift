@@ -22,6 +22,23 @@ extension View {
     }
 }
 
+// MARK: - Scroll edge fade
+
+extension View {
+    /// Fades the bottom `height` points of a scrolling list into the page, so a row cut by
+    /// the edge reads as "more below" instead of as a clipped row (onboarding lists sit above
+    /// a pinned button with no bar between them).
+    func bottomScrollFade(_ height: CGFloat = Spacing.xl) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: height)
+            }
+        }
+    }
+}
+
 // MARK: - Press scale
 
 extension View {

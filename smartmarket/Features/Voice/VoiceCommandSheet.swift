@@ -119,11 +119,11 @@ struct VoiceCommandSheet: View {
                     .resizable()
                     .scaledToFill()
                     .frame(width: 132, height: 132)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                     .accessibilityLabel("Your meal photo")
             } else {
                 Image(systemName: "camera.viewfinder")
-                    .font(.system(size: 40, weight: .medium))
+                    .font(.largeTitle.weight(.medium))
                     .foregroundStyle(Color.progress)
                     .accessibilityHidden(true)
             }
@@ -149,7 +149,7 @@ struct VoiceCommandSheet: View {
         VStack(spacing: Spacing.lg) {
             Spacer(minLength: 0)
             Image(systemName: "camera.fill")
-                .font(.system(size: 40, weight: .medium))
+                .font(.largeTitle.weight(.medium))
                 .foregroundStyle(Color.progress)
                 .accessibilityHidden(true)
             Text(MealPhotoAccess.isUsable
@@ -306,14 +306,16 @@ struct VoiceCommandSheet: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // In the half-height sheet the card runs under the buttons: fade it, don't slice it.
+            .bottomScrollFade(Spacing.lg)
             // Touching the card means the person is deciding: stop the countdown.
             .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in model.holdCountdown() })
 
             VStack(spacing: Spacing.sm) {
                 nourloAIButton
                 PrimaryButton(title: confirmTitle, systemImage: "checkmark") { model.confirm() }
+                    // PrimaryButton dims itself to 45 % when disabled; a second opacity made it 22 %.
                     .disabled(!model.canConfirm)
-                    .opacity(model.canConfirm ? 1 : 0.5)
                     .accessibilityIdentifier("voice.confirm")
                 Button(model.photoMode ? "Try another photo" : "Try again") { model.start() }
                     .font(.subheadline.weight(.semibold))
@@ -428,7 +430,7 @@ struct VoiceCommandSheet: View {
                 .foregroundStyle(Color.labelPrimary)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(.horizontal, Spacing.md)
-                .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                 .accessibilityIdentifier("voice.step")
         }
     }
@@ -585,10 +587,10 @@ struct VoiceCommandSheet: View {
                             .font(.subheadline.weight(.semibold).monospacedDigit())
                             .foregroundStyle(Color.labelPrimary)
                             .lineLimit(1)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, Spacing.sm)
                             .frame(minWidth: 52, minHeight: 32)
-                            .background(Color.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+                            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                             .contentTransition(.numericText())
@@ -609,10 +611,10 @@ struct VoiceCommandSheet: View {
                         .foregroundStyle(Color.labelPrimary)
                         .lineLimit(1)
                         .fixedSize() // "1,700 g" whole, never "1,700…"
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, Spacing.sm)
                         .frame(minWidth: 76, minHeight: 32)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+                        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                         .contentTransition(.numericText())
@@ -632,7 +634,7 @@ struct VoiceCommandSheet: View {
                         .foregroundStyle(Color.labelSecondary)
                         .lineLimit(1)
                         .fixedSize()
-                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs - 1)
                         .background(Color.surfaceSecondary, in: Capsule())
                         .accessibilityLabel("Estimated amount")
                 }
@@ -669,7 +671,7 @@ struct VoiceCommandSheet: View {
             if showsStock { StockSummaryLine(summary: StockStore.shared.summary(for: match.food, amount: match.amount)) }
         }
         .padding(Spacing.md)
-        .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voice.food")
     }
@@ -701,7 +703,7 @@ struct VoiceCommandSheet: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .padding(.horizontal, Spacing.md)
-                    .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             }
             missingNote(missing, lead: notFound)
         }
@@ -717,7 +719,7 @@ struct VoiceCommandSheet: View {
                         retypedText = word
                         retyping = word
                     } label: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: Spacing.xs + 2) {
                             Image(systemName: "questionmark.circle.fill").foregroundStyle(Color.brandAmber)
                             Text("\u{201C}\(word)\u{201D}" as String)
                                 .font(.subheadline.weight(.semibold))
@@ -725,7 +727,7 @@ struct VoiceCommandSheet: View {
                                 .lineLimit(2)
                             Image(systemName: "pencil").font(.caption.weight(.bold)).foregroundStyle(Color.labelSecondary)
                         }
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, Spacing.md)
                         .frame(minHeight: 44)
                         .background(Color.brandAmberLight.opacity(0.6), in: Capsule())
                         .contentShape(Capsule())
@@ -768,8 +770,8 @@ struct VoiceCommandSheet: View {
                             }
                             .padding(.horizontal, Spacing.md)
                             .frame(minHeight: 44)
-                            .background(Color.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+                            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -779,7 +781,7 @@ struct VoiceCommandSheet: View {
                 }
             }
             .padding(Spacing.md)
-            .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("voice.missing")
         }
@@ -812,7 +814,7 @@ struct VoiceCommandSheet: View {
                 }
             } else {
                 Image(systemName: model.canUndo ? "checkmark.circle.fill" : "text.bubble.fill")
-                    .font(.system(size: 44, weight: .medium))
+                    .font(.system(.largeTitle).weight(.medium)).imageScale(.large)
                     .foregroundStyle(Color.progress)
                     .accessibilityHidden(true)
                 Text(model.message)
@@ -851,7 +853,7 @@ struct VoiceCommandSheet: View {
                     .lineLimit(2)
             }
             Image(systemName: answer.symbol)
-                .font(.system(size: 26, weight: .semibold))
+                .font(.title.weight(.semibold))
                 .foregroundStyle(Color.progress)
                 .frame(height: 34)
                 .accessibilityHidden(true)
@@ -884,8 +886,8 @@ struct VoiceCommandSheet: View {
         }
         .padding(Spacing.lg)
         .frame(maxWidth: .infinity)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voice.answer")
     }
@@ -894,7 +896,7 @@ struct VoiceCommandSheet: View {
         VStack(spacing: Spacing.lg) {
             Spacer(minLength: 0)
             Image(systemName: model.photoMode ? "photo" : "mic.slash.fill")
-                .font(.system(size: 40, weight: .medium))
+                .font(.largeTitle.weight(.medium))
                 .foregroundStyle(Color.labelSecondary)
                 .accessibilityHidden(true)
             if !model.transcript.isEmpty {

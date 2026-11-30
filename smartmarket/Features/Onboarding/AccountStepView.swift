@@ -55,6 +55,7 @@ struct AccountStepView: View {
                             }
                         }
                         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                        // Apple's button scales its title with its height; 54 pt keeps it at body size.
                         .frame(height: 54)
                         .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                         .disabled(!account.canStartSignIn)
@@ -62,12 +63,17 @@ struct AccountStepView: View {
                     }
                     if account.isWorking { ProgressView("Setting up…").frame(maxWidth: .infinity) }
                     if tried, let message = account.message {
-                        Text(message).font(.footnote).foregroundStyle(Color.labelSecondary)
+                        Label(message, systemImage: "info.circle")
+                            .font(.footnote).foregroundStyle(Color.labelSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 Text("With an account, your messages and the food and goal details a question needs go through Nourlo's server to Groq, an AI provider. Turn this off or delete the account any time in Profile.")
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    // On the cards' leading edge (a short line was centred in the stack).
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.xs)
             }
             .task { if !account.isSignedIn { await account.prepare() } }
         } footer: {
@@ -76,7 +82,8 @@ struct AccountStepView: View {
             } else {
                 Button { vm.continueFrom(.account) } label: {
                     Text("Not now").font(.headline).foregroundStyle(Color.labelPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(ScalePressStyle())
                 .accessibilityIdentifier("onboarding.account.skip")

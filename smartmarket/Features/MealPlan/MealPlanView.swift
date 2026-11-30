@@ -382,8 +382,6 @@ private struct MealSectionCard: View {
     let titleMemory: ScrambleMemory
     @State private var expanded = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// The icon tile grows with the text, up to one and a half times.
-    @ScaledMetric(relativeTo: .headline) private var tileSize: CGFloat = 36
 
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
@@ -408,13 +406,7 @@ private struct MealSectionCard: View {
             headerLayout {
                 // One neutral icon tile for every meal (DESIGN.md: icon tiles use the fill
                 // colour; the accent is for actions and progress, not decoration).
-                Image(systemName: sfSymbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.labelPrimary)
-                    .frame(width: min(tileSize, 54), height: min(tileSize, 54))
-                    .background(Color.surfaceSecondary,
-                                in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile(symbol: sfSymbol, size: 36, font: .subheadline.weight(.semibold))
                 Text(title).font(.headline)
                     .foregroundStyle(Color.labelPrimary)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }

@@ -14,19 +14,22 @@ struct WeekStepView: View {
                            subtitle: "You can change these later in Profile.") {
             OnboardingOptionList {
                 SetupCard(title: "Week starts on") {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Spacing.xs + 2) {
                         ForEach(WeeklyReset.dayNames, id: \.day) { entry in
                             let chosen = weekStartDay == entry.day
                             Button { weekStartDay = entry.day } label: {
                                 Text(String(entry.name.prefix(2)))
                                     .font(.footnote.weight(.semibold))
                                     .frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                                        .strokeBorder(chosen ? Color.progress : Color.clear, lineWidth: 2))
+                                    // The app's one "chosen" look: tint and the drawn outline.
+                                    .background(chosen ? Color.brandLight : Color.surfaceSecondary,
+                                                in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                                    .selectionOutline(chosen, cornerRadius: Radius.chip, showsResting: false)
                                     .foregroundStyle(Color.labelPrimary)
+                                    .contentShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(ScalePressStyle())
+                            .sensoryFeedback(.selection, trigger: chosen)
                             .accessibilityLabel(entry.name)
                             .accessibilityAddTraits(chosen ? .isSelected : [])
                             .accessibilityIdentifier("onboarding.week.day.\(entry.day)")
@@ -36,7 +39,7 @@ struct WeekStepView: View {
 
                 SetupCard(title: "Daily calorie split", note: "Always 100%: raising one meal takes from the biggest other.") {
                     ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Spacing.sm) {
                         ForEach(MealSplit.presets, id: \.name) { preset in
                             let chosen = preset.split == split
                             Button {
@@ -47,11 +50,13 @@ struct WeekStepView: View {
                                     .font(.footnote.weight(.semibold))
                                     .padding(.horizontal, Spacing.md)
                                     .frame(minHeight: 44)
-                                    .background(Color.surfaceSecondary, in: Capsule())
-                                    .overlay(Capsule().strokeBorder(chosen ? Color.progress : Color.clear, lineWidth: 2))
+                                    .background(chosen ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
+                                    .selectionOutline(chosen, cornerRadius: .infinity, showsResting: false)
                                     .foregroundStyle(Color.labelPrimary)
+                                    .contentShape(Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(ScalePressStyle())
+                            .sensoryFeedback(.selection, trigger: chosen)
                             .accessibilityAddTraits(chosen ? .isSelected : [])
                         }
                     }
@@ -118,7 +123,7 @@ struct AlertsStepView: View {
                                        : "Then pick which ones below",
                                    isOn: bell, identifier: "onboarding.alerts.reminders")
                     // Every alert as a chip: outlined when on, times in Profile › Reminders.
-                    FlowLayout(spacing: 8) {
+                    FlowLayout(spacing: Spacing.sm) {
                         // Only reminders for the features chosen: workouts, or meals to log.
                         ForEach(reminders.reminders.filter { FeatureLayout.offersReminder($0.kind, vm.features) }) { reminder in
                             AlertChip(symbol: reminder.symbol, title: reminder.title, detail: nil,
@@ -133,7 +138,7 @@ struct AlertsStepView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .disabled(!reminders.isEnabled)
-                    .opacity(reminders.isEnabled ? 1 : 0.4)
+                    .opacity(reminders.isEnabled ? 1 : 0.45)
                 }
             }
             .task { await reminders.refreshPermission() }
@@ -196,6 +201,7 @@ private struct SplitRow: View {
     let split: MealSplit
     let dailyKcal: Int
     let change: (Int) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
@@ -215,8 +221,8 @@ private struct SplitRow: View {
                 .contentTransition(.numericText())
             stepButton("plus", step: 5)
         }
-        .frame(minHeight: 40)
-        .animation(.snappyValue, value: split[meal])
+        .frame(minHeight: 44)
+        .animation(reduceMotion ? nil : .snappyValue, value: split[meal])
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(meal.title)
         .accessibilityValue(String(localized: "\(split[meal]) percent", bundle: .app))
@@ -228,14 +234,15 @@ private struct SplitRow: View {
     private func stepButton(_ symbol: String, step: Int) -> some View {
         Button { change(step) } label: {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .bold))
+                .font(.footnote.weight(.bold))
                 .foregroundStyle(Color.labelPrimary)
                 .frame(width: 32, height: 32)
                 .background(Color.surfaceSecondary, in: Circle())
-                .frame(width: 44, height: 40)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ScalePressStyle())
+        .buttonRepeatBehavior(.enabled)
         .disabled(split.adjusting(meal, by: step) == nil)
         .opacity(split.adjusting(meal, by: step) == nil ? 0.35 : 1)
         .accessibilityIdentifier("onboarding.split.\(meal.rawValue).\(step > 0 ? "plus" : "minus")")
@@ -252,7 +259,7 @@ private struct AlertChip: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 6) {
+            HStack(spacing: Spacing.xs + 2) {
                 Image(systemName: symbol).font(.caption.weight(.semibold))
                 Text(title).font(.footnote.weight(.semibold))
                 if let detail {
@@ -261,8 +268,8 @@ private struct AlertChip: View {
             }
             .foregroundStyle(Color.labelPrimary)
             .padding(.horizontal, Spacing.md)
-            .frame(minHeight: 40)
-            .background(Color.surfaceSecondary, in: Capsule())
+            .frame(minHeight: 44)
+            .background(isOn ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
             .selectionOutline(isOn, cornerRadius: .infinity, showsResting: false)
             .contentShape(Capsule())
         }
@@ -285,16 +292,16 @@ struct SetupCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if let title {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
                     if let note {
+                        // Wraps rather than shrinking below the caption size (German runs long).
                         Text(note)
                             .font(.caption)
                             .foregroundStyle(Color.labelSecondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -321,7 +328,7 @@ private struct SetupToggleRow: View {
                 .foregroundStyle(Color.labelPrimary)
                 .frame(width: 26)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(title)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.labelPrimary)

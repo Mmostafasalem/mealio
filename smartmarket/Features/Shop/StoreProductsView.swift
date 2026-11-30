@@ -319,7 +319,7 @@ struct ProductShopRow: View {
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         rowLayout {
             // Category icon
-            ShopIconTile(symbol: item.category.symbol, size: 40)
+            IconTile(symbol: item.category.symbol, size: 40)
 
             // Name + price
             VStack(alignment: .leading, spacing: 0) {

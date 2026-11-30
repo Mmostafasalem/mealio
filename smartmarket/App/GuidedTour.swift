@@ -517,7 +517,7 @@ struct GuidedTourOverlay: View {
         let speaker = MascotFigure(pose: rig.pose, size: stacked ? 48 : 58)
             .frame(width: stacked ? 56 : 64, height: stacked ? 56 : 64)
             .accessibilityHidden(true)
-        let text = VStack(alignment: .leading, spacing: 6) {
+        let text = VStack(alignment: .leading, spacing: Spacing.xs + 2) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 Text(step.title)
                     .font(.headline)
@@ -549,8 +549,8 @@ struct GuidedTourOverlay: View {
                 speaker
                 text
             } else {
-                HStack(alignment: .top, spacing: 10) {
-                    speaker.padding(.top, -6).padding(.leading, -6)
+                HStack(alignment: .top, spacing: Spacing.sm + 2) {
+                    speaker.padding(.top, -Spacing.xs - 2).padding(.leading, -Spacing.xs - 2)
                     text
                 }
             }
@@ -573,7 +573,8 @@ struct GuidedTourOverlay: View {
             Button("Skip") { tour.finish() }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.labelSecondary)
-                .frame(minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
                 .accessibilityLabel("Skip tour")
                 .accessibilityIdentifier("tour.skip")
             Spacer(minLength: 0)
@@ -606,7 +607,8 @@ struct GuidedTourOverlay: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.labelPrimary.opacity(0.08))
-                Capsule().fill(Color.dullPink)
+                // Progress fills in the progress colour (DESIGN.md: the accent is for actions).
+                Capsule().fill(Color.progress)
                     .frame(width: max(6, geo.size.width * CGFloat(index + 1) / CGFloat(max(tour.steps.count, 1))))
             }
         }
@@ -661,7 +663,7 @@ private struct BubbleShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        var path = Path(roundedRect: rect, cornerRadius: 26, style: .continuous)
+        var path = Path(roundedRect: rect, cornerRadius: Radius.sheet, style: .continuous)
         guard showsTail else { return path }
         let w: CGFloat = 22, h: CGFloat = 10
         var tail = Path()

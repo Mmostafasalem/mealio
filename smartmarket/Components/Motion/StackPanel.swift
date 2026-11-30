@@ -124,6 +124,7 @@ struct StackPanel: View {
                 Button { pop() } label: {
                     HStack(spacing: 2) {
                         Image(systemName: "chevron.left").font(.subheadline.weight(.semibold))
+                            .flipsForRightToLeftLayoutDirection(true)
                         Text("Back").font(.subheadline)
                     }
                     .foregroundStyle(Color.labelPrimary)
@@ -211,6 +212,7 @@ struct StackPanel: View {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.labelTertiary)
+                        .flipsForRightToLeftLayoutDirection(true)
                         .accessibilityHidden(true)
                 }
             }

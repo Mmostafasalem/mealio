@@ -9,6 +9,7 @@ import SwiftUI
 struct FeatureChoiceView: View {
 
     @Bindable var vm: OnboardingViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         OnboardingScaffold(vm: vm, step: .features, title: "What do you want Nourlo for?",
@@ -31,11 +32,11 @@ struct FeatureChoiceView: View {
                         .transition(.opacity)
                 }
             }
-            .animation(.snappyValue, value: vm.canContinueFromFeatures)
+            .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.canContinueFromFeatures)
         } footer: {
             OnboardingNextButton(vm: vm, from: .features, identifier: "onboarding.features.continue")
                 .disabled(!vm.canContinueFromFeatures)
-                .opacity(vm.canContinueFromFeatures ? 1 : 0.5)
+                .opacity(vm.canContinueFromFeatures ? 1 : 0.45)
         }
     }
 }

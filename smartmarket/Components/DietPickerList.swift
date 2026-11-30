@@ -57,6 +57,7 @@ struct DietPickerList: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.immediately)
+            .bottomScrollFade()
             .accessibilityIdentifier("diet.list")
         }
     }
@@ -90,7 +91,7 @@ struct DietPickerList: View {
     private func section(_ group: DietaryPreference.Group, items: [DietaryPreference]) -> some View {
         let chosen = group.preferences.filter(selected.contains).count
         return VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: 6) {
+            HStack(spacing: Spacing.sm) {
                 Image(systemName: group.symbol).font(.footnote.weight(.semibold))
                 Text(group.title).font(.subheadline.weight(.bold))
                 Spacer()
@@ -98,9 +99,10 @@ struct DietPickerList: View {
                     Text("\(chosen)" as String)
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(Color.onAccent)
-                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .monospacedDigit()
+                        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs / 2)
                         .background(Color.dullPink, in: Capsule())
-                        .accessibilityLabel("\(chosen) chosen")
+                        .accessibilityLabel(String(localized: "\(chosen) chosen", bundle: .app))
                 }
             }
             .foregroundStyle(Color.labelPrimary)
@@ -108,7 +110,7 @@ struct DietPickerList: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("diet.group.\(group.rawValue)")
 
-            VStack(spacing: 8) {
+            VStack(spacing: Spacing.sm) {
                 ForEach(items) { pref in row(pref) }
             }
 
@@ -127,17 +129,18 @@ struct DietPickerList: View {
             let dropped = isOn ? [] : selected.ordered.filter { pref.incompatible.contains($0) }
             onToggle(pref)
             withAnimation(reduceMotion ? nil : .snappy) {
+                // Whole sentences, so each language can word them (no "was"/"were" glued in code).
+                let names = dropped.map(\.displayName.localizedForApp).joined(separator: ", ")
+                let chosen = pref.displayName.localizedForApp
                 notice = dropped.isEmpty ? nil
-                    : "\(dropped.map(\.displayName).joined(separator: ", ")) \(dropped.count == 1 ? "was" : "were") turned off: \(dropped.count == 1 ? "it" : "they") can't go with \(pref.displayName)."
+                    : dropped.count == 1 ? String(localized: "\(names) was turned off: it can't go with \(chosen).", bundle: .app)
+                    : String(localized: "\(names) were turned off: they can't go with \(chosen).", bundle: .app)
             }
         } label: {
             HStack(alignment: .top, spacing: Spacing.md) {
-                Image(systemName: pref.sfSymbol)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(isOn ? Color.progress : Color.labelPrimary)
-                    .frame(width: 32, height: 32)
-                    .background(Color.surfaceSecondary, in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
+                // The shared icon tile, like the option rows; the outline alone says "chosen".
+                IconTile(symbol: pref.sfSymbol, size: 32, font: .subheadline.weight(.semibold))
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(pref.displayName)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
@@ -150,7 +153,7 @@ struct DietPickerList: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Spacing.md)
-            .padding(.vertical, 10)
+            .padding(.vertical, Spacing.md)
             .frame(minHeight: 56)
             // No tick: a chosen row gets the app's drawn outline over a faint accent wash.
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))

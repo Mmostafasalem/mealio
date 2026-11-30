@@ -16,6 +16,7 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
     var contentPadding: CGFloat = Spacing.xl
     @ViewBuilder var content: () -> Content
     @ViewBuilder var footer: () -> Footer
+    @State private var counterWidth: CGFloat = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -75,7 +76,9 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
                 if !vm.path.isEmpty { vm.path.removeLast() }
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.body.weight(.semibold))
+                    // Points back toward the leading edge in Arabic too (it pointed left on the right).
+                    .flipsForRightToLeftLayoutDirection(true)
                     .foregroundStyle(Color.labelPrimary)
                     .frame(width: 44, height: 44)
                     .background(Color.surface, in: Circle())
@@ -95,10 +98,21 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
             }
             .frame(height: 4)
 
-            Text("\(vm.number(of: step)) / \(vm.totalSteps)" as String)
+            Text("\(vm.number(of: step).formatted()) / \(vm.totalSteps.formatted())" as String)
                 .font(.footnote.weight(.medium))
                 .monospacedDigit()
                 .foregroundStyle(Color.labelSecondary)
+                // As wide as the widest count, so the bar keeps one length from "1 / 12" to
+                // "12 / 12" instead of shortening on the later screens.
+                .frame(minWidth: counterWidth, alignment: .trailing)
+                .background {
+                    Text("\(vm.totalSteps.formatted()) / \(vm.totalSteps.formatted())" as String)
+                        .font(.footnote.weight(.medium))
+                        .monospacedDigit()
+                        .fixedSize()
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { counterWidth = $0 }
+                }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Setup progress")
@@ -139,18 +153,27 @@ struct OnboardingOptionRow: View {
     let onTap: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// At accessibility sizes the figure ("1,996 kcal") goes under the words, so the title
+    /// and its line get the row's width instead of breaking word by word.
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
+    private var trailingText: some View {
+        Text(trailing ?? "")
+            .font(.footnote.weight(.medium))
+            .monospacedDigit()
+            .foregroundStyle(Color.labelSecondary)
+            .lineLimit(1)
+    }
 
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: symbol)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.labelPrimary)
-                    .frame(width: 44, height: 44)
-                    .background(Color.surfaceSecondary,
-                                in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                // The shared icon tile; onboarding caps text at accessibility 1, so it stays near 44 pt.
+                IconTile(symbol: symbol, size: 44, font: .body.weight(.medium), maxScale: 1.25)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
@@ -158,22 +181,18 @@ struct OnboardingOptionRow: View {
                         Text(subtitle)
                             .font(.footnote)
                             .foregroundStyle(Color.labelSecondary)
-                            // Two lines rather than shrinking: German and Russian run long.
-                            .lineLimit(2)
+                            // Lines rather than shrinking: German and Russian run long.
+                            .lineLimit(stacked ? 4 : 2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if trailing != nil, stacked { trailingText }
                 }
                 .multilineTextAlignment(.leading)
 
                 Spacer(minLength: Spacing.sm)
 
-                if let trailing {
-                    Text(trailing)
-                        .font(.footnote.weight(.medium))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.labelSecondary)
-                        .lineLimit(1)
-                        .layoutPriority(1)
+                if trailing != nil, !stacked {
+                    trailingText.layoutPriority(1)
                 }
 
             }
@@ -200,8 +219,10 @@ struct OnboardingOptionList<Content: View>: View {
     var body: some View {
         ViewThatFits(in: .vertical) {
             VStack(spacing: Spacing.md) { content() }
-            ScrollView { VStack(spacing: Spacing.md) { content() } }
+            // Scrolling only as a fallback; the faded edge says there is more below.
+            ScrollView { VStack(spacing: Spacing.md) { content() }.padding(.bottom, Spacing.lg) }
                 .scrollIndicators(.hidden)
+                .bottomScrollFade()
         }
     }
 }
@@ -212,9 +233,10 @@ struct OnboardingReadout: View {
     var unit: String = ""
     /// 56 pt at the default text size, growing and shrinking with Dynamic Type.
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 56
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs + 2) {
             Text(number)
                 .font(.system(size: numberSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
@@ -228,7 +250,7 @@ struct OnboardingReadout: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .animation(.snappyValue, value: number)
+        .animation(reduceMotion ? nil : .snappyValue, value: number)
         .accessibilityHidden(true)
     }
 }

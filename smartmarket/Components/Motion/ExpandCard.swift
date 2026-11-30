@@ -252,6 +252,8 @@ struct ExpandCard<Header: View, Detail: View>: View {
                         Image(systemName: "chevron.right").font(.caption2)
                             .foregroundStyle(Color.labelTertiary)
                             .rotationEffect(.degrees(90 * p))
+                            // Mirrored after the turn: trailing in Arabic, and still down when open.
+                            .flipsForRightToLeftLayoutDirection(true)
                     }
                     .padding(.vertical, Spacing.xs)
                 } detail: {

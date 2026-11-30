@@ -112,7 +112,7 @@ struct SwipeDeck<Item: Identifiable, Card: View, Empty: View>: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Color.progress, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                    .background(Color.dullPink, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                     .contentShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
             }
             .accessibilityIdentifier("swipeDeck.accept")

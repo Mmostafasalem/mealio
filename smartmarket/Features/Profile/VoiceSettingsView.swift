@@ -55,7 +55,8 @@ struct VoiceSettingsView: View {
     private var languageSection: some View {
         Section {
             FlapSelect(title: "Language", selection: $languageCode, options: VoiceLanguage.allCases.map(\.rawValue),
-                       label: { VoiceLanguage(rawValue: $0)?.name ?? $0 }, accessibilityIdentifier: "voice.language")
+                       label: { VoiceLanguage(rawValue: $0)?.name ?? $0 }, accessibilityIdentifier: "voice.language",
+                       translatesLabels: false)
             Text("Nourlo's screens use this language too.")
                 .font(.footnote)
                 .foregroundStyle(Color.labelSecondary)

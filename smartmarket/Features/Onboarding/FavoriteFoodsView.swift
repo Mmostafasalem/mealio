@@ -13,6 +13,8 @@ struct FavoriteFoodsView: View {
     @State private var openSection: FoodSection?
     /// A food an allergy rules out, waiting for "Add anyway".
     @State private var allergyQuestion: CatalogItem?
+    /// What each section had chosen before its "Select all", while that can still be undone.
+    @State private var beforeSelectAll: [String: Set<String>] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,7 +33,7 @@ struct FavoriteFoodsView: View {
         } footer: {
             finishButton
             if !vm.editingFoods {
-                Button { withAnimation(reduceMotion ? nil : .snappy) { vm.editingFoods = true } } label: {
+                Button { withAnimation(reduceMotion ? nil : .smoothCard) { vm.editingFoods = true } } label: {
                     Label("Edit list", systemImage: "slider.horizontal.3")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
@@ -62,6 +64,8 @@ struct FavoriteFoodsView: View {
     /// Picks or unpicks a food. One the diet hides is added straight away unless an allergy
     /// is the reason: then the person is asked first.
     private func pick(_ item: CatalogItem) {
+        // A change by hand ends "Undo select all" (it would take this one back too).
+        beforeSelectAll = [:]
         let hiding = vm.hidingDiets(item)
         if !vm.favoriteFoodIDs.contains(item.id), hiding.contains(where: \.isAllergy) {
             allergyQuestion = item
@@ -70,7 +74,28 @@ struct FavoriteFoodsView: View {
         }
     }
 
+    /// "Select all" in a section, or, right after it, taking exactly that back: the foods
+    /// chosen before stay chosen. Opening a section never chooses anything (UX review N03).
+    private func selectAllTapped(in section: FoodSection) {
+        let inSection = Set(section.items.map(\.id))
+        withAnimation(reduceMotion ? nil : .snappyValue) {
+            if let before = beforeSelectAll[section.id] {
+                for item in section.items where vm.favoriteFoodIDs.contains(item.id) && !before.contains(item.id) {
+                    vm.toggleFavorite(item)
+                }
+                beforeSelectAll[section.id] = nil
+            } else {
+                let chosen = vm.favoriteFoodIDs.intersection(inSection)
+                let wasAll = Set(section.items.filter { !vm.isHidden($0) }.map(\.id)).isSubset(of: vm.favoriteFoodIDs)
+                vm.toggleAll(section.items)
+                if !wasAll { beforeSelectAll[section.id] = chosen }
+            }
+        }
+    }
+
     private func open(_ section: FoodSection?) {
+        // Leaving a section ends its undo.
+        beforeSelectAll = [:]
         withAnimation(reduceMotion ? nil : .snappy) { openSection = section }
     }
 
@@ -81,7 +106,7 @@ struct FavoriteFoodsView: View {
 
     /// Foods as wrapping chips, like the diet screen.
     private func chips(_ items: [CatalogItem]) -> some View {
-        FlowLayout(spacing: 10) {
+        FlowLayout(spacing: Spacing.sm) {
             ForEach(items, content: chip)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,7 +131,7 @@ struct FavoriteFoodsView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            FlowLayout(spacing: 8) {
+            FlowLayout(spacing: Spacing.sm) {
                 ForEach(list) { item in
                     ListChip(item: item, isSelected: vm.favoriteFoodIDs.contains(item.id),
                              isStarred: vm.starredFoodIDs.contains(item.id),
@@ -126,10 +151,13 @@ struct FavoriteFoodsView: View {
     private func section(_ section: FoodSection) -> some View {
         let groups = CatalogSubgroups.groups(of: section.items, in: section.category)
         return VStack(alignment: .leading, spacing: Spacing.md) {
+            let allowed = section.items.filter { !vm.isHidden($0) || vm.favoriteFoodIDs.contains($0.id) }
             CategorySectionHeader(section: section, selectedIDs: vm.favoriteFoodIDs,
                                   allSelected: Set(section.items.filter { !vm.isHidden($0) }.map(\.id)).isSubset(of: vm.favoriteFoodIDs),
+                                  selectable: allowed.count,
+                                  canUndo: beforeSelectAll[section.id] != nil,
                                   onClose: { open(nil) }) {
-                vm.toggleAll(section.items)
+                selectAllTapped(in: section)
             }
             ForEach(groups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -164,19 +192,20 @@ struct FavoriteFoodsView: View {
     private func subgroupHeader(_ title: String, items: [CatalogItem]) -> some View {
         let picked = items.filter { vm.favoriteFoodIDs.contains($0.id) }.count
         let allPicked = picked == items.count
-        return HStack(spacing: 8) {
+        return HStack(spacing: Spacing.sm) {
             Text(title).font(.caption.weight(.bold)).foregroundStyle(Color.labelPrimary)
             Text(String(localized: "\(picked) of \(items.count)", bundle: .app))
                 .font(.caption).foregroundStyle(Color.labelSecondary).monospacedDigit()
             Spacer()
             Button {
-                withAnimation(.snappy) { vm.toggleAll(items) }
+                beforeSelectAll = [:]
+                withAnimation(reduceMotion ? nil : .snappyValue) { vm.toggleAll(items) }
             } label: {
                 Text(allPicked ? AppLocalization.translate("Clear", context: "selection") : "Select all".localizedForApp)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(allPicked ? Color.labelSecondary : Color.labelPrimary)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Color(.tertiarySystemFill), in: Capsule())
+                    .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs + 1)
+                    .background(Color.surfaceSecondary, in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -216,6 +245,11 @@ struct FavoriteFoodsView: View {
     }
 
     // MARK: - Item list
+
+    private var showsSelectMore: Bool {
+        guard vm.editingFoods, vm.foodSearchQuery.isEmpty, let open = openSection else { return false }
+        return vm.foodSections.contains { $0.id == open.id }
+    }
 
     private var itemList: some View {
         // The list is the one thing here that has to scroll.
@@ -260,10 +294,10 @@ struct FavoriteFoodsView: View {
         .scrollDismissesKeyboard(.immediately)
         .accessibilityIdentifier("favorites.list")
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if vm.editingFoods, vm.foodSearchQuery.isEmpty, let open = openSection, vm.foodSections.contains(where: { $0.id == open.id }) {
-                selectMoreButton
-            }
+            if showsSelectMore { selectMoreButton }
         }
+        // The cut row fades into the page; not under the pinned "Select more foods".
+        .bottomScrollFade(showsSelectMore ? 0 : Spacing.xl)
     }
 
     /// What the diet took out, said plainly, with a way to see those foods anyway.
@@ -304,15 +338,15 @@ struct FavoriteFoodsView: View {
 
     /// Every section the diet allows as a small tile, three to a row: tap one to open it.
     private var sectionGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: 3), spacing: Spacing.sm) {
             ForEach(vm.foodSections) { sec in
                 let picked = sec.items.filter { vm.favoriteFoodIDs.contains($0.id) }.count
                 // A section shown only because of "Show anyway" is greyed like its foods.
                 let allHidden = sec.items.allSatisfy(vm.isHidden)
                 Button { open(sec) } label: {
-                    VStack(spacing: 4) {
+                    VStack(spacing: Spacing.xs) {
                         Image(systemName: sec.symbol)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.subheadline.weight(.semibold))
                         Text(sec.title)
                             .font(.caption.weight(.semibold))
                             .multilineTextAlignment(.center)
@@ -320,7 +354,7 @@ struct FavoriteFoodsView: View {
                             .minimumScaleFactor(0.85)
                     }
                     .foregroundStyle(allHidden ? Color.labelSecondary : Color.labelPrimary)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, Spacing.xs)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
@@ -329,10 +363,11 @@ struct FavoriteFoodsView: View {
                         if picked > 0 {
                             Text("\(picked)" as String)
                                 .font(.caption2.weight(.bold))
+                                .monospacedDigit()
                                 .foregroundStyle(Color.onAccent)
-                                .padding(.horizontal, 6).padding(.vertical, 1)
+                                .padding(.horizontal, Spacing.xs + 2).padding(.vertical, 1)
                                 .background(Color.dullPink, in: Capsule())
-                                .padding(4)
+                                .padding(Spacing.xs)
                         }
                     }
                 }
@@ -371,20 +406,25 @@ private struct CategorySectionHeader: View {
     let section: FoodSection
     let selectedIDs: Set<String>
     let allSelected: Bool
+    /// How many foods "Select all" would leave chosen (the ones the diet allows).
+    let selectable: Int
+    /// "Select all" was just used here: the button takes it back.
+    let canUndo: Bool
     let onClose: () -> Void
     let onToggleAll: () -> Void
 
     private var count: Int { section.items.filter { selectedIDs.contains($0.id) }.count }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Spacing.sm) {
             Button(action: onClose) {
-                HStack(spacing: 6) {
+                HStack(spacing: Spacing.sm) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.footnote.weight(.bold))
                         .foregroundStyle(Color.labelSecondary)
+                        .flipsForRightToLeftLayoutDirection(true)
                     Image(systemName: section.symbol)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
                     Text(section.title)
                         .foregroundStyle(Color.labelPrimary)
@@ -400,22 +440,30 @@ private struct CategorySectionHeader: View {
             if count > 0 {
                 Text("\(count)" as String)
                     .font(.caption2).fontWeight(.bold)
+                    .monospacedDigit()
                     .foregroundStyle(Color.onAccent)
-                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs / 2)
                     .background(Color.dullPink, in: Capsule())
-                    .accessibilityLabel("\(count) picked")
+                    .accessibilityLabel(String(localized: "\(count) picked", bundle: .app))
             }
             Button(action: onToggleAll) {
-                Text(allSelected ? "Clear all" : "Select all")
+                Text(canUndo ? "Undo select all"
+                     : allSelected ? "Clear all" : String(localized: "Select all \(selectable)", bundle: .app))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.onAccent)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Color.progress, in: Capsule())
+                    .foregroundStyle(Color.labelPrimary)
+                    .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs + 2)
+                    .background(Color.surface, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel((allSelected ? "Clear all " : "Select all ") + section.title)
+            .accessibilityLabel(canUndo ? String(localized: "Undo select all in \(section.title)", bundle: .app)
+                                : allSelected ? String(localized: "Clear \(section.title)", bundle: .app)
+                                : String(localized: "Select all \(section.title)", bundle: .app))
+            .accessibilityValue(canUndo || allSelected ? "" : String(localized: "\(selectable) foods", bundle: .app))
             .accessibilityIdentifier("favorites.selectAll.\(section.id)")
         }
         .font(.subheadline).fontWeight(.bold)
@@ -433,12 +481,13 @@ private struct FoodChip: View {
     /// The diets that hide this food ("Show anyway" lists it greyed, with a mark).
     var hiddenBy: [DietaryPreference] = []
     let onTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onTap) {
             // No tick: picking a food only changes its colour, so the chip keeps its
             // width and nothing jumps to another row.
-            HStack(spacing: 4) {
+            HStack(spacing: Spacing.xs) {
                 if isStarred && isSelected {
                     Image(systemName: "star.fill").font(.caption2.weight(.bold)).accessibilityHidden(true)
                 }
@@ -449,12 +498,13 @@ private struct FoodChip: View {
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, Spacing.md + 2)
             .frame(minHeight: 44)
-            .background(Color.surfaceSecondary, in: Capsule())
+            // DESIGN.md chips: surface at rest, the tint when chosen (with the outline).
+            .background(isSelected ? Color.brandLight : Color.surface, in: Capsule())
             .foregroundStyle(hiddenBy.isEmpty || isSelected ? Color.labelPrimary : Color.labelSecondary)
             // A food the diet hides keeps a dashed edge until it is added.
-            .overlay(Capsule().strokeBorder(Color(.separator), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            .overlay(Capsule().strokeBorder(Color.labelTertiary, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 .opacity(hiddenBy.isEmpty || isSelected ? 0 : 1))
             .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: hiddenBy.isEmpty)
             .opacity(hiddenBy.isEmpty || isSelected ? 1 : 0.7)
@@ -462,7 +512,7 @@ private struct FoodChip: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isSelected)
-        .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .accessibilityIdentifier("favorite.item.\(item.id)")
         .accessibilityLabel(item.name + (isStarred && isSelected ? ", starred" : "") + FoodDietMark.spoken(hiddenBy))
         .accessibilityHint(hiddenBy.isEmpty ? "" : "Your diet hides this food. Adds it anyway.")
@@ -479,6 +529,7 @@ private struct ListChip: View {
     let isStarred: Bool
     let onToggle: () -> Void
     let onStar: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
@@ -487,7 +538,7 @@ private struct ListChip: View {
                     .font(.footnote.weight(.bold))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 34, height: 44)
-                    .padding(.leading, 6)
+                    .padding(.leading, Spacing.xs + 2)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -501,7 +552,7 @@ private struct ListChip: View {
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
                     .strikethrough(!isSelected, color: Color.labelTertiary)
-                    .padding(.trailing, 14)
+                    .padding(.trailing, Spacing.md + 2)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -512,11 +563,12 @@ private struct ListChip: View {
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         .foregroundStyle(isSelected ? Color.labelPrimary : Color.labelSecondary)
-        .background(Color.surfaceSecondary, in: Capsule())
+        // DESIGN.md chips: surface when off the list, the tint when on it (with the outline).
+        .background(isSelected ? Color.brandLight : Color.surface, in: Capsule())
         .selectionOutline(isSelected, cornerRadius: .infinity)
         .sensoryFeedback(.selection, trigger: isSelected)
-        .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
-        .animation(.snappy, value: isStarred)
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
+        .animation(reduceMotion ? nil : .snappyValue, value: isStarred)
     }
 }
 

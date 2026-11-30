@@ -224,7 +224,7 @@ struct StoreBrowserView: View {
             VStack(spacing: Spacing.sm) {
                 ForEach(cart.cartItems.prefix(3)) { item in
                     HStack(spacing: Spacing.md) {
-                        ShopIconTile(symbol: (CatalogCategory(rawValue: item.category) ?? .snacks).symbol, size: 36)
+                        IconTile(symbol: (CatalogCategory(rawValue: item.category) ?? .snacks).symbol, size: 36)
                         Text(item.name).font(.subheadline).fontWeight(.medium).lineLimit(2)
                         Spacer(minLength: Spacing.sm)
                         Text("×\(item.quantity)" as String)
@@ -349,7 +349,7 @@ private struct ShopLinkCard: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            ShopIconTile(symbol: symbol, size: 44)
+            IconTile(symbol: symbol, size: 44)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(title).font(.headline).foregroundStyle(Color.labelPrimary)
                 Text(detail)
@@ -367,26 +367,6 @@ private struct ShopLinkCard: View {
         .premiumCard(radius: Radius.tile)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Icon tile
-
-/// A food-category or place symbol on a fill tile (DESIGN.md: icon tiles use the fill
-/// colour and the chip radius). The symbol follows Dynamic Type; the tile keeps the row's
-/// icon column steady.
-struct ShopIconTile: View {
-    let symbol: String
-    var size: CGFloat = 40
-    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(size >= 44 ? .title3 : .subheadline.weight(.medium))
-            .foregroundStyle(Color.labelPrimary)
-            .frame(width: size * min(scale, 1.5), height: size * min(scale, 1.5))
-            .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-            .accessibilityHidden(true)
     }
 }
 
