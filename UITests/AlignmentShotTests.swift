@@ -373,7 +373,7 @@ final class AlignmentShotTests: XCTestCase {
             shot("shop-catalogue-2", expect: catalogue + [.id("shop.priceFilter")], in: app)
             back(to: shop, in: app)
         }
-        let cart: [Mark] = [.title("My Cart")]
+        let cart: [Mark] = [.title("My cart")]
         toTop(app)
         if go(id("shop.cart", in: app), until: cart, in: app, scroll: false) {
             shot("cart-1", expect: cart, in: app)
@@ -547,8 +547,8 @@ final class AlignmentShotTests: XCTestCase {
             shot("empty-shop-2", expect: shop + [.id("shop.weeklyPlan"), .id("shop.catalog"), .id("shop.weeklyPlan.empty")], in: app)
         }
         toTop(app)
-        if go(id("shop.cart", in: app), until: [.title("My Cart")], in: app, scroll: false) {
-            shot("empty-cart", expect: [.title("My Cart")], in: app)
+        if go(id("shop.cart", in: app), until: [.title("My cart")], in: app, scroll: false) {
+            shot("empty-cart", expect: [.title("My cart")], in: app)
             back(to: shop, in: app)
         }
         if openQuickAction("groceries", until: [.title("Checklist")], in: app) {

@@ -721,7 +721,7 @@ final class ReleaseSmokeTests: XCTestCase {
         chooseQuickAction("cart", in: app)
         XCTAssertTrue(app.buttons["quickCart.done"].waitForExistence(timeout: 5))
         capture("quick-actions-cart")
-        app.navigationBars["My Cart"].swipeDown()
+        app.navigationBars["My cart"].swipeDown()
         if app.buttons["quickCart.done"].exists && app.buttons["quickCart.done"].isHittable { tap("quickCart.done", in: app) }
         // The next tap only counts once the sheet has fully gone.
         waitUntilGone(app.buttons["quickCart.done"])

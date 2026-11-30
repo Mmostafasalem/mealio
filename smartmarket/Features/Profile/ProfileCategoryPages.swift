@@ -482,15 +482,17 @@ struct AboutPricesNote: View {
     /// Folded to its title until tapped (Shop), so the budget and groceries stay in view.
     var collapsible = false
     @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if collapsible {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Button {
-                    withAnimation(.snappyValue) { expanded.toggle() }
+                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { expanded.toggle() }
                 } label: {
                     HStack(spacing: Spacing.sm) {
                         Image(systemName: "info.circle.fill").foregroundStyle(Color.brandPrimary)
+                            .accessibilityHidden(true)
                         Text("About prices").font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                         Text("Estimates").font(.footnote).foregroundStyle(Color.labelSecondary)
                         Spacer(minLength: Spacing.sm)
@@ -498,6 +500,7 @@ struct AboutPricesNote: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Color.labelSecondary)
                             .rotationEffect(.degrees(expanded ? 180 : 0))
+                            .accessibilityHidden(true)
                     }
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())

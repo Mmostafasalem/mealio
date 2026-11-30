@@ -46,7 +46,7 @@ struct PrimaryButton: View {
                 Color.dullPink,
                 in: RoundedRectangle(cornerRadius: Radius.pill, style: .continuous)
             )
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Rectangle())
         }
         .buttonStyle(ScalePressStyle())
@@ -79,7 +79,7 @@ struct SecondaryButton: View {
                 Color.brandPrimary.opacity(0.12),
                 in: RoundedRectangle(cornerRadius: Radius.pill, style: .continuous)
             )
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Rectangle())
         }
         .buttonStyle(ScalePressStyle())
