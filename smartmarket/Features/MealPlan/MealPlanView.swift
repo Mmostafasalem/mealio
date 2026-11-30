@@ -800,7 +800,7 @@ private struct RecommendationsSection: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Text(String(localized: "est. \(Money.format(eur: item.estimatedPrice))", bundle: .app))
-                .font(.footnote).foregroundStyle(Color.labelSecondary)
+                .font(.footnote).foregroundStyle(Color.labelPrimary)
                 .monospacedDigit()
         }
         .padding(Spacing.lg)

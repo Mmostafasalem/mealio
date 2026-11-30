@@ -159,6 +159,8 @@ private struct ReminderRow: View {
                                 .font(.footnote.weight(.semibold))
                                 .frame(width: min(dayCircle, 44), height: min(dayCircle, 44))
                                 .background(chosen ? Color.dullPink : Color.surfaceSecondary, in: Circle())
+                                // An unpicked day keeps a visible edge (3:1), so it reads without colour.
+                                .overlay(Circle().strokeBorder(chosen ? Color.clear : Color.labelTertiary, lineWidth: 1))
                                 .foregroundStyle(chosen ? Color.onAccent : Color.labelPrimary)
                                 // The circle stays small; the touch target is 44 pt.
                                 .frame(maxWidth: .infinity, minHeight: 44)

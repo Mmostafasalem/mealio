@@ -111,7 +111,7 @@ private struct NoteCard: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(.footnote)
-                .foregroundStyle(Color.labelSecondary)
+                .foregroundStyle(Color.labelPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Spacing.md)
@@ -131,7 +131,7 @@ private struct DailyTargetCard: View {
         HStack {
             Text("Your daily target")
                 .font(.subheadline)
-                .foregroundStyle(Color.labelSecondary)
+                .foregroundStyle(Color.labelPrimary)
             Spacer(minLength: Spacing.sm)
             Text(String(localized: "\(calories.formatted()) kcal", bundle: .app))
                 .font(.title3.weight(.bold))

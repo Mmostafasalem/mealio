@@ -332,7 +332,7 @@ struct ProductShopRow: View {
                             Text(Money.format(eur: price)).monospacedDigit()
                                 .foregroundStyle(Color.labelPrimary)
                             Text(isEstimated ? "est." : "your price")
-                                .foregroundStyle(Color.labelSecondary)
+                                .foregroundStyle(Color.labelPrimary)
                             Image(systemName: "pencil")
                                 .imageScale(.small)
                                 .foregroundStyle(Color.labelSecondary)

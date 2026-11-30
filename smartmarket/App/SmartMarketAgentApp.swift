@@ -170,6 +170,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // Native navigation titles follow the same adaptive palette as content.
         UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: UIColor(Color.labelPrimary)]
         UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: UIColor(Color.labelPrimary)]
+        // Search placeholders in secondary ink: the system grey is 2.5:1 on the dark canvas
+        // (UX review contrast table, needs 4.5:1); secondary ink is 5.1:1 light, 7:1 dark.
+        UILabel.appearance(whenContainedInInstancesOf: [UISearchTextField.self]).textColor = UIColor(Color.labelSecondary)
         UNUserNotificationCenter.current().delegate = self
         // Apple features. Each is safe to call more than once and degrades
         // gracefully when a capability (Health, App Group) isn't available.

@@ -170,7 +170,7 @@ private struct WeekDots: View {
         case .today(kept: false):
             Circle().strokeBorder(Color.progress, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
         case .open:
-            Circle().strokeBorder(Color.hairline, lineWidth: 1.5)
+            Circle().strokeBorder(Color.labelTertiary, lineWidth: 1.5)
         case .future:
             Circle().fill(Color.hairline.opacity(0.5)).frame(width: 6, height: 6)
         }
