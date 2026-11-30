@@ -4,9 +4,7 @@ struct EditBodyStatsView: View {
 
     @Bindable var vm: ProfileViewModel
 
-    // Completely isolated local state variables
-    @State private var firstName: String = ""
-    @State private var lastName: String = ""
+    // Local copies, saved shortly after they change (see `commit()`).
     @State private var weight: Double = 70.0
     @State private var height: Double = 170.0
     @State private var age: Int = 30
@@ -16,7 +14,7 @@ struct EditBodyStatsView: View {
     @AppStorage(Constants.Storage.weightUnit) private var weightUnit: WeightUnit = .kg
     @AppStorage(Constants.Storage.heightUnit) private var heightUnit: HeightUnit = .cm
 
-    @FocusState private var focusedField: Field?
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
     /// Edits save shortly after they stop, so a killed app keeps them.
     @State private var saveTask: Task<Void, Never>?
     @State private var isReady = false
@@ -24,14 +22,7 @@ struct EditBodyStatsView: View {
     /// saved as maintain; raising the age again here brings it back.
     @State private var goalWasLose = false
 
-    private enum Field {
-        case firstName
-        case lastName
-    }
-
     var body: some View {
-        // Fix 1: Changed from 'Form' to 'List' with 'InsetGroupedListStyle'
-        // This stops the infinite cell height recalculation loop when the keyboard mounts.
         List {
             Section("Body") {
                 StatRuler(label: "Weight", symbol: "scalemass.fill", valueText: WeightRuler.text(weight, weightUnit)) {
@@ -66,7 +57,8 @@ struct EditBodyStatsView: View {
                 
                 Stepper(value: $age, in: Constants.Onboarding.minimumAge...Constants.Onboarding.maximumAge) {
                     HStack {
-                        Image(systemName: "calendar").foregroundStyle(Color.brandPrimary).frame(width: 22)
+                        Image(systemName: "calendar").foregroundStyle(Color.brandPrimary).frame(width: iconColumn)
+                            .accessibilityHidden(true)
                         Text("Age")
                         Spacer()
                         Text("\(age)" as String).foregroundStyle(Color.brandPrimary).monospacedDigit()
@@ -108,25 +100,12 @@ struct EditBodyStatsView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped) // Keeps the look exactly like a native Form
-        .navigationTitle("Body Stats")
+        .listStyle(.insetGrouped)
+        .profileCanvas()
+        .navigationTitle("Body stats")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if focusedField != nil {
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
-                        Spacer()
-                        Button("Done") { focusedField = nil }
-                    }
-                }
-            }
-        }
         .onAppear {
             // Edit local copies, isolated from the Observation layer.
-            let parts = vm.profile.name.split(separator: " ", maxSplits: 1)
-            firstName = parts.indices.contains(0) ? String(parts[0]) : ""
-            lastName  = parts.indices.contains(1) ? String(parts[1]) : ""
-
             weight = vm.profile.weight
             height = vm.profile.height
             // Older data may hold an age outside the Stepper's range.
@@ -144,14 +123,12 @@ struct EditBodyStatsView: View {
     }
 
     private struct Draft: Equatable {
-        var firstName: String, lastName: String
         var weight: Double, height: Double, age: Int
         var gender: Gender, activityLevel: ActivityLevel
     }
 
     private var draft: Draft {
-        Draft(firstName: firstName, lastName: lastName, weight: weight, height: height, age: age,
-              gender: gender, activityLevel: activityLevel)
+        Draft(weight: weight, height: height, age: age, gender: gender, activityLevel: activityLevel)
     }
 
     private func scheduleSave() {
@@ -193,14 +170,24 @@ private struct StatRuler<Toggle: View, Ruler: View>: View {
     let valueText: String
     @ViewBuilder var toggle: () -> Toggle
     @ViewBuilder var ruler: () -> Ruler
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: Spacing.sm) {
-            HStack {
-                Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: 22)
-                Text(label)
-                Spacer()
-                HStack(spacing: Spacing.xs) { toggle() }.scaleEffect(0.85, anchor: .trailing)
+            // Full size, so the unit switch and the keyboard button keep 44 pt targets
+            // (they were scaled to 85 %); at large text they go under the name.
+            let header = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            header {
+                HStack(spacing: Spacing.sm) {
+                    Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: iconColumn)
+                        .accessibilityHidden(true)
+                    Text(label)
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
+                HStack(spacing: Spacing.xs) { toggle() }
             }
             Text(valueText)
                 .font(.system(.title, design: .rounded).weight(.semibold))

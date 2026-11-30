@@ -16,6 +16,9 @@ struct EditTargetsView: View {
     @State private var macrosEdited = false
     @State private var isReady = false
 
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private static let calorieRange = Double(TargetOverrides.calorieRange.lowerBound)...Double(TargetOverrides.calorieRange.upperBound)
 
     private var kcal: Int { Int(calories.rounded()) }
@@ -57,7 +60,8 @@ struct EditTargetsView: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(String(localized: "Recommended for you: \(recommendedKcal.formatted()) kcal a day.", bundle: .app))
                     if kcal < floor {
-                        Text(String(localized: "This is below \((floor).formatted()) kcal, the least Nourlo plans for without a doctor's advice.", bundle: .app))
+                        Label(String(localized: "This is below \((floor).formatted()) kcal, the least Nourlo plans for without a doctor's advice.", bundle: .app),
+                              systemImage: "exclamationmark.circle.fill")
                             .foregroundStyle(Color.brandDanger)
                     }
                 }
@@ -79,10 +83,7 @@ struct EditTargetsView: View {
                     save()
                 } label: {
                     Text("Save targets")
-                        .font(.headline)
-                        .foregroundStyle(Color.onAccent)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Color.dullPink, in: Capsule())
+                        .primaryButtonLabel()
                         .contentShape(Capsule())
                 }
                 .buttonStyle(ScalePressStyle())
@@ -106,6 +107,7 @@ struct EditTargetsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .profileCanvas()
         .navigationTitle("Daily targets")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if !isReady { load() } }
@@ -145,23 +147,34 @@ struct EditTargetsView: View {
         let range = TargetOverrides.macroRange
         let edited = Binding<Int>(get: { value.wrappedValue },
                                   set: { value.wrappedValue = $0; macrosEdited = true })
+        let amount = Text("\(value.wrappedValue) g" as String)
+            .fontWeight(.semibold)
+            .monospacedDigit()
+            .foregroundStyle(Color.labelPrimary)
+            .contentTransition(.numericText())
+            .animation(.snappyValue, value: value.wrappedValue)
+            .accessibilityIdentifier("targets.\(id).value")
+        let note = Text(String(localized: "Recommended \(recommended) g", bundle: .app))
+            .font(.caption).foregroundStyle(Color.labelSecondary)
         return Stepper(value: edited, in: range, step: 5) {
-            HStack(spacing: Spacing.sm) {
-                Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: 22)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Large text: one column beside the stepper, no icon, so words don't break mid-word.
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(title)
-                    Text(String(localized: "Recommended \(recommended) g", bundle: .app))
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                    amount
+                    note
                 }
-                Spacer(minLength: Spacing.sm)
-                Text("\(value.wrappedValue) g" as String)
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.labelPrimary)
-                    .contentTransition(.numericText())
-                    .animation(.snappyValue, value: value.wrappedValue)
-                    .accessibilityIdentifier("targets.\(id).value")
+            } else {
+                HStack(spacing: Spacing.sm) {
+                    Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: iconColumn)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Spacing.xs / 2) {
+                        Text(title)
+                        note
+                    }
+                    Spacer(minLength: Spacing.sm)
+                    amount
+                }
             }
         }
         .accessibilityValue(String(localized: "\(value.wrappedValue) grams, recommended \(recommended)", bundle: .app))
