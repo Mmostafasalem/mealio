@@ -68,6 +68,8 @@ struct ExerciseGuide: Identifiable {
 struct ExerciseGuideSheet: View {
     let guide: ExerciseGuide
     @Environment(\.dismiss) private var dismiss
+    /// The step number's disc grows with the text so two-digit numbers never clip.
+    @ScaledMetric(relativeTo: .footnote) private var stepBadge: CGFloat = 26
 
     var body: some View {
         NavigationStack {
@@ -77,6 +79,7 @@ struct ExerciseGuideSheet: View {
                         Text(guide.name)
                             .font(.system(.title, design: .rounded).weight(.bold))
                             .foregroundStyle(Color.labelPrimary)
+                            .accessibilityAddTraits(.isHeader)
                         if let muscles = guide.muscles {
                             Text(String(localized: "Works: \(muscles)", bundle: .app)).font(.subheadline).foregroundStyle(Color.labelSecondary)
                         }
@@ -116,13 +119,15 @@ struct ExerciseGuideSheet: View {
                     if !guide.steps.isEmpty {
                         VStack(alignment: .leading, spacing: Spacing.md) {
                             Text("How to do it").font(.sectionTitle)
+                                .accessibilityAddTraits(.isHeader)
                             ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
                                 HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+                                    // A step number is a marker, not an action: the tint, not the accent.
                                     Text("\(index + 1)" as String)
                                         .font(.footnote.weight(.bold)).monospacedDigit()
-                                        .foregroundStyle(Color.onAccent)
-                                        .frame(width: 24, height: 24)
-                                        .background(Color.dullPink, in: Circle())
+                                        .foregroundStyle(Color.labelPrimary)
+                                        .frame(width: stepBadge, height: stepBadge)
+                                        .background(Color.brandLight, in: Circle())
                                     Text(step).font(.body).foregroundStyle(Color.labelPrimary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -171,7 +176,7 @@ struct ExerciseGuideSheet: View {
                 .foregroundStyle(Color.labelPrimary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "\(label) position", bundle: .app))
+        .accessibilityLabel(String(localized: "\(AppLocalization.translate(label, context: "position")) position", bundle: .app))
     }
 }
 

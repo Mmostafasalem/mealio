@@ -27,12 +27,14 @@ struct TrainingProgressView: View {
                     Chart(weeklyVolume, id: \.week) { point in
                         BarMark(x: .value("Week", point.week, unit: .weekOfYear), y: .value("Lifted", display(point.kg)))
                             .foregroundStyle(Color.ringCalories.gradient)
-                            .cornerRadius(6)
+                            .cornerRadius(Spacing.xs)
+                            // VoiceOver reads each week, not only the chart's name.
+                            .accessibilityLabel(String(localized: "Week of \(point.week.formatted(.dateTime.day().month(.abbreviated)))", bundle: .app))
+                            .accessibilityValue(TrainingFormat.weight(point.kg, unit))
                     }
                     .chartYAxisLabel(unit.suffix)
                     .frame(height: 180)
                     .padding(.vertical, Spacing.xs)
-                    .accessibilityLabel("Weight lifted per week for the last eight weeks")
                 }
             }
 
@@ -42,13 +44,15 @@ struct TrainingProgressView: View {
                     ForEach(records.prefix(6)) { r in
                         HStack(spacing: Spacing.md) {
                             Image(systemName: "trophy.fill").foregroundStyle(Color.brandAmber)
-                            VStack(alignment: .leading, spacing: 2) {
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(r.exercise).font(.subheadline.weight(.semibold))
                                 Text(r.text(unit: unit)).font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
-                            Spacer()
+                            Spacer(minLength: Spacing.sm)
                             Text(r.date.formatted(.dateTime.day().month(.abbreviated))).font(.footnote).foregroundStyle(Color.labelSecondary)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -57,7 +61,7 @@ struct TrainingProgressView: View {
                 Section("Exercises") {
                     ForEach(exerciseNames, id: \.self) { name in
                         NavigationLink { ExerciseProgressView(name: name) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(name).font(.subheadline.weight(.semibold))
                                 Text(exerciseSubtitle(name)).font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
@@ -69,15 +73,19 @@ struct TrainingProgressView: View {
 
             Section("Workouts") {
                 if log.workouts.isEmpty {
-                    Text("Workouts you do in workout mode show up here, with every set.")
+                    Label("Workouts you do in workout mode show up here, with every set.", systemImage: "figure.strengthtraining.traditional")
                         .font(.subheadline).foregroundStyle(Color.labelSecondary)
+                        .padding(.vertical, Spacing.xs)
                 }
                 ForEach(log.workouts) { w in
                     NavigationLink { LoggedWorkoutView(workout: w) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack {
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            HStack(spacing: Spacing.xs) {
                                 Text(w.title).font(.subheadline.weight(.semibold))
-                                if !w.records.isEmpty { Image(systemName: "trophy.fill").font(.caption).foregroundStyle(Color.brandAmber) }
+                                if !w.records.isEmpty {
+                                    Image(systemName: "trophy.fill").font(.footnote).foregroundStyle(Color.brandAmber)
+                                        .accessibilityLabel("Personal record")
+                                }
                             }
                             Text(String(localized: "\(w.finishedAt.formatted(date: .abbreviated, time: .shortened)) · \(TrainingFormat.duration(Int(w.duration))) · \(w.setsDone) sets", bundle: .app))
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
@@ -97,6 +105,7 @@ struct TrainingProgressView: View {
         .scrollContentBackground(.hidden)
         .background(Color.surfaceGrouped.ignoresSafeArea())
         .navigationTitle("Progress")
+        .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("progress.list")
     }
 
@@ -130,22 +139,28 @@ struct TrainingProgressView: View {
         let b = log.bests(of: name)
         let best: String
         switch history.first?.exercise.tracking {
-        case .weightReps: best = b.heaviest.map { "best \(TrainingFormat.weight($0, unit))" } ?? ""
-        case .reps: best = b.reps.map { "best \($0) reps" } ?? ""
-        case .time: best = b.seconds.map { "best \(TrainingFormat.duration($0))" } ?? ""
+        case .weightReps: best = b.heaviest.map { String(localized: "best \(TrainingFormat.weight($0, unit))", bundle: .app) } ?? ""
+        case .reps: best = b.reps.map { String(localized: "best \($0) reps", bundle: .app) } ?? ""
+        case .time: best = b.seconds.map { String(localized: "best \(TrainingFormat.duration($0))", bundle: .app) } ?? ""
         case nil: best = ""
         }
-        return ["\(history.count) time\(history.count == 1 ? "" : "s")", best].filter { !$0.isEmpty }.joined(separator: " · ")
+        let times = history.count == 1 ? String(localized: "once", bundle: .app)
+                                       : String(localized: "\(history.count) times", bundle: .app)
+        return [times, best].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func tile(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Spacing.xs) {
             Text(value).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
-            Text(label).font(.caption).foregroundStyle(Color.labelSecondary)
+                .contentTransition(.numericText())
+            Text(label).font(.footnote).foregroundStyle(Color.labelSecondary)
+                .lineLimit(2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .padding(.horizontal, Spacing.xs)
+        .premiumCard(radius: Radius.tile)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -199,6 +214,8 @@ struct ExerciseProgressView: View {
                                 .interpolationMethod(.monotone)
                             PointMark(x: .value("Date", p.date), y: .value(chartLabel, p.value))
                                 .foregroundStyle(Color.ringCalories)
+                                .accessibilityLabel(p.date.formatted(date: .abbreviated, time: .omitted))
+                                .accessibilityValue(pointText(p.value))
                         }
                         .chartYAxisLabel(chartLabel)
                         .chartXAxis {
@@ -218,7 +235,7 @@ struct ExerciseProgressView: View {
 
             Section("Every time") {
                 ForEach(Array(history.enumerated()), id: \.offset) { _, entry in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(entry.date.formatted(date: .abbreviated, time: .shortened)).font(.subheadline.weight(.semibold))
                         Text(entry.exercise.doneSets.map { TrainingFormat.set($0, tracking: entry.exercise.tracking, unit: unit) }.joined(separator: "  ·  "))
                             .font(.footnote).foregroundStyle(Color.labelSecondary).monospacedDigit()
@@ -236,18 +253,30 @@ struct ExerciseProgressView: View {
     private var chartLabel: String {
         switch tracking {
         case .weightReps: return unit.suffix
-        case .reps: return "reps"
-        case .time: return "seconds"
+        case .reps: return String(localized: "reps", bundle: .app)
+        case .time: return String(localized: "seconds", bundle: .app)
+        }
+    }
+
+    /// One chart point read aloud: "60 kg", "12 reps", "1:30".
+    private func pointText(_ value: Double) -> String {
+        switch tracking {
+        case .weightReps: return "\(TrainingFormat.weightNumber(value * (unit == .kg ? 1 : WeightUnit.kgPerPound), unit)) \(unit.suffix)"
+        case .reps: return String(localized: "\(Int(value)) reps", bundle: .app)
+        case .time: return TrainingFormat.duration(Int(value))
         }
     }
 
     private func best(_ label: String, _ value: String?) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Spacing.xs) {
             Text(value ?? "–").font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(.caption).foregroundStyle(Color.labelSecondary)
+            Text(label).font(.footnote).foregroundStyle(Color.labelSecondary)
+                .lineLimit(2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.sm)
+        .padding(.horizontal, Spacing.xs)
+        .accessibilityElement(children: .combine)
         .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
     }
 }
@@ -261,13 +290,18 @@ struct LoggedWorkoutView: View {
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(workout.title).font(.title3.weight(.bold))
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    // The same header as a workout's own page.
+                    Text(workout.title).font(.system(.title2, design: .rounded).weight(.bold))
+                        .accessibilityAddTraits(.isHeader)
                     Text("\(workout.finishedAt.formatted(date: .complete, time: .shortened))" as String)
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    Text("\(TrainingFormat.duration(Int(workout.duration))) · \(workout.setsDone) sets\(workout.volumeKg > 0 ? String(localized: " · \(TrainingFormat.weight(workout.volumeKg, unit)) lifted", bundle: .app) : "")" as String)
+                    Text(String(localized: "\(TrainingFormat.duration(Int(workout.duration))) · \(workout.setsDone) sets", bundle: .app)
+                         + (workout.volumeKg > 0 ? String(localized: " · \(TrainingFormat.weight(workout.volumeKg, unit)) lifted", bundle: .app) : ""))
                         .font(.subheadline)
+                        .monospacedDigit()
                 }
+                .padding(.vertical, Spacing.xs)
             }
             if !workout.records.isEmpty {
                 Section("Records") {

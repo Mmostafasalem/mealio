@@ -76,7 +76,9 @@ struct TrainView: View {
                     if !store.completed.isEmpty {
                         NavigationLink { WorkoutHistoryView() } label: {
                             TrainLinkRow(symbol: "clock.fill", title: "History",
-                                         detail: "\(store.completed.count) completed session\(store.completed.count == 1 ? "" : "s")")
+                                         detail: store.completed.count == 1
+                                            ? String(localized: "1 completed session", bundle: .app)
+                                            : String(localized: "\(store.completed.count) completed sessions", bundle: .app))
                         }
                         .buttonStyle(.plain)
                     }
@@ -115,7 +117,14 @@ struct TrainView: View {
         let log = TrainingLogStore.shared
         guard !log.workouts.isEmpty else { return "Sets, weights and records from workout mode" }
         let records = log.workouts.reduce(0) { $0 + $1.records.count }
-        return "\(log.workouts.count) workout\(log.workouts.count == 1 ? "" : "s") logged" + (records > 0 ? " · \(records) record\(records == 1 ? "" : "s")" : "")
+        let workouts = log.workouts.count == 1
+            ? String(localized: "1 workout logged", bundle: .app)
+            : String(localized: "\(log.workouts.count) workouts logged", bundle: .app)
+        guard records > 0 else { return workouts }
+        let recordText = records == 1
+            ? String(localized: "1 record", bundle: .app)
+            : String(localized: "\(records) records", bundle: .app)
+        return workouts + " · " + recordText
     }
 
     /// Applies a workout kind Siri or Shortcuts asked for (once).
@@ -142,11 +151,13 @@ struct TrainView: View {
         let week = store.thisWeek
         return HStack(spacing: Spacing.lg) {
             weekStat("\(week.count)", week.count == 1 ? "session" : "sessions")
-            Divider().frame(height: 36)
+            Divider()
             weekStat("\(week.reduce(0) { $0 + $1.minutes })", "minutes")
-            Divider().frame(height: 36)
+            Divider()
             weekStat("~\(week.reduce(0) { $0 + $1.calories })", "kcal")
         }
+        // The dividers run the height of the numbers at every text size.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .padding(Spacing.lg)
         .premiumCard()
@@ -155,7 +166,7 @@ struct TrainView: View {
     }
 
     private func weekStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Spacing.xs) {
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold))
                 .monospacedDigit()
@@ -171,6 +182,7 @@ struct TrainView: View {
     private var builderCard: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             Text("Build a workout").font(.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
 
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
                 ForEach(ExerciseKind.allCases) { kind in
@@ -180,7 +192,7 @@ struct TrainView: View {
 
             VStack(spacing: Spacing.xs) {
                 caption("Length")
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     Text("\(Int(vm.minutes))" as String)
                         .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                         .monospacedDigit()
@@ -220,9 +232,20 @@ struct TrainView: View {
                 .transition(.opacity)
             }
 
-            PrimaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
-                          systemImage: "wand.and.stars", isLoading: vm.isGenerating) {
-                Task { await vm.generate() }
+            // One solid button per screen: while a programme is followed, its next day is
+            // the main action and building a workout is the tinted alternative.
+            Group {
+                if ProgramStore.shared.program != nil {
+                    SecondaryButton(title: "Generate workout", systemImage: "wand.and.stars") {
+                        Task { await vm.generate() }
+                    }
+                    .disabled(vm.isGenerating)
+                } else {
+                    PrimaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
+                                  systemImage: "wand.and.stars", isLoading: vm.isGenerating) {
+                        Task { await vm.generate() }
+                    }
+                }
             }
             .accessibilityIdentifier("train.generate")
         }
@@ -243,6 +266,7 @@ struct TrainView: View {
     private var savedSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text("My workouts").font(.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
             Button { building = true } label: {
                 TrainLinkRow(symbol: "plus.square.on.square", title: "Create your own workout",
                              detail: "Pick exercises from the library or add your own")
@@ -400,7 +424,7 @@ private struct KindTile: View {
                     .foregroundStyle(Color.labelPrimary)
                     .frame(width: KindTile.iconBox, height: KindTile.iconBox, alignment: .leading)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(kind.title).font(.headline).foregroundStyle(Color.labelPrimary)
                     Text(kind.detail)
                         .font(.caption).foregroundStyle(Color.labelSecondary)
@@ -431,7 +455,7 @@ struct ChoiceChip: View {
         Button(action: onTap) {
             Text(label)
                 .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Spacing.lg)
                 .frame(minHeight: 44)
                 .fontWeight(isSelected ? .semibold : .medium)
                 .background(Color.surfaceSecondary, in: Capsule())
@@ -456,7 +480,7 @@ struct TrainLinkRow: View {
                 .font(.title3)
                 .foregroundStyle(Color.almond)
                 .frame(width: 44, height: 44)
-                .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip))
+                .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(title).font(.headline).foregroundStyle(Color.labelPrimary)
@@ -467,7 +491,8 @@ struct TrainLinkRow: View {
             Spacer(minLength: Spacing.sm)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.labelSecondary)
+                .foregroundStyle(Color.labelTertiary)
+                .accessibilityHidden(true)
         }
         .padding(Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)

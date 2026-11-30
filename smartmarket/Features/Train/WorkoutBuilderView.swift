@@ -176,6 +176,8 @@ struct WorkoutBuilderView: View {
             }
             .environment(\.editMode, .constant(items.count > 1 ? .active : .inactive))
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.surfaceGrouped.ignoresSafeArea())
             .navigationTitle(editing == nil ? "New workout" : "Edit workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -204,11 +206,14 @@ struct WorkoutBuilderView: View {
     }
 
     private func itemRow(_ item: BuilderItem) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
             Text(summary(item)).font(.footnote).foregroundStyle(Color.labelSecondary).monospacedDigit()
         }
-        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, Spacing.xs)
+        .contentShape(Rectangle())
+        .accessibilityHint("Sets, reps, weight and rest")
     }
 
     private func summary(_ item: BuilderItem) -> String {
@@ -275,7 +280,9 @@ private struct BuilderItemEditor: View {
                         Stepper(String(localized: "Reps: \(item.reps)", bundle: .app), value: $item.reps, in: 1...100)
                     }
                     if item.tracking == .weightReps {
-                        Stepper("Weight: \(item.weightKg > 0 ? TrainingFormat.weight(item.weightKg, unit) : "none yet")" as String,
+                        Stepper(item.weightKg > 0
+                                    ? String(localized: "Weight: \(TrainingFormat.weight(item.weightKg, unit))", bundle: .app)
+                                    : String(localized: "Weight: none yet", bundle: .app),
                                 value: $item.weightKg, in: 0...500, step: unit == .kg ? 2.5 : WeightUnit.kgPerPound * 5)
                     }
                     Stepper(String(localized: "Rest: \(item.restSeconds) s", bundle: .app), value: $item.restSeconds, in: 0...600, step: 15)
@@ -285,6 +292,8 @@ private struct BuilderItemEditor: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.surfaceGrouped.ignoresSafeArea())
             .navigationTitle(item.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -343,12 +352,17 @@ struct ExercisePickerView: View {
             List {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
+                        // The same chips as Train's builder: chosen shows as the selection outline.
                         HStack(spacing: Spacing.sm) {
-                            chip("All", focus == nil) { focus = nil }
-                            ForEach(ExerciseFocus.allCases) { f in chip(f.title, focus == f) { focus = f } }
+                            ChoiceChip(label: "All", isSelected: focus == nil) { focus = nil }
+                            ForEach(ExerciseFocus.allCases) { f in
+                                ChoiceChip(label: f.title, isSelected: focus == f) { focus = f }
+                            }
                         }
+                        .padding(.vertical, Spacing.xs)
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .scrollClipDisabled()
+                    .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.lg, bottom: Spacing.sm, trailing: Spacing.lg))
                     Button { creating = true } label: {
                         Label("Make a new exercise", systemImage: "plus.square.dashed").font(.subheadline.weight(.semibold))
                     }
@@ -370,6 +384,11 @@ struct ExercisePickerView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.surfaceGrouped.ignoresSafeArea())
+            .overlay {
+                if library.isEmpty && mine.isEmpty && !query.isEmpty { ContentUnavailableView.search(text: query) }
+            }
             .searchable(text: $query, prompt: "Search exercises or muscles")
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle("Add exercises")
@@ -380,7 +399,9 @@ struct ExercisePickerView: View {
             // Always reachable, even while searching (the search bar takes over the top bar).
             .safeAreaInset(edge: .bottom) {
                 if !chosen.isEmpty {
-                    PrimaryButton(title: "Add \(chosen.count) exercise\(chosen.count == 1 ? "" : "s")", systemImage: "plus") {
+                    PrimaryButton(title: chosen.count == 1 ? String(localized: "Add 1 exercise", bundle: .app)
+                                                           : String(localized: "Add \(chosen.count) exercises", bundle: .app),
+                                  systemImage: "plus") {
                         onAdd(chosen); dismiss()
                     }
                     .accessibilityIdentifier("picker.add")
@@ -405,31 +426,28 @@ struct ExercisePickerView: View {
                 choose(name, tracking)
             }
         } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
-                    Text(detail).font(.footnote).foregroundStyle(Color.labelSecondary).lineLimit(1)
+                    Text(detail).font(.footnote).foregroundStyle(Color.labelSecondary).lineLimit(2)
                 }
-                Spacer()
+                Spacer(minLength: Spacing.sm)
                 Image(systemName: picked ? "checkmark.circle.fill" : "plus.circle")
                     .font(.title3)
-                    .foregroundStyle(picked ? Color.ringProtein : Color.labelTertiary)
+                    .foregroundStyle(picked ? Color.ringProtein : Color.labelSecondary)
+                    .contentTransition(.symbolEffect(.replace))
+                    .accessibilityHidden(true)
             }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: picked)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+        .accessibilityHint(picked ? "Removes it from the workout" : "Adds it to the workout")
         .accessibilityIdentifier("picker.exercise.\(name)")
     }
 
-    private func chip(_ label: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label).font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(on ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-                .foregroundStyle(on ? Color.onAccent : Color.labelPrimary)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 /// A new exercise of the person's own: its name, the muscles, and how it's measured.
@@ -469,11 +487,13 @@ private struct NewExerciseView: View {
                         Text(existing.own
                              ? String(localized: "You already have an exercise called \(existing.name). It won't be made twice; Add puts it in the workout.", bundle: .app)
                              : String(localized: "\(existing.name) is already in the library. It won't be made twice; Add puts it in the workout.", bundle: .app))
-                            .foregroundStyle(Color.brandDanger)
+                            .foregroundStyle(Color.labelSecondary)
                             .accessibilityIdentifier("newExercise.clash")
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.surfaceGrouped.ignoresSafeArea())
             .navigationTitle("New exercise")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

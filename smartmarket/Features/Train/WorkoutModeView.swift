@@ -13,6 +13,10 @@ struct WorkoutModeView: View {
     @State private var guide: ExerciseGuide?
     @State private var confirmLeave = false
     @State private var editing: EditTarget?
+    /// The set number's disc and its column grow with the text.
+    @ScaledMetric(relativeTo: .footnote) private var setBadge: CGFloat = 30
+    @ScaledMetric(relativeTo: .footnote) private var setColumn: CGFloat = 40
+    @ScaledMetric(relativeTo: .headline) private var restRing: CGFloat = 76
 
     private struct EditTarget: Identifiable {
         enum Field { case weight, reps, seconds }
@@ -38,7 +42,7 @@ struct WorkoutModeView: View {
         .sensoryFeedback(.impact(weight: .heavy), trigger: model.recordCount)
         .confirmationDialog("Leave this workout?", isPresented: $confirmLeave, titleVisibility: .visible) {
             // Nothing done means nothing to save (and no calories counted).
-            if model.setsDone > 0 { Button("Finish and save") { withAnimation { model.finish() } } }
+            if model.setsDone > 0 { Button("Finish and save") { withAnimation(reduceMotion ? .reducedFade : .smoothCard) { model.finish() } } }
             Button("Discard workout", role: .destructive) { model.discard(); onClose() }
             Button("Keep going", role: .cancel) {}
         } message: {
@@ -73,9 +77,10 @@ struct WorkoutModeView: View {
                 .padding(.vertical, Spacing.md)
             }
             .scrollDismissesKeyboard(.immediately)
+            // The rest card floats just above the bottom bar at every text size.
+            .overlay(alignment: .bottom) { if model.restEndsAt != nil { restCard.padding(Spacing.lg) } }
             bottomBar
         }
-        .overlay(alignment: .bottom) { if model.restEndsAt != nil { restCard.padding(Spacing.lg).padding(.bottom, 96) } }
         .animation(reduceMotion ? .reducedFade : .smoothCard, value: model.restEndsAt)
         .animation(reduceMotion ? .reducedFade : .smoothCard, value: model.exerciseIndex)
     }
@@ -91,8 +96,8 @@ struct WorkoutModeView: View {
             }
             .accessibilityLabel("Leave workout")
             .accessibilityIdentifier("workoutMode.close")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.workout.title).font(.headline).lineLimit(1)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(model.workout.title).font(.headline).lineLimit(2)
                 Text(String(localized: "Exercise \(model.exerciseIndex + 1) of \(model.exercises.count) · \(model.setsDone)/\(model.setsTotal) sets", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                     .contentTransition(.numericText())
@@ -117,17 +122,23 @@ struct WorkoutModeView: View {
                         let done = ex.sets.allSatisfy(\.done)
                         let now = index == model.exerciseIndex
                         Button { model.go(to: index) } label: {
-                            HStack(spacing: 6) {
-                                if done { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.ringProtein) }
+                            HStack(spacing: Spacing.xs) {
+                                if done {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(now ? Color.onAccent : Color.ringProtein)
+                                }
                                 Text(ex.name).lineLimit(1)
                             }
                             .font(.subheadline.weight(now ? .semibold : .medium))
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 40)
+                            .padding(.horizontal, Spacing.lg)
+                            .frame(minHeight: 44)
                             .background(now ? Color.dullPink : Color.surface, in: Capsule())
                             .foregroundStyle(now ? Color.onAccent : Color.labelPrimary)
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityValue(done ? String(localized: "Done", bundle: .app) : "")
+                        .accessibilityAddTraits(now ? .isSelected : [])
                         .id(index)
                         .accessibilityIdentifier("workoutMode.exercise.\(index + 1)")
                     }
@@ -158,22 +169,29 @@ struct WorkoutModeView: View {
                 }
                 .frame(width: 96, height: 96)
                 .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(ex.name).font(.title3.weight(.bold)).foregroundStyle(Color.labelPrimary).multilineTextAlignment(.leading)
                     if let muscles = item.muscles, !muscles.isEmpty {
                         Text(muscles).font(.subheadline).foregroundStyle(Color.labelSecondary)
                     }
-                    Text("Target \(ex.target)\(ex.restSeconds > 0 ? String(localized: " · rest \(ex.restSeconds) s", bundle: .app) : "")" as String)
+                    Text(String(localized: "Target \(ex.target.localizedForApp)", bundle: .app)
+                         + (ex.restSeconds > 0 ? String(localized: " · rest \(ex.restSeconds) s", bundle: .app) : ""))
                         .font(.footnote.weight(.medium)).foregroundStyle(Color.labelSecondary)
                     if let best = bestText(bests, ex.tracking) {
                         Label(best, systemImage: "trophy.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandAmber)
                     }
-                    Text("How to do it").font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary).underline()
+                    // A native row affordance (the chevron) instead of an underlined web link.
+                    Text("How to do it").font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: Spacing.sm)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.labelTertiary)
+                    .accessibilityHidden(true)
             }
             .padding(Spacing.md)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .premiumCard()
+            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("workoutMode.howTo")
@@ -181,9 +199,9 @@ struct WorkoutModeView: View {
 
     private func bestText(_ b: ExerciseBests, _ tracking: ExerciseTracking) -> String? {
         switch tracking {
-        case .weightReps: return b.heaviest.map { "Best \(TrainingFormat.weight($0, unit))" }
-        case .reps:       return b.reps.map { "Best \($0) reps" }
-        case .time:       return b.seconds.map { "Best \(TrainingFormat.duration($0))" }
+        case .weightReps: return b.heaviest.map { String(localized: "Best \(TrainingFormat.weight($0, unit))", bundle: .app) }
+        case .reps:       return b.reps.map { String(localized: "Best \($0) reps", bundle: .app) }
+        case .time:       return b.seconds.map { String(localized: "Best \(TrainingFormat.duration($0))", bundle: .app) }
         }
     }
 
@@ -194,7 +212,7 @@ struct WorkoutModeView: View {
         return VStack(spacing: 0) {
             HStack {
                 // A set of reps (the plain "Set" is the button that applies a typed number).
-                Text(verbatim: AppLocalization.translate("Set", context: "workout")).frame(width: 40, alignment: .leading)
+                Text(verbatim: AppLocalization.translate("Set", context: "workout")).frame(width: setColumn, alignment: .leading)
                 Text("Last time").frame(maxWidth: .infinity, alignment: .leading)
                 // At the largest text sizes the values sit on their own line and carry their units.
                 if !stacksSetRows {
@@ -228,9 +246,11 @@ struct WorkoutModeView: View {
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Color.labelPrimary)
-            .padding(Spacing.md)
+            .frame(minHeight: 44)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
         }
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .premiumCard()
         .alert(editTitle, isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             EditField(initial: editInitial, keyboard: editing?.field == .weight ? .decimalPad : .numberPad) { text in
                 apply(text)
@@ -264,26 +284,32 @@ struct WorkoutModeView: View {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
-        .background(isCurrent ? Color.dullPink.opacity(0.08) : Color.clear)
+        // The set to do now sits on the theme's highlight tint.
+        .background(isCurrent ? Color.brandLight : Color.clear)
     }
 
     private func setNumber(_ index: Int, set: LoggedSet, isCurrent: Bool) -> some View {
         ZStack {
             Circle().fill(set.done ? Color.ringProtein : (isCurrent ? Color.dullPink : Color.surfaceSecondary))
-                .frame(width: 30, height: 30)
+                .frame(width: setBadge, height: setBadge)
             Text("\(index + 1)" as String).font(.footnote.weight(.bold))
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(set.done || isCurrent ? Color.onAccent : Color.labelPrimary)
-                .frame(width: 26)
+                .frame(width: setBadge - 4)
         }
-        .frame(width: 40, alignment: .leading)
+        .frame(width: setColumn, alignment: .leading)
     }
 
     private func lastTime(_ ex: LoggedExercise, set: LoggedSet, previous: LoggedSet?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(previous.map { TrainingFormat.set($0, tracking: ex.tracking, unit: unit) } ?? "–")
                 .font(.footnote).foregroundStyle(Color.labelSecondary).lineLimit(1).minimumScaleFactor(0.7)
-            if model.isRecord(set, in: ex) { Text("PR").font(.caption2.weight(.heavy)).foregroundStyle(Color.brandAmber) }
+            if model.isRecord(set, in: ex) {
+                Label("PR", systemImage: "trophy.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.brandAmber)
+                    .accessibilityLabel("Personal record")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -299,14 +325,14 @@ struct WorkoutModeView: View {
             .accessibilityLabel("Set \(index + 1) weight, \(weightText(set.weightKg ?? 0)) \(unit.suffix)")
             .accessibilityHint("Double-tap to change")
             .accessibilityIdentifier("workoutMode.weight.\(index + 1)")
-            valueCell("\(set.reps ?? 0)" + (stacked ? " reps" : ""), width: stacked ? nil : 76, done: set.done) {
+            valueCell(repsText(set.reps ?? 0, stacked: stacked), width: stacked ? nil : 76, done: set.done) {
                 editing = EditTarget(set: index, field: .reps)
             }
             .accessibilityLabel(String(localized: "Set \(index + 1) reps, \(set.reps ?? 0)", bundle: .app))
             .accessibilityHint("Double-tap to change")
             .accessibilityIdentifier("workoutMode.reps.\(index + 1)")
         case .reps:
-            valueCell("\(set.reps ?? 0)" + (stacked ? " reps" : ""), width: stacked ? nil : 96, done: set.done) {
+            valueCell(repsText(set.reps ?? 0, stacked: stacked), width: stacked ? nil : 96, done: set.done) {
                 editing = EditTarget(set: index, field: .reps)
             }
             .accessibilityLabel(String(localized: "Set \(index + 1) reps, \(set.reps ?? 0)", bundle: .app))
@@ -344,10 +370,10 @@ struct WorkoutModeView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundStyle(done ? Color.labelSecondary : Color.labelPrimary)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, Spacing.xs)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .padding(.horizontal, width == nil ? 0 : 5)
+                .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                .padding(.horizontal, width == nil ? 0 : Spacing.xs)
         }
         .buttonStyle(.plain)
         .frame(width: width)
@@ -356,13 +382,18 @@ struct WorkoutModeView: View {
     /// The number alone: "62.5", and whole pounds as "185", never "185.0".
     private func weightText(_ kg: Double) -> String { TrainingFormat.weightNumber(kg, unit) }
 
+    /// "10", or "10 reps" when the value sits on its own line (no column header above it).
+    private func repsText(_ reps: Int, stacked: Bool) -> String {
+        stacked ? String(localized: "\(reps) reps", bundle: .app) : "\(reps)"
+    }
+
     // MARK: Typing a value
 
     private var editTitle: String {
         switch editing?.field {
-        case .weight: return "Weight (\(unit.suffix))"
-        case .reps: return "Reps"
-        case .seconds: return "Time (seconds)"
+        case .weight: return String(localized: "Weight (\(unit.suffix))", bundle: .app)
+        case .reps: return String(localized: "Reps", bundle: .app)
+        case .seconds: return String(localized: "Time (seconds)", bundle: .app)
         case nil: return ""
         }
     }
@@ -399,9 +430,12 @@ struct WorkoutModeView: View {
                         .rotationEffect(.degrees(-90))
                     Text(TrainingFormat.duration(Int(left.rounded(.up))))
                         .font(.system(.headline, design: .rounded)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, Spacing.sm)
                 }
-                .frame(width: 76, height: 76)
-                VStack(alignment: .leading, spacing: 4) {
+                .frame(width: min(restRing, 112), height: min(restRing, 112))
+                .accessibilityElement(children: .combine)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Rest").font(.headline)
                     if let ex = model.current, let i = model.currentSetIndex {
                         Text(String(localized: "Next: \(ex.name.localizedForApp), set \(i + 1)", bundle: .app)).font(.footnote).foregroundStyle(Color.labelSecondary).lineLimit(2)
@@ -422,10 +456,13 @@ struct WorkoutModeView: View {
                 .foregroundStyle(Color.labelPrimary)
             }
             .padding(Spacing.lg)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .shadow(color: .black.opacity(0.15), radius: 24, y: 8)
+            .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                .strokeBorder(Color.hairline.opacity(0.6), lineWidth: 0.5))
+            .elevation(Elevation.high)
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        // Reduce Motion: the card fades in place instead of sliding up.
+        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
     }
 
     // MARK: - Bottom
@@ -441,7 +478,9 @@ struct WorkoutModeView: View {
                 PrimaryButton(title: "Next exercise", systemImage: "forward.fill") { model.go(to: model.exerciseIndex + 1) }
             }
             if model.allDone {
-                PrimaryButton(title: "Finish workout", systemImage: "flag.checkered") { withAnimation { model.finish() } }
+                PrimaryButton(title: "Finish workout", systemImage: "flag.checkered") {
+                    withAnimation(reduceMotion ? .reducedFade : .smoothCard) { model.finish() }
+                }
                     .accessibilityIdentifier("workoutMode.finish")
             } else {
                 Button("Finish early") { confirmLeave = true }
@@ -517,8 +556,9 @@ struct WorkoutSummaryView: View {
                 VStack(spacing: Spacing.xl) {
                     MascotGuideView(mood: .flex, size: 170, trigger: 1, hint: "Flexing for you.")
                         .padding(.top, Spacing.xl)
-                    VStack(spacing: 6) {
+                    VStack(spacing: Spacing.sm) {
                         Text("Workout done").font(.system(.largeTitle, design: .rounded).weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
                         Text(workout.title).font(.headline).foregroundStyle(Color.labelSecondary)
                     }
                     HStack(spacing: Spacing.md) {
@@ -531,7 +571,7 @@ struct WorkoutSummaryView: View {
                             Label("New personal records", systemImage: "trophy.fill")
                                 .font(.headline).foregroundStyle(Color.brandAmber)
                             ForEach(workout.records) { r in
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Spacing.xs) {
                                     Text(r.exercise).font(.subheadline.weight(.semibold))
                                     Text(r.text(unit: unit)).font(.footnote).foregroundStyle(Color.labelSecondary)
                                 }
@@ -539,12 +579,12 @@ struct WorkoutSummaryView: View {
                             }
                         }
                         .padding(Spacing.lg)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                        .premiumCard()
                         .accessibilityIdentifier("workoutSummary.records")
                     }
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         ForEach(workout.exercises) { ex in
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(ex.name).font(.subheadline.weight(.semibold))
                                 Text(ex.doneSets.map { TrainingFormat.set($0, tracking: ex.tracking, unit: unit) }.joined(separator: "  ·  "))
                                     .font(.footnote).foregroundStyle(Color.labelSecondary).monospacedDigit()
@@ -553,9 +593,10 @@ struct WorkoutSummaryView: View {
                         }
                     }
                     .padding(Spacing.lg)
-                    .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                    .premiumCard()
                 }
                 .padding(.horizontal, Spacing.lg)
+                .padding(.bottom, Spacing.lg)
             }
             PrimaryButton(title: "Done", systemImage: "checkmark") { onDone() }
                 .accessibilityIdentifier("workoutSummary.done")
@@ -565,12 +606,14 @@ struct WorkoutSummaryView: View {
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(.caption).foregroundStyle(Color.labelSecondary)
+        VStack(spacing: Spacing.xs) {
+            Text(value).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(label).font(.footnote).foregroundStyle(Color.labelSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .padding(.horizontal, Spacing.xs)
+        .premiumCard(radius: Radius.tile)
+        .accessibilityElement(children: .combine)
     }
 }

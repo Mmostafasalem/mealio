@@ -69,9 +69,9 @@ private struct CurrentProgramCard: View {
             NavigationLink { ProgramDetailView(program: program) } label: {
                 HStack(spacing: Spacing.md) {
                     ProgramSymbol(symbol: program.symbol)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(String(localized: "Your programme · week \(week)", bundle: .app))
-                            .font(.caption.weight(.semibold))
+                            .font(.footnote.weight(.semibold))
                             .foregroundStyle(Color.labelSecondary)
                         Text(program.name)
                             .font(.headline)
@@ -87,7 +87,7 @@ private struct CurrentProgramCard: View {
                     Spacer(minLength: Spacing.sm)
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.labelSecondary)
+                        .foregroundStyle(Color.labelTertiary)
                         .accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())
@@ -114,7 +114,7 @@ private struct ProgramSymbol: View {
             .font(.title3)
             .foregroundStyle(Color.almond)
             .frame(width: 44, height: 44)
-            .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip))
+            .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -132,8 +132,8 @@ private struct ProgramCard: View {
                 Spacer(minLength: Spacing.xs)
                 if isCurrent {
                     Text("Following")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
                         .background(Color.brandLight, in: Capsule())
                         .foregroundStyle(Color.labelPrimary)
                 }
@@ -153,7 +153,9 @@ private struct ProgramCard: View {
         .premiumCard(radius: Radius.tile)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(program.name), \(program.facts)\(isCurrent ? ", following" : "")" as String)
+        .accessibilityLabel(isCurrent
+                            ? String(localized: "\(program.name.localizedForApp), \(program.facts), following", bundle: .app)
+                            : "\(program.name.localizedForApp), \(program.facts)")
         .accessibilityHint("Shows the programme's days")
     }
 }
@@ -173,7 +175,7 @@ struct ProgramListView: View {
                             NavigationLink { ProgramDetailView(program: program) } label: {
                                 HStack(alignment: .top, spacing: Spacing.md) {
                                     ProgramSymbol(symbol: program.symbol)
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    VStack(alignment: .leading, spacing: Spacing.xs) {
                                         Text(program.name).font(.headline)
                                         Text(program.facts)
                                             .font(.footnote.weight(.medium))
@@ -189,7 +191,7 @@ struct ProgramListView: View {
                                         }
                                     }
                                 }
-                                .padding(.vertical, 4)
+                                .padding(.vertical, Spacing.xs)
                                 .accessibilityElement(children: .combine)
                             }
                             .accessibilityIdentifier("programList." + program.id)
@@ -259,20 +261,20 @@ struct ProgramDetailView: View {
                     let isNext = isCurrent && programs.nextDayIndex == index
                     Button { openDay = workout } label: {
                         HStack(alignment: .top, spacing: Spacing.md) {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 HStack(spacing: Spacing.sm) {
                                     Text(program.dayLabel(index))
                                         .font(.headline)
                                         .foregroundStyle(Color.labelPrimary)
                                     if isNext {
                                         Text(verbatim: AppLocalization.translate("Next", context: "badge"))
-                                            .font(.caption2.weight(.semibold))
-                                            .padding(.horizontal, 8).padding(.vertical, 3)
+                                            .font(.footnote.weight(.semibold))
+                                            .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
                                             .background(Color.brandLight, in: Capsule())
                                             .foregroundStyle(Color.labelPrimary)
                                     }
                                 }
-                                Text("\(workout.exercises.count) exercise\(workout.exercises.count == 1 ? "" : "s") · about \(workout.durationMinutes) min" as String)
+                                Text(String(localized: "\(workout.exercises.count) exercises · about \(workout.durationMinutes) min", bundle: .app))
                                     .font(.subheadline.weight(.medium))
                                     .monospacedDigit()
                                     .foregroundStyle(Color.labelPrimary)
@@ -287,7 +289,7 @@ struct ProgramDetailView: View {
                                 .foregroundStyle(Color.labelTertiary)
                                 .accessibilityHidden(true)
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Spacing.xs)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -357,12 +359,17 @@ struct ProgramDetailView: View {
             .padding(.vertical, Spacing.sm)
             .background(.ultraThinMaterial)
         }
-        .sensoryFeedback(.success, trigger: isCurrent)
+        // A success tap when the programme starts, not when it stops.
+        .sensoryFeedback(.success, trigger: isCurrent) { _, following in following }
         .confirmationDialog("Switch programme?", isPresented: $confirmSwitch, titleVisibility: .visible) {
             Button(String(localized: "Follow \(program.name) instead", bundle: .app)) { start() }
             Button("Keep the current one", role: .cancel) {}
         } message: {
-            Text("You're following \(programs.program?.name ?? "another programme"). Your logged workouts stay." as String)
+            if let current = programs.program {
+                Text(String(localized: "You're following \(current.name.localizedForApp). Your logged workouts stay.", bundle: .app))
+            } else {
+                Text("Your logged workouts stay.")
+            }
         }
         .confirmationDialog("Stop following this programme?", isPresented: $confirmStop, titleVisibility: .visible) {
             Button("Stop following", role: .destructive) {
@@ -380,13 +387,13 @@ struct ProgramDetailView: View {
 
     /// "4 × 8", "20 min", "1 × 100 arm beats" written plainly.
     private func fact(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: Spacing.xs) {
             Image(systemName: symbol)
             Text(text)
         }
         .font(.footnote.weight(.medium))
         .fixedSize()
-        .padding(.horizontal, 10).padding(.vertical, 6)
+        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
         .background(Color.surfaceSecondary, in: Capsule())
         .foregroundStyle(Color.labelPrimary)
         .accessibilityElement(children: .combine)

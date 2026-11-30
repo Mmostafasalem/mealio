@@ -53,11 +53,16 @@ struct WorkoutDetailView: View {
                     let (exercise, item) = pair
                     Button { guide = item } label: {
                         HStack(alignment: .center, spacing: Spacing.md) {
-                            if let picture = item.picture, ExercisePictures.shared.has(picture) {
-                                ExercisePictureTile(picture: picture)
-                                    .frame(width: 72, height: 72)
+                            // Every row keeps its picture column, so the names line up.
+                            Group {
+                                if let picture = item.picture, ExercisePictures.shared.has(picture) {
+                                    ExercisePictureTile(picture: picture)
+                                } else {
+                                    ExerciseTilePlaceholder(symbol: workout.kind.symbol)
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 4) {
+                            .frame(width: 72, height: 72)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text("\(index + 1). \(exercise.name.localizedForApp)" as String)
                                     .font(.headline)
                                     .foregroundStyle(Color.labelPrimary)
@@ -80,8 +85,9 @@ struct WorkoutDetailView: View {
                             Image(systemName: "chevron.right")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Color.labelTertiary)
+                                .accessibilityHidden(true)
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Spacing.xs)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -130,7 +136,11 @@ struct WorkoutDetailView: View {
             Button("Start this one instead", role: .destructive) { startFresh() }
             Button("Keep the other one", role: .cancel) {}
         } message: {
-            Text("Starting this workout ends \(session.workout?.title ?? "the other one") without saving its sets." as String)
+            if let other = session.workout {
+                Text(String(localized: "Starting this workout ends \(other.title.localizedForApp) without saving its sets.", bundle: .app))
+            } else {
+                Text("Starting this workout ends the other one without saving its sets.")
+            }
         }
         .confirmationDialog("Stop this workout?", isPresented: $confirmStop, titleVisibility: .visible) {
             // Nothing done means nothing to save (and no calories counted).
@@ -291,13 +301,13 @@ struct WorkoutDetailView: View {
     private var isDone: Bool { markedDone || store.isCompletedToday(workout) }
 
     private func fact(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: Spacing.xs) {
             Image(systemName: symbol)
             Text(text)
         }
             .font(.footnote.weight(.medium))
             .fixedSize()
-            .padding(.horizontal, 10).padding(.vertical, 6)
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
             .background(Color.surfaceSecondary, in: Capsule())
             .foregroundStyle(Color.labelPrimary)
     }
@@ -310,11 +320,12 @@ struct WorkoutHistoryView: View {
     var body: some View {
         List {
             ForEach(store.completed) { session in
-                HStack(spacing: Spacing.sm) {
+                HStack(spacing: Spacing.md) {
                     Image(systemName: session.kind.symbol)
                         .foregroundStyle(Color.labelPrimary)
                         .frame(width: 28)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(session.title)
                         Text(String(localized: "\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\((session.calories).formatted()) kcal", bundle: .app))
                             .font(.caption).foregroundStyle(Color.labelSecondary)
@@ -329,11 +340,34 @@ struct WorkoutHistoryView: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.surfaceGrouped.ignoresSafeArea())
+        .overlay {
+            // Every session deleted: say so instead of a blank page.
+            if store.completed.isEmpty {
+                ContentUnavailableView("No workouts yet", systemImage: "clock",
+                                       description: Text("Workouts you finish or mark as done show up here."))
+            }
+        }
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarHidden(false)
+    }
+}
+
+/// Stands in for an exercise picture RepDB doesn't have: the kind's symbol on a plain
+/// tile the same size, so rows keep one picture column. Never a drawn figure.
+struct ExerciseTilePlaceholder: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.title3)
+            .foregroundStyle(Color.labelSecondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -367,21 +401,27 @@ struct ExerciseLibraryView: View {
                         }
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.lg, bottom: 4, trailing: 0))
+                .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: 0))
                 .listRowBackground(Color.clear)
             }
             Section {
                 if exercises.isEmpty {
-                    Text("No exercise matches your search.").foregroundStyle(Color.labelSecondary)
+                    ContentUnavailableView.search(text: query)
+                        .listRowBackground(Color.clear)
                 }
                 ForEach(exercises) { exercise in
                     Button { guide = ExerciseGuide(exercise: exercise) } label: {
                         HStack(spacing: Spacing.md) {
-                            if let picture = exercise.picture, ExercisePictures.shared.has(picture) {
-                                ExercisePictureTile(picture: picture)
-                                    .frame(width: 60, height: 60)
+                            // Every row keeps its picture column, so the names line up.
+                            Group {
+                                if let picture = exercise.picture, ExercisePictures.shared.has(picture) {
+                                    ExercisePictureTile(picture: picture)
+                                } else {
+                                    ExerciseTilePlaceholder(symbol: exercise.kind.symbol)
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 2) {
+                            .frame(width: 60, height: 60)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(exercise.name).font(.headline).foregroundStyle(Color.labelPrimary)
                                 Text("\(exercise.kind.title.localizedForApp) · \(exercise.muscles.localizedForApp)" as String)
                                     .font(.footnote).foregroundStyle(Color.labelSecondary)
@@ -390,6 +430,7 @@ struct ExerciseLibraryView: View {
                             Image(systemName: "chevron.right")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Color.labelTertiary)
+                                .accessibilityHidden(true)
                         }
                         .contentShape(Rectangle())
                     }
