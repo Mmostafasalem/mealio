@@ -54,7 +54,13 @@ final class CookbookUITests: XCTestCase {
         let plus = app.buttons["navigation.quickActions"]
         XCTAssertTrue(plus.waitForExistence(timeout: 10))
         let logFood = app.buttons["quickActions.logFood"].firstMatch
-        for _ in 0..<3 where !logFood.exists { plus.tap(); _ = logFood.waitForExistence(timeout: 3) }
+        // Log food waits behind "More" in Nourlo's menu (UX review N09).
+        let more = app.buttons["quickActions.more"].firstMatch
+        for _ in 0..<3 where !logFood.exists {
+            if !more.exists { plus.tap(); _ = more.waitForExistence(timeout: 3) }
+            if more.exists, more.isHittable { more.tap() }
+            _ = logFood.waitForExistence(timeout: 3)
+        }
         // A tap while the quick-actions sheet is still sliding up is lost; tap again until Add Food opens.
         let browse = app.buttons["logFood.browseRecipes"]
         for _ in 0..<3 where !browse.exists {

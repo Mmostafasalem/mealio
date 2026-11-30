@@ -228,7 +228,13 @@ final class PolishMealsShotTests: XCTestCase {
         let plus = app.buttons["navigation.quickActions"].firstMatch
         guard plus.waitForExistence(timeout: 60) else { return XCTFail("no quick actions") }
         let row = app.buttons["quickActions.logFood"].firstMatch
-        for _ in 0..<3 where !row.exists { plus.tap(); _ = row.waitForExistence(timeout: 5) }
+        // Log food waits behind "More" in Nourlo's menu (UX review N09).
+        let more = app.buttons["quickActions.more"].firstMatch
+        for _ in 0..<3 where !row.exists {
+            if !more.exists { plus.tap(); _ = more.waitForExistence(timeout: 5) }
+            if more.exists, more.isHittable { more.tap() }
+            _ = row.waitForExistence(timeout: 5)
+        }
         let add = app.buttons["logFood.addRecipe"]
         guard tap(row, until: add) else { return XCTFail("Add Food did not open") }
         // At the largest text sizes the button sits further down the sheet.

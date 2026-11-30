@@ -115,9 +115,7 @@ struct MainTabView: View {
             GuidedTour.shared.startPage(TourPage(tab: tab), features: features, after: 0.25)
         case .chat: present(.chat)
         case .voice: present(.voice)
-        case .mealPhoto: present(.mealPhoto)
         case .stock: present(.stock)
-        case .addRecipe: present(.addRecipe)
         case .action(let action): chooseQuickAction(action)
         }
     }

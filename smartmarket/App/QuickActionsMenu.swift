@@ -11,9 +11,14 @@ import SwiftUI
 // column). Closing folds them back into Nourlo, the last one first. The page behind
 // is only lightly dimmed, with Nourlo left clear so it can still be tapped to close.
 // Reduce Motion: the pills fade in and out.
+//
+// UX review N09 (30 Nov 2026): one Nourlo menu. "Log by voice", "Ask Nourlo" (only
+// while online AI is offered) and "Help with this page" come first; Log food, the
+// Shopping list and At home wait behind "More"; actions that are only a tab or the
+// avatar are gone, and nothing for a feature that is off is shown.
 
 struct QuickActionsMenu: View {
-    enum Choice: Equatable { case action(MealioQuickAction), chat, voice, mealPhoto, stock, addRecipe, pageHelp }
+    enum Choice: Equatable { case action(MealioQuickAction), chat, voice, stock, pageHelp }
 
     struct Item: Identifiable, Equatable {
         let id: String
@@ -24,48 +29,42 @@ struct QuickActionsMenu: View {
         let choice: Choice
     }
 
-    /// Every action, in the order the pills show them.
+    /// Every action. The order the pills show comes from `FeatureLayout.quickActionIDs`.
     static let catalog: [Item] = [
+        Item(id: "voice", title: "Log by voice", detail: "Log food, fill the shopping list, start a workout",
+             symbol: "mic.fill", choice: .voice),
         Item(id: "chat", title: "Ask Nourlo", detail: "Ideas, swaps and answers",
              symbol: "bubble.left.and.text.bubble.right.fill", choice: .chat),
-        Item(id: "voice", title: "Speak a command", detail: "Log food, fill the shopping list, start a workout",
-             symbol: "mic.fill", choice: .voice),
-        Item(id: MealioQuickAction.logFood.rawValue, title: "Log food", detail: "Add what you ate",
-             symbol: "fork.knife", choice: .action(.logFood)),
-        Item(id: "mealPhoto", title: "Snap a meal", detail: "A photo becomes a log",
-             symbol: "camera.fill", choice: .mealPhoto),
-        Item(id: "addRecipe", title: "Add a recipe", detail: "Paste, link or photo",
-             symbol: "text.book.closed.fill", choice: .addRecipe),
-        Item(id: "stock", title: "At home", detail: "Food in your kitchen",
-             symbol: "cabinet.fill", choice: .stock),
-        Item(id: MealioQuickAction.groceries.rawValue, title: "Shopping list", detail: "What to buy; tick it off as you shop",
-             symbol: "checklist", choice: .action(.groceries)),
-        Item(id: MealioQuickAction.meals.rawValue, title: "Explore meals", detail: "This week's plan",
-             symbol: "takeoutbag.and.cup.and.straw.fill", choice: .action(.meals)),
-        Item(id: MealioQuickAction.train.rawValue, title: "Start workout", detail: "Build one and follow along",
-             symbol: "figure.run", choice: .action(.train)),
-        Item(id: MealioQuickAction.profile.rawValue, title: "Profile", detail: "Goals and settings",
-             symbol: "person.crop.circle.fill", choice: .action(.profile)),
         // UX review N06/N09: help for the page you're on, not the whole tour (that one
         // is in Profile › Help & legal).
         Item(id: "pageHelp", title: "Help with this page", detail: "Nourlo shows you how this page works",
              symbol: "questionmark.circle.fill", choice: .pageHelp),
+        // Behind "More": shortcuts to sheets that also open from Home and Shop.
+        Item(id: MealioQuickAction.logFood.rawValue, title: "Log food", detail: "Add what you ate, snap a meal or add a recipe",
+             symbol: "fork.knife", choice: .action(.logFood)),
+        Item(id: MealioQuickAction.groceries.rawValue, title: "Shopping list", detail: "What to buy; tick it off as you shop",
+             symbol: "checklist", choice: .action(.groceries)),
+        Item(id: "stock", title: "At home", detail: "Food in your kitchen",
+             symbol: "cabinet.fill", choice: .stock),
     ]
 
-    /// The pills this person can use now: the chosen features' actions
-    /// (`FeatureLayout.quickActionIDs`), chat only while online AI is offered, and help
-    /// with the current page.
+    /// The pills this person can use now, in order: the chosen features' actions
+    /// (`FeatureLayout.quickActionIDs`), chat only while online AI is offered.
     @MainActor static func items(for features: Set<AppFeature>) -> [Item] {
         items(for: features, offersChat: AIAccountService.shared.offersOnlineAI)
     }
 
     static func items(for features: Set<AppFeature>, offersChat: Bool) -> [Item] {
-        let offered = Set(FeatureLayout.quickActionIDs(for: features) + ["pageHelp"])
-        return catalog.filter { offered.contains($0.id) && ($0.choice != .chat || offersChat) }
+        FeatureLayout.quickActionIDs(for: features).compactMap { id in
+            catalog.first { $0.id == id }
+        }.filter { $0.choice != .chat || offersChat }
     }
 
-    /// Up to this many pills show at once; the rest wait behind "More".
-    static let firstPills = 6
+    /// The first pills (Log by voice, Ask Nourlo, Help with this page) and the ones behind "More".
+    static func split(_ items: [Item]) -> (head: [Item], rest: [Item]) {
+        let first = Set(FeatureLayout.nourloMenuFirst)
+        return (items.filter { first.contains($0.id) }, items.filter { !first.contains($0.id) })
+    }
 
     let features: Set<AppFeature>
     let choose: (Choice) -> Void
@@ -84,10 +83,10 @@ struct QuickActionsMenu: View {
     private var reduceMotion: Bool { systemReduceMotion || Self.uiTesting }
 
     private var items: [Item] { Self.items(for: features) }
-    /// With more than seven, the first six and a "More" pill.
-    private var folds: Bool { items.count > Self.firstPills + 1 }
-    private var head: [Item] { folds ? Array(items.prefix(Self.firstPills)) : items }
-    private var rest: [Item] { folds ? Array(items.dropFirst(Self.firstPills)) : [] }
+    /// The three first pills, then "More" for the shortcuts, when there are any.
+    private var folds: Bool { !rest.isEmpty }
+    private var head: [Item] { Self.split(items).head }
+    private var rest: [Item] { Self.split(items).rest }
 
     var body: some View {
         GeometryReader { geo in
@@ -182,11 +181,7 @@ struct QuickActionsMenu: View {
     private func pill(_ item: Item, index: Int) -> some View {
         Button { pick(item.choice) } label: {
             pillLabel(title: item.title) {
-                if item.choice == .action(.profile) {
-                    ProfileAvatar(size: 34)
-                } else {
-                    icon(item.symbol, tint: Self.tint(item.id))
-                }
+                icon(item.symbol, tint: Self.tint(item.id))
             }
         }
         .buttonStyle(PillPressStyle())
@@ -267,13 +262,8 @@ struct QuickActionsMenu: View {
         case "chat": return Color.dullPink
         case "voice": return Color(.systemIndigo)
         case MealioQuickAction.logFood.rawValue: return Color(.systemOrange)
-        case "mealPhoto": return Color(.systemPurple)
-        case "addRecipe": return Color(.systemTeal)
         case "stock": return Color(.systemBrown)
-        case MealioQuickAction.cart.rawValue: return Color(.systemBlue)
         case MealioQuickAction.groceries.rawValue: return Color(.systemGreen)
-        case MealioQuickAction.meals.rawValue: return Color(.systemPink)
-        case MealioQuickAction.train.rawValue: return Color(.systemRed)
         case "pageHelp": return Color(.systemYellow)
         default: return Color(.systemGray)
         }
@@ -364,8 +354,6 @@ private struct PillTourTarget: ViewModifier {
         switch id {
         case "chat": content.tourTarget(.qaChat)
         case "voice": content.tourTarget(.qaVoice)
-        case "mealPhoto": content.tourTarget(.qaPhoto)
-        case "addRecipe": content.tourTarget(.qaRecipe)
         case "pageHelp": content.tourTarget(.qaTour)
         default: content
         }

@@ -33,6 +33,8 @@ final class LooksShotTests: XCTestCase {
                                "-aiSharingConsent_v1", "NO"]
         app.launch()
         press("onboarding.start", in: app)
+        // About you starts with an empty age; minus or plus fills one in (UX review N19).
+        press("One year older", in: app)
         press("onboarding.name.continue", in: app)
         XCTAssertTrue(element("onboarding.feature.meals", in: app).waitForExistence(timeout: 10))
         // Off, then on again: the outline draws itself round it.
