@@ -204,7 +204,7 @@ struct QuickActionsMenu: View {
             }
         } label: {
             pillLabel(title: "More") {
-                icon("ellipsis", tint: Color(red: 0.45, green: 0.47, blue: 0.55))
+                icon("ellipsis", tint: Color(.systemGray))
             }
         }
         .buttonStyle(PillPressStyle())
@@ -217,7 +217,7 @@ struct QuickActionsMenu: View {
 
     private func icon(_ symbol: String, tint: Color) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: 15, weight: .semibold))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)
             .frame(width: 34, height: 34)
             .background {
@@ -232,7 +232,7 @@ struct QuickActionsMenu: View {
     /// pill's icon sits in one column under Nourlo.
     private func pillLabel<Icon: View>(title: String, @ViewBuilder icon: () -> Icon) -> some View {
         let dark = colorScheme == .dark
-        return HStack(spacing: 10) {
+        return HStack(spacing: Spacing.sm + 2) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.labelPrimary)
@@ -241,38 +241,40 @@ struct QuickActionsMenu: View {
                 .fixedSize(horizontal: false, vertical: true)
             icon()
         }
-        .padding(.leading, 18)
-        .padding(.trailing, 6)
-        .padding(.vertical, 6)
+        .padding(.leading, Spacing.lg)
+        .padding(.trailing, Spacing.xs + 2)
+        .padding(.vertical, Spacing.xs + 2)
         .frame(minHeight: 46)
         .background {
             Capsule(style: .continuous)
-                // Solid, near-opaque: seven live glass blurs were the heavy part.
-                .fill(dark ? Color(white: 0.16).opacity(0.97) : Color.white.opacity(0.97))
+                // Solid: seven live glass blurs were the heavy part. The floating-panel surface.
+                .fill(Color.surfaceElevated)
                 .overlay(Capsule(style: .continuous)
                     .strokeBorder(LinearGradient(colors: [Color.white.opacity(dark ? 0.22 : 0.9), Color.white.opacity(dark ? 0.06 : 0.35)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 0.8))
                 .shadow(color: .black.opacity(dark ? 0.35 : 0.12), radius: 8, x: 0, y: 4)
+                .accessibilityHidden(true)
         }
         .contentShape(Capsule(style: .continuous))
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Each action its own colour, like app icons, so the pills read at a glance.
+    /// Each action its own colour, like app icons, so the pills read at a glance. System
+    /// colours (no raw values in views), which adapt to dark mode and Increase Contrast.
     static func tint(_ id: String) -> Color {
         switch id {
         case "chat": return Color.dullPink
-        case "voice": return Color(red: 0.36, green: 0.42, blue: 0.95)
-        case MealioQuickAction.logFood.rawValue: return Color(red: 0.96, green: 0.55, blue: 0.24)
-        case "mealPhoto": return Color(red: 0.55, green: 0.40, blue: 0.92)
-        case "addRecipe": return Color(red: 0.16, green: 0.66, blue: 0.62)
-        case "stock": return Color(red: 0.62, green: 0.45, blue: 0.30)
-        case MealioQuickAction.cart.rawValue: return Color(red: 0.23, green: 0.52, blue: 0.95)
-        case MealioQuickAction.groceries.rawValue: return Color(red: 0.24, green: 0.68, blue: 0.40)
-        case MealioQuickAction.meals.rawValue: return Color(red: 0.93, green: 0.42, blue: 0.48)
-        case MealioQuickAction.train.rawValue: return Color(red: 0.90, green: 0.30, blue: 0.30)
-        case "tour": return Color(red: 0.96, green: 0.68, blue: 0.18)
-        default: return Color.gray
+        case "voice": return Color(.systemIndigo)
+        case MealioQuickAction.logFood.rawValue: return Color(.systemOrange)
+        case "mealPhoto": return Color(.systemPurple)
+        case "addRecipe": return Color(.systemTeal)
+        case "stock": return Color(.systemBrown)
+        case MealioQuickAction.cart.rawValue: return Color(.systemBlue)
+        case MealioQuickAction.groceries.rawValue: return Color(.systemGreen)
+        case MealioQuickAction.meals.rawValue: return Color(.systemPink)
+        case MealioQuickAction.train.rawValue: return Color(.systemRed)
+        case "tour": return Color(.systemYellow)
+        default: return Color(.systemGray)
         }
     }
 

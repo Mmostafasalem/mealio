@@ -12,7 +12,7 @@ struct PendingMealRow: View {
     @State private var image: UIImage?
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Spacing.md) {
             Group {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill()
@@ -22,18 +22,18 @@ struct PendingMealRow: View {
             }
             .frame(width: 48, height: 48)
             .background(Color.surfaceSecondary)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
             .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(meal.slot.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                 Text(Self.when(meal.takenAt)).font(.caption).foregroundStyle(Color.labelSecondary)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Spacing.sm)
             Text("Clarify")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.onAccent)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.progress, in: Capsule())
+                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs + 1)
+                .background(Color.dullPink, in: Capsule())
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -59,7 +59,7 @@ struct PendingMealsCard: View {
 
     var body: some View {
         if !store.meals.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Spacing.md) {
                 Label("To clarify", systemImage: "camera.viewfinder")
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
@@ -73,9 +73,9 @@ struct PendingMealsCard: View {
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                 }
             }
-            .padding(16)
+            .padding(Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .sheet(item: $open) { meal in ClarifyMealSheet(meal: meal) { open = nil } }
         }
     }
@@ -115,7 +115,7 @@ struct ClarifyMealSheet: View {
                 // The photo on its own, edge to edge with round corners; the meal picker
                 // is a card of its own below (it used to hang off the photo's row).
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
                         if let image {
                             Color.surfaceSecondary
                                 .frame(maxWidth: .infinity)
@@ -131,7 +131,7 @@ struct ClarifyMealSheet: View {
                         }
                         Label(String(localized: "Taken \(PendingMealRow.when(meal.takenAt).lowercased())", bundle: .app), systemImage: "clock")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, Spacing.xs)
                     }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -144,16 +144,22 @@ struct ClarifyMealSheet: View {
 
                 if let logged {
                     Section {
-                        Label("Logged \(logged.count == 1 ? logged[0].name : String(localized: "\(logged.count) foods", bundle: .app)), \((logged.reduce(0) { $0 + $1.calories }).formatted()) kcal" as String,
-                              systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(Color.ringProtein)
+                        // A whole sentence for translation; ink text with the tick in the progress colour.
+                        let what = logged.count == 1 ? logged[0].name.localizedForApp : String(localized: "\(logged.count) foods", bundle: .app)
+                        let kcal = logged.reduce(0) { $0 + $1.calories }.formatted()
+                        Label {
+                            Text(String(localized: "Logged \(what), \(kcal) kcal", bundle: .app))
+                                .foregroundStyle(Color.labelPrimary)
+                        } icon: {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.progress)
+                        }
                             .accessibilityIdentifier("clarify.done")
                         Button("Undo") { undo(logged) }
                     }
                 } else {
                     Section {
                         ForEach(picks) { pick in
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(pick.food.name).font(.subheadline.weight(.semibold))
                                 Text(String(localized: "\(LogFoodSheet.amountText(pick.amount, basis: pick.food.basis)) · \((pick.kcal).formatted()) kcal", bundle: .app))
                                     .font(.footnote.monospacedDigit())

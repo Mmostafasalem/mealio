@@ -116,7 +116,7 @@ struct VoiceHelpSheet: View {
                     Section {
                         ForEach(group.phrases, id: \.self) { phrase in
                             Text("\u{201C}\(phrase)\u{201D}" as String)
-                                .font(.subheadline)
+                                .font(.body)
                                 .foregroundStyle(Color.labelPrimary)
                                 .environment(\.layoutDirection, language == .arabic ? .rightToLeft : .leftToRight)
                         }
