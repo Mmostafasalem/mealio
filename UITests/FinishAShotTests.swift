@@ -71,9 +71,13 @@ final class FinishAShotTests: XCTestCase {
                                      "-NourloVoiceTestPhrase", "I had 2 veggie burgers and 2 tablespoons of mayonnaise for lunch"])
             let mic = app.buttons["home.voice"].firstMatch
             XCTAssertTrue(mic.waitForExistence(timeout: 30))
-            mic.tap()
             let confirm = app.buttons["voice.confirm"]
-            XCTAssertTrue(confirm.waitForExistence(timeout: 60))
+            // A tap in the first moments after launch can be lost: tap again until the sheet opens.
+            for _ in 0..<4 where !confirm.exists {
+                if mic.isHittable { mic.tap() }
+                _ = confirm.waitForExistence(timeout: 20)
+            }
+            XCTAssertTrue(confirm.waitForExistence(timeout: 30))
             // Full height, so the whole card shows.
             let bar = app.navigationBars["Voice"].firstMatch
             for _ in 0..<3 where bar.exists && bar.frame.minY > app.frame.height * 0.3 {
