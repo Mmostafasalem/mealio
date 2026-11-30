@@ -232,8 +232,11 @@ final class ProfileReviewUITests: XCTestCase {
         sleep(2)
         shot("D2-01-shop-cad")
         XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '€'")).firstMatch.exists, "no euro signs in Canada")
-        // "About prices" sits right under the budget, visible without scrolling.
-        XCTAssertTrue(app.descendants(matching: .any)["prices.about"].firstMatch.isHittable)
+        // "About prices" is on To buy, under the list (the Shopping list comes first now).
+        let about = app.descendants(matching: .any)["prices.about"].firstMatch
+        for _ in 0..<8 where !about.isHittable { app.swipeUp() }
+        XCTAssertTrue(about.isHittable)
+        for _ in 0..<8 where !app.buttons["shop.editBudget"].isHittable { app.swipeDown() }
 
         // The budget is typed in Canadian dollars.
         app.buttons["shop.editBudget"].tap()
