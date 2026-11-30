@@ -10,7 +10,6 @@ struct EditFoodLikesView: View {
     @State private var loaded = false
     @State private var askRefresh = false
     @State private var saved = false
-    @Environment(\.dismiss) private var dismiss
 
     private var changed: Bool { selected != (vm.foodLikes ?? []) }
     private var newListCount: Int {
@@ -41,10 +40,9 @@ struct EditFoodLikesView: View {
             .disabled(!(changed || vm.foodLikes == nil))
             .accessibilityIdentifier("likes.save")
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 12)
-        .padding(.bottom, 12)
-        .background(Color.surfaceGrouped.ignoresSafeArea())
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.md)
+        .background { GrainyGradient().ignoresSafeArea() }
         .navigationTitle("What you like")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

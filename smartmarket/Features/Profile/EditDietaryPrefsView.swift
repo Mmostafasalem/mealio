@@ -10,13 +10,13 @@ struct EditDietaryPrefsView: View {
                 .font(.subheadline)
                 .foregroundStyle(Color.labelSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Spacing.lg)
             DietPickerList(selected: vm.selectedPreferences, onToggle: { vm.togglePreference($0) },
-                           horizontalPadding: 16)
+                           horizontalPadding: Spacing.lg)
         }
-        .padding(.top, 12)
-        .background(Color.surfaceGrouped.ignoresSafeArea())
-        .navigationTitle("Dietary Preferences")
+        .padding(.top, Spacing.md)
+        .background { GrainyGradient().ignoresSafeArea() }
+        .navigationTitle("Dietary preferences")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { vm.save() }
     }

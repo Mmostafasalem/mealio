@@ -25,6 +25,7 @@ struct EditFavoriteFoodsView: View {
     @State private var exceptions: Set<String> = DietExceptions.load()
     /// A food an allergy rules out, waiting for "Add anyway".
     @State private var allergyQuestion: CatalogItem?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var offered: [CatalogItem] { sections.flatMap(\.items) }
 
     private func rebuild() {
@@ -58,7 +59,7 @@ struct EditFavoriteFoodsView: View {
             categoryStrip
             itemList
         }
-        .background(Color.surfaceGrouped.ignoresSafeArea())
+        .background { GrainyGradient().ignoresSafeArea() }
         .searchable(text: $query, prompt: String(localized: "Search \(CatalogItem.countText(offered.count)) foods", bundle: .app))
         .onChange(of: query)            { _, _ in scheduleFilter() }
         .onChange(of: selectedCategory) { _, _ in scheduleFilter() }
@@ -84,10 +85,12 @@ struct EditFavoriteFoodsView: View {
                         selectedOnly = selectedOnly == nil ? vm.favoriteFoodIDs : nil
                     } label: {
                         Text(selectedOnly == nil ? String(localized: "\(vm.favoriteFoodIDs.count) selected", bundle: .app) : "Show all")
-                            .font(.caption).fontWeight(.semibold)
-                            .foregroundStyle(selectedOnly == nil ? Color.brandPrimary : Color.onAccent)
-                            .padding(.horizontal, selectedOnly == nil ? 0 : 10).padding(.vertical, 4)
-                            .background(selectedOnly == nil ? Color.clear : Color.dullPink, in: Capsule())
+                            .font(.footnote).fontWeight(.semibold)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.labelPrimary)
+                            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+                            // Tint while the list is narrowed to the picked foods, like a selected chip.
+                            .background(selectedOnly == nil ? Color.clear : Color.brandLight, in: Capsule())
                     }
                     .accessibilityIdentifier("favorites.selectedOnly")
                     .accessibilityHint(selectedOnly == nil ? "Shows only the foods you picked" : "Shows every food again")
@@ -101,7 +104,7 @@ struct EditFavoriteFoodsView: View {
 
     private var categoryStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Spacing.sm) {
                 CategoryChip(label: "All", isSelected: selectedCategory == nil && selectedOnly == nil) {
                     selectedCategory = nil; selectedOnly = nil
                 }
@@ -112,9 +115,8 @@ struct EditFavoriteFoodsView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, 10)
+            .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.xs)
         }
-        .background(Color.surfaceGrouped)
         .overlay(Divider(), alignment: .bottom)
     }
 
@@ -160,13 +162,14 @@ struct EditFavoriteFoodsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
     }
 
     /// What the diet took out, said plainly, with a way to list those foods anyway.
     private var hiddenRow: some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Label {
                     Text(showsHidden
                          ? "Showing foods your diet hides. They are greyed and marked; tap one to add it anyway."
@@ -179,7 +182,7 @@ struct EditFavoriteFoodsView: View {
                 .foregroundStyle(Color.labelSecondary)
                 .accessibilityIdentifier("favorites.hiddenLine")
                 Button(showsHidden ? "Hide them again" : "Show anyway") {
-                    withAnimation(.snappy) { showsHidden.toggle() }
+                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { showsHidden.toggle() }
                 }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.brandPrimary)
@@ -200,7 +203,7 @@ struct EditFavoriteFoodsView: View {
                 ForEach(group.items, content: favoriteRow)
             }
         } header: {
-            HStack(spacing: 8) {
+            HStack(spacing: Spacing.sm) {
                 SectionHeader(section: sec, selectedIDs: vm.favoriteFoodIDs)
                 selectAllButton(items, label: String(localized: "all \(sec.title.localizedForApp)", bundle: .app))
                     .accessibilityIdentifier("favorites.selectAll.\(sec.id)")
@@ -210,7 +213,7 @@ struct EditFavoriteFoodsView: View {
 
     private func subgroupHeader(_ title: String, items: [CatalogItem]) -> some View {
         let picked = items.filter { vm.favoriteFoodIDs.contains($0.id) }.count
-        return HStack(spacing: 8) {
+        return HStack(spacing: Spacing.sm) {
             Text(title).font(.subheadline.weight(.bold)).foregroundStyle(Color.labelPrimary)
             Text(String(localized: "\(picked) of \(items.count)", bundle: .app)).font(.caption).foregroundStyle(Color.labelSecondary)
                 .monospacedDigit()
@@ -218,7 +221,7 @@ struct EditFavoriteFoodsView: View {
             selectAllButton(items, label: title)
                 .accessibilityIdentifier("favorites.selectAll.\(title)")
         }
-        .padding(.top, 6)
+        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: 0, trailing: Spacing.sm))
         .listRowBackground(Color.surface.opacity(0.6))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isHeader)
@@ -230,7 +233,7 @@ struct EditFavoriteFoodsView: View {
         let items = items.filter { !hiddenIDs.contains($0.id) || vm.favoriteFoodIDs.contains($0.id) }
         let allPicked = !items.isEmpty && items.allSatisfy { vm.favoriteFoodIDs.contains($0.id) }
         return Button {
-            withAnimation(.snappy) { vm.setFavorites(items, selected: !allPicked) }
+            withAnimation(reduceMotion ? .reducedFade : .snappyValue) { vm.setFavorites(items, selected: !allPicked) }
             if allPicked {
                 exceptions.subtract(items.map(\.id))
                 DietExceptions.save(exceptions.intersection(vm.favoriteFoodIDs))
@@ -243,8 +246,8 @@ struct EditFavoriteFoodsView: View {
             Text(allPicked ? AppLocalization.translate("Clear", context: "selection") : "Select all".localizedForApp)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(allPicked ? Color.labelSecondary : Color.brandPrimary)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color(.tertiarySystemFill), in: Capsule())
+                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+                .background(Color.surfaceSecondary, in: Capsule())
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -277,11 +280,12 @@ private struct CategoryChip: View {
         Button(action: onTap) {
             Text(label)
                 .font(.subheadline)
-                .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(Color(.tertiarySystemFill), in: Capsule())
+                .padding(.horizontal, Spacing.md)
+                // DESIGN chip: a 36 pt pill, tint when selected, inside a 44 pt tap area.
+                .frame(minHeight: 36)
+                .background(isSelected ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
                 .foregroundStyle(Color.labelPrimary)
                 .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
-                // The chip stays small; the tap area is 44 pt.
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -295,18 +299,22 @@ private struct CategoryChip: View {
 private struct SectionHeader: View {
     let section: FoodSection
     let selectedIDs: Set<String>
+    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 18
     private var count: Int {
         section.items.filter { selectedIDs.contains($0.id) }.count
     }
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: section.symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.labelPrimary)
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: section.symbol).font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
+                .accessibilityHidden(true)
             Text(section.title)
             Spacer()
             if count > 0 {
-                Text("\(count)" as String).font(.caption2).fontWeight(.bold).foregroundStyle(Color.onAccent)
-                    .padding(.horizontal, 7).padding(.vertical, 2)
+                Text("\(count)" as String).font(.caption2).fontWeight(.bold).monospacedDigit().foregroundStyle(Color.onAccent)
+                    .padding(.horizontal, Spacing.sm)
+                    .frame(minWidth: badgeHeight, minHeight: badgeHeight)
                     .background(Color.dullPink, in: Capsule())
+                    .accessibilityLabel(String(localized: "\(count) picked", bundle: .app))
             }
         }
         .font(.footnote).fontWeight(.semibold).foregroundStyle(Color.labelSecondary).textCase(nil)
@@ -321,15 +329,17 @@ private struct ItemRow: View {
     var hiddenBy: [DietaryPreference] = []
     let onTap: () -> Void
     let onStar: () -> Void
+    @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 32
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Spacing.md) {
             Button(action: onTap) {
-                HStack(spacing: 14) {
+                HStack(spacing: Spacing.md) {
                     Circle()
-                        .fill(Color.labelPrimary.opacity(0.18))
-                        .frame(width: 32, height: 32)
-                        .overlay(Image(systemName: item.category.symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.labelPrimary))
-                    VStack(alignment: .leading, spacing: 2) {
+                        .fill(Color.surfaceSecondary)
+                        .frame(width: min(tile, 48), height: min(tile, 48))
+                        .overlay(Image(systemName: item.category.symbol).font(.footnote.weight(.medium)).foregroundStyle(Color.labelPrimary))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                         Text(item.name).font(.body)
                             .foregroundStyle(hiddenBy.isEmpty || isSelected ? Color.labelPrimary : Color.labelSecondary)
                         if !hiddenBy.isEmpty { FoodDietBadge(diets: hiddenBy) }
@@ -346,8 +356,8 @@ private struct ItemRow: View {
             // A star for the foods bought most, its own 44 pt button.
             Button(action: onStar) {
                 Image(systemName: isStarred ? "star.fill" : "star")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isStarred ? Color.brandAmber : Color(.tertiaryLabel))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(isStarred ? Color.brandAmber : Color.labelTertiary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -356,10 +366,12 @@ private struct ItemRow: View {
             .accessibilityIdentifier("favorites.star.\(item.id)")
         }
         // No tick: a picked food gets the app's drawn outline.
-        .padding(.leading, 8)
-        .padding(.vertical, 2)
+        .padding(.leading, Spacing.sm)
+        .padding(.vertical, Spacing.xs / 2)
         .selectionOutline(isSelected, cornerRadius: Radius.chip, showsResting: false)
         .sensoryFeedback(.selection, trigger: isSelected)
+        // The star is already 44 pt; the list's own row padding made each food 70 pt tall.
+        .listRowInsets(EdgeInsets(top: Spacing.xs / 2, leading: Spacing.sm, bottom: Spacing.xs / 2, trailing: Spacing.xs))
     }
 }
 
