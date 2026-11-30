@@ -127,6 +127,37 @@ final class VoiceCommandsUITests: XCTestCase {
         shot("2-food-card-count-grams-kcal-stock")
     }
 
+    /// Each food is one plain line; a tap opens its details (UX review N17).
+    func testAFoodOpensItsDetailsWithATap() {
+        continueAfterFailure = false
+        let app = launch(["-NourloVoiceTestPhrase", "I had 2 veggie burgers for lunch"])
+        openVoice(app)
+        let summary = app.staticTexts["voice.food.summary"]
+        XCTAssertTrue(wait(summary, "summary"))
+        XCTAssertEqual(summary.label, "2 × veggie burger · 220 g · 493 kcal")
+        // Closed: no steppers, boxes or Remove, so the meal reads at a glance.
+        XCTAssertFalse(app.buttons["voice.food.amount"].exists)
+        XCTAssertFalse(app.buttons["voice.food.remove"].exists)
+        // Touching the card stops the countdown: the button no longer counts down.
+        app.buttons["voice.food.row"].firstMatch.tap()
+        XCTAssertTrue(wait(app.buttons["voice.food.amount"], "amount", timeout: 10))
+        XCTAssertFalse(app.buttons["voice.confirm"].label.contains("("), app.buttons["voice.confirm"].label)
+        XCTAssertTrue(app.buttons["voice.food.count"].exists)
+        XCTAssertTrue(app.buttons["One more"].exists)
+        let kcal = app.buttons["voice.food.kcal"]
+        XCTAssertTrue(kcal.exists)
+        XCTAssertTrue((kcal.value as? String ?? "").contains("estimated"))
+        XCTAssertTrue(app.staticTexts["Estimated from the food and amount. Tap to type your own."].exists,
+                      "says the calories can be typed")
+        expand(app)
+        shot("2b-food-details-open")
+        // Remove takes the food off the card; nothing is left to log.
+        app.buttons["voice.food.remove"].tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: summary)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
+        XCTAssertFalse(app.buttons["voice.confirm"].isEnabled)
+    }
+
     func testAWordNotFoundShowsChipsWithSuggestions() {
         let app = launch(["-NourloVoiceTestPhrase", "I had two eggs and a bowl of brocolli soop"])
         openVoice(app)

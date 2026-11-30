@@ -14,6 +14,8 @@ struct VoiceCommandSheet: View {
     /// The food whose amount, or whose calories, are being typed (kept after the dialog closes).
     @State private var typingID: UUID?
     @State private var typingField = PortionField.amount
+    /// The food whose details are open on the review card (one at a time).
+    @State private var openFoodID: UUID?
     @State private var showEntry = false
     @State private var showHelp = false
     /// The word that wasn't found, being typed again.
@@ -542,58 +544,92 @@ struct VoiceCommandSheet: View {
         return String(localized: "Type an amount in \(unit), from \(low) to \(high).", bundle: .app)
     }
 
+    /// One food on the card (UX review N17): its name and one plain line ("2 × veggie
+    /// burger · 220 g · 493 kcal", "2 tbsp · about 30 g · …"), so a meal can be checked
+    /// at a glance. A tap opens the details: other foods the words could mean, − / +,
+    /// the amount, the calories (each a box to type into) and Remove.
     private func foodRow(_ match: VoiceFoodMatch, showsStock: Bool = true) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .top, spacing: Spacing.sm) {
-                // Open the name to pick another food the words could mean.
-                if match.alternatives.count > 1 {
-                    FlapSelect(title: "Food", selection: Binding(get: { match.food.id }, set: { id in
-                        if let food = match.alternatives.first(where: { $0.id == id }) { model.choose(food, for: match) }
-                    }), options: match.alternatives.map(\.id),
-                    label: { id in match.alternatives.first { $0.id == id }?.name ?? match.food.name },
-                    showsTitle: false, accessibilityIdentifier: "voice.food.choice")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
+        let open = openFoodID == match.id
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(alignment: .center, spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(match.food.name)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    Text(match.summary)
+                        .font(.footnote.weight(.medium).monospacedDigit())
+                        .foregroundStyle(Color.labelPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.numericText())
+                        .accessibilityIdentifier("voice.food.summary")
+                    if match.estimated {
+                        // The amount came from a typical size: worth a look before logging.
+                        Text("Estimated amount")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.labelPrimary)
+                            .accessibilityIdentifier("voice.food.estimated")
+                    }
                 }
-                Button { model.remove(match) } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.labelSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button { toggleDetails(match) } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .rotationEffect(.degrees(open ? 180 : 0))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Remove \(match.food.name.localizedForApp)", bundle: .app))
+                .accessibilityLabel(open ? String(localized: "Close \(match.food.name.localizedForApp)", bundle: .app)
+                                         : String(localized: "Change \(match.food.name.localizedForApp)", bundle: .app))
+                .accessibilityHint(open ? "" : "Shows other foods, the amount, the calories and Remove")
+                .accessibilityIdentifier("voice.food.row")
             }
-            // "2 × veggie burger · 220 g · 493 kcal": how many, how much, and the calories.
-            Text(match.summary)
-                .font(.footnote.weight(.medium).monospacedDigit())
-                .foregroundStyle(Color.labelPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.numericText())
-                .accessibilityIdentifier("voice.food.summary")
+            // The whole line opens the details too.
+            .contentShape(Rectangle())
+            .onTapGesture { toggleDetails(match) }
+            if open {
+                foodDetails(match)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+            }
+            // Which item At home this comes out of (logging takes it out; undo puts it back).
+            if showsStock { StockSummaryLine(summary: StockStore.shared.summary(for: match.food, amount: match.amount)) }
+        }
+        .padding(Spacing.md)
+        .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("voice.food")
+    }
+
+    /// Opens one food's details (closing any other); touching the card stops the countdown.
+    private func toggleDetails(_ match: VoiceFoodMatch) {
+        model.holdCountdown()
+        withAnimation(reduceMotion ? .reducedFade : .snappyValue) {
+            openFoodID = openFoodID == match.id ? nil : match.id
+        }
+    }
+
+    /// What a tap on a food opens.
+    private func foodDetails(_ match: VoiceFoodMatch) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Divider()
+            // Another food the words could mean.
+            if match.alternatives.count > 1 {
+                FlapSelect(title: "Food", selection: Binding(get: { match.food.id }, set: { id in
+                    if let food = match.alternatives.first(where: { $0.id == id }) { model.choose(food, for: match) }
+                }), options: match.alternatives.map(\.id),
+                label: { id in match.alternatives.first { $0.id == id }?.name ?? match.food.name },
+                accessibilityIdentifier: "voice.food.choice")
+            }
+            // How many (when counted) and how much; each box can be typed into.
             HStack(spacing: Spacing.sm) {
                 if let count = match.count, let pieceName = match.pieceName {
                     stepButton("minus", name: "One fewer", disabled: count <= 0.5) { model.nudge(match, up: false) }
-                    // Tap the count to type it.
                     Button { type(.count, for: match) } label: {
-                        Text(String(localized: "\(count.formatted(.number.precision(.fractionLength(0...2)))) ×", bundle: .app))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(Color.labelPrimary)
-                            .lineLimit(1)
-                            .padding(.horizontal, Spacing.sm)
-                            .frame(minWidth: 52, minHeight: 32)
-                            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                            .contentTransition(.numericText())
+                        valueBox(String(localized: "\(count.formatted(.number.precision(.fractionLength(0...2)))) ×", bundle: .app),
+                                 minWidth: 52)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(localized: "Number of \(PieceWords.plural(pieceName))", bundle: .app))
@@ -604,20 +640,8 @@ struct VoiceCommandSheet: View {
                 } else {
                     stepButton("minus", name: "Less", disabled: match.amount <= match.food.minimumAmount) { model.nudge(match, up: false) }
                 }
-                // Tap the amount to type it.
                 Button { type(.amount, for: match) } label: {
-                    Text(LogFoodSheet.amountText(match.amount, basis: match.food.basis))
-                        .font(.subheadline.weight(.medium).monospacedDigit())
-                        .foregroundStyle(Color.labelPrimary)
-                        .lineLimit(1)
-                        .fixedSize() // "1,700 g" whole, never "1,700…"
-                        .padding(.horizontal, Spacing.sm)
-                        .frame(minWidth: 76, minHeight: 32)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                        .contentTransition(.numericText())
+                    valueBox(LogFoodSheet.amountText(match.amount, basis: match.food.basis), minWidth: 76)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Amount")
@@ -627,39 +651,30 @@ struct VoiceCommandSheet: View {
                 if match.count == nil {
                     stepButton("plus", name: "More", disabled: match.amount >= match.food.maximumAmount) { model.nudge(match, up: true) }
                 }
-                if match.estimated {
-                    // Short and on one line: the full word broke in two beside a long amount.
-                    Text("est.")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.labelSecondary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs - 1)
-                        .background(Color.surfaceSecondary, in: Capsule())
-                        .accessibilityLabel("Estimated amount")
-                }
                 Spacer(minLength: 0)
-                // Tap the calories to type your own figure.
+            }
+            // Calories: a box like the amount, said in words whether it's the estimate or theirs.
+            HStack(alignment: .center, spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Calories")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                    Text(match.kcalOverride == nil ? "Estimated from the food and amount. Tap to type your own."
+                                                   : "Your own figure. Tap to change it or use the estimate.")
+                        .font(.caption)
+                        .foregroundStyle(Color.labelPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Button { type(.kcal, for: match) } label: {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        HStack(spacing: 3) {
-                            if match.kcalOverride != nil {
-                                Image(systemName: "pencil").font(.caption2.weight(.bold))
-                            }
-                            Text(String(localized: "\((match.kcal).formatted()) kcal", bundle: .app))
-                                .contentTransition(.numericText())
-                        }
-                        .font(.subheadline.monospacedDigit().weight(match.kcalOverride == nil ? .regular : .semibold))
-                        .foregroundStyle(match.kcalOverride == nil ? Color.labelSecondary : Color.labelPrimary)
-                        .underline(match.kcalOverride == nil, pattern: .dot, color: Color.labelTertiary)
+                    HStack(spacing: 3) {
                         if match.kcalOverride != nil {
-                            Text("your value").font(.caption2.weight(.semibold)).foregroundStyle(Color.brandPrimary)
+                            Image(systemName: "pencil").font(.caption2.weight(.bold)).accessibilityHidden(true)
                         }
+                        Text(String(localized: "\((match.kcal).formatted()) kcal", bundle: .app))
+                            .contentTransition(.numericText())
                     }
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    .modifier(ValueBoxStyle(minWidth: 76))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Calories")
@@ -667,13 +682,27 @@ struct VoiceCommandSheet: View {
                 .accessibilityHint("Type your own calories")
                 .accessibilityIdentifier("voice.food.kcal")
             }
-            // Which item in My Stock this comes out of (logging takes it out; undo puts it back).
-            if showsStock { StockSummaryLine(summary: StockStore.shared.summary(for: match.food, amount: match.amount)) }
+            Button(role: .destructive) {
+                if openFoodID == match.id { openFoodID = nil }
+                model.remove(match)
+            } label: {
+                Label("Remove", systemImage: "trash")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.brandDanger)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Remove \(match.food.name.localizedForApp)", bundle: .app))
+            .accessibilityIdentifier("voice.food.remove")
         }
-        .padding(Spacing.md)
-        .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("voice.food")
+    }
+
+    /// A number in a box that opens a dialog to type it (count, amount).
+    private func valueBox(_ text: String, minWidth: CGFloat) -> some View {
+        Text(text)
+            .contentTransition(.numericText())
+            .modifier(ValueBoxStyle(minWidth: minWidth))
     }
 
     private func stepButton(_ symbol: String, name: String, disabled: Bool, action: @escaping () -> Void) -> some View {
@@ -924,5 +953,23 @@ struct VoiceCommandSheet: View {
             }
             Spacer(minLength: 0)
         }
+    }
+}
+
+/// The bordered box for a number that a tap lets you type (count, amount, calories).
+private struct ValueBoxStyle: ViewModifier {
+    let minWidth: CGFloat
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .foregroundStyle(Color.labelPrimary)
+            .lineLimit(1)
+            .fixedSize() // "1,700 g" whole, never "1,700…"
+            .padding(.horizontal, Spacing.sm)
+            .frame(minWidth: minWidth, minHeight: 32)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
