@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import TipKit
 
 // MARK: - Train tab
 //
@@ -25,6 +26,7 @@ final class TrainViewModel {
         guard !isGenerating else { return }
         isGenerating = true
         defer { isGenerating = false }
+        BuildWorkoutTip().invalidate(reason: .actionPerformed)
         // Built on the phone from the catalogue (online AI is only for chat and recipes).
         localReason = nil
         generated = WorkoutBuilder.build(kind: kind, level: level, minutes: Int(minutes),
@@ -62,6 +64,8 @@ struct TrainView: View {
                     weekCard
                     ProgramsSection { programDay = $0 }
                         .id(TourTarget.programmes).tourTarget(.programmes)
+                    // Once, right above the builder, until the first workout is built.
+                    TipView(BuildWorkoutTip(), arrowEdge: .bottom)
                     builderCard
                         .id(TourTarget.buildWorkout).tourTarget(.buildWorkout)
                     savedSection

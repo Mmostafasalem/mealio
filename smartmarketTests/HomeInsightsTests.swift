@@ -81,4 +81,56 @@ final class HomeInsightsTests: XCTestCase {
         XCTAssertFalse(tour.isRunning)
         XCTAssertTrue(tour.hasSeen, "not shown by itself again")
     }
+
+    // MARK: UX review N06: short help instead of the tour
+
+    func testTourNeverStartsByItselfAfterOnboarding() async throws {
+        let defaults = UserDefaults(suiteName: "HomeInsightsTests-\(UUID().uuidString)")!
+        let tour = GuidedTour(defaults: defaults)
+        tour.startIfNeeded(features: AppFeature.all, arguments: ["app"])
+        try await Task.sleep(for: .milliseconds(1200))
+        XCTAssertFalse(tour.isRunning, "no tour for a new person")
+        // The UI tests that drive the tour still ask for it at launch.
+        tour.startIfNeeded(features: AppFeature.all, arguments: ["app", GuidedTour.showArgument, "YES"])
+        for _ in 0..<40 where !tour.isRunning { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(tour.current?.id, "hello")
+        tour.finish()
+    }
+
+    func testHelpWithThisPageShowsOnlyThatPage() async throws {
+        for page in [TourPage.home, .meals, .shop, .train] {
+            let steps = GuidedTourStep.pageSteps(page, for: AppFeature.all, offersChat: true)
+            XCTAssertFalse(steps.isEmpty, "\(page)")
+            XCTAssertTrue(steps.allSatisfy { $0.page == page }, "\(page) stays on its page")
+            XCTAssertFalse(steps.contains { GuidedTourStep.wholeTourOnly.contains($0.id) }, "no hello or goodbye")
+        }
+        XCTAssertEqual(GuidedTourStep.pageSteps(.meals, for: AppFeature.all).map(\.id),
+                       ["dayStrip", "mealCard", "reviewRecipe", "mealsStock", "regenerate"])
+        // Only what the person uses.
+        XCTAssertFalse(GuidedTourStep.pageSteps(.home, for: [.workouts]).contains { $0.target == .calories })
+        XCTAssertEqual(TourPage(tab: .shop), .shop)
+
+        let tour = GuidedTour(defaults: UserDefaults(suiteName: "HomeInsightsTests-\(UUID().uuidString)")!)
+        tour.startPage(.train, features: AppFeature.all)
+        for _ in 0..<40 where !tour.isRunning { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(tour.steps.map(\.page), Array(repeating: .train, count: tour.steps.count))
+        XCTAssertEqual(tour.current?.id, "programmes")
+        tour.finish()
+    }
+
+    func testNourloSaysHelloOnceToNewPeopleOnly() {
+        let defaults = UserDefaults(suiteName: "HomeInsightsTests-\(UUID().uuidString)")!
+        XCTAssertTrue(NourloWelcome.shouldShow(defaults: defaults, arguments: ["app"]), "a new person")
+        XCTAssertFalse(NourloWelcome.shouldShow(defaults: defaults, arguments: ["app", "-NourloUITesting", "YES"]),
+                       "UI tests don't see it")
+        XCTAssertTrue(NourloWelcome.shouldShow(defaults: defaults,
+                                               arguments: ["app", "-NourloUITesting", "YES", NourloWelcome.showArgument, "YES"]))
+        NourloWelcome.dismiss(defaults: defaults)
+        NourloWelcome.dismiss(defaults: defaults)
+        XCTAssertFalse(NourloWelcome.shouldShow(defaults: defaults, arguments: ["app"]), "never again once closed")
+
+        let hadTheTour = UserDefaults(suiteName: "HomeInsightsTests-\(UUID().uuidString)")!
+        hadTheTour.set(true, forKey: GuidedTour.seenKey)
+        XCTAssertFalse(NourloWelcome.shouldShow(defaults: hadTheTour, arguments: ["app"]), "people from before already met Nourlo")
+    }
 }

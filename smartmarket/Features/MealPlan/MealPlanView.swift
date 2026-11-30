@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct MealPlanView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -186,6 +187,8 @@ struct MealPlanView: View {
     private func dayPlan(_ plan: MealPlan, offset: Int) -> some View {
         VStack(spacing: Spacing.md) {
             DaySummary(plan: plan, isToday: offset == 0)
+            // Once, above today's meals, until a meal's review is first opened.
+            if offset == 0 { TipView(MealReviewTip(), arrowEdge: .bottom) }
             // New identity per plan content, so a regenerated plan cross-fades in.
             VStack(spacing: Spacing.md) {
                 ForEach(Array(plan.allMeals.enumerated()), id: \.offset) { index, meal in
@@ -624,7 +627,10 @@ private struct MealEntryRow: View {
     private var actions: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             // One button: the recipe and the review-and-log flow share one sheet.
-            actionButton(isToday ? "Review recipe and log" : "View recipe", systemImage: "fork.knife", prominent: true) { showReview = true }
+            actionButton(isToday ? "Review recipe and log" : "View recipe", systemImage: "fork.knife", prominent: true) {
+                showReview = true
+                if isToday { MealReviewTip().invalidate(reason: .actionPerformed) }
+            }
                 .accessibilityHint(entry.macrosAvailable ? "Shows how to make it, and reviews the portions to log from stock"
                                                          : "Shows how to make it")
                 .accessibilityIdentifier("mealPlan.reviewRecipeLog")
