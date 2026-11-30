@@ -55,8 +55,8 @@ struct AccountStepView: View {
                             }
                         }
                         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                        // As tall as the guest row above it, with the same corners.
-                        .frame(height: 68)
+                        // Apple's button scales its title with its height; 54 pt keeps it at body size.
+                        .frame(height: 54)
                         .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                         .disabled(!account.canStartSignIn)
                         .accessibilityIdentifier("onboarding.account.apple")
