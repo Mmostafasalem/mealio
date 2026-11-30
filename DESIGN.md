@@ -109,8 +109,8 @@ actions. Nourlo is the signature element; everything around it stays restrained.
 
 **Principles**
 
-1. **One job per screen.** Onboarding asks one question per screen; Home leads with one hero (today's
-   calories) and then clearly separated sections.
+1. **One job per screen.** Onboarding asks one question per screen; Home shows what to do next: one
+   hero (today's calories), the next meal, one grocery line and one optional line.
 2. **Native first.** System tab bar, navigation stacks, sheets, lists, SF Symbols and the system font.
    Custom components keep the size, placement and behaviour people expect from iOS.
 3. **The accent means "act" or "progress".** Never decoration, never body text.
@@ -222,8 +222,16 @@ Rules:
   one-time tips (TipKit, inline `TipView`) where a feature is first used, one per screen,
   dismissible; "Help with this page" in Nourlo's quick actions; the whole tour only from
   Profile › Help & legal.
-- **Home structure:** one hero card (calories today with rings and a 7-day chart), then sections in
-  a fixed order, each with its own colour, icon badge and call to action.
+- **Home structure** (UX review N07, N15, N21; `FeatureLayout.homeRows`): the header (date, Today,
+  Nourlo, avatar); the calorie card (calories left, rings, Insights, the one primary button Log food
+  with the microphone); the **next meal only** (meal type and calories on one small line, the name
+  under it, a tap opens it; "See today's plan" opens Meals); **one grocery line** (spent of the
+  budget, what's left, "View list" opens Shop; red only when really over, with the word "over");
+  then **one optional line**: today's quests when Daily quests is on, else today's workout, else
+  Apple Health activity; Today's log last. No other cards. Whatever is first leads: without tracking
+  the next meal (with a "View meal" button); without meals too, the groceries card or the training
+  card. Quests are off for new people (Profile › Features › Daily quests), show "N days this week",
+  never a streak or "Start a streak", and a missed day shows nothing negative.
 - **Cards:** one leading edge and one trailing edge per card: icon column, text and controls align
   to the same x. Rows keep icons in one column and chevrons in one column.
 - **Onboarding:** one question per screen in `OnboardingScaffold`: back button and a "3 / 11"
@@ -266,7 +274,8 @@ All corners are continuous (squircle) curves.
 | Primary button | `primaryButtonLabel()` + `ScalePressStyle` | Accent fill, on-accent Headline label, pill, 52 pt tall, full width. One per screen. Disabled: 45 % opacity. Press: scale 0.97 |
 | Dark button | e.g. "I cooked this" | Ink fill, canvas text, pill. For strong secondary actions on light surfaces |
 | Card | `premiumCard()` | Surface, 20 pt radius, hairline border, card shadow, 16 pt padding |
-| Home section card | `homeSectionCard(_:)` | Card tinted 13 % with the section's colour; icon badge, title, call to action |
+| Home section card | `homeSectionCard(_:)` | Card tinted 13 % with the section's colour; icon badge, title, call to action. Only when groceries or training lead Home |
+| Home line | `HomeLine` | One tappable row on a card: 36 pt icon tile, title, one-line detail, trailing action word and chevron; stacks at accessibility sizes |
 | Option row | `OnboardingOptionRow` | 44 pt icon tile, title and optional detail, 68 pt minimum height. Selected: an accent outline draws itself around the row; no tick boxes |
 | Selection outline | `selectionOutline(_:)` | The one way to show "chosen" on rows and chips |
 | Chips | food and diet chips | Pill, wrap with `FlowLayout`; selected uses tint background and the selection outline |
