@@ -34,16 +34,18 @@ struct HomeSectionHeader<Trailing: View>: View {
     let symbol: String
     let section: HomeSection
     @ViewBuilder var trailing: () -> Trailing
+    /// The badge grows with the text, so its glyph never spills out at large sizes.
+    @ScaledMetric(relativeTo: .body) private var badge: CGFloat = 40
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.md) {
             Image(systemName: symbol)
                 .font(.body.weight(.bold))
                 .foregroundStyle(Color.onAccent)
-                .frame(width: 40, height: 40)
-                .background(section.color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: badge, height: badge)
+                .background(section.color, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
@@ -98,7 +100,10 @@ struct HomeSectionButtonLabel: View {
         }
         .font(.subheadline.weight(.bold))
         .foregroundStyle(prominent ? Color.onAccent : Color.labelPrimary)
-        .frame(maxWidth: .infinity, minHeight: 46)
+        // 44 pt at the default size; grows with the text instead of shrinking it.
+        .padding(.vertical, Spacing.sm)
+        .padding(.horizontal, Spacing.md)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .background(prominent ? section.color : section.color.opacity(0.18),
                     in: RoundedRectangle(cornerRadius: Radius.pill, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Radius.pill, style: .continuous))

@@ -78,6 +78,9 @@ struct CalorieInsights: Equatable {
 struct CalorieInsightsView: View {
     @State private var log = FoodLogStore.shared
     @State private var range: CalorieTrendRange = .week
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The tiles' icon badge grows with the text beside it.
+    @ScaledMetric(relativeTo: .footnote) private var tileBadge: CGFloat = 28
     private let now = Date()
 
     private var target: Int { max(AppState.shared.userProfile.dailyCalorieGoal, 1) }
@@ -145,12 +148,14 @@ struct CalorieInsightsView: View {
              value: insights.averageKcal.map { $0.formatted() } ?? "–", unit: "kcal",
              spoken: insights.averageKcal.map { String(localized: "Daily average \($0) kilocalories, target \(insights.target)", bundle: .app) } ?? "No days logged yet")
         tile(symbol: "target", label: "On target",
-             value: "\(insights.daysOnTarget)", unit: "of \(logged) logged \(logged == 1 ? "day" : "days")",
+             value: insights.daysOnTarget.formatted(),
+             unit: logged == 1 ? "of 1 logged day".localizedForApp : String(localized: "of \(logged) logged days", bundle: .app),
              spoken: String(localized: "\(insights.daysOnTarget) of \(logged) logged days within 10 percent of your target", bundle: .app))
             .accessibilityIdentifier("insights.onTarget")
         tile(symbol: "flame.fill", label: "Streak",
-             value: "\(insights.streak)", unit: insights.streak == 1 ? "day" : "days",
-             spoken: "Logging streak: \(insights.streak) \(insights.streak == 1 ? "day" : "days") in a row")
+             value: insights.streak.formatted(), unit: insights.streak == 1 ? "day" : "days",
+             spoken: insights.streak == 1 ? "Logging streak: 1 day in a row".localizedForApp
+                : String(localized: "Logging streak: \(insights.streak) days in a row", bundle: .app))
             .accessibilityIdentifier("insights.streak")
     }
 
@@ -159,10 +164,12 @@ struct CalorieInsightsView: View {
             Image(systemName: symbol)
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(Color.onAccent)
-                .frame(width: 28, height: 28)
+                .frame(width: tileBadge, height: tileBadge)
                 .background(Color.progress, in: Circle())
+            // Wraps instead of shrinking under the 11 pt floor ("Tagesdurchschnitt").
             Text(label).font(.caption.weight(.semibold)).foregroundStyle(Color.labelSecondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
                 .foregroundStyle(Color.labelPrimary)
@@ -183,10 +190,10 @@ struct CalorieInsightsView: View {
     private func chartCard(_ insights: CalorieInsights) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HomeCardTitle(title: "Calories vs target", symbol: "chart.bar.xaxis")
-            HStack(spacing: Spacing.md) {
-                legend(color: .progress, text: "On or under")
-                legend(color: .brandDanger, text: "Over by 10%+")
-                legend(color: .labelSecondary, text: "Target", dashed: true)
+            // The target line carries its own label on the chart, so the key names the bars only.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.lg) { legendItems }
+                VStack(alignment: .leading, spacing: Spacing.xs) { legendItems }
             }
             Chart {
                 ForEach(insights.days) { day in
@@ -234,14 +241,15 @@ struct CalorieInsightsView: View {
         .premiumCard(surface: .hero)
     }
 
-    private func legend(color: Color, text: String, dashed: Bool = false) -> some View {
-        HStack(spacing: 4) {
-            if dashed {
-                Rectangle().fill(color).frame(width: 12, height: 2)
-            } else {
-                RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
-            }
-            Text(text).font(.caption2).foregroundStyle(Color.labelSecondary).lineLimit(1)
+    @ViewBuilder private var legendItems: some View {
+        legend(color: .progress, text: "On or under")
+        legend(color: .brandDanger, text: "Over by 10%+")
+    }
+
+    private func legend(color: Color, text: String) -> some View {
+        HStack(spacing: Spacing.xs) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color).frame(width: 10, height: 10)
+            Text(text).font(.caption).foregroundStyle(Color.labelSecondary).lineLimit(1)
         }
         .accessibilityHidden(true)
     }
@@ -265,19 +273,20 @@ struct CalorieInsightsView: View {
 
     private func macroRow(_ name: String, value: Double?, goal: Double, color: Color) -> some View {
         let grams = value.map { Int($0.rounded()) }
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack {
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.sm) {
                 Circle().fill(color).frame(width: 8, height: 8)
                 Text(name).font(.subheadline.weight(.semibold))
                 Spacer()
-                Text("\(grams.map(String.init) ?? "–") / \(Int(goal.rounded())) g" as String)
+                Text(verbatim: "\(grams.map { $0.formatted() } ?? "–") / \(Int(goal.rounded()).formatted()) g")
                     .font(.subheadline.monospacedDigit()).foregroundStyle(Color.labelSecondary)
             }
             ProgressView(value: min((value ?? 0) / max(goal, 1), 1))
                 .tint(color)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): average \(grams.map { String(localized: "\($0) grams", bundle: .app) } ?? "not logged") of \(Int(goal.rounded())) grams")
+        .accessibilityLabel(grams.map { String(localized: "\(name.localizedForApp): average \($0) of \(Int(goal.rounded())) grams", bundle: .app) }
+                            ?? String(localized: "\(name.localizedForApp): not logged yet, target \(Int(goal.rounded())) grams", bundle: .app))
     }
 
     // MARK: Day by day
@@ -288,26 +297,32 @@ struct CalorieInsightsView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HomeCardTitle(title: "Day by day", symbol: "calendar")
                 ForEach(Array(logged)) { day in
-                    HStack(spacing: Spacing.md) {
+                    // At accessibility sizes the date gets its own line above the bar.
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                        : AnyLayout(HStackLayout(spacing: Spacing.md))
+                    layout {
                         Text(day.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                             .font(.subheadline)
                             .frame(minWidth: 96, alignment: .leading)
-                        GeometryReader { geo in
-                            let fraction = min(Double(day.kcal) / Double(insights.target), 1.3) / 1.3
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color.progressTrack)
-                                Capsule().fill(insights.isOnTarget(day) || day.kcal < insights.target ? Color.progress : Color.brandDanger)
-                                    .frame(width: geo.size.width * fraction)
+                        HStack(spacing: Spacing.md) {
+                            GeometryReader { geo in
+                                let fraction = min(Double(day.kcal) / Double(insights.target), 1.3) / 1.3
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(Color.progressTrack)
+                                    Capsule().fill(insights.isOnTarget(day) || day.kcal < insights.target ? Color.progress : Color.brandDanger)
+                                        .frame(width: geo.size.width * fraction)
+                                }
                             }
-                        }
-                        .frame(height: 8)
-                        Text("\(day.kcal)" as String)
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .frame(minWidth: 48, alignment: .trailing)
-                        if insights.isOnTarget(day) {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.progress)
-                        } else {
-                            Image(systemName: "circle").foregroundStyle(Color.labelTertiary)
+                            .frame(height: 8)
+                            Text(verbatim: day.kcal.formatted())
+                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                                .frame(minWidth: 48, alignment: .trailing)
+                            if insights.isOnTarget(day) {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.progress)
+                            } else {
+                                Image(systemName: "circle").foregroundStyle(Color.labelTertiary)
+                            }
                         }
                     }
                     .frame(minHeight: 36)

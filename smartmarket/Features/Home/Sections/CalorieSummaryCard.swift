@@ -25,12 +25,13 @@ struct CalorieSummaryCard: View {
                         .foregroundStyle(Color.labelSecondary)
                         .contentTransition(.numericText())
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        // Never below the 11 pt floor (13 pt footnote × 0.85).
+                        .minimumScaleFactor(0.85)
                         .padding(.leading, HomeGrid.textInset)
                 }
                 Spacer(minLength: Spacing.sm)
                 NavigationLink { CalorieInsightsView() } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Spacing.xs) {
                         Image(systemName: "chart.bar.fill")
                         Text("Insights")
                     }
@@ -90,7 +91,7 @@ struct CalorieSummaryCard: View {
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.md)
                 .frame(minHeight: 44)
-                .background(Color.surfaceSecondary.opacity(0.7), in: RoundedRectangle(cornerRadius: Radius.chip + 4, style: .continuous))
+                .background(Color.surfaceSecondary.opacity(0.7), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                 .contentShape(Rectangle())
             }
             .buttonStyle(ScalePressStyle())
@@ -178,7 +179,7 @@ struct CalorieSummaryCard: View {
         HStack(spacing: 0) {
             Circle().fill(color)
                 .frame(width: 8, height: 8)
-                .padding(.trailing, 6)
+                .padding(.trailing, Spacing.sm)
                 .accessibilityHidden(true)
             Text(label)
                 .font(.subheadline.weight(.medium))
@@ -191,8 +192,8 @@ struct CalorieSummaryCard: View {
                     .padding(.leading, -8)
                     .frame(height: 20)
             }
-            Spacer(minLength: 4)
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Spacer(minLength: Spacing.xs)
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(value)
                     .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
                     .foregroundStyle(Color.labelPrimary)
@@ -207,7 +208,8 @@ struct CalorieSummaryCard: View {
                 .foregroundStyle(Color.labelSecondary)
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            // 15 pt × 0.75 stays above the 11 pt floor.
+            .minimumScaleFactor(0.75)
             .layoutPriority(1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
@@ -228,8 +230,8 @@ private struct CalorieDetailPopover: View {
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Calorie summary").font(.headline)
             Divider()
-            row("Consumed", value: String(localized: "\((vm.consumed).formatted()) kcal", bundle: .app), color: .primary)
-            row("Daily goal", value: String(localized: "\((vm.goal).formatted()) kcal", bundle: .app), color: .secondary)
+            row("Consumed", value: String(localized: "\((vm.consumed).formatted()) kcal", bundle: .app), color: .labelPrimary)
+            row("Daily goal", value: String(localized: "\((vm.goal).formatted()) kcal", bundle: .app), color: .labelSecondary)
             row(over > 0 ? "Over by" : "Remaining",
                 value: String(localized: "\((over > 0 ? over : remaining).formatted()) kcal", bundle: .app),
                 color: over > 0 ? .brandDanger : .brandPrimary)
@@ -246,7 +248,7 @@ private struct CalorieDetailPopover: View {
         HStack {
             Text(label).foregroundStyle(Color.labelSecondary)
             Spacer()
-            Text(value).bold().foregroundStyle(color)
+            Text(value).bold().monospacedDigit().foregroundStyle(color)
         }
     }
 }

@@ -50,6 +50,15 @@ struct DailyQuestCard: View {
         .accessibilityIdentifier("home.quests")
     }
 
+    private var streakSpoken: String {
+        let streak = state.streak == 0 ? "No streak yet".localizedForApp : String(localized: "\(state.streak)-day streak", bundle: .app)
+        switch state.saversHeld {
+        case 0: return streak
+        case 1: return String(localized: "\(streak), 1 streak saver", bundle: .app)
+        default: return String(localized: "\(streak), \(state.saversHeld) streak savers", bundle: .app)
+        }
+    }
+
     private var streakBadge: some View {
         VStack(alignment: .trailing, spacing: 2) {
             if state.streak == 0 {
@@ -57,8 +66,8 @@ struct DailyQuestCard: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.labelSecondary)
             } else {
-                HStack(spacing: 4) {
-                    Text("\(state.streak)" as String)
+                HStack(spacing: Spacing.xs) {
+                    Text(verbatim: state.streak.formatted())
                         .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
                         .contentTransition(.numericText())
                     Text(state.streak == 1 ? "day" : "days")
@@ -67,18 +76,19 @@ struct DailyQuestCard: View {
                 }
             }
             if state.saversHeld > 0 {
-                HStack(spacing: 2) {
+                HStack(spacing: Spacing.xs / 2) {
                     ForEach(0..<state.saversHeld, id: \.self) { _ in
                         Image(systemName: "shield.fill").font(.caption2)
                     }
-                    Text("saver\(state.saversHeld == 1 ? "" : "s")" as String).font(.caption2.weight(.medium))
+                    // The one and the many words, so each language can say it its own way.
+                    Text(state.saversHeld == 1 ? "saver" : "savers").font(.caption2.weight(.medium))
                 }
-                .foregroundStyle(Color.brandPrimary)
+                .foregroundStyle(Color.labelPrimary)
             }
         }
         .foregroundStyle(Color.labelPrimary)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel((state.streak == 0 ? "No streak yet" : String(localized: "\(state.streak)-day streak", bundle: .app)) + (state.saversHeld > 0 ? ", \(state.saversHeld) streak saver\(state.saversHeld == 1 ? "" : "s")" : ""))
+        .accessibilityLabel(streakSpoken)
         .accessibilityIdentifier("quests.streak")
     }
 }
@@ -105,7 +115,7 @@ private struct QuestRow: View {
             }
             .frame(width: HomeGrid.icon, height: HomeGrid.icon)
 
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack {
                     Text(quest.title)
                         .font(.subheadline.weight(.semibold))
@@ -119,7 +129,8 @@ private struct QuestRow: View {
                     // On the title's line in every row, with or without a progress bar under it.
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.labelSecondary.opacity(0.6))
+                        .foregroundStyle(Color.labelTertiary)
+                        .accessibilityHidden(true)
                 }
                 if quest.goal > 1 {
                     GeometryReader { geo in
@@ -132,10 +143,11 @@ private struct QuestRow: View {
                 }
             }
         }
-        .padding(.vertical, 4)
+        // Each row is a button: at least 44 pt tall (HIG Accessibility › Mobility).
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Quest, \(quest.title.localizedForApp), ", bundle: .app) + (quest.goal > 1 ? "\(Int(quest.current)) of \(Int(quest.goal)) \(quest.unit), " : "") + (quest.isDone ? "done" : "not done"))
+        .accessibilityLabel(String(localized: "Quest, \(quest.title.localizedForApp), ", bundle: .app) + (quest.goal > 1 ? progressText + ", " : "") + (quest.isDone ? "done" : "not done").localizedForApp)
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -155,7 +167,7 @@ private struct WeekDots: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { index, dot in
-                VStack(spacing: 4) {
+                VStack(spacing: Spacing.xs) {
                     marker(dot).frame(width: 20, height: 20)
                     Text(verbatim: letters[index % 7])
                         .font(.caption2.weight(.semibold))

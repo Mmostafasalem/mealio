@@ -11,8 +11,10 @@ struct GrocerySummaryCard: View {
     var showsStock = true
 
     private var subtitle: String {
-        cart.cartItems.isEmpty ? "Your cart is empty"
-            : "\(cart.itemCount) \(cart.itemCount == 1 ? "item" : "items") in your cart"
+        // One sentence for one item and one for many: no English plural glued on.
+        if cart.cartItems.isEmpty { return "Your cart is empty".localizedForApp }
+        return cart.itemCount == 1 ? "1 item in your cart".localizedForApp
+            : String(localized: "\(cart.itemCount) items in your cart", bundle: .app)
     }
 
     var body: some View {
@@ -30,6 +32,7 @@ struct GrocerySummaryCard: View {
                         Text(Money.format(eur: cart.total))
                             .font(.system(.title2, design: .rounded).weight(.bold))
                             .monospacedDigit()
+                            .foregroundStyle(Color.labelPrimary)
                         Text(String(localized: "of \(Money.formatWhole(eur: cart.weeklyBudget)) budget", bundle: .app))
                             .font(.subheadline)
                             .foregroundStyle(Color.labelSecondary)
@@ -99,6 +102,13 @@ struct WorkoutSummaryCard: View {
         }
     }
 
+    private func subtitle(_ week: [CompletedWorkout], minutes: Int, calories: Int) -> String {
+        if week.isEmpty { return "No workouts in the last 7 days".localizedForApp }
+        return week.count == 1
+            ? String(localized: "1 workout · \(minutes) min · \(calories.formatted()) kcal", bundle: .app)
+            : String(localized: "\(week.count) workouts · \(minutes) min · \(calories.formatted()) kcal", bundle: .app)
+    }
+
     private var thisWeek: [CompletedWorkout] {
         let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: Date())) ?? Date()
         return store.completed.filter { $0.date >= start }
@@ -110,8 +120,7 @@ struct WorkoutSummaryCard: View {
         let calories = week.reduce(0) { $0 + $1.calories }
         VStack(alignment: .leading, spacing: Spacing.md) {
             HomeSectionHeader(title: "Your training",
-                              subtitle: week.isEmpty ? "No workouts in the last 7 days"
-                                  : "\(week.count) \(week.count == 1 ? "workout" : "workouts") · \(minutes) min · \((calories).formatted()) kcal",
+                              subtitle: subtitle(week, minutes: minutes, calories: calories),
                               symbol: "figure.run", section: .training)
                 .accessibilityIdentifier("home.training.header")
 
@@ -131,7 +140,7 @@ struct WorkoutSummaryCard: View {
                 .chartYAxis(.hidden)
                 .frame(height: 56)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Last 7 days: \(week.count) workouts, \(minutes) minutes, about \(calories) kilocalories")
+                .accessibilityLabel(String(localized: "Last 7 days: \(week.count) workouts, \(minutes) minutes, about \(calories) kilocalories", bundle: .app))
             }
 
             HomeSectionButton(title: "Start workout", symbol: "play.fill", section: .training) {

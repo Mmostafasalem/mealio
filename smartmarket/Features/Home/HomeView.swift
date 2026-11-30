@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var showStock = false
 
     @State private var vm = HomeViewModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Shown for a moment after the connection comes back.
     @State private var showBackOnline = false
 
@@ -124,6 +125,25 @@ struct HomeView: View {
                     .background(Color.surfaceGrouped.opacity(0.94), ignoresSafeAreaEdges: .top)
                     .allowsHitTesting(false)
             }
+            // A food taken off today's log can be put back for a few seconds.
+            .overlay(alignment: .bottom) {
+                if let removed = vm.lastRemoved {
+                    UndoToast(message: String(localized: "\(removed.name.localizedForApp) removed", bundle: .app)) {
+                        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { vm.undoRemove() }
+                    }
+                    .padding(.bottom, Spacing.sm)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityIdentifier("home.undoRemove")
+                }
+            }
+            .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.lastRemoved?.id)
+            .task(id: vm.lastRemoved?.id) {
+                guard let removed = vm.lastRemoved else { return }
+                AccessibilityNotification.Announcement(String(localized: "\(removed.name.localizedForApp) removed", bundle: .app)).post()
+                // Long enough to notice and reach (5 s), then the removal stands.
+                try? await Task.sleep(for: .seconds(5))
+                if !Task.isCancelled, vm.lastRemoved?.id == removed.id { vm.lastRemoved = nil }
+            }
             .navigationBarHidden(true)
             .navigationDestination(isPresented: $showProfile) {
                 ProfileView().navigationBarHidden(false)
@@ -210,7 +230,7 @@ struct HomeView: View {
     }
 
     private func statusPill(_ text: String, systemImage: String) -> some View {
-        HStack(spacing: Spacing.xs + 2) {
+        HStack(spacing: Spacing.sm) {
             Image(systemName: systemImage).accessibilityHidden(true)
             Text(text)
         }
@@ -220,8 +240,8 @@ struct HomeView: View {
         .lineLimit(2)
         .minimumScaleFactor(0.85)
         .multilineTextAlignment(.leading)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
         .accessibilityElement(children: .combine)
     }
 }

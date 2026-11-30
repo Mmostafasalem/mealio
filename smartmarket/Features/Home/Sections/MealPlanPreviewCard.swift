@@ -15,8 +15,7 @@ struct MealPlanPreviewCard: View {
                     MealPreviewRow(
                         icon: meal.sfSymbol,
                         title: meal.title,
-                        calories: meal.entries.reduce(0) { $0 + $1.calories },
-                        accent: Self.mealAccent(idx)
+                        calories: meal.entries.reduce(0) { $0 + $1.calories }
                     )
                     if idx < plan.allMeals.count - 1 {
                         Divider().padding(.leading, HomeGrid.textInset)
@@ -26,18 +25,22 @@ struct MealPlanPreviewCard: View {
                 VStack(spacing: Spacing.md) {
                     ForEach(0..<4, id: \.self) { _ in
                         RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                            .fill(Color(.systemFill))
-                            .frame(height: 40)
+                            .fill(Color.surfaceSecondary)
+                            .frame(height: 44)
                     }
                 }
                 .shimmer(active: !reduceMotion)
                 .accessibilityHidden(true)
             } else {
-                HStack(spacing: Spacing.sm) {
+                // In the same icon column as the meal rows it stands in for.
+                HStack(alignment: .firstTextBaseline, spacing: HomeGrid.gap) {
                     Image(systemName: "wand.and.stars")
-                        .foregroundStyle(Color.brandPrimary.opacity(0.5))
+                        .foregroundStyle(Color.labelSecondary)
+                        .frame(width: HomeGrid.icon)
+                        .accessibilityHidden(true)
                     Text("Your plan builds itself from your cart and My Stock. Open Meals to see it.")
                         .font(.subheadline).foregroundStyle(Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, Spacing.sm)
             }
@@ -57,10 +60,6 @@ struct MealPlanPreviewCard: View {
         let kcal = plan.allMeals.reduce(0) { $0 + $1.entries.reduce(0) { $0 + $1.calories } }
         return String(localized: "\(plan.allMeals.count) meals · \((kcal).formatted()) kcal planned", bundle: .app)
     }
-
-    static func mealAccent(_ idx: Int) -> Color {
-        Color.labelPrimary
-    }
 }
 
 /// One meal row in the plan preview.
@@ -68,18 +67,19 @@ struct MealPreviewRow: View {
     let icon: String
     let title: String
     let calories: Int
-    let accent: Color
 
     var body: some View {
         HStack(spacing: HomeGrid.gap) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(accent)
+                .font(.footnote.weight(.semibold))
+                // Sits in the 24 pt icon column: grows with the text only up to xLarge.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .foregroundStyle(Color.labelPrimary)
                 .frame(width: HomeGrid.icon, height: HomeGrid.icon)
                 .background(HomeSection.meals.color.opacity(0.35), in: Circle())
 
             Text(title).font(.subheadline).fontWeight(.semibold).lineLimit(1)
-            Spacer()
+            Spacer(minLength: Spacing.sm)
             Text(String(localized: "\((calories).formatted()) kcal", bundle: .app))
                 .font(.footnote).fontWeight(.semibold)
                 .foregroundStyle(Color.labelSecondary).monospacedDigit()

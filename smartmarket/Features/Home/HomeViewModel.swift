@@ -242,7 +242,21 @@ final class HomeViewModel {
         return true
     }
 
-    func removeLog(_ entry: FoodLogEntry) { log.remove(entry) }
+    /// The food just taken off today's log, while its Undo is offered.
+    var lastRemoved: FoodLogEntry?
+
+    /// Removes at once and offers Undo (no "are you sure?": HIG Alerts › Best practices).
+    func removeLog(_ entry: FoodLogEntry) {
+        log.remove(entry)
+        lastRemoved = entry
+    }
+
+    /// Puts the last removed food back, taking it out of My Stock again as logging did.
+    func undoRemove() {
+        guard let entry = lastRemoved else { return }
+        lastRemoved = nil
+        log.add(entry)
+    }
 
     func openLog(slot: MealSlot? = nil) {
         logSheetSlot = slot

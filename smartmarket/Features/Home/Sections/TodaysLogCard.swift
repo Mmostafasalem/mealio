@@ -4,8 +4,6 @@ import SwiftUI
 struct TodaysLogCard: View {
     let vm: HomeViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Asked before removing, so a stray tap on the minus doesn't erase a meal.
-    @State private var pendingDelete: FoodLogEntry?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -13,7 +11,9 @@ struct TodaysLogCard: View {
                 // Title on one line, the remaining calories under it.
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Today's log", symbol: "list.bullet.clipboard.fill")
-                    Text("\((abs(vm.goal - vm.consumed)).formatted()) kcal \(vm.consumed > vm.goal ? "over" : "left")" as String)
+                    Text(vm.consumed > vm.goal
+                         ? String(localized: "\((vm.consumed - vm.goal).formatted()) kcal over", bundle: .app)
+                         : String(localized: "\((vm.goal - vm.consumed).formatted()) kcal left", bundle: .app))
                         .font(.footnote.weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(Color.labelSecondary)
@@ -33,7 +33,8 @@ struct TodaysLogCard: View {
                     slot: slot,
                     entries: vm.entries(for: slot),
                     onAdd: { vm.openLog(slot: slot) },
-                    onDelete: { pendingDelete = $0 }
+                    // Removed at once; Home offers Undo for a few seconds.
+                    onDelete: { entry in withAnimation(reduceMotion ? nil : .snappyValue) { vm.removeLog(entry) } }
                 )
                 if idx < MealSlot.allCases.count - 1 {
                     Divider().padding(.leading, HomeGrid.textInset)
@@ -43,14 +44,6 @@ struct TodaysLogCard: View {
         .padding(Spacing.lg)
         .premiumCard()
         .animation(reduceMotion ? nil : .snappyValue, value: vm.consumed)
-        .confirmationDialog("Remove \(pendingDelete?.name ?? "this food") from today?",
-                            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-                            titleVisibility: .visible, presenting: pendingDelete) { entry in
-            Button("Remove", role: .destructive) { vm.removeLog(entry); pendingDelete = nil }
-            Button("Keep it", role: .cancel) { pendingDelete = nil }
-        } message: { entry in
-            Text(String(localized: "\((entry.calories).formatted()) kcal come off today's total.", bundle: .app))
-        }
     }
 
     /// Goo menu bubbles, one per meal slot (ids are `MealSlot` raw values).
@@ -82,7 +75,9 @@ struct MealSlotRow: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: HomeGrid.gap) {
                 Image(systemName: slot.sfSymbol)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
+                    // Sits in the 24 pt icon column: grows with the text only up to xLarge.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     .foregroundStyle(slot.accent)
                     .frame(width: HomeGrid.icon, height: HomeGrid.icon)
                     .background(slot.accent.opacity(0.12), in: Circle())
@@ -97,7 +92,7 @@ struct MealSlotRow: View {
                 }
                 Button(action: onAdd) {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 22))
+                        .font(.title2)
                         .foregroundStyle(slot.accent)
                 }
                 .buttonStyle(.plain)
@@ -113,18 +108,21 @@ struct MealSlotRow: View {
                     // separate control for VoiceOver, Voice Control and Switch Control.
                     HStack(spacing: Spacing.sm) {
                         // Name only: where the numbers come from is shown in the food's own detail view.
-                        Text(entry.name).font(.caption).foregroundStyle(Color.labelPrimary).lineLimit(2)
-                        Spacer()
-                        Text(Self.amountText(entry)).font(.caption2).foregroundStyle(Color.labelSecondary)
+                        // What was eaten is this card's content: footnote, not fine print.
+                        Text(entry.name).font(.footnote).foregroundStyle(Color.labelPrimary).lineLimit(2)
+                        Spacer(minLength: Spacing.sm)
+                        Text(Self.amountText(entry)).font(.caption).foregroundStyle(Color.labelSecondary)
+                            .lineLimit(1)
                         Text(String(localized: "\((entry.calories).formatted()) kcal", bundle: .app))
-                            .font(.caption2).fontWeight(.semibold)
+                            .font(.caption).fontWeight(.semibold)
+                            .lineLimit(1)
                             .foregroundStyle(Color.labelSecondary).monospacedDigit()
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(entry.name.localizedForApp), \(Self.amountText(entry)), \(entry.calories) kilocalories")
                     Button { onDelete(entry) } label: {
                         Image(systemName: "minus.circle.fill")
-                            .font(.system(size: 16))
+                            .font(.body)
                             .foregroundStyle(Color.brandDanger.opacity(0.7))
                     }
                     .buttonStyle(.plain)

@@ -50,6 +50,8 @@ struct LogFoodSheet: View {
         case failed(String, String)
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The round icon at the start of each food row, scaled with the text.
+    @ScaledMetric(relativeTo: .subheadline) private var rowBadge: CGFloat = 34
 
     /// Offline matches for the current text: searched once per change, not on every redraw.
     @State private var results: [NutritionFood] = []
@@ -165,7 +167,7 @@ struct LogFoodSheet: View {
                                  : "Sends only your search or barcode to Open Food Facts, and only when you tap. Your profile and food log are not sent.")
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
                             if isSearching { ProgressView() }
-                            if let notice = productNotice { Text(notice).font(.footnote) }
+                            if let notice = productNotice { Text(notice).font(.footnote).foregroundStyle(Color.labelSecondary) }
                             ForEach(products) { food in row(food) }
                             if hasMoreProducts {
                                 Button("Load more products") { searchProducts(loadMore: true) }
@@ -211,7 +213,7 @@ struct LogFoodSheet: View {
                 let prefs = Set<DietaryPreference>.load()
                 cookbook = await Task.detached(priority: .utility) { CookbookLibrary.recipes.filter { $0.fits(prefs) } }.value
             }
-            .navigationTitle(onSelect == nil ? "Add Food" : pickTitle == nil ? "Add to Stock" : "Choose a food")
+            .navigationTitle(onSelect == nil ? "Add food" : pickTitle == nil ? "Add to stock" : "Choose a food")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -285,15 +287,16 @@ struct LogFoodSheet: View {
             ForEach(MealSlot.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.top, Spacing.sm)
     }
 
     // MARK: - Search
 
     private var searchField: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(Color.labelSecondary)
+                .accessibilityHidden(true)
             // Letters land with a bounce; a matching food name is offered as ghost text.
             GhostSuggestionField(
                 placeholder: "Search foods",
@@ -344,29 +347,32 @@ struct LogFoodSheet: View {
                 .accessibilityIdentifier("logFood.photo")
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        // The 44 pt buttons set the height; the leading inset matches the pill's curve.
+        .padding(.leading, Spacing.lg)
+        .padding(.trailing, Spacing.xs)
+        .background(Color.surfaceElevated, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 0.5))
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.sm)
     }
 
     // MARK: - Row
 
     private func row(_ food: NutritionFood) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Spacing.md) {
             // Tapping the info area opens the serving detail (fine-tune → Add).
             Button {
                 detailFood = food
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: Spacing.md) {
                     Image(systemName: "fork.knife")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(slot.accent)
-                        .frame(width: 34, height: 34)
+                        .frame(width: rowBadge, height: rowBadge)
                         .background(slot.accent.opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                         Text(food.name).font(.subheadline).fontWeight(.medium)
                             .foregroundStyle(Color.labelPrimary)
                             .rowTitle()
@@ -374,7 +380,7 @@ struct LogFoodSheet: View {
                             .font(.caption2).foregroundStyle(Color.labelSecondary)
                             .lineLimit(1)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: Spacing.sm)
                     TrailingFigure(value: "\(Int(food.kcal.rounded()).formatted()) kcal",
                                    caption: food.basis == .serving ? "per serving" : String(localized: "per 100 \(food.basis.rawValue)", bundle: .app))
                 }
@@ -388,7 +394,7 @@ struct LogFoodSheet: View {
                 quickAdd(food)
             } label: {
                 Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 24))
+                    .font(.title2)
                     .foregroundStyle(slot.accent)
                     .minTapTarget()
                     .contentShape(Rectangle())
@@ -396,7 +402,7 @@ struct LogFoodSheet: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Add \(Self.amountText(food.defaultAmount, basis: food.basis)) of \(food.name.localizedForApp)")
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Spacing.xs / 2)
     }
 
     // MARK: - Toast
@@ -406,9 +412,12 @@ struct LogFoodSheet: View {
             Label(msg, systemImage: "checkmark.circle.fill")
                 .font(.subheadline).fontWeight(.semibold)
                 .foregroundStyle(Color.almond)
-                .padding(.horizontal, 16).padding(.vertical, 10)
+                .lineLimit(2)
+                .padding(.horizontal, Spacing.lg).padding(.vertical, Spacing.md)
                 .background(Color.rhino, in: Capsule())
-                .padding(.bottom, 24)
+                .elevation(Elevation.high)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.bottom, Spacing.xl)
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
         }
     }
@@ -446,20 +455,23 @@ struct LogFoodSheet: View {
             showToast(logged == 0 ? String(localized: "Couldn't log \(entry.foodName)", bundle: .app) : String(localized: "Logged \(entry.foodName) · \((entry.calories).formatted()) kcal", bundle: .app)
                       + (inStock > 0 ? " · from your stock" : ""))
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Spacing.md) {
                 Image(systemName: "calendar")
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(slot.accent)
-                    .frame(width: 34, height: 34)
+                    .frame(width: rowBadge, height: rowBadge)
                     .background(slot.accent.opacity(0.12), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(entry.foodName).font(.subheadline.weight(.medium)).foregroundStyle(Color.labelPrimary)
                     Text(ingredients.isEmpty ? "No portions to log" : String(localized: "\((entry.calories).formatted()) kcal · \(inStock) of \(ingredients.count) in your stock", bundle: .app))
                         .font(.caption2).foregroundStyle(Color.labelSecondary)
                 }
-                Spacer()
+                Spacer(minLength: Spacing.sm)
                 Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 24))
+                    .font(.title2)
                     .foregroundStyle(ingredients.isEmpty ? Color.labelTertiary : slot.accent)
+                    .minTapTarget()
             }
             .contentShape(Rectangle())
         }
@@ -482,12 +494,13 @@ struct LogFoodSheet: View {
     private func showToast(_ message: String) {
         // Cancel the previous dismiss so a second add isn't cleared early.
         toastDismissTask?.cancel()
-        withAnimation(.snappyValue) { addedToast = message }
+        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { addedToast = message }
         UIAccessibility.post(notification: .announcement, argument: message)
         toastDismissTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.4))
+            // Long enough to read "Added 150 g · Chicken breast · from your stock".
+            try? await Task.sleep(for: .seconds(2.2))
             guard !Task.isCancelled else { return }
-            withAnimation(.snappyValue) { addedToast = nil }
+            withAnimation(reduceMotion ? .reducedFade : .snappyValue) { addedToast = nil }
         }
     }
 
@@ -499,7 +512,7 @@ struct LogFoodSheet: View {
             case .idle:
                 EmptyView()
             case .looking(let code):
-                HStack(spacing: 12) {
+                HStack(spacing: Spacing.md) {
                     ProgressView()
                     Text(String(localized: "Looking up \(code)…", bundle: .app)).font(.subheadline)
                 }
@@ -667,6 +680,9 @@ struct ServingDetailView: View {
     @State private var piecesInPackage: Double?
     @State private var pieceWord: String
     @State private var stock = StockStore.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The portion's calories, the screen's one big number (Large Title × 1.35, scaled with the text).
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 46
 
     /// Own calories belong to a logged portion; food going to My Stock keeps its record's values.
     private var canTypeKcal: Bool { actionTitle == nil }
@@ -773,12 +789,14 @@ struct ServingDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: Spacing.xl) {
                 // Calorie hero for this serving; tap the number to type your own.
-                VStack(spacing: 4) {
+                VStack(spacing: Spacing.xs) {
                     Button { if canTypeKcal { typingField = .kcal; showEntry = true } } label: {
-                        Text("\(kcal)" as String)
-                            .font(.system(.largeTitle, design: .rounded).weight(.bold)).scaleEffect(1.35, anchor: .center)
+                        // A real font size (not a scale effect), so large text gets room instead of overlapping.
+                        Text(verbatim: kcal.formatted())
+                            .font(.system(size: heroSize, weight: .bold, design: .rounded))
+                            .lineLimit(1).minimumScaleFactor(0.5)
                             .foregroundStyle(kcalOverride == nil ? Color.labelPrimary : Color.brandPrimary).monospacedDigit()
                             .contentTransition(.numericText())
                             .frame(minWidth: 88, minHeight: 56)
@@ -804,21 +822,23 @@ struct ServingDetailView: View {
                         Button { typingField = .kcal; showEntry = true } label: {
                             Label("Know the calories? Type your own", systemImage: "pencil")
                                 .font(.footnote.weight(.semibold)).foregroundStyle(Color.labelSecondary)
-                                .frame(minHeight: 32)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("logFood.kcal.type")
                     }
                     Text(food.brand ?? "Match the food's preparation to your portion")
                         .font(.subheadline).foregroundStyle(Color.labelSecondary)
+                        .multilineTextAlignment(.center)
 
                 }
-                .padding(.top, 12)
-                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: grams)
-                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: kcalOverride)
+                .padding(.top, Spacing.md)
+                .animation(reduceMotion ? nil : .snappyValue, value: grams)
+                .animation(reduceMotion ? nil : .snappyValue, value: kcalOverride)
 
                 // Macro chips (scaled to your own calories when you typed them)
-                HStack(spacing: 10) {
+                HStack(spacing: Spacing.sm) {
                     macroChip("Protein", portion.protein, .proteinAccent)
                     macroChip("Carbs", portion.carbs, .carbsAccent)
                     macroChip("Fat", portion.fat, .fatAccent)
@@ -831,12 +851,12 @@ struct ServingDetailView: View {
                     // Which item in My Stock this comes out of (logging takes it out).
                     StockSummaryLine(summary: stock.summary(for: food, amount: grams))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, Spacing.xs)
                 }
 
                 // Serving stepper
-                VStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
+                VStack(spacing: Spacing.md) {
+                    VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                         Text(isStocking ? "Amount in package" : "Portion").font(.headline)
                         Text(amountLabel)
                             .font(.caption).foregroundStyle(Color.labelSecondary)
@@ -844,12 +864,12 @@ struct ServingDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // One amount, typed or stepped, with its unit said once (owner, 28 Nov
                     // 2026: "why there are 2 g"): minus, the number, the unit, plus.
-                    HStack(spacing: 10) {
+                    HStack(spacing: Spacing.sm) {
                         amountStepButton("minus", label: "Less", id: "logFood.amount.less",
                                          enabled: amountSteps.wrappedValue > amountStepRange.lowerBound) {
                             amountSteps.wrappedValue = max(amountStepRange.lowerBound, amountSteps.wrappedValue - amountButtonSteps)
                         }
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                             TextField(amountNumber(grams), text: $amountText)
                                 .keyboardType(.decimalPad)
                                 .focused($amountFocused)
@@ -889,12 +909,13 @@ struct ServingDetailView: View {
                     }
                     if !labelPresets.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Spacing.sm) {
                                 ForEach(labelPresets, id: \.id) { preset in
                                     Button(preset.title) { setAmount(preset.amount) }
                                         .font(.caption).fontWeight(.semibold)
+                                        .foregroundStyle(Color.labelPrimary)
                                         .lineLimit(1)
-                                        .padding(.horizontal, 12).padding(.vertical, 6)
+                                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                                         .background(Color.progress.opacity(0.14), in: Capsule())
                                         .frame(minHeight: 44)
                                         .contentShape(Rectangle())
@@ -903,13 +924,14 @@ struct ServingDetailView: View {
                             }
                         }
                     }
-                    HStack(spacing: 8) {
+                    HStack(spacing: Spacing.sm) {
                         ForEach(food.basis == .serving ? [1, 2, 3, 4] : [50, 100, 150, 200], id: \.self) { preset in
                             Button(food.basis == .serving ? "\(preset)×" : "\(preset) \(food.basis.rawValue)") { setAmount(Double(preset)) }
-                                .accessibilityLabel(food.basis == .serving ? "\(preset) serving\(preset == 1 ? "" : "s")" : "\(preset) \(food.basis.rawValue)")
+                                .accessibilityLabel(Self.amountSpoken(Double(preset), basis: food.basis))
                                 .font(.caption).fontWeight(.semibold)
+                                .foregroundStyle(Color.labelPrimary)
                                 .lineLimit(1)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
+                                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                                 .background(Color.surfaceSecondary, in: Capsule())
                                 .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
                                 .frame(minHeight: 44)
@@ -918,7 +940,7 @@ struct ServingDetailView: View {
                         Spacer(minLength: 0)
                     }
                 }
-                .padding(16)
+                .padding(Spacing.lg)
                 .premiumCard()
 
                 if isStocking, food.basis != .serving { packagePieces }
@@ -927,7 +949,7 @@ struct ServingDetailView: View {
                     packageFacts
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(food.sourceName).font(.headline)
                     if food.source == .openFoodFacts, let date = food.sourceDate {
                         Text(String(localized: "Retrieved \(date)", bundle: .app)).font(.caption).foregroundStyle(Color.labelSecondary)
@@ -948,7 +970,7 @@ struct ServingDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("logFood.source")
             }
-            .padding(16)
+            .padding(Spacing.lg)
         }
         .background(Color.surfaceGrouped.ignoresSafeArea())
         .onChange(of: slot) { _, s in slotSelection?.wrappedValue = s }
@@ -992,8 +1014,18 @@ struct ServingDetailView: View {
             }
             .disabled(didAdd)
             .accessibilityIdentifier("logFood.addServing")
-            .padding(.horizontal, 16).padding(.bottom, 8)
+            .padding(.horizontal, Spacing.lg).padding(.bottom, Spacing.sm)
             .pinnedActionBackdrop()
+        }
+    }
+
+    /// The spoken name of a preset amount: "1 serving", "3 servings", "150 g".
+    static func amountSpoken(_ amount: Double, basis: NutritionFood.Basis) -> String {
+        switch basis {
+        case .serving:
+            return amount == 1 ? "1 serving".localizedForApp
+                : String(localized: "\(amount.formatted()) servings", bundle: .app)
+        case .grams, .millilitres: return "\(amount.formatted()) \(basis.rawValue)"
         }
     }
 
@@ -1025,7 +1057,7 @@ struct ServingDetailView: View {
 
     /// What the package says, from Open Food Facts: its size, the label's serving and its pieces.
     private var packageFacts: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
             Label("On the package", systemImage: "shippingbox")
                 .font(.headline)
             if let package = food.packageAmount {
@@ -1046,7 +1078,7 @@ struct ServingDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
+        .padding(Spacing.lg)
         .premiumCard()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("logFood.packageFacts")
@@ -1054,15 +1086,15 @@ struct ServingDetailView: View {
 
     /// Going to stock: how many slices, pieces or cans the package holds.
     private var packagePieces: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            HStack(spacing: Spacing.md) {
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text("Pieces in package").font(.headline)
                     Text(piecesInPackage.map { String(localized: "One \(pieceWord) is about \(Self.oneDecimal(grams / $0)) \(food.basis.rawValue)", bundle: .app) }
                          ?? "Optional: slices, pieces, cans …")
                         .font(.caption).foregroundStyle(Color.labelSecondary)
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: Spacing.sm)
                 SpringStepper(
                     value: Binding(get: { Int(piecesInPackage ?? 0) }, set: { piecesInPackage = $0 > 0 ? Double($0) : nil }),
                     in: 0...500,
@@ -1081,7 +1113,7 @@ struct ServingDetailView: View {
                            accessibilityIdentifier: "logFood.pieceWord")
             }
         }
-        .padding(16)
+        .padding(Spacing.lg)
         .premiumCard()
     }
 
@@ -1094,14 +1126,14 @@ struct ServingDetailView: View {
     /// Logging: the portion by pieces ("2 slices · 42 g"), when the food is counted.
     private func piecesRow(_ piece: (amount: Double, name: String)) -> some View {
         let count = grams / piece.amount
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Spacing.md) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(PieceWords.plural(piece.name).capitalized).font(.headline)
                 Text(String(localized: "\(PieceWords.count((count * 2).rounded() / 2, piece.name)) · one is \(Self.oneDecimal(piece.amount)) \(food.basis.rawValue)", bundle: .app))
                     .font(.caption).foregroundStyle(Color.labelSecondary)
                     .accessibilityIdentifier("logFood.piecesText")
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Spacing.sm)
             SpringStepper(
                 value: Binding(get: { Int((count * 2).rounded()) }, set: { halves in
                     setAmount(min(max(Double(max(halves, 1)) / 2 * piece.amount, food.minimumAmount), food.maximumAmount))
@@ -1116,14 +1148,14 @@ struct ServingDetailView: View {
             )
             .accessibilityIdentifier("logFood.pieces")
         }
-        .padding(16)
+        .padding(Spacing.lg)
         .premiumCard()
     }
 
     /// Which meal this serving goes to: the flap board, opening in place under its plate.
     private var mealPicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text("Meal").font(.headline)
                 Text("Choose where this serving is logged")
                     .font(.caption).foregroundStyle(Color.labelSecondary)
@@ -1132,20 +1164,21 @@ struct ServingDetailView: View {
                        label: \.title, showsTitle: false,
                        accessibilityIdentifier: "logFood.mealSlot")
         }
-        .padding(16)
+        .padding(Spacing.lg)
         .premiumCard()
         .zIndex(1)
     }
 
     private func macroChip(_ label: String, _ grams: Double, _ color: Color) -> some View {
-        VStack(spacing: 3) {
+        VStack(spacing: Spacing.xs / 2) {
             Text(String(localized: "\(grams.formatted(.number.precision(.fractionLength(0...1)))) g", bundle: .app))
                 .font(.system(.headline, design: .rounded).weight(.bold))
                 .foregroundStyle(color).monospacedDigit()
             Text(label).font(.caption2).foregroundStyle(Color.labelSecondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, Spacing.md)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }

@@ -63,7 +63,7 @@ struct AgentChatSheet: View {
                             if vm.isChatLoading {
                                 // Same place as the reply bubble, which picks up from these dots.
                                 GooThinkingBubble()
-                                    .padding(.trailing, 60)
+                                    .padding(.trailing, ChatBubble.farInset)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, Spacing.lg)
                                     .id("typing")
@@ -77,7 +77,7 @@ struct AgentChatSheet: View {
                                 }
                                 .padding(Spacing.lg)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile))
+                                .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                                 .padding(.horizontal, Spacing.lg)
                                 .id("notice")
                             }
@@ -162,6 +162,7 @@ struct AgentChatSheet: View {
         HStack(alignment: .center, spacing: Spacing.md) {
             MascotGuideView(mood: mood, size: 64)
                 .frame(width: 72, height: 72)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Nourlo")
                     .font(.system(.title3, design: .rounded).weight(.bold))
@@ -207,8 +208,8 @@ struct AgentChatSheet: View {
                 .foregroundStyle(Color.labelPrimary)
                 .padding(.horizontal, Spacing.lg)
                 .padding(.vertical, Spacing.md)
-                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .padding(.trailing, 40)
+                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                .padding(.trailing, ChatBubble.farInset)
                 .fixedSize(horizontal: false, vertical: true)
 
             if needsOnlineSetup { onlineSetupButton }
@@ -359,6 +360,8 @@ private struct ChatBubble: View {
     var onFinished: () -> Void = {}
     var onHeightChange: (CGFloat) -> Void = { _ in }
     var isUser: Bool { message.role == "user" }
+    /// The gap on the far side of a bubble, so whose message it is reads at a glance.
+    static let farInset: CGFloat = Spacing.xxl + Spacing.xl
 
     var body: some View {
         Group {
@@ -373,11 +376,11 @@ private struct ChatBubble: View {
                     .modifier(BubbleText(isUser: isUser))
                     .background(
                         isUser ? Color.dullPink : Color.surfaceElevated,
-                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                     )
             }
         }
-        .padding(isUser ? .leading : .trailing, 60)
+        .padding(isUser ? .leading : .trailing, Self.farInset)
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .padding(.horizontal, Spacing.lg)
         .accessibilityElement(children: .combine)
