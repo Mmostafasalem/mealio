@@ -17,7 +17,8 @@ final class HomeStructureShotTests: XCTestCase {
         app.launchArguments = ["-NourloUITesting", "YES", "-enabledFeatures_v1", features,
                                "-aiSharingConsent_v1", "NO", "-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES",
                                "-nourloWelcomeSeen_v1", "YES",
-                               "-AppleInterfaceStyle", style == "dark" ? "Dark" : "Light"] + extra
+                               // The app's own appearance switch (Profile's pull cord) wins over the system's.
+                               "-appearanceOverride_v1", style == "dark" ? "dark" : "light"] + extra
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 60))
         _ = app.buttons["home.profile"].waitForExistence(timeout: 30)
