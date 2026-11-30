@@ -81,6 +81,7 @@ struct MealPlanView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink("My Stock") { StockView() }
+                    .accessibilityIdentifier("meals.stock")
                     .tourTarget(.mealsStock)
             }
             NourloToolbarItem()
