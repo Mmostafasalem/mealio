@@ -239,6 +239,9 @@ extension VoiceIntentWords {
         halfHourPhrases: ["pusvaland", "puse valandos", "pusei valandos", "pusvalandzio", "pusvalandi"],
         quarterHourPhrases: ["ketvirti valandos", "ketvirtis valandos", "ketvircio valandos"],
         calorieCues: ["liko", "like", "lieka", "dar galiu", "likutis", "galiu suvalgyti", "atsargoje"],
-        withWords: ["su"]
+        withWords: ["su"],
+        eachWords: [#"(?:ant|i|prie) kiekvien\p{L}*(?: (?!(?:ir|su|bei|plius)(?: |$))\p{L}+)?"#, #"kiekvien\p{L}*"#,
+                    #"(?:abu|abi)(?= su)"#, #"po(?= \d| (?:viena|vieno|sauksta|saukstel|saukstu|gabal|riekel|riekel|stikl|puodel|pus))"#],
+        totalWords: [#"is viso"#, #"viso labo"#, "bendrai", #"abiem kartu"#]
     )
 }

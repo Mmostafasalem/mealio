@@ -483,25 +483,66 @@ enum VoiceRuleBook {
             let held = numbered[range].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: Self.glue)
             numbered.replaceSubrange(range, with: " " + held)
         }
-        // A separator that is the word for "with" is marked, so "a sandwich with cheese" can become one food.
+        // "each", "per burger", "jeweils" become one mark; "in total" goes (the amount stays as said).
+        numbered = markEach(numbered, lexicon)
+        // Each separator is marked by what it was: the word for "with" ("+", so "a sandwich
+        // with cheese" can become one food), another word that ties what follows to the food
+        // before it ("^", "topped with"), any other word ("&", "and"); a comma said as a pause stays bare.
+        let attaching = lexicon.intents.withWords.union(lexicon.intents.attachWords)
         var marked = ""
         if let regex = try? NSRegularExpression(pattern: lexicon.separators) {
             var last = numbered.startIndex
             for match in regex.matches(in: numbered, range: NSRange(numbered.startIndex..., in: numbered)) {
                 guard let range = Range(match.range, in: numbered) else { continue }
                 let word = numbered[range].trimmingCharacters(in: .whitespaces)
-                marked += numbered[last..<range.lowerBound] + (lexicon.intents.withWords.contains(word) ? " ,+ " : " , ")
+                let first = word.split(separator: " ").first.map(String.init) ?? word
+                let mark = lexicon.intents.withWords.contains(word) ? "+"
+                    : attaching.contains(word) || attaching.contains(first) ? "^" : "&"
+                marked += numbered[last..<range.lowerBound] + " ," + mark + " "
                 last = range.upperBound
             }
             marked += numbered[last...]
         } else {
             marked = numbered
         }
+        // Each stretch between separators, with how it was joined to the one before.
+        let parts: [(joiner: Character?, words: [String])] = marked.components(separatedBy: ",").map { part in
+            if let mark = part.first, "+^&".contains(mark) {
+                return (mark, part.dropFirst().split(separator: " ").map(String.init))
+            }
+            return (nil, part.split(separator: " ").map(String.init))
+        }
         var result: [VoiceFoodPhrase] = []
-        for part in marked.components(separatedBy: ",") {
-            let joinedByWith = part.hasPrefix("+ ")
-            let words = (joinedByWith ? String(part.dropFirst(2)) : part).split(separator: " ").map(String.init)
-            var found = runs(words, lexicon).flatMap { phrases($0, lexicon, translated: translated) }
+        // The food an amount said "each" is counted against, and whether a leading
+        // "each" still holds for the stretches joined on after it.
+        var head: Int?
+        var pendingEach = false
+        var eachHolds = false
+        for (index, part) in parts.enumerated() {
+            let joinedByWith = part.joiner == "+"
+            let attached = part.joiner == "+" || part.joiner == "^"
+            let marks = part.words.indices.filter { part.words[$0] == Self.eachMark }
+            let words = part.words.filter { $0 != Self.eachMark }
+            if words.isEmpty {
+                // "two burgers, each, with…": the mark said alone holds for what comes next;
+                // a bare pause ends a leading "each".
+                if !marks.isEmpty { pendingEach = true } else if part.joiner == nil { eachHolds = false }
+                continue
+            }
+            var leading = pendingEach || marks.first == 0
+            pendingEach = false
+            var trailing = false
+            if let mark = marks.last, mark > 0 {
+                // "two burgers each with mayo": the mark ends the counted food and holds for what follows.
+                if index + 1 < parts.count, parts[index + 1].joiner == "+" || parts[index + 1].joiner == "^", !attached, !leading {
+                    pendingEach = true
+                } else {
+                    trailing = true
+                }
+            }
+            if !leading, eachHolds, part.joiner != nil { leading = true }
+            let pieces = runs(words, lexicon).map { phrases($0, lexicon, translated: translated) }
+            var found = pieces.flatMap { $0 }
             if translated, joinedByWith, let dish = result.last, let filling = found.first, filling.quantity == nil,
                let head = dish.name.split(separator: " ").last.map(String.init), VoiceLexicon.withHeads.contains(head) {
                 // "sandwich" with "ham" is a "ham sandwich"; the amount said is the dish's.
@@ -509,9 +550,59 @@ enum VoiceRuleBook {
                 result[result.count - 1].name = what + " " + dish.name
                 found.removeFirst()
             }
+            // Foods said one after another in one stretch ("ハンバーガー 2 マヨネーズ 大さじ 1 ずつ"):
+            // a closing "each" is for the last of them, counted against the ones before.
+            if trailing, pieces.count > 1, let last = pieces.last?.count, found.count > last {
+                let split = found.count - last
+                result += found[..<split]
+                if !attached { head = result.count - 1 }
+                found = Array(found[split...])
+            }
+            if leading || trailing, let head, let count = Self.count(of: result[head]) {
+                // "…each with a tablespoon of mayo": the amount is said once for each one counted.
+                for item in found.indices {
+                    found[item].quantity = (found[item].quantity ?? 1) * count
+                }
+                eachHolds = leading
+            } else {
+                eachHolds = false
+                // What isn't said "each" nor tied on with "with" is what a later "each" counts against.
+                if !attached, !found.isEmpty { head = result.count + found.count - 1 }
+            }
             result += found
         }
         return result
+    }
+
+    /// Stands for a word that makes an amount count once per food ("each", "per burger").
+    private static let eachMark = "\u{2200}"
+
+    /// "two burgers, each with a tablespoon of mayo" → "2 burgers , ∀ with 1 tablespoon of mayo";
+    /// "… in total" loses the words, so the amount stays as said.
+    static func markEach(_ text: String, _ lexicon: VoiceLexicon) -> String {
+        guard !lexicon.intents.eachWords.isEmpty || !lexicon.intents.totalWords.isEmpty else { return text }
+        var text = text
+        // Words are whole words, except in languages written without spaces, where
+        // the segmenter's cuts aren't sure and each phrase carries its own edges.
+        func pattern(_ words: String) -> String {
+            lexicon.segmenter == nil ? #"(^| )(?:"# + words + #")(?= |$)"# : "()(?:" + words + ")"
+        }
+        for words in lexicon.intents.totalWords {
+            text = text.replacingOccurrences(of: pattern(words), with: "$1 ", options: .regularExpression)
+        }
+        for words in lexicon.intents.eachWords {
+            text = text.replacingOccurrences(of: pattern(words), with: "$1 " + eachMark + " ", options: .regularExpression)
+        }
+        return text.split(separator: " ").joined(separator: " ")
+    }
+
+    /// How many of a food were counted ("2 burgers", "2 cups of coffee"); nil when it was weighed.
+    private static func count(of food: VoiceFoodPhrase) -> Double? {
+        guard let quantity = food.quantity, quantity > 0, quantity == quantity.rounded() else { return nil }
+        switch food.unit {
+        case nil, .piece?, .slice?, .serving?, .can?, .bottle?, .glass?, .cup?, .bowl?: return quantity
+        default: return nil
+        }
     }
 
     /// Foods said one after another with only their amounts between them:
