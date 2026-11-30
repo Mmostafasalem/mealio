@@ -319,6 +319,7 @@ struct RecipeImportView: View {
                     if pasted.isEmpty {
                         Text("For example:\nSpaghetti bolognese\nServes 4\n400 g spaghetti\n500 g minced beef\n1 onion\n2 tbsp olive oil")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
+                            .accessibilityHidden(true)
                     }
                 }
             case .link:
@@ -345,23 +346,29 @@ struct RecipeImportView: View {
                 }
             }
             if let problem {
-                Section { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Color.brandDanger) }
+                Section { Label(problem, systemImage: "exclamationmark.circle.fill").foregroundStyle(Color.brandDanger) }
             }
             if source != .photo {
                 Section {
                     Button {
                         Task { await read() }
                     } label: {
-                        HStack {
+                        HStack(spacing: Spacing.sm) {
                             Text(reading ? "Reading…" : "Read the recipe").fontWeight(.semibold)
-                            if reading { Spacer(); ProgressView() }
+                            if reading { Spacer(minLength: Spacing.sm); ProgressView() }
                         }
                     }
                     .disabled(reading || (source == .text ? pasted : link).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("recipe.read")
                 }
             } else if reading {
-                Section { HStack { ProgressView(); Text("Reading the photo…") } }
+                Section {
+                    HStack(spacing: Spacing.sm) {
+                        ProgressView()
+                        Text("Reading the photo…").foregroundStyle(Color.labelSecondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
         .scrollDismissesKeyboard(.interactively)
@@ -472,11 +479,13 @@ struct RecipeReviewView: View {
                                 }
                                 Button("Leave it out", role: .destructive) { draft.remove(item) }
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Spacing.xs) {
                                     Text(item.line.text).foregroundStyle(Color.labelPrimary)
                                     Text(item.alternatives.isEmpty ? "No match in Nourlo's foods" : "No amount: tap to choose a food")
-                                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                             }
                         }
                     } header: { Text("Not counted") } footer: {
@@ -491,7 +500,9 @@ struct RecipeReviewView: View {
                 } footer: {
                     Text("Takes the amounts you cooked (scaled) from the matching foods in stock. Undo puts them back.")
                 }
-                if let problem { Section { Text(problem).foregroundStyle(Color.brandDanger) } }
+                if let problem {
+                    Section { Label(problem, systemImage: "exclamationmark.circle.fill").foregroundStyle(Color.brandDanger) }
+                }
                 Section {
                     Button {
                         saveAndLog()
@@ -539,18 +550,26 @@ struct RecipeReviewView: View {
     private var servingsSection: some View {
         Section {
             Stepper(value: $draft.servings, in: 1...50, step: 1) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("How many servings does this recipe make?")
-                    Text("\(RecipeDraft.number(draft.servings)) as written\(draft.servingsGiven ? "" : " (the recipe doesn't say; check it)")" as String)
-                        .font(.caption).foregroundStyle(draft.servingsGiven ? Color.labelSecondary : Color.brandAmber)
+                    // Whole sentences, so each translates; a guess is marked with an icon.
+                    if draft.servingsGiven {
+                        Text(String(localized: "\(RecipeDraft.number(draft.servings)) as written", bundle: .app))
+                            .font(.footnote).foregroundStyle(Color.labelSecondary)
+                    } else {
+                        Label(String(localized: "\(RecipeDraft.number(draft.servings)): the recipe doesn't say, check it", bundle: .app),
+                              systemImage: "exclamationmark.circle")
+                            .font(.footnote.weight(.medium)).foregroundStyle(Color.labelPrimary)
+                    }
                 }
             }
             .accessibilityIdentifier("recipe.servings")
             Stepper(value: $draft.eaten, in: 0.25...20, step: 0.25) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("How many did you eat?")
                     Text(draft.eaten == 1 ? String(localized: "1 serving", bundle: .app) : String(localized: "\(RecipeDraft.number(draft.eaten)) servings", bundle: .app))
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
+                        .monospacedDigit()
                 }
             }
             .accessibilityIdentifier("recipe.eaten")
@@ -559,7 +578,7 @@ struct RecipeReviewView: View {
 
     private var scaleSection: some View {
         Section {
-            HStack(spacing: 8) {
+            HStack(spacing: Spacing.sm) {
                 ForEach(Self.scales, id: \.self) { value in
                     scaleChip("×" + RecipeDraft.number(value), selected: draft.scale == value) { draft.scale = value }
                         .accessibilityIdentifier("recipe.scale.\(RecipeDraft.number(value))")
@@ -582,21 +601,24 @@ struct RecipeReviewView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.labelPrimary)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(Color.surfaceSecondary, in: Capsule())
+                // DESIGN.md › Chips: selected uses the tint and the selection outline.
+                .background(selected ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
                 .selectionOutline(selected, cornerRadius: .infinity, showsResting: false)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var totalsSection: some View {
         let per = draft.perServing, total = draft.total
         return Section {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(String(localized: "\(Int((per.kcal * draft.eaten).rounded())) kcal for what you ate", bundle: .app))
-                    .font(.title3.weight(.bold)).monospacedDigit()
+                    .font(.sectionTitle).monospacedDigit()
+                    .contentTransition(.numericText())
                     .accessibilityIdentifier("recipe.eatenKcal")
                 Text(String(localized: "A serving: \(Int(per.kcal.rounded())) kcal · P \(ServingDetailView.oneDecimal(per.protein)) g · C \(ServingDetailView.oneDecimal(per.carbs)) g · F \(ServingDetailView.oneDecimal(per.fat)) g", bundle: .app))
                     .font(.footnote).monospacedDigit()
@@ -612,13 +634,17 @@ struct RecipeReviewView: View {
             ForEach(draft.counted) { item in
                 if let food = item.food {
                     let amount = item.amount * draft.scale
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
                         Menu {
                             ForEach(item.alternatives) { option in Button(option.name) { draft.choose(option, for: item) } }
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Spacing.xs) {
                                 Text(food.name).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
-                                if item.alternatives.count > 1 { Image(systemName: "chevron.up.chevron.down").font(.caption2) }
+                                if item.alternatives.count > 1 {
+                                    Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+                                        .foregroundStyle(Color.labelSecondary)
+                                        .accessibilityHidden(true)
+                                }
                             }
                             .foregroundStyle(Color.labelPrimary)
                         }
@@ -627,13 +653,19 @@ struct RecipeReviewView: View {
                             amountText = RecipeDraft.number(amount.rounded())
                             editing = item
                         } label: {
-                            Text("\(LogFoodSheet.amountText(amount.rounded(), basis: food.basis))\(item.estimated ? " (est.)" : "") · \(Int(food.portion(amount).kcal.rounded())) kcal" as String)
+                            // Translatable, and the pencil says the amount can be typed.
+                            Label(item.estimated
+                                  ? String(localized: "\(LogFoodSheet.amountText(amount.rounded(), basis: food.basis)) (est.) · \(Int(food.portion(amount).kcal.rounded()).formatted()) kcal", bundle: .app)
+                                  : String(localized: "\(LogFoodSheet.amountText(amount.rounded(), basis: food.basis)) · \(Int(food.portion(amount).kcal.rounded()).formatted()) kcal", bundle: .app),
+                                  systemImage: "pencil")
                                 .font(.footnote.monospacedDigit())
-                                .underline(pattern: .dot)
+                                .foregroundStyle(Color.labelPrimary)
+                                .frame(minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Type the amount")
-                        Text("“\(item.line.text)”" as String).font(.caption).foregroundStyle(Color.labelSecondary)
+                        Text("“\(item.line.text)”" as String).font(.footnote).foregroundStyle(Color.labelSecondary)
                         if takeFromStock {
                             StockSummaryLine(summary: stock.summary(for: food, amount: amount.rounded()))
                         }

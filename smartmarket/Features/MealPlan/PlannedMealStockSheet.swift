@@ -68,6 +68,7 @@ struct MealReviewSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        .presentationCornerRadius(Radius.sheet)
     }
 
     /// Adds (or refreshes) the missing quantities as unbought grocery rows. Shared
@@ -103,7 +104,9 @@ struct PlannedMealReview: View {
     let entry: MealEntry
     let slot: MealSlot
     @State private var stock = StockStore.shared
-    @State private var notice: String?
+    @State private var notice: Notice?
+
+    private struct Notice: Equatable { let text: String; let isError: Bool }
 
     private var ingredients: [NutritionIngredient] { entry.nutritionIngredients ?? [] }
     private var missing: [NutritionIngredient]? { try? stock.missingIngredients(for: ingredients) }
@@ -111,15 +114,16 @@ struct PlannedMealReview: View {
 
     var body: some View {
         Form {
-            Section(entry.foodName) {
+            // The meal's name is already the sheet's title; this section is its nutrition.
+            Section("Nutrition") {
                 if entry.macrosAvailable {
                     Text(String(localized: "\((entry.calories).formatted()) kcal · P \(Self.grams(entry.proteinG)) g · C \(Self.grams(entry.carbsG)) g · F \(Self.grams(entry.fatG)) g", bundle: .app))
                     Text("Calculated from these ingredient portions. Review the preparation and quantities before logging. Logging removes these amounts from My Stock.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                 } else {
                     Text(String(localized: "\((entry.calories).formatted()) kcal · protein, carbs and fat not available", bundle: .app))
                     Text("This meal has no ingredient portions, so it can't be logged from My Stock. Log what you ate from Add Food.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
             }
             if !ingredients.isEmpty {
@@ -128,11 +132,22 @@ struct PlannedMealReview: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(ingredient.food.name)
                             Text(String(localized: "\(ingredient.amount.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))) \(ingredient.food.basis.rawValue) · \(ingredient.food.sourceName)", bundle: .app))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Color.labelSecondary)
                             if !logged {
                                 StockSummaryLine(summary: stock.summary(for: ingredient.food, amount: ingredient.amount, exactOnly: true))
                             }
-                            if let url = ingredient.food.sourceURL { Link("Nutrition source", destination: url).font(.caption) }
+                            // Looks like a link (underlined, with the "opens elsewhere" arrow), not body text.
+                            if let url = ingredient.food.sourceURL {
+                                Link(destination: url) {
+                                    // Inline, so it starts at the food name's edge like the lines above.
+                                    HStack(spacing: Spacing.xs) {
+                                        Text("Nutrition source").underline()
+                                        Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                                    }
+                                }
+                                .font(.footnote)
+                                .foregroundStyle(Color.labelPrimary)
+                            }
                         }
                     }
                 }
@@ -148,24 +163,36 @@ struct PlannedMealReview: View {
                         Button("Add missing ingredients to checklist") { addMissing(missing) }
                             .accessibilityIdentifier("plannedMeal.addMissing")
                         Text("No store or price is assumed. After buying, add the actual quantity to My Stock.")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
                 } else if missing == nil {
-                    Text("The ingredient amounts could not be checked. Review the plan before logging.")
+                    Section {
+                        Label("The ingredient amounts could not be checked. Review the plan before logging.",
+                              systemImage: "exclamationmark.triangle")
+                    }
                 }
                 Section {
-                    Button("Log meal from stock") {
+                    Button {
                         guard let operationID = entry.stockOperationID else { return }
                         do {
                             try stock.consumeMeal(ingredients, slot: slot, operationID: operationID)
-                            notice = "Logged. My Stock and today's totals are updated."
-                        } catch { notice = error.localizedDescription }
+                            notice = Notice(text: "Logged. My Stock and today's totals are updated.", isError: false)
+                        } catch { notice = Notice(text: error.localizedDescription, isError: true) }
+                    } label: {
+                        Text("Log meal from stock").fontWeight(.semibold)
                     }
                     .disabled(logged || missing == nil || missing?.isEmpty == false || entry.stockOperationID == nil)
                     .accessibilityIdentifier("plannedMeal.logStock")
                 }
             }
-            if let notice { Section { Text(notice).accessibilityIdentifier("plannedMeal.notice") } }
+            // Success and failure look different: a tick, or the danger colour with its icon.
+            if let notice {
+                Section {
+                    Label(notice.text, systemImage: notice.isError ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
+                        .foregroundStyle(notice.isError ? Color.brandDanger : Color.labelPrimary)
+                        .accessibilityIdentifier("plannedMeal.notice")
+                }
+            }
         }
         .scrollContentBackground(.hidden)
     }
@@ -177,6 +204,6 @@ struct PlannedMealReview: View {
 
     private func addMissing(_ missing: [NutritionIngredient]) {
         guard MealReviewSheet.addMissingToGroceries(entry: entry, missing: missing) else { return }
-        notice = "Missing quantities added to your checklist."
+        notice = Notice(text: "Missing quantities added to your checklist.", isError: false)
     }
 }

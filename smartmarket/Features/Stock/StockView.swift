@@ -18,9 +18,13 @@ struct StockView: View {
         List {
             Section {
                 Text("Food you have at home. Add the quantity you own, then log what you eat from here.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                Button("Add food to stock", systemImage: "plus") { showAdd = true }
-                    .accessibilityIdentifier("stock.add")
+                    .font(.footnote).foregroundStyle(Color.labelSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { showAdd = true } label: {
+                    Label("Add food to stock", systemImage: "plus")
+                        .fontWeight(.semibold)
+                }
+                .accessibilityIdentifier("stock.add")
                 NavigationLink {
                     CookWithWhatIHaveView()
                 } label: {
@@ -31,6 +35,7 @@ struct StockView: View {
             if store.items.isEmpty {
                 ContentUnavailableView("Your stock starts here", systemImage: "cabinet",
                                        description: Text("Search reference foods, enter a barcode, or choose one of your saved dishes."))
+                    .listRowBackground(Color.clear)
             }
             else if filtered.isEmpty && !query.isEmpty {
                 ContentUnavailableView.search(text: query)
@@ -38,17 +43,37 @@ struct StockView: View {
             }
             ForEach(filtered) { item in
                 Button { selected = item } label: {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(item.food.name).foregroundStyle(.primary)
-                        Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        if let expiry = item.expiryDay() {
-                            let expired = item.isExpired()
-                            Text((expired ? "Expired · use by " : "Use by ") + expiry.formatted(date: .abbreviated, time: .omitted))
-                                .font(.caption).foregroundStyle(expired ? Color.brandDanger : Color.secondary)
+                    HStack(spacing: Spacing.sm) {
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            Text(item.food.name.localizedForApp).foregroundStyle(Color.labelPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
+                                .font(.subheadline).foregroundStyle(Color.labelSecondary)
+                                .monospacedDigit()
+                            if let expiry = item.expiryDay() {
+                                let date = expiry.formatted(date: .abbreviated, time: .omitted)
+                                // Whole sentences; an expired date is red with an icon, never colour alone.
+                                if item.isExpired() {
+                                    Label(String(localized: "Expired · use by \(date)", bundle: .app), systemImage: "exclamationmark.circle.fill")
+                                        .font(.footnote).foregroundStyle(Color.brandDanger)
+                                } else {
+                                    Text(String(localized: "Use by \(date)", bundle: .app))
+                                        .font(.footnote).foregroundStyle(Color.labelSecondary)
+                                }
+                            }
                         }
+                        Spacer(minLength: Spacing.sm)
+                        // Opens the item's details: the same mark as the row above it.
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.labelTertiary)
+                            .flipsForRightToLeftLayoutDirection(true)
+                            .accessibilityHidden(true)
                     }
+                    .padding(.vertical, 2)
+                    .contentShape(Rectangle())
                 }
+                .accessibilityHint("Log a portion, adjust the amount or remove it")
                 .accessibilityIdentifier("stock.item." + item.food.id)
                 .swipeActions(allowsFullSwipe: false) {
                     Button("Remove", role: .destructive) { pendingRemoval = item }
@@ -71,8 +96,12 @@ struct StockView: View {
                 catch { errorMessage = error.localizedDescription }
             })
         }
-        .sheet(item: $selected) { item in StockItemSheet(item: item, store: store) }
-        .confirmationDialog("Remove \(pendingRemoval?.food.name ?? "this food") from your stock?",
+        .sheet(item: $selected) { item in
+            StockItemSheet(item: item, store: store)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(Radius.sheet)
+        }
+        .confirmationDialog(String(localized: "Remove \(pendingRemoval?.food.name.localizedForApp ?? String(localized: "this food", bundle: .app)) from your stock?", bundle: .app),
                             isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
                             titleVisibility: .visible, presenting: pendingRemoval) { item in
             Button("Remove", role: .destructive) {
@@ -106,22 +135,24 @@ private struct StockItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(item.food.name) {
+                Section(item.food.name.localizedForApp) {
                     Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
                     TextField(String(localized: "Amount in \(item.food.basis.rawValue)", bundle: .app), text: $amount).keyboardType(.decimalPad)
                         .accessibilityIdentifier("stock.amount")
                     FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
-                    Button("Log portion eaten") {
+                    Button {
                         perform {
                             try store.consume(id: item.id, amount: value ?? 0, slot: slot)
                         }
+                    } label: {
+                        Text("Log portion eaten").fontWeight(.semibold)
                     }
                     .disabled(value == nil || (value ?? 0) <= 0 || (value ?? 0) > item.amount)
                     .accessibilityIdentifier("stock.consume")
                 }
                 Section("Adjust stock") {
                     Text("Correct the total quantity or update it after buying more.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                     TextField(String(localized: "Total remaining in \(item.food.basis.rawValue)", bundle: .app), text: $remainingAmount).keyboardType(.decimalPad)
                         .accessibilityIdentifier("stock.remainingAmount")
                     Toggle("Use-by date", isOn: $hasExpiry)
@@ -141,16 +172,23 @@ private struct StockItemSheet: View {
                 }
                 Section("Nutrition source") {
                     Text(item.food.sourceName)
-                    Text(item.food.sourceExplanation).font(.footnote).foregroundStyle(.secondary)
+                    Text(item.food.sourceExplanation).font(.footnote).foregroundStyle(Color.labelSecondary)
                     if let url = item.food.sourceURL { Link("View source", destination: url) }
                 }
-                if let errorMessage { Text(errorMessage).foregroundStyle(Color.brandDanger) }
+                if let errorMessage {
+                    Section {
+                        Label(errorMessage, systemImage: "exclamationmark.circle.fill").foregroundStyle(Color.brandDanger)
+                    }
+                }
             }
             .navigationTitle("Stock details")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .navigationBarTitleDisplayMode(.inline)
+            // Done closes on the trailing side, as in the app's other sheets.
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.fontWeight(.semibold) } }
             .onAppear {
-                amount = String(min(item.amount, item.food.defaultAmount))
-                remainingAmount = String(item.amount)
+                // "100", not "100.0".
+                amount = Self.number(min(item.amount, item.food.defaultAmount))
+                remainingAmount = Self.number(item.amount)
                 hasExpiry = item.expiresAt != nil
                 expiry = item.expiryDay() ?? Date()
             }
@@ -158,6 +196,10 @@ private struct StockItemSheet: View {
     }
     private func perform(_ action: () throws -> Void) {
         do { try action(); dismiss() } catch { errorMessage = error.localizedDescription }
+    }
+
+    private static func number(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
     }
 }
 
@@ -167,6 +209,7 @@ struct FoodHistoryView: View {
         List {
             if log.allEntries.isEmpty {
                 ContentUnavailableView("No food logged yet", systemImage: "clock", description: Text("Your recorded meals will appear here."))
+                    .listRowBackground(Color.clear)
             } else {
                 Section {
                     CalorieTrendCard(entries: log.allEntries)
@@ -175,16 +218,20 @@ struct FoodHistoryView: View {
                 }
             }
             ForEach(log.allEntries.reversed()) { entry in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(entry.name)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(entry.name.localizedForApp).foregroundStyle(Color.labelPrimary)
                     Text("\(entry.loggedAt.formatted(date: .abbreviated, time: .shortened)) · \(entry.slot.title.localizedForApp)" as String)
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                     Text(String(localized: "\(entry.amount.formatted(.number.grouping(.never))) \(entry.amountUnit) · \((entry.calories).formatted()) kcal", bundle: .app))
-                        .font(.subheadline)
+                        .font(.subheadline).monospacedDigit()
                 }
+                .accessibilityElement(children: .combine)
                 .swipeActions { Button("Delete", role: .destructive) { log.remove(entry) } }
             }
-        }.navigationTitle("Food History")
+        }
+        .scrollContentBackground(.hidden)
+        .background { GrainyGradient().ignoresSafeArea() }
+        .navigationTitle("Food history")
         .navigationBarHidden(false)
         .onAppear { log.reload() }
     }

@@ -35,7 +35,11 @@ struct MealPlanView: View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
                 if let message = vm.errorMessage, vm.todaysPlan != nil {
-                    Text(message).font(.footnote).foregroundStyle(Color.brandDanger)
+                    // Danger always comes with an icon, never colour alone.
+                    Label(message, systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote).foregroundStyle(Color.brandDanger)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, Spacing.lg)
                 }
                 DayStrip(days: days, selected: Binding(get: { vm.selectedDay }, set: select),
@@ -77,6 +81,7 @@ struct MealPlanView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink("My Stock") { StockView() }
+                    .accessibilityIdentifier("meals.stock")
                     .tourTarget(.mealsStock)
             }
             NourloToolbarItem()
@@ -124,7 +129,7 @@ struct MealPlanView: View {
         movingForward = day > vm.selectedDay
         // Each day's meals start folded; the open one belonged to the old day.
         expandGroup.show(nil, animated: false)
-        withAnimation(reduceMotion ? .reducedFade : .smooth(duration: 0.32)) { vm.selectedDay = day }
+        withAnimation(reduceMotion ? .reducedFade : .smoothCard) { vm.selectedDay = day }
     }
 
     /// A short slide toward the new day with a cross-fade; Reduce Motion: a fade.
@@ -194,7 +199,7 @@ struct MealPlanView: View {
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6)))
 
             if offset == 0 {
-                WhyThisPlanCard(notes: plan.agentNotes)
+                if !plan.agentNotes.isEmpty { WhyThisPlanCard(notes: plan.agentNotes) }
                 if !vm.recommendations.isEmpty {
                     RecommendationsSection(items: vm.recommendations,
                                            onAdd: { vm.addToGroceryList([$0]) },
@@ -212,17 +217,19 @@ struct MealPlanView: View {
             if let notice = vm.notice {
                 Text(notice).font(.footnote).foregroundStyle(Color.labelSecondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("meals.regenerateNotice")
             }
 
             Text("Calorie & macro values are estimates and may vary by product and preparation.")
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(Color.labelSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
+                .padding(.top, Spacing.xs)
         }
         .padding(.horizontal, Spacing.lg)
-        .animation(.smoothCard, value: planGenerationToken(plan))
+        .animation(reduceMotion ? .reducedFade : .smoothCard, value: planGenerationToken(plan))
         // A new plan starts with every meal folded.
         .onChange(of: planGenerationToken(plan)) { _, _ in expandGroup.show(nil, animated: false) }
     }
@@ -266,7 +273,8 @@ private struct DayStrip: View {
     }
 
     private var chips: some View {
-        HStack(spacing: 6) {
+        // 4 pt gaps keep seven chips at 44 pt or wider on the narrowest iPhone.
+        HStack(spacing: Spacing.xs) {
             ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                 chip(index, day)
             }
@@ -278,10 +286,9 @@ private struct DayStrip: View {
         let isToday = index == 0
         let mark = marker(index)
         return Button { selected = index } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: Spacing.xs) {
                 Text(day, format: .dateTime.weekday(.narrow))
-                    .font(.caption2.weight(.semibold))
-                    .opacity(isSelected ? 0.8 : 1)
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.labelSecondary)
                 Text(day, format: .dateTime.day())
                     .font(.headline.monospacedDigit())
@@ -291,23 +298,24 @@ private struct DayStrip: View {
                     Circle().fill(Color.progress).frame(width: 5, height: 5).opacity(mark.missing ? 1 : 0)
                 }
                 .frame(height: 5)
+                .accessibilityHidden(true)
             }
             .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity)
             .frame(minWidth: typeSize.isAccessibilitySize ? 72 : 44, minHeight: 62)
-            .padding(.vertical, 4)
+            .padding(.vertical, Spacing.xs)
             // The chosen day's accent outline draws itself round it; today, unchosen,
             // keeps a plain ring so it can still be found.
             .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.surface.opacity(0.85))
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+                    .fill(Color.surface)
                     .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                             .strokeBorder(isToday && !isSelected ? Color.labelSecondary : Color.hairline,
                                           lineWidth: isToday && !isSelected ? 1.5 : 1)
                     }
             }
-            .selectionOutline(isSelected, cornerRadius: 16, showsResting: false)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .selectionOutline(isSelected, cornerRadius: Radius.tile, showsResting: false)
+            .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         }
         .buttonStyle(ScalePressStyle())
         .animation(reduceMotion ? nil : .snappyValue, value: selected)
@@ -326,29 +334,35 @@ private struct DayStrip: View {
 private struct DaySummary: View {
     let plan: MealPlan
     let isToday: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+        // At accessibility sizes the totals go under the date instead of squeezing it.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(isToday ? "Today" : plan.date.formatted(.dateTime.weekday(.wide)))
-                    .font(.title3.weight(.bold))
+                    .font(.sectionTitle)
                     .foregroundStyle(Color.labelPrimary)
                 Text(plan.date, format: .dateTime.day().month(.wide))
                     .font(.subheadline)
                     .foregroundStyle(Color.labelSecondary)
             }
-            Spacer(minLength: Spacing.sm)
-            VStack(alignment: .trailing, spacing: 2) {
+            if !typeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                 Text(String(localized: "\((plan.totalCalories).formatted()) kcal", bundle: .app))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(Color.labelPrimary)
                     .contentTransition(.numericText(value: Double(plan.totalCalories)))
                 Text("P \(Int(plan.totalProteinG)) · C \(Int(plan.totalCarbsG)) · F \(Int(plan.totalFatG)) g" as String)
-                    .font(.caption.monospacedDigit())
+                    .font(.footnote.monospacedDigit())
                     .foregroundStyle(Color.labelSecondary)
+                    .accessibilityLabel(String(localized: "Protein \(Int(plan.totalProteinG)) g, carbs \(Int(plan.totalCarbsG)) g, fat \(Int(plan.totalFatG)) g", bundle: .app))
             }
         }
-        .padding(.horizontal, Spacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("meals.daySummary")
@@ -368,23 +382,15 @@ private struct MealSectionCard: View {
     let titleMemory: ScrambleMemory
     @State private var expanded = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var accentColor: Color {
-        switch sfSymbol {
-        case "sunrise.fill": return .carbsAccent
-        case "sun.max.fill": return .calorieAccent
-        case "moon.fill":    return .fatAccent
-        case "sparkles":     return .proteinAccent
-        default:             return .brandPrimary
-        }
-    }
+    /// The icon tile grows with the text, up to one and a half times.
+    @ScaledMetric(relativeTo: .headline) private var tileSize: CGFloat = 36
 
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
-            VStack(spacing: 8) {
+            VStack(spacing: Spacing.sm) {
                 if entries.isEmpty {
                     Text("Nothing planned")
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
@@ -394,20 +400,24 @@ private struct MealSectionCard: View {
                                  showsCalories: entries.count > 1)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, Spacing.sm)
         } label: {
             let headerLayout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
                 : AnyLayout(HStackLayout(spacing: Spacing.md))
             headerLayout {
+                // One neutral icon tile for every meal (DESIGN.md: icon tiles use the fill
+                // colour; the accent is for actions and progress, not decoration).
                 Image(systemName: sfSymbol)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(accentColor)
-                    .frame(width: 34, height: 34)
-                    .background(accentColor.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.labelPrimary)
+                    .frame(width: min(tileSize, 54), height: min(tileSize, 54))
+                    .background(Color.surfaceSecondary,
+                                in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                    .accessibilityHidden(true)
                 Text(title).font(.headline)
-                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                    .foregroundStyle(Color.labelPrimary)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 Text(String(localized: "\((entries.reduce(0) { $0 + $1.calories }).formatted()) kcal", bundle: .app))
                     .font(.subheadline).foregroundStyle(Color.labelSecondary)
                     .monospacedDigit()
@@ -462,7 +472,9 @@ private struct MealEntryRow: View {
         let q = motionClamp(p, 0, 1)
         let rowLayout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Spacing.md))
+            // Top-aligned: the macros and chevron sit beside the meal's name, not floating
+            // halfway down a long ingredient summary.
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.md))
         return rowLayout {
             VStack(alignment: .leading, spacing: 2) {
                 ScrambleText(text: entry.foodName.localizedForApp, key: slotKey, memory: titleMemory,
@@ -471,12 +483,12 @@ private struct MealEntryRow: View {
                 // The summary: while open, the ingredients list below says it once instead.
                 VStack(alignment: .leading, spacing: 2) {
                     Text(subtitle)
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let missing = entry.missing, !missing.isEmpty {
                         Label(String(localized: "Not in your stock: \(missing.map(\.localizedForApp).joined(separator: ", "))", bundle: .app), systemImage: "cart.badge.plus")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Color.brandAmber)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.labelPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -489,8 +501,8 @@ private struct MealEntryRow: View {
                 // The section's header already shows a lone meal's kcal.
                 if showsCalories {
                     Text(String(localized: "\((entry.calories).formatted()) kcal", bundle: .app))
-                        .font(.caption).fontWeight(.semibold)
-                        .foregroundStyle(Color.labelSecondary).monospacedDigit()
+                        .font(.footnote).fontWeight(.semibold)
+                        .foregroundStyle(Color.labelPrimary).monospacedDigit()
                 }
                 // The macro summary moves into the details while open (shown there once).
                 // Nothing extra when a meal has only an estimated calorie figure.
@@ -498,9 +510,10 @@ private struct MealEntryRow: View {
                 if entry.macrosAvailable {
                     VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                         Text("P\(Int(entry.proteinG)) · C\(Int(entry.carbsG)) · F\(Int(entry.fatG))" as String)
-                            .font(.caption2).foregroundStyle(Color.labelSecondary).monospacedDigit()
+                            .font(.caption).foregroundStyle(Color.labelSecondary).monospacedDigit()
+                        // Secondary ink: tertiary is for chevrons only (3.9:1 is too faint for text).
                         Text("from ingredients")
-                            .font(.caption2).foregroundStyle(Color.labelTertiary)
+                            .font(.caption2).foregroundStyle(Color.labelSecondary)
                     }
                     .lineLimit(1)
                     .fixedSize()
@@ -511,9 +524,13 @@ private struct MealEntryRow: View {
             }
             if !dynamicTypeSize.isAccessibilitySize {
                 Image(systemName: "chevron.right")
-                    .font(.caption2)
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.labelTertiary)
+                    // Points to the trailing side, and turns down as the card opens (both ways
+                    // round: the mirroring applies to the turn as well, so one angle serves both).
+                    .flipsForRightToLeftLayoutDirection(true)
                     .rotationEffect(.degrees(90 * q))
+                    .accessibilityHidden(true)
             }
         }
         .padding(.vertical, Spacing.xs)
@@ -539,15 +556,16 @@ private struct MealEntryRow: View {
                                           ? "Not in your stock"
                                           : "Need \(need.rounded().formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue) more",
                                           systemImage: "cart.badge.plus")
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(Color.brandAmber)
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(Color.labelPrimary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             Spacer(minLength: Spacing.sm)
                             Text(String(localized: "\(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue)", bundle: .app))
-                                .font(.caption.weight(.medium)).foregroundStyle(Color.labelSecondary)
+                                .font(.footnote.weight(.medium)).foregroundStyle(Color.labelSecondary)
                                 .monospacedDigit()
+                                .fixedSize()
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -557,7 +575,8 @@ private struct MealEntryRow: View {
             actions
             if let addedNotice {
                 Label(addedNotice, systemImage: "checkmark.circle.fill")
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
+                    .font(.footnote).foregroundStyle(Color.labelSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.top, Spacing.sm)
@@ -566,14 +585,17 @@ private struct MealEntryRow: View {
 
     @ViewBuilder private var macros: some View {
         if entry.macrosAvailable {
-            let chips = [("Protein", entry.proteinG), ("Carbs", entry.carbsG), ("Fat", entry.fatG)]
-            FlowLayout(spacing: 6) {
+            // The macro's name in the app's language (it was passed in as English text).
+            let chips = [(String(localized: "Protein", bundle: .app), entry.proteinG),
+                         (String(localized: "Carbs", bundle: .app), entry.carbsG),
+                         (String(localized: "Fat", bundle: .app), entry.fatG)]
+            FlowLayout(spacing: Spacing.sm) {
                 ForEach(chips, id: \.0) { chip in
                     Text(String(localized: "\(chip.0) \(chip.1.formatted(.number.precision(.fractionLength(0...1)))) g", bundle: .app))
-                        .font(.caption.weight(.medium))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(Color.labelPrimary)
                         .monospacedDigit()
-                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
                         .background(Color.surfaceSecondary, in: Capsule())
                 }
             }
@@ -632,14 +654,18 @@ private struct MealEntryRow: View {
     private func actionButton(_ title: String, systemImage: String, prominent: Bool,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            // Buttons are pills (DESIGN.md › Components); the main one is the accent, not
+            // the progress colour (that one is for things filling up).
             Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(prominent ? Color.onAccent : Color.labelPrimary)
-                .padding(.horizontal, Spacing.md)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.sm)
                 .frame(minHeight: 44)
-                .background(prominent ? Color.progress : Color.surfaceSecondary,
-                            in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                .background(prominent ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(ScalePressStyle())
     }
@@ -676,17 +702,22 @@ private struct WhyThisPlanCard: View {
     @State private var expanded = false
 
     var body: some View {
-        DisclosureGroup("Why this plan?", isExpanded: $expanded) {
-            Text(notes.isEmpty ? "No notes provided." : notes)
-                .font(.subheadline).italic()
+        // Same card as the meals above it (it was a one-off tinted box).
+        DisclosureGroup(isExpanded: $expanded) {
+            Text(notes)
+                .font(.subheadline)
                 .foregroundStyle(Color.labelSecondary)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
+                .padding(.top, Spacing.sm)
+        } label: {
+            Label("Why this plan?", systemImage: "info.circle")
+                .font(.headline)
+                .foregroundStyle(Color.labelPrimary)
         }
         .tint(Color.brandPrimary)
-        .padding(16)
-        .background(Color.brandPrimary.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .padding(Spacing.lg)
+        .premiumCard(radius: Radius.tile)
     }
 }
 
@@ -701,10 +732,11 @@ private struct RecommendationsSection: View {
     @State private var addedTrigger = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Gaps & Recommendations")
+                Text("Gaps and recommendations")
                     .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if !remaining.isEmpty {
                     Text(String(localized: "\(remaining.count) left", bundle: .app))
@@ -724,12 +756,12 @@ private struct RecommendationsSection: View {
                       }) { item in
                 recommendationCard(item)
             } empty: {
-                VStack(spacing: 4) {
+                VStack(spacing: Spacing.xs) {
                     Label("All done", systemImage: "checkmark.circle")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
                     Text("Added items are in your checklist.")
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
@@ -743,16 +775,17 @@ private struct RecommendationsSection: View {
                 } label: {
                     Label("Add all to checklist", systemImage: "cart.badge.plus")
                         .font(.subheadline).fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(Color.labelPrimary)
+                        .background(Color.surfaceSecondary, in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(ScalePressStyle())
             }
         }
         .sensoryFeedback(.success, trigger: addedTrigger)
-        .padding(16)
-        .premiumCard(radius: 16)
+        .padding(Spacing.lg)
+        .premiumCard(radius: Radius.tile)
         .onAppear { if remaining.isEmpty { remaining = items } }
         .onChange(of: items.map(\.id)) { _, _ in remaining = items }
     }
@@ -769,7 +802,8 @@ private struct RecommendationsSection: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Text(String(localized: "est. \(Money.format(eur: item.estimatedPrice))", bundle: .app))
-                .font(.caption).foregroundStyle(Color.labelSecondary)
+                .font(.footnote).foregroundStyle(Color.labelSecondary)
+                .monospacedDigit()
         }
         .padding(Spacing.lg)
         .padding(.top, Spacing.lg)   // room for the Add / Skip stamps
@@ -787,21 +821,16 @@ private struct PriorityBadge: View {
         }
     }
     private var label: String { Self.label(priority) }
-    private var color: Color {
-        switch priority {
-        case 1: return .brandDanger
-        case 2: return .brandAmber
-        default: return .secondary
-        }
-    }
 
+    /// The word carries the meaning; high priority stands out with the tint, never with
+    /// danger red (that one means errors and destructive actions).
     var body: some View {
         Text(label)
-            .font(.caption2).fontWeight(.bold)
-            .foregroundStyle(color)
-            .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(color.opacity(0.12))
-            .clipShape(Capsule())
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(priority == 1 ? Color.labelPrimary : Color.labelSecondary)
+            .padding(.horizontal, Spacing.sm).padding(.vertical, Spacing.xs)
+            .background(priority == 1 ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
+            .fixedSize()
     }
 }
 
@@ -812,13 +841,26 @@ private struct RegenerateButton: View {
     var idleTitle = "Regenerate plan"
     let onTap: () -> Void
 
+    /// A strong secondary button (fill, ink label, pill, 52 pt): the open meal's
+    /// "Review recipe and log" and the missing-foods button are the page's accent actions,
+    /// and DESIGN.md keeps one accent button in view.
     var body: some View {
-        PrimaryButton(
-            title: isGenerating ? "Building your plan…" : idleTitle,
-            systemImage: isGenerating ? nil : "arrow.clockwise",
-            isLoading: isGenerating,
-            action: onTap
-        )
+        Button(action: onTap) {
+            HStack(spacing: Spacing.sm) {
+                if isGenerating {
+                    FruitLoader(color: Color.labelPrimary, size: 20)
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                }
+                Text(isGenerating ? "Building your plan…" : idleTitle).font(.headline)
+            }
+            .foregroundStyle(Color.labelPrimary)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Color.surfaceSecondary, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(ScalePressStyle())
+        .disabled(isGenerating)
     }
 }
 
@@ -828,14 +870,14 @@ private struct RegenerateButton: View {
 
 private struct SkeletonMealPlanContent: View {
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Spacing.md) {
             ForEach(0..<4, id: \.self) { _ in SkeletonMealSection() }
             // Placeholder for regenerate button
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(.systemFill))
-                .frame(height: 54)
+            Capsule()
+                .fill(Color.surfaceSecondary)
+                .frame(height: 52)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Spacing.lg)
         // One band across the whole placeholder, not one animation per bar.
         .shimmer()
         .accessibilityHidden(true)
@@ -844,36 +886,34 @@ private struct SkeletonMealPlanContent: View {
 
 private struct SkeletonMealSection: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color(.systemFill))
-                    .frame(width: 34, height: 34)
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color(.systemFill))
+        // The same shape as a loaded meal card: icon tile, title and kcal, two meals.
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            HStack(spacing: Spacing.md) {
+                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
+                    .fill(Color.surfaceSecondary)
+                    .frame(width: 36, height: 36)
+                Capsule()
+                    .fill(Color.surfaceSecondary)
                     .frame(width: 110, height: 15)
                 Spacer()
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color(.systemFill))
+                Capsule()
+                    .fill(Color.surfaceSecondary)
                     .frame(width: 55, height: 13)
             }
             ForEach(0..<2, id: \.self) { i in
-                HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(.systemFill))
+                HStack(spacing: Spacing.md) {
+                    Capsule()
+                        .fill(Color.surfaceSecondary)
                         .frame(width: i == 0 ? 160 : 120, height: 13)
                     Spacer()
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(.systemFill))
+                    Capsule()
+                        .fill(Color.surfaceSecondary)
                         .frame(width: 48, height: 13)
                 }
-                .padding(.leading, 46)
             }
         }
-        .padding(16)
-        .background(Color.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+        .padding(Spacing.lg)
+        .premiumCard(radius: Radius.tile)
     }
 }
 
@@ -905,8 +945,10 @@ private struct MissingFoodsBanner: View {
         if !missing.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Label("Some meals use food you don't have yet", systemImage: "cart.badge.plus")
-                    .font(.subheadline.weight(.semibold))
-                Text("Not in your cart or stock: \(missing.map(\.name).joined(separator: ", ")). Add them so the plan is made from your own kitchen." as String)
+                    .font(.headline)
+                    .foregroundStyle(Color.labelPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(String(localized: "Not in your cart or stock: \(missing.map { $0.name.localizedForApp }.joined(separator: ", ")). Add them so the plan is made from your own kitchen.", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
@@ -916,13 +958,16 @@ private struct MissingFoodsBanner: View {
                     AgentLoop.rebuildPlanNow()
                     added &+= 1
                 } label: {
+                    // A dark button (DESIGN.md: strong secondary action), so the open meal's
+                    // "Review recipe and log" stays the one accent button in view.
                     Label(String(localized: "Add \(missing.count) to cart and stock", bundle: .app), systemImage: "plus")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, Spacing.lg).frame(minHeight: 44)
-                        .background(Color.dullPink, in: Capsule())
-                        .foregroundStyle(Color.onAccent)
+                        .background(Color.labelPrimary, in: Capsule())
+                        .foregroundStyle(Color.surfaceGrouped)
                         .contentShape(Capsule())
                 }
+                .padding(.top, Spacing.xs)
                 .buttonStyle(ScalePressStyle())
                 .accessibilityIdentifier("meals.addMissing")
             }

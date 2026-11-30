@@ -32,23 +32,31 @@ struct CookWithWhatIHaveView: View {
         List {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.xs) {
-                        chip("All", selected: course == nil) { course = nil }
+                    HStack(spacing: Spacing.sm) {
+                        CourseChip(title: "All", selected: course == nil) { course = nil }
                         ForEach(CookbookRecipe.Course.allCases.filter { $0 != .sauce || !query.isEmpty }, id: \.self) { c in
-                            chip(c.title, selected: course == c) { course = course == c ? nil : c }
+                            CourseChip(title: c.title, selected: course == c) { course = course == c ? nil : c }
                         }
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Spacing.xs)
                 }
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                // Chips scroll to the screen's edge instead of being cut at the row's inset.
+                .scrollClipDisabled()
+                .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
                 .listRowBackground(Color.clear)
             }
 
             if loading {
-                ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                ProgressView("Finding recipes…")
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(Color.labelSecondary)
+                    .listRowBackground(Color.clear)
+            } else if !query.isEmpty && searchResults.isEmpty {
+                // The system's own "no results" state, as in My Stock's search.
+                ContentUnavailableView.search(text: query)
+                    .listRowBackground(Color.clear)
             } else if !query.isEmpty {
                 Section("From the cookbook") {
-                    if searchResults.isEmpty { Text(String(localized: "No recipe called “\(query)”.", bundle: .app)).foregroundStyle(.secondary) }
                     ForEach(searchResults) { recipe in
                         let missing = KitchenMatcher(names: stockNames).missing(in: recipe)
                         row(recipe, have: recipe.keyIngredients.count - missing.count, missing: missing)
@@ -108,15 +116,21 @@ struct CookWithWhatIHaveView: View {
         NavigationLink {
             CookbookRecipeView(recipe: recipe)
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: RecipeTranslations.shared.text(recipe.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
                 Text(details(recipe, have: have)).font(.footnote).foregroundStyle(Color.labelSecondary)
                 if !missing.isEmpty {
-                    Text("Missing: " + missing.map { $0.terms.first ?? $0.text }.joined(separator: ", "))
-                        .font(.footnote.weight(.medium)).foregroundStyle(Color.brandAmber)
+                    // One translatable sentence, with an icon so it isn't carried by weight alone.
+                    // An inline icon, not a Label: in a list a Label gets the wide icon column
+                    // and the row's separator jumps in to its text.
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                        Image(systemName: "cart.badge.plus").accessibilityHidden(true)
+                        Text(String(localized: "Missing: \(missing.map { $0.terms.first ?? $0.text }.joined(separator: ", "))", bundle: .app))
+                    }
+                    .font(.footnote.weight(.medium)).foregroundStyle(Color.labelPrimary)
                 }
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, Spacing.xs)
         }
         .accessibilityIdentifier("cookbook.recipe.\(recipe.id)")
     }
@@ -124,23 +138,18 @@ struct CookWithWhatIHaveView: View {
     private func details(_ recipe: CookbookRecipe, have: Int) -> String {
         var parts = [String(localized: "\(have) of \(recipe.keyIngredients.count) in stock", bundle: .app)]
         if let m = recipe.minutes { parts.append(String(localized: "\(m) min", bundle: .app)) }
-        parts.append("\((Int(recipe.perServing.kcal)).formatted()) kcal a serving")
+        parts.append(String(localized: "\((Int(recipe.perServing.kcal)).formatted()) kcal a serving", bundle: .app))
         return parts.joined(separator: " · ")
     }
+}
 
-    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? Color.surfaceGrouped : Color.labelPrimary)
-                .padding(.horizontal, 14).frame(minHeight: 36)
-                .background(selected ? Color.labelPrimary : Color.surfaceElevated, in: Capsule())
-                // The chip stays 36 pt tall; the tap area is 44.
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+extension CookbookRecipe {
+    /// "Main course · 30 min · 420 kcal a serving" under a recipe's name in a list.
+    @MainActor
+    static func listDetails(_ recipe: CookbookRecipe) -> String {
+        [recipe.course.title.localizedForApp, recipe.minutes.map { String(localized: "\($0) min", bundle: .app) },
+         String(localized: "\((Int(recipe.perServing.kcal)).formatted()) kcal a serving", bundle: .app)]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -154,6 +163,9 @@ struct CookbookRecipeView: View {
     @State private var showCooked = false
     @State private var addedToCart = false
     @State private var noShopMatch: [String] = []
+    @State private var addedTrigger = false
+    /// The icon and step-number column; follows the text size.
+    @ScaledMetric(relativeTo: .subheadline) private var iconColumn: CGFloat = 22
     /// The recipe in the app's language, translated on this iPhone (`RecipeTranslation.swift`).
     @State private var translations = RecipeTranslations.shared
 
@@ -167,13 +179,13 @@ struct CookbookRecipeView: View {
                     Text(verbatim: translations.text(recipe.title)).font(.title2.weight(.bold))
                     Text(subtitle).font(.subheadline).foregroundStyle(Color.labelSecondary)
                     HStack(spacing: Spacing.sm) {
-                        tile("\(Int(recipe.perServing.kcal))", "kcal")
+                        tile(Int(recipe.perServing.kcal).formatted(), "kcal")
                         tile("\(Int(recipe.perServing.protein.rounded())) g", "protein")
                         tile("\(Int(recipe.perServing.carbs.rounded())) g", "carbs")
                         tile("\(Int(recipe.perServing.fat.rounded())) g", "fat")
                     }
                     Text("A serving, estimated from USDA values for the ingredients.")
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
                 .padding(.vertical, Spacing.xs)
             }
@@ -184,16 +196,17 @@ struct CookbookRecipeView: View {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Image(systemName: state.symbol)
                             .foregroundStyle(state.color)
-                            .frame(width: 20)
+                            .frame(minWidth: iconColumn)
                         Text(verbatim: translations.text(line.text)).font(.subheadline)
                             .foregroundStyle(state.isAssumed ? Color.labelSecondary : Color.labelPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: Spacing.xs)
                         if let tag = state.tag {
                             Text(tag)
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(state == .missing ? Color.brandAmber : Color.labelSecondary)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background((state == .missing ? Color.brandAmber : Color.labelSecondary).opacity(0.14), in: Capsule())
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(state == .missing ? Color.labelPrimary : Color.labelSecondary)
+                                .padding(.horizontal, Spacing.sm).padding(.vertical, 2)
+                                .background(state == .missing ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
                                 .fixedSize()
                         }
                     }
@@ -211,13 +224,15 @@ struct CookbookRecipeView: View {
                         }
                         addedToCart = added > 0
                         noShopMatch = notInShop
+                        if added > 0 { addedTrigger.toggle() }
                     } label: {
                         Label(addedToCart ? "Added to your cart" : "Add what's missing to the cart", systemImage: addedToCart ? "checkmark" : "cart.badge.plus")
                     }
                     .disabled(addedToCart)
+                    .sensoryFeedback(.success, trigger: addedTrigger)
                     .accessibilityIdentifier("cookbook.addMissing")
                     if !noShopMatch.isEmpty {
-                        Text("Not in the shop's catalogue: \(noShopMatch.joined(separator: "; ")). Add to My Stock when you have it." as String)
+                        Text(String(localized: "Not in the shop's catalogue: \(noShopMatch.joined(separator: "; ")). Add to My Stock when you have it.", bundle: .app))
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
                 }
@@ -230,11 +245,15 @@ struct CookbookRecipeView: View {
             Section("Method") {
                 ForEach(Array(recipe.steps.enumerated()), id: \.offset) { i, step in
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                        Text("\(i + 1)" as String).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(Color.brandPrimary)
-                            .frame(width: 22, alignment: .leading)
+                        // The number column grows with the text, so the steps keep one edge.
+                        Text("\(i + 1)" as String).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(Color.labelPrimary)
+                            .frame(minWidth: iconColumn, alignment: .leading)
+                            .accessibilityLabel(String(localized: "Step \(i + 1)", bundle: .app))
                         Text(verbatim: translations.text(step)).font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Spacing.xs)
+                    .accessibilityElement(children: .combine)
                 }
             }
 
@@ -245,7 +264,7 @@ struct CookbookRecipeView: View {
                     Label("I cooked this", systemImage: "fork.knife")
                         .font(.headline)
                         .foregroundStyle(Color.surfaceGrouped)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .frame(maxWidth: .infinity, minHeight: 52)
                         .background(Color.labelPrimary, in: Capsule())
                         .contentShape(Capsule())
                 }
@@ -267,7 +286,7 @@ struct CookbookRecipeView: View {
     }
 
     private var subtitle: String {
-        var parts: [String] = [recipe.course.title]
+        var parts: [String] = [recipe.course.title.localizedForApp]
         let serves = recipe.servings.rounded() == recipe.servings ? "\(Int(recipe.servings))" : String(format: "%.1f", recipe.servings)
         parts.append(recipe.servingsEstimated ? String(localized: "about \(serves) servings", bundle: .app) : String(localized: "serves \(serves)", bundle: .app))
         if let m = recipe.minutes { parts.append(String(localized: "\(m) min", bundle: .app)) }
@@ -277,11 +296,13 @@ struct CookbookRecipeView: View {
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(value).font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption).foregroundStyle(Color.labelSecondary)
+            Text(label).font(.caption).foregroundStyle(Color.labelSecondary).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.sm)
+        .padding(.horizontal, Spacing.xs)
         .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -350,7 +371,6 @@ struct CookedRecipeSheet: View {
         _slot = State(initialValue: slot)
     }
     @State private var useStock = true
-    @State private var done: String?
     @State private var stock = StockStore.shared
 
     var body: some View {
@@ -363,7 +383,9 @@ struct CookedRecipeSheet: View {
                     .accessibilityIdentifier("cookbook.eaten")
                     FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
                     Text(String(localized: "\(Int((recipe.perServing.kcal * eaten).rounded())) kcal · \(Int((recipe.perServing.protein * eaten).rounded())) g protein", bundle: .app))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
                 } header: { Text("Log what you ate") }
 
                 Section {
@@ -372,8 +394,8 @@ struct CookedRecipeSheet: View {
                         .accessibilityIdentifier("cookbook.useStock")
                     if useStock {
                         ForEach(Array(recipe.keyIngredients.enumerated()), id: \.offset) { _, line in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(line.text).font(.footnote)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                Text(verbatim: RecipeTranslations.shared.text(line.text)).font(.subheadline)
                                 StockSummaryLine(summary: CookbookCooking.summary(for: line, store: stock))
                             }
                         }
@@ -382,9 +404,6 @@ struct CookedRecipeSheet: View {
                     Text("Takes the whole recipe's amounts from the matching foods in stock. Kitchen basics are left alone. Undo puts them back.")
                 }
 
-                if let done {
-                    Section { Label(done, systemImage: "checkmark.circle.fill").foregroundStyle(Color.ringProtein) }
-                }
             }
             .navigationTitle("I cooked this")
             .navigationBarTitleDisplayMode(.inline)
@@ -396,6 +415,8 @@ struct CookedRecipeSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(Radius.sheet)
     }
 
     private func log() {
@@ -472,29 +493,37 @@ struct CookbookBrowserView: View {
         List {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.sm) {
                         CourseChip(title: "All", selected: course == nil) { course = nil }
                         ForEach(CookbookRecipe.Course.allCases, id: \.self) { c in
                             CourseChip(title: c.title, selected: course == c) { course = course == c ? nil : c }
                         }
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Spacing.xs)
                 }
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                // Chips scroll to the screen's edge instead of being cut at the row's inset.
+                .scrollClipDisabled()
+                .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: Spacing.lg))
                 .listRowBackground(Color.clear)
             }
             Section {
-                if all.isEmpty { ProgressView().frame(maxWidth: .infinity) }
+                if all.isEmpty {
+                    ProgressView("Loading recipes…").frame(maxWidth: .infinity).foregroundStyle(Color.labelSecondary)
+                } else if shown.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                        .listRowBackground(Color.clear)
+                }
                 ForEach(shown.prefix(200)) { recipe in
                     NavigationLink {
                         CookbookRecipeView(recipe: recipe, slot: slot)
                     } label: {
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
                             Text(verbatim: RecipeTranslations.shared.text(recipe.title)).font(.subheadline.weight(.semibold))
-                            Text([recipe.course.title, recipe.minutes.map { String(localized: "\($0) min", bundle: .app) }, "\((Int(recipe.perServing.kcal)).formatted()) kcal a serving"]
-                                .compactMap { $0 }.joined(separator: " · "))
+                                .foregroundStyle(Color.labelPrimary)
+                            Text(CookbookRecipe.listDetails(recipe))
                                 .font(.footnote).foregroundStyle(Color.labelSecondary)
                         }
+                        .padding(.vertical, Spacing.xs)
                     }
                     .accessibilityIdentifier("cookbook.recipe.\(recipe.id)")
                 }
@@ -504,6 +533,9 @@ struct CookbookBrowserView: View {
             Section { CookbookCredit(recipe: nil) }
                 .listRowBackground(Color.clear)
         }
+        // The same canvas as the other cookbook screens.
+        .scrollContentBackground(.hidden)
+        .background(Color.surfaceGrouped.ignoresSafeArea())
         .navigationTitle("Recipes")
         .navigationBarTitleDisplayMode(.inline)
         // Titles in the app's language (translated on this iPhone), as the list shows them.
@@ -527,16 +559,20 @@ struct CourseChip: View {
 
     var body: some View {
         Button(action: action) {
+            // DESIGN.md › Chips: selected uses the tint and the selection outline.
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? Color.surfaceGrouped : Color.labelPrimary)
-                .padding(.horizontal, 14).frame(minHeight: 36)
-                .background(selected ? Color.labelPrimary : Color.surfaceElevated, in: Capsule())
+                .foregroundStyle(Color.labelPrimary)
+                .padding(.horizontal, Spacing.lg).frame(minHeight: 36)
+                .background(selected ? Color.brandLight : Color.surface, in: Capsule())
+                .overlay { Capsule().strokeBorder(Color.hairline, lineWidth: selected ? 0 : 1) }
+                .selectionOutline(selected, cornerRadius: .infinity, showsResting: false)
                 // The chip stays 36 pt tall; the tap area is 44.
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -547,19 +583,22 @@ struct CookbookCredit: View {
     let recipe: CookbookRecipe?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             if let recipe, let page = recipe.pageURL {
                 Text(String(localized: "Recipe: “\(recipe.title.localizedForApp)” from the Wikibooks Cookbook, by its contributors.", bundle: .app))
-                Link("Open the original page", destination: page)
+                Link(destination: page) { Text("Open the original page").underline() }
             } else {
                 Text("Recipes from the Wikibooks Cookbook, by its contributors.")
-                Link("Wikibooks Cookbook", destination: URL(string: "https://en.wikibooks.org/wiki/Cookbook:Recipes")!)
+                Link(destination: URL(string: "https://en.wikibooks.org/wiki/Cookbook:Recipes")!) { Text("Wikibooks Cookbook").underline() }
             }
             Text("Adapted by Nourlo: amounts read into grams and nutrition estimated from USDA data.")
-            Link("Licence: CC BY-SA 4.0", destination: CookbookLibrary.licenseURL)
+            // Links are underlined in ink: grey like the text around them, they didn't read as links.
+            Link(destination: CookbookLibrary.licenseURL) { Text("Licence: CC BY-SA 4.0").underline() }
         }
         .font(.caption)
         .foregroundStyle(Color.labelSecondary)
+        .tint(Color.labelPrimary)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityIdentifier("cookbook.credit")
     }
 }
