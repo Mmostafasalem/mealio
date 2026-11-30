@@ -95,7 +95,7 @@ final class FoodChoiceShotsTests: XCTestCase {
         let app = open("favorites", diets: diets)
         let finish = app.buttons["onboarding.favorites.finish"]
         XCTAssertTrue(finish.waitForExistence(timeout: 30))
-        XCTAssertTrue(finish.label.hasPrefix("Looks good"), finish.label)
+        XCTAssertTrue(finish.label.hasPrefix("Continue with"), finish.label)
         settle(1.5)
         for id in contains { XCTAssertTrue(app.buttons["favorite.item." + id].exists, "\(name): \(id)") }
         for id in lacks { XCTAssertFalse(app.buttons["favorite.item." + id].exists, "\(name): \(id)") }

@@ -8,6 +8,17 @@ struct FeatureOffPrompt: View {
     let turnOn: () -> Void
     let close: () -> Void
 
+    /// "Workouts are off": one whole sentence per feature, so each language can agree
+    /// the verb with its own name (UX review N22, wording table).
+    static func offTitle(_ feature: AppFeature) -> String {
+        switch feature {
+        case .tracking: return "Calorie and food tracking is off"
+        case .meals: return "Meal planning is off"
+        case .groceries: return "Groceries and budget are off"
+        case .workouts: return "Workouts are off"
+        }
+    }
+
     var body: some View {
         VStack(spacing: Spacing.lg) {
             Image(systemName: feature.symbol)
@@ -19,7 +30,7 @@ struct FeatureOffPrompt: View {
                 .padding(.top, Spacing.xl)
 
             VStack(spacing: Spacing.sm) {
-                Text("\(feature.name) is turned off")
+                Text(Self.offTitle(feature))
                     .font(.title3.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)

@@ -337,7 +337,7 @@ private struct ChatAISetupView: View {
                     Toggle("Allow online AI suggestions", isOn: $sharingConsent)
                         .toggleStyle(.spring)
                         .accessibilityIdentifier("chat.aiConsent")
-                    NavigationLink("Privacy Policy") { LegalDocumentView(resource: "Privacy", title: "Privacy Policy") }
+                    NavigationLink("Privacy policy") { LegalDocumentView(resource: "Privacy", title: "Privacy policy") }
                 } header: {
                     Text("AI sharing")
                 } footer: {

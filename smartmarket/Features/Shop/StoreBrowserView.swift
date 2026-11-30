@@ -154,8 +154,8 @@ struct StoreBrowserView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.progressTrack).frame(height: 8)
                     Capsule()
-                        // Red from 90% of the budget, as the budget sheet says.
-                        .fill(cart.budgetFraction >= 0.9 ? Color.brandDanger : Color.progress)
+                        // Red only when the list costs more than the budget (UX review N22).
+                        .fill(cart.isOverBudget ? Color.brandDanger : Color.progress)
                         .frame(width: geo.size.width * min(max(cart.budgetFraction, 0), 1), height: 8)
                         .animation(reduceMotion ? .none : .snappyValue, value: cart.budgetFraction)
                 }
@@ -270,7 +270,7 @@ struct StoreBrowserView: View {
                     }
                 }
                 Section {
-                    Text("The budget bar fills as your shopping list grows and turns red once you have used 90% of the budget. Under it you see how much is left.")
+                    Text("The budget bar fills as your shopping list grows and turns red only if the list costs more than the budget. Under it you see how much is left.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     AboutPricesNote(compact: true)

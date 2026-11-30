@@ -32,7 +32,7 @@ struct GoalsTargetsPage: View {
             }
 
             Section("Your body and goal") {
-                MetricTile(title: "Calories at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
+                MetricTile(title: "Calories your body uses at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
                 NavigationLink {
                     EditGoalView(vm: vm)
                 } label: {
@@ -188,8 +188,8 @@ struct AIAccountPage: View {
                     .toggleStyle(.spring)
                     .accessibilityIdentifier("profile.aiConsent")
                 NavigationLink {
-                    LegalDocumentView(resource: "Privacy", title: "Privacy Policy")
-                } label: { Label("Privacy Policy", systemImage: "hand.raised") }
+                    LegalDocumentView(resource: "Privacy", title: "Privacy policy")
+                } label: { Label("Privacy policy", systemImage: "hand.raised") }
             } header: {
                 Text("AI sharing")
             } footer: {
@@ -227,7 +227,7 @@ struct DataICloudPage: View {
         .navigationTitle("Data & iCloud")
         .navigationBarTitleDisplayMode(.inline)
         .alert("Delete all Nourlo data?", isPresented: $vm.showResetAlert) {
-            Button("Delete Data", role: .destructive) { deleteAllData() }
+            Button("Delete data", role: .destructive) { deleteAllData() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Deletes your online AI account, profile, food log, cart, budget and meal plans from this iPhone, and your synced shopping data from iCloud. Deleting an AI account requires a connection and valid sign-in; if that fails you can still erase this iPhone. If offline, iCloud deletion will finish when you reconnect to the same Apple Account. Apple Health syncing is turned off; data already in Apple Health stays there and can be deleted in the Health app.")
@@ -348,8 +348,8 @@ struct HelpLegalPage: View {
             }
             Section {
                 NavigationLink {
-                    LegalDocumentView(resource: "Privacy", title: "Privacy Policy")
-                } label: { Label("Privacy Policy", systemImage: "hand.raised") }
+                    LegalDocumentView(resource: "Privacy", title: "Privacy policy")
+                } label: { Label("Privacy policy", systemImage: "hand.raised") }
                 .accessibilityIdentifier("profile.privacy")
                 NavigationLink {
                     LegalDocumentView(resource: "Support", title: "Help & Support")
@@ -362,7 +362,7 @@ struct HelpLegalPage: View {
             }
             Section {
                 Link(destination: Constants.Support.mailURL) {
-                    Label("Email Support", systemImage: "envelope")
+                    Label("Email support", systemImage: "envelope")
                 }
                 .accessibilityHint(String(localized: "Opens Mail to write to \(Constants.Support.email)", bundle: .app))
                 .accessibilityIdentifier("profile.emailSupport")

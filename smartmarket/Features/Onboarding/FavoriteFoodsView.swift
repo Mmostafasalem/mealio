@@ -388,7 +388,7 @@ struct FavoriteFoodsView: View {
             vm.continueFrom(.favorites)
         } label: {
             Text(vm.canFinish
-                 ? String(localized: "Looks good — \(vm.favoritesCount) foods", bundle: .app)
+                 ? String(localized: "Continue with \(vm.favoritesCount) foods", bundle: .app)
                  : String(localized: "Pick \(Constants.Onboarding.minimumFavorites - vm.favoritesCount) more to continue", bundle: .app))
                 .contentTransition(.numericText())
                 .primaryButtonLabel(enabled: vm.canFinish)

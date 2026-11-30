@@ -300,7 +300,7 @@ final class ReleaseSmokeTests: XCTestCase {
         // "Pick your foods" opens with a ready list from the diet and goal, already
         // past the minimum, so Next works straight away.
         let finish = app.buttons["onboarding.favorites.finish"]
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Looks good'"), object: finish)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Continue with'"), object: finish)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed, "the ready list meets the minimum")
         XCTAssertTrue(app.descendants(matching: .any)["favorites.yourList"].firstMatch.waitForExistence(timeout: 5))
         favourites?()
@@ -320,12 +320,12 @@ final class ReleaseSmokeTests: XCTestCase {
         launchForTesting(app)
         let finish = app.buttons["onboarding.favorites.finish"]
         XCTAssertTrue(finish.waitForExistence(timeout: 30), "the foods screen")
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Looks good'"), object: finish)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH 'Continue with'"), object: finish)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, "the ready list meets the minimum")
         XCTAssertTrue(app.descendants(matching: .any)["favorites.yourList"].firstMatch.waitForExistence(timeout: 10))
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         check()
-        // The list is saved only at the end of onboarding; "Looks good" moves on to the week.
+        // The list is saved only at the end of onboarding; "Continue with N foods" moves on to the week.
         for _ in 0..<2 where !app.buttons["onboarding.week.continue"].exists {
             tap("onboarding.favorites.finish", in: app)
             if app.buttons["onboarding.week.continue"].waitForExistence(timeout: 30) { break }
@@ -500,7 +500,7 @@ final class ReleaseSmokeTests: XCTestCase {
         }
         XCTAssertTrue(delete.isHittable)
         delete.tap()
-        app.alerts.buttons["Delete Data"].tap()
+        app.alerts.buttons["Delete data"].tap()
         XCTAssertTrue(app.buttons["onboarding.start"].waitForExistence(timeout: 120),
                       "Test account deletion must complete before onboarding restarts.")
         capture("live-guest-account-deleted")

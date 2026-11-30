@@ -276,13 +276,12 @@ final class ShoppingCartService {
     var budgetRemaining: Double { weeklyBudget - total }
     var budgetFraction: Double { min(total / max(weeklyBudget, 1), 1) }
 
-    var budgetColor: Color {
-        switch budgetFraction {
-        case ..<0.7:   return .brandPrimary
-        case 0.7..<0.9: return .brandAmber
-        default:       return .brandDanger
-        }
-    }
+    /// Whether the list costs more than the budget: the only time budget figures are red.
+    var isOverBudget: Bool { budgetRemaining < 0 }
+
+    /// Ink while under budget, danger red only for a real overspend (UX review N22: an
+    /// under-budget amount never looks like an error).
+    var budgetColor: Color { isOverBudget ? .brandDanger : .labelPrimary }
 
     // MARK: - Mutations
 
