@@ -84,7 +84,6 @@ struct StockView: View {
         .background { GrainyGradient().ignoresSafeArea() }
         .navigationBarHidden(false)
         .searchable(text: $query, prompt: "Find food At home")
-        .accessibilityIdentifier("shop.atHome")
         .sheet(isPresented: $showAdd) {
             LogFoodSheet(vm: logVM, onSelect: { food, amount in
                 do { try store.add(food: food, amount: amount) }

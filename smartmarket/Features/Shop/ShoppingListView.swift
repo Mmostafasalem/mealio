@@ -41,7 +41,7 @@ final class ShoppingListModel {
         let amount: String
     }
 
-    init(cart: ShoppingCartService? = nil, visibleFor: Duration = .seconds(8)) {
+    init(cart: ShoppingCartService? = nil, visibleFor: Duration = .seconds(10)) {
         self.cart = cart ?? .shared
         self.visibleFor = visibleFor
     }

@@ -82,7 +82,7 @@ final class ShoppingListUITests: XCTestCase {
 
         // At home.
         app.buttons["At home"].firstMatch.tap()
-        XCTAssertTrue(el("shop.atHome", app).waitForExistence(timeout: 5))
+        XCTAssertTrue(el("stock.add", app).waitForExistence(timeout: 5))
         XCTAssertTrue(el("stock.cook", app).exists, "Cook with what I have is reachable from At home")
         shot("athome")
         app.buttons["To buy"].firstMatch.tap()
@@ -99,12 +99,12 @@ final class ShoppingListUITests: XCTestCase {
         XCTAssertTrue(put.waitForExistence(timeout: 5))
         shot("bought-offer")
         put.tap()
-        let undo = app.buttons["undoToast.undo"].firstMatch
+        let undo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Undo")).firstMatch
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         shot("bought-athome-undo")
         // At home has it now.
         app.buttons["At home"].firstMatch.tap()
-        XCTAssertTrue(el("shop.atHome", app).waitForExistence(timeout: 5))
+        XCTAssertTrue(el("stock.add", app).waitForExistence(timeout: 5))
         shot("bought-athome-list")
         app.buttons["To buy"].firstMatch.tap()
         XCTAssertTrue(el("shop.toBuy", app).waitForExistence(timeout: 5))
@@ -116,12 +116,14 @@ final class ShoppingListUITests: XCTestCase {
         let menu = app.buttons["shoppingList.menu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         menu.tap()
-        let clear = app.buttons["shoppingList.clear"].firstMatch
+        let clear = app.buttons["Clear list"].firstMatch
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
         shot("menu")
+        pause(1)
         clear.tap()
+        pause(0.5)
         XCTAssertTrue(el("shoppingList.empty", app).waitForExistence(timeout: 5), "Cleared at once, no confirmation")
-        let undo = app.buttons["undoToast.undo"].firstMatch
+        let undo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Undo")).firstMatch
         XCTAssertTrue(undo.waitForExistence(timeout: 3))
         shot("clear-undo")
         undo.tap()

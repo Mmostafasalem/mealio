@@ -105,7 +105,7 @@ final class LoggingStockUITests: XCTestCase {
         if !app.staticTexts["voice.result"].waitForExistence(timeout: 15), confirm.exists { confirm.tap() }
         let result = app.staticTexts["voice.result"]
         XCTAssertTrue(wait(result, "result"))
-        XCTAssertTrue(result.label.contains("Taken out of My Stock"), result.label)
+        XCTAssertTrue(result.label.contains("Taken from At home"), result.label)
         shot("G2a-voice-logged-taken-out-of-stock")
         app.buttons["voice.done"].tap()
 

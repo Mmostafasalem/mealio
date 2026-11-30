@@ -11,16 +11,15 @@ final class CookbookUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
-                               "-NourloUITesting", "YES", "-NourloEmptyKitchen"]
+                               "-NourloUITesting", "YES", "-NourloEmptyKitchen",
+                               // Food At home (the Shopping list only fills it once food is bought).
+                               "-NourloSeedStock", "Egg, whole, raw, fresh=600|Milk, reduced fat (2%)=1000|Bananas, raw=500|Rice, white, long-grain, regular, raw, enriched=1000|Potatoes, flesh and skin, raw=1000"]
         app.launch()
 
-        // Fill the kitchen: the plan's missing foods go to the cart, and the cart fills My Stock.
         app.tab("Meals").tap()
-        let addMissing = app.buttons["meals.addMissing"]
-        XCTAssertTrue(addMissing.waitForExistence(timeout: 15))
-        addMissing.tap()
-
-        app.navigationBars.buttons["At home"].tap()
+        let atHome = app.navigationBars.buttons["At home"]
+        XCTAssertTrue(atHome.waitForExistence(timeout: 15))
+        atHome.tap()
         let cook = app.buttons["stock.cook"]
         XCTAssertTrue(cook.waitForExistence(timeout: 10))
         cook.tap()

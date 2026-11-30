@@ -375,8 +375,8 @@ final class AlignmentShotTests: XCTestCase {
         }
         // At home: Shop's second half (the To buy / At home switch).
         toTop(app)
-        if go(app.buttons["At home"].firstMatch, until: [.id("shop.atHome")], in: app, scroll: false) {
-            shot("shop-athome", expect: shop + [.id("shop.atHome")], in: app)
+        if go(app.buttons["At home"].firstMatch, until: [.id("stock.add")], in: app, scroll: false) {
+            shot("shop-athome", expect: shop + [.id("stock.add")], in: app)
             _ = go(app.buttons["To buy"].firstMatch, until: [.id("shop.toBuy")], in: app, scroll: false)
         }
         let list: [Mark] = [.title("Shopping list")]

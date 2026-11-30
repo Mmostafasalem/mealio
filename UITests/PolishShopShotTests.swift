@@ -124,14 +124,13 @@ final class PolishShopShotTests: XCTestCase {
         }
 
         app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        let cart = element("shop.cart", app)
-        if cart.waitForExistence(timeout: 5) {
-            cart.tap()
+        // At home: Shop's second half (the cart is the To buy half now).
+        let atHome = app.buttons["At home"].firstMatch
+        if atHome.waitForExistence(timeout: 5) {
+            atHome.tap()
             pause(1.5)
-            shot("cart-1", app)
-            app.swipeUp(velocity: .slow)
-            shot("cart-2", app)
-            back(app)
+            shot("athome-1", app)
+            app.buttons["To buy"].firstMatch.tap()
         }
 
         if openChecklist(app) {
@@ -150,12 +149,12 @@ final class PolishShopShotTests: XCTestCase {
         app.swipeUp(velocity: .slow)
         shot("empty-shop-2", app)
         app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
-        let cart = element("shop.cart", app)
-        if cart.waitForExistence(timeout: 5) {
-            cart.tap()
+        let atHome = app.buttons["At home"].firstMatch
+        if atHome.waitForExistence(timeout: 5) {
+            atHome.tap()
             pause(1.5)
-            shot("empty-cart", app)
-            back(app)
+            shot("empty-athome", app)
+            app.buttons["To buy"].firstMatch.tap()
         }
         if openChecklist(app) { shot("empty-checklist", app) }
     }

@@ -905,7 +905,7 @@ final class ReleaseSmokeTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5))
         item.tap()
         tap("stock.consume", in: app)
-        XCTAssertTrue(app.staticTexts["Your stock starts here"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Nothing At home yet"].waitForExistence(timeout: 5))
         capture("Stock consumed")
     }
 

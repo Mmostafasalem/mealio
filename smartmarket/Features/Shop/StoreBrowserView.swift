@@ -13,7 +13,7 @@ struct StoreBrowserView: View {
 
     @State private var cart = ShoppingCartService.shared
     @State private var list = ShoppingListModel()
-    @SceneStorage("shop.segment") private var segment: ShopSegment = .toBuy
+    @State private var segment: ShopSegment = .toBuy
     @State private var showBudgetEditor = false
     @State private var budgetInput = ""
     @State private var budgetError: String?
@@ -30,7 +30,9 @@ struct StoreBrowserView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) { segmentPicker }
             .navigationTitle("Shop")
-            .navigationBarTitleDisplayMode(.large)
+            // Inline: the switch is pinned right under the bar (a large title can't sit above
+            // a pinned control without leaving an empty band when the page switches).
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if segment == .toBuy {
                     ToolbarItem(placement: .topBarTrailing) { ShoppingListMenu(model: list) }
