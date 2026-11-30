@@ -37,11 +37,20 @@ struct VoiceFoodMatch: Identifiable, Equatable {
     var summary: String {
         let amountText = LogFoodSheet.amountText(amount, basis: food.basis)
         var parts: [String] = []
-        if let count, let pieceName { parts.append("\(count.formatted(.number.precision(.fractionLength(0...2)))) × \(pieceName)") }
-        parts.append(amountText)
+        if let count, let pieceName, let spoon = Self.spoons[pieceName] {
+            // "2 tbsp · about 30 g": a spoon is a measure, and its weight an estimate.
+            parts.append("\(count.formatted(.number.precision(.fractionLength(0...2)))) \(spoon)")
+            parts.append(String(localized: "about \(amountText)", bundle: .app))
+        } else {
+            if let count, let pieceName { parts.append("\(count.formatted(.number.precision(.fractionLength(0...2)))) × \(pieceName)") }
+            parts.append(amountText)
+        }
         parts.append(String(localized: "\((kcal).formatted()) kcal", bundle: .app))
         return parts.joined(separator: " · ")
     }
+
+    /// Spoon measures, as the summary writes them.
+    private static let spoons = ["tablespoon": "tbsp", "teaspoon": "tsp"]
 
     /// The calories that will be logged: the person's own figure, else the estimate.
     var kcal: Int { kcalOverride ?? estimatedKcal }
@@ -724,6 +733,9 @@ enum VoiceAmounts {
             case .bowl?: return (amount / count, "bowl")
             case .cup?: return (amount / count, "cup")
             case .handful?: return (amount / count, "handful")
+            // Spoons are counted too, so "2 tablespoons" of mayo can be stepped one at a time.
+            case .tablespoon?: return (amount / count, "tablespoon")
+            case .teaspoon?: return (amount / count, "teaspoon")
             default: break
             }
         }
