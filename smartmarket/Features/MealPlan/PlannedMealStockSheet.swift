@@ -139,8 +139,11 @@ struct PlannedMealReview: View {
                             // Looks like a link (underlined, with the "opens elsewhere" arrow), not body text.
                             if let url = ingredient.food.sourceURL {
                                 Link(destination: url) {
-                                    Label { Text("Nutrition source").underline() } icon: { Image(systemName: "arrow.up.right") }
-                                        .labelStyle(.titleAndIcon)
+                                    // Inline, so it starts at the food name's edge like the lines above.
+                                    HStack(spacing: Spacing.xs) {
+                                        Text("Nutrition source").underline()
+                                        Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                                    }
                                 }
                                 .font(.footnote)
                                 .foregroundStyle(Color.labelPrimary)
