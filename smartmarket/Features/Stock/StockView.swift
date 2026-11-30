@@ -143,7 +143,7 @@ struct StockView: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(item.food.name.localizedForApp).foregroundStyle(Color.labelPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
+                    Text(String(localized: "\(NumberText.amount(item.amount)) \(item.food.basis.rawValue) available", bundle: .app))
                         .font(.subheadline).foregroundStyle(Color.labelSecondary)
                         .monospacedDigit()
                     if let expiry = item.expiryDay() {
@@ -209,7 +209,7 @@ private struct StockItemSheet: View {
         NavigationStack {
             Form {
                 Section(item.food.name.localizedForApp) {
-                    Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
+                    Text(String(localized: "\(NumberText.amount(item.amount)) \(item.food.basis.rawValue) available", bundle: .app))
                     TextField(String(localized: "Amount in \(item.food.basis.rawValue)", bundle: .app), text: $amount).keyboardType(.decimalPad)
                         .accessibilityIdentifier("stock.amount")
                     FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
@@ -295,7 +295,7 @@ struct FoodHistoryView: View {
                     Text(entry.name.localizedForApp).foregroundStyle(Color.labelPrimary)
                     Text("\(entry.loggedAt.formatted(date: .abbreviated, time: .shortened)) · \(entry.slot.title.localizedForApp)" as String)
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    Text(String(localized: "\(entry.amount.formatted(.number.grouping(.never))) \(entry.amountUnit) · \((entry.calories).formatted()) kcal", bundle: .app))
+                    Text(String(localized: "\(NumberText.amount(entry.amount)) \(entry.amountUnit) · \((entry.calories).formatted()) kcal", bundle: .app))
                         .font(.subheadline).monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)

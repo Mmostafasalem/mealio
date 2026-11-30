@@ -66,8 +66,9 @@ struct MealSlotRow: View {
 
     /// "150 g", "0.25 serving", "2 servings".
     static func amountText(_ entry: FoodLogEntry) -> String {
+        // Grams and millilitres to one decimal at most; servings keep quarters ("0.25").
+        guard entry.amountUnit == "serving" else { return NumberText.amount(entry.amount, unit: entry.amountUnit) }
         let number = entry.amount.formatted(.number.precision(.fractionLength(0...2)))
-        guard entry.amountUnit == "serving" else { return "\(number) \(entry.amountUnit)" }
         return "\(number) \(entry.amount > 1 ? "servings" : "serving")"
     }
 

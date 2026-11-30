@@ -488,10 +488,11 @@ struct LogFoodSheet: View {
     /// "0.5 serving", "2 servings", "100 g", "250 ml": no truncation, no
     /// trailing zeros.
     static func amountText(_ amount: Double, basis: NutritionFood.Basis, locale: Locale = .current) -> String {
-        let number = amount.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
         switch basis {
-        case .serving: return "\(number) \(amount > 1 ? "servings" : "serving")"
-        case .grams, .millilitres: return "\(number) \(basis.rawValue)"
+        case .serving:
+            let number = amount.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+            return "\(number) \(amount > 1 ? "servings" : "serving")"
+        case .grams, .millilitres: return NumberText.amount(amount, unit: basis.rawValue, locale: locale)
         }
     }
 
@@ -767,7 +768,7 @@ struct ServingDetailView: View {
 
     /// The number alone ("150", "1.5"); the unit is written once, beside the field.
     private func amountNumber(_ amount: Double) -> String {
-        amount.formatted(.number.precision(.fractionLength(0...2)))
+        amount.formatted(.number.precision(.fractionLength(food.basis == .serving ? 0...2 : 0...1)).grouping(.never))
     }
 
     private func amountStepButton(_ symbol: String, label: String, id: String, enabled: Bool,
@@ -789,7 +790,7 @@ struct ServingDetailView: View {
     }
 
     private func formatAmount(_ amount: Double) -> String {
-        let number = amount.formatted(.number.precision(.fractionLength(0...2)))
+        let number = amount.formatted(.number.precision(.fractionLength(food.basis == .serving ? 0...2 : 0...1)).grouping(.never))
         // Servings say "1×" so the number fits beside the stepper ("1 serving" didn't).
         return food.basis == .serving ? "\(number)×" : "\(number) \(food.basis.rawValue)"
     }
@@ -826,7 +827,7 @@ struct ServingDetailView: View {
                     .accessibilityValue(kcalOverride == nil ? String(localized: "\((kcal).formatted()) kcal, estimated", bundle: .app) : String(localized: "\((kcal).formatted()) kcal, your value", bundle: .app))
                     .accessibilityHint(canTypeKcal ? "Type your own calories" : "")
                     .accessibilityIdentifier("logFood.kcal")
-                    Text(String(localized: "kcal · \(grams.formatted(.number.precision(.fractionLength(0...2)))) \(food.basis.rawValue)", bundle: .app)).font(.subheadline).foregroundStyle(Color.labelSecondary)
+                    Text(String(localized: "kcal · \(amountNumber(grams)) \(food.basis.rawValue)", bundle: .app)).font(.subheadline).foregroundStyle(Color.labelSecondary)
                     if kcalOverride != nil {
                         HStack(spacing: Spacing.sm) {
                             Label(String(localized: "Your value · estimate \((estimatedKcal).formatted()) kcal", bundle: .app), systemImage: "pencil")
@@ -1104,7 +1105,7 @@ struct ServingDetailView: View {
 
     /// "22.7", never "22.727273".
     static func oneDecimal(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))
+        NumberText.amount(value)
     }
 
     private struct Preset { let id: String; let title: String; let amount: Double }

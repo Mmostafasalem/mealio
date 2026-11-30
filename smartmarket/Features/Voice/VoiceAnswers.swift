@@ -86,7 +86,8 @@ enum VoiceAnswers {
         case .caloriesEaten:
             let summary = CaloriesLeftSummary.current(now: now)
             return VoiceAnswer(symbol: "flame.fill", title: "Calories eaten today", value: String(localized: "\(summary.eaten) kcal", bundle: .app),
-                               detail: summary.hasGoal ? "of \(summary.goal) kcal · \(entries.count) food\(entries.count == 1 ? "" : "s") logged" : "",
+                               detail: summary.hasGoal ? (entries.count == 1 ? String(localized: "of \(summary.goal) kcal · 1 food logged", bundle: .app)
+                                                                : String(localized: "of \(summary.goal) kcal · \(entries.count) foods logged", bundle: .app)) : "",
                                spoken: words.eaten(summary.eaten))
         case .protein, .carbs, .fat:
             let goal = CaloriesLeftSummary.current(now: now).goal

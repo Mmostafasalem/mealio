@@ -81,7 +81,7 @@ struct MealReviewSheet: View {
         let cart = ShoppingCartService.shared
         let reason = String(localized: "For \(entry.foodName.localizedForApp)", bundle: .app)
         for ingredient in missing {
-            let quantity = "\(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue)"
+            let quantity = "\(NumberText.amount(ingredient.amount)) \(ingredient.food.basis.rawValue)"
             cart.addCustom(name: ingredient.food.name, amountText: quantity, reason: reason,
                            key: "planned_" + operationID + "_" + ingredient.food.id)
         }
@@ -151,7 +151,7 @@ struct PlannedMealReview: View {
                 } else if let missing, !missing.isEmpty {
                     Section("Needed before cooking") {
                         ForEach(missing) { ingredient in
-                            Text(String(localized: "\(ingredient.food.name) · \(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue) missing", bundle: .app))
+                            Text(String(localized: "\(ingredient.food.name) · \(NumberText.amount(ingredient.amount)) \(ingredient.food.basis.rawValue) missing", bundle: .app))
                         }
                         Button("Add missing ingredients to shopping list") { addMissing(missing) }
                             .accessibilityIdentifier("plannedMeal.addMissing")

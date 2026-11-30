@@ -214,7 +214,7 @@ struct CalorieInsightsView: View {
                             .foregroundStyle(Color.labelSecondary)
                     }
                     .accessibilityLabel("Daily target")
-                    .accessibilityValue("\(insights.target) kilocalories")
+                    .accessibilityValue(String(localized: "\(insights.target) kilocalories", bundle: .app))
             }
             .chartXAxis {
                 if range == .week {

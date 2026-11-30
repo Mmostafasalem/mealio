@@ -557,7 +557,7 @@ private struct MealEntryRow: View {
                                 }
                             }
                             Spacer(minLength: Spacing.sm)
-                            Text(String(localized: "\(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue)", bundle: .app))
+                            Text(String(localized: "\(NumberText.amount(ingredient.amount)) \(ingredient.food.basis.rawValue)", bundle: .app))
                                 .font(.footnote.weight(.medium)).foregroundStyle(Color.labelSecondary)
                                 .monospacedDigit()
                                 .fixedSize()
