@@ -59,6 +59,23 @@ struct NameStepView: View {
         }
         // The page keeps its place when the keyboard comes up: no scrolling, no squeeze.
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        // While typing, the keyboard covers the pinned Next: the keyboard's own bar carries
+        // Done (closes it; the number pad has no return key) and Next, so the main action
+        // stays in reach and nothing beside the field looks like it (UX review N19).
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Button("Done") { focusedField = nil }
+                    .accessibilityIdentifier("onboarding.keyboardDone")
+                Spacer()
+                Button("Next") {
+                    focusedField = nil
+                    vm.continueFrom(.name)
+                }
+                .fontWeight(.semibold)
+                .disabled(typedAge == nil)
+                .accessibilityIdentifier("onboarding.keyboardNext")
+            }
+        }
         .onAppear { if ageText.isEmpty { ageText = String(vm.age) } }
         .onChange(of: ageText) { _, text in
             // Western digits only, three at most.
@@ -158,25 +175,6 @@ struct NameStepView: View {
                         stepButton("plus", name: "One year older", delta: 1,
                                    disabled: (typedAge ?? Self.ageRange.lowerBound) >= Self.ageRange.upperBound)
                     }
-                }
-                // The number pad has no return key, so a plain button closes the keyboard.
-                // Beside the field it stays above the keyboard. It is the only Done (the
-                // keyboard bar's second one is gone) and it is neutral: the screen's one
-                // accent button is Next.
-                if focusedField != nil {
-                    Button { focusedField = nil } label: {
-                        Text("Done")
-                            .font(.headline)
-                            .foregroundStyle(Color.labelPrimary)
-                            .padding(.horizontal, Spacing.xl)
-                            .frame(minHeight: 52)
-                            .background(Color.surface, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(ScalePressStyle())
-                    .accessibilityIdentifier("onboarding.closeKeyboard")
-                    .transition(.opacity)
                 }
             }
             .sensoryFeedback(.selection, trigger: vm.age)

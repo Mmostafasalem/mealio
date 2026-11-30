@@ -13,6 +13,8 @@ struct FavoriteFoodsView: View {
     @State private var openSection: FoodSection?
     /// A food an allergy rules out, waiting for "Add anyway".
     @State private var allergyQuestion: CatalogItem?
+    /// What each section had chosen before its "Select all", while that can still be undone.
+    @State private var beforeSelectAll: [String: Set<String>] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -62,6 +64,8 @@ struct FavoriteFoodsView: View {
     /// Picks or unpicks a food. One the diet hides is added straight away unless an allergy
     /// is the reason: then the person is asked first.
     private func pick(_ item: CatalogItem) {
+        // A change by hand ends "Undo select all" (it would take this one back too).
+        beforeSelectAll = [:]
         let hiding = vm.hidingDiets(item)
         if !vm.favoriteFoodIDs.contains(item.id), hiding.contains(where: \.isAllergy) {
             allergyQuestion = item
@@ -70,7 +74,28 @@ struct FavoriteFoodsView: View {
         }
     }
 
+    /// "Select all" in a section, or, right after it, taking exactly that back: the foods
+    /// chosen before stay chosen. Opening a section never chooses anything (UX review N03).
+    private func selectAllTapped(in section: FoodSection) {
+        let inSection = Set(section.items.map(\.id))
+        withAnimation(reduceMotion ? nil : .snappyValue) {
+            if let before = beforeSelectAll[section.id] {
+                for item in section.items where vm.favoriteFoodIDs.contains(item.id) && !before.contains(item.id) {
+                    vm.toggleFavorite(item)
+                }
+                beforeSelectAll[section.id] = nil
+            } else {
+                let chosen = vm.favoriteFoodIDs.intersection(inSection)
+                let wasAll = Set(section.items.filter { !vm.isHidden($0) }.map(\.id)).isSubset(of: vm.favoriteFoodIDs)
+                vm.toggleAll(section.items)
+                if !wasAll { beforeSelectAll[section.id] = chosen }
+            }
+        }
+    }
+
     private func open(_ section: FoodSection?) {
+        // Leaving a section ends its undo.
+        beforeSelectAll = [:]
         withAnimation(reduceMotion ? nil : .snappy) { openSection = section }
     }
 
@@ -126,10 +151,13 @@ struct FavoriteFoodsView: View {
     private func section(_ section: FoodSection) -> some View {
         let groups = CatalogSubgroups.groups(of: section.items, in: section.category)
         return VStack(alignment: .leading, spacing: Spacing.md) {
+            let allowed = section.items.filter { !vm.isHidden($0) || vm.favoriteFoodIDs.contains($0.id) }
             CategorySectionHeader(section: section, selectedIDs: vm.favoriteFoodIDs,
                                   allSelected: Set(section.items.filter { !vm.isHidden($0) }.map(\.id)).isSubset(of: vm.favoriteFoodIDs),
+                                  selectable: allowed.count,
+                                  canUndo: beforeSelectAll[section.id] != nil,
                                   onClose: { open(nil) }) {
-                vm.toggleAll(section.items)
+                selectAllTapped(in: section)
             }
             ForEach(groups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -170,6 +198,7 @@ struct FavoriteFoodsView: View {
                 .font(.caption).foregroundStyle(Color.labelSecondary).monospacedDigit()
             Spacer()
             Button {
+                beforeSelectAll = [:]
                 withAnimation(reduceMotion ? nil : .snappyValue) { vm.toggleAll(items) }
             } label: {
                 Text(allPicked ? AppLocalization.translate("Clear", context: "selection") : "Select all".localizedForApp)
@@ -377,6 +406,10 @@ private struct CategorySectionHeader: View {
     let section: FoodSection
     let selectedIDs: Set<String>
     let allSelected: Bool
+    /// How many foods "Select all" would leave chosen (the ones the diet allows).
+    let selectable: Int
+    /// "Select all" was just used here: the button takes it back.
+    let canUndo: Bool
     let onClose: () -> Void
     let onToggleAll: () -> Void
 
@@ -414,7 +447,10 @@ private struct CategorySectionHeader: View {
                     .accessibilityLabel(String(localized: "\(count) picked", bundle: .app))
             }
             Button(action: onToggleAll) {
-                Text(allSelected ? "Clear all" : "Select all")
+                Text(canUndo ? "Undo select all"
+                     : allSelected ? "Clear all" : String(localized: "Select all \(selectable)", bundle: .app))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.labelPrimary)
                     .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs + 2)
@@ -424,8 +460,10 @@ private struct CategorySectionHeader: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(allSelected ? String(localized: "Clear \(section.title)", bundle: .app)
-                                            : String(localized: "Select all \(section.title)", bundle: .app))
+            .accessibilityLabel(canUndo ? String(localized: "Undo select all in \(section.title)", bundle: .app)
+                                : allSelected ? String(localized: "Clear \(section.title)", bundle: .app)
+                                : String(localized: "Select all \(section.title)", bundle: .app))
+            .accessibilityValue(canUndo || allSelected ? "" : String(localized: "\(selectable) foods", bundle: .app))
             .accessibilityIdentifier("favorites.selectAll.\(section.id)")
         }
         .font(.subheadline).fontWeight(.bold)
