@@ -3,6 +3,8 @@ import SwiftUI
 
 // MARK: - Cart item
 
+/// One line of the Shopping list (UX review N08: the cart and the checklist are one list).
+/// The fields after `quantity` are optional so lists saved by earlier builds still load.
 struct CartItem: Codable, Identifiable, Hashable {
     let id: UUID
     let catalogId: String
@@ -11,8 +13,28 @@ struct CartItem: Codable, Identifiable, Hashable {
     let price: Double          // single estimated price (or the real price the user entered)
     let category: String
     var quantity: Int
+    /// Ticked off as bought. `nil` (lines saved before the one list) means not bought.
+    var bought: Bool? = nil
+    /// Why Nourlo put it on the list ("For Tuesday's dinner", "Balanced week"); `nil` when the person added it.
+    var reason: String? = nil
+    /// An amount in words for food that isn't counted in packs ("150 g", "1 pack"), shown instead of "2 ×".
+    var amountText: String? = nil
+    /// `false` when there is no estimate (a food typed in, a plan ingredient): shown as "Price unknown", not €0.
+    var priceKnown: Bool? = nil
 
-    var lineTotal: Double { price * Double(quantity) }
+    var isBought: Bool { bought == true }
+    /// Not a catalogue product: typed in, said, or a plan ingredient (`custom-<old row id>`).
+    var isCustom: Bool { catalogId.hasPrefix(Self.customPrefix) }
+    var lineTotal: Double { priceKnown == false ? 0 : price * Double(quantity) }
+
+    static let customPrefix = "custom-"
+
+    /// The same line with another price or store; everything else (tick, reason, amount) is kept.
+    func with(price: Double? = nil, store: String? = nil) -> CartItem {
+        CartItem(id: id, catalogId: catalogId, name: name, store: store ?? self.store, price: price ?? self.price,
+                 category: category, quantity: quantity, bought: bought, reason: reason,
+                 amountText: amountText, priceKnown: priceKnown)
+    }
 }
 
 // MARK: - Shopping store definition
@@ -174,7 +196,7 @@ extension CatalogItem {
     /// A single estimated shelf price. There is no real price feed, so nothing is
     /// ever presented as a "sale" or compared against a fabricated "regular" price.
     func estimatedPrice(for store: ShopStore) -> Double {
-        let base = CatalogItem.itemBasePrices[id] ?? 1.99
+        let base = CatalogItem.itemBasePrices[id] ?? CatalogItem.additionPrices[id] ?? 1.99
         // ±5% variation per item so identical categories aren't identical prices.
         // Uses a STABLE hash so prices don't change between app launches.
         let nudge = 1.0 + (Double(id.stableHash % 10) - 5) / 100.0
@@ -206,7 +228,13 @@ final class ShoppingCartService {
     private init() { load() }
 
     var cartItems: [CartItem] = []
-    var weeklyBudget: Double = 60.0 { didSet { saveSettings() } }
+    var weeklyBudget: Double = 60.0 {
+        didSet {
+            saveSettings()
+            // The plan's note quotes the budget, and the groceries fit it.
+            if oldValue != weeklyBudget { NotificationCenter.default.post(name: .planInputsDidChange, object: nil) }
+        }
+    }
 
     /// Sensible bounds for user-entered amounts; anything outside is rejected
     /// with an inline message instead of corrupting totals.
@@ -224,12 +252,7 @@ final class ShoppingCartService {
         savePriceOverrides()
         // Update any matching cart items immediately
         for i in cartItems.indices where cartItems[i].catalogId == catalogId && cartItems[i].store == store {
-            cartItems[i] = CartItem(
-                id: cartItems[i].id, catalogId: catalogId,
-                name: cartItems[i].name, store: cartItems[i].store,
-                price: price, category: cartItems[i].category,
-                quantity: cartItems[i].quantity
-            )
+            cartItems[i] = cartItems[i].with(price: price)
         }
         save()
     }
@@ -263,50 +286,251 @@ final class ShoppingCartService {
 
     // MARK: - Mutations
 
+    /// Lines still to buy (not ticked).
+    var toBuy: [CartItem] { cartItems.filter { !$0.isBought } }
+    /// Lines on the list, bought or not ("View list · N").
+    var lineCount: Int { cartItems.count }
+
     func quantity(of catalogId: String, store: String) -> Int {
         cartItems.first { $0.catalogId == catalogId && $0.store == store }?.quantity ?? 0
     }
 
-    func add(_ item: CatalogItem, store: ShopStore) {
+    /// One more of `item` on the Shopping list. Nothing goes At home until it's bought
+    /// (`putAtHome`): the list is what you will buy, At home is what you have.
+    func add(_ item: CatalogItem, store: ShopStore, reason: String? = nil) {
         let price = effectivePrice(for: item, store: store)
         if let idx = cartItems.firstIndex(where: { $0.catalogId == item.id && $0.store == store.name }) {
             cartItems[idx].quantity += 1
+            // One more than was bought: the line is to buy again.
+            cartItems[idx].bought = nil
         } else {
             cartItems.append(CartItem(
                 id: UUID(), catalogId: item.id, name: item.name, store: store.name,
-                price: price, category: item.category.rawValue, quantity: 1
+                price: price, category: item.category.rawValue, quantity: 1, reason: reason
             ))
         }
         save()
     }
 
+    /// Puts at least `quantity` of `item` on the list, for `reason` (UX review N10). A food
+    /// already there is combined, not added twice, and running it again changes nothing.
+    /// Returns how many units were added.
+    @discardableResult
+    func ensure(_ item: CatalogItem, quantity: Int = 1, reason: String?) -> Int {
+        let wanted = max(quantity, 1)
+        if let idx = cartItems.firstIndex(where: { $0.catalogId == item.id }) {
+            let line = cartItems[idx]
+            var changed = false
+            if line.reason == nil, let reason { cartItems[idx].reason = reason; changed = true }
+            // Bought already: it's in the kitchen, so it isn't needed again.
+            guard !line.isBought, line.quantity < wanted else {
+                if changed { save() }
+                return 0
+            }
+            cartItems[idx].quantity = wanted
+            save()
+            return wanted - line.quantity
+        }
+        cartItems.append(CartItem(id: UUID(), catalogId: item.id, name: item.name, store: ShopStore.catalog.name,
+                                  price: effectivePrice(for: item, store: .catalog), category: item.category.rawValue,
+                                  quantity: wanted, reason: reason))
+        save()
+        return wanted
+    }
+
+    /// A food that isn't a catalogue product (typed, said, a plan ingredient). `key` makes it
+    /// safe to add again: the same key (or the same name, still to buy) is never added twice.
+    /// Returns the new line's id, or `nil` when nothing new was added.
+    @discardableResult
+    func addCustom(name: String, amountText: String? = nil, price: Double? = nil, reason: String? = nil,
+                   key: String = UUID().uuidString) -> UUID? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        let catalogId = CartItem.customPrefix + key
+        if let idx = cartItems.firstIndex(where: { $0.catalogId == catalogId }) {
+            // Asked again (a plan's amount may have changed): to buy, with the new amount.
+            if let amountText { cartItems[idx].amountText = amountText }
+            cartItems[idx].bought = nil
+            save()
+            return nil
+        }
+        if let product = CatalogItem.all.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            let isNew = !cartItems.contains { $0.catalogId == product.id }
+            ensure(product, reason: reason)
+            return isNew ? cartItems.first { $0.catalogId == product.id }?.id : nil
+        }
+        if cartItems.contains(where: { !$0.isBought && $0.name.caseInsensitiveCompare(name) == .orderedSame }) { return nil }
+        let known = (price ?? 0) > 0
+        let line = CartItem(id: UUID(), catalogId: catalogId, name: name, store: ShopStore.catalog.name,
+                            price: known ? (price ?? 0) : 0, category: "", quantity: 1, reason: reason,
+                            amountText: amountText?.isEmpty == false ? amountText : nil, priceKnown: known ? nil : false)
+        cartItems.append(line)
+        save()
+        return line.id
+    }
+
+    /// Rows written in the old checklist shape (a deal's Buy, sync from an older build) join
+    /// the list by the same rule as the first merge.
+    func absorb(_ rows: [GroceryItem]) {
+        let merged = ShoppingListMigration.merge(cart: cartItems, rows: rows, ticked: [:], firstRun: false)
+        guard merged != cartItems else { return }
+        cartItems = merged
+        save()
+    }
+
     func remove(_ catalogId: String, store: String) {
         if let idx = cartItems.firstIndex(where: { $0.catalogId == catalogId && $0.store == store }) {
-            if cartItems[idx].quantity > 1 {
+            let line = cartItems[idx]
+            if line.quantity > 1 {
                 cartItems[idx].quantity -= 1
             } else {
                 cartItems.remove(at: idx)
+            }
+            // Only lists saved before "bought → At home" filled the kitchen for food not yet bought.
+            if !line.isBought { CartStockLink.removed(catalogId) }
+        }
+        save()
+    }
+
+    /// Past this the plus stops adding.
+    nonisolated static let maxQuantity = 99
+
+    /// Sets a line's count (1…99), from the row's − / + control.
+    func setQuantity(_ id: UUID, to quantity: Int) {
+        guard let idx = cartItems.firstIndex(where: { $0.id == id }) else { return }
+        let new = min(max(quantity, 1), Self.maxQuantity)
+        let old = cartItems[idx].quantity
+        guard new != old else { return }
+        cartItems[idx].quantity = new
+        if new > old { cartItems[idx].bought = nil }
+        if new < old, !cartItems[idx].isBought { CartStockLink.removed(cartItems[idx].catalogId, units: old - new) }
+        save()
+    }
+
+    /// Ticks a line bought or to buy. Food goes At home only through `putAtHome`.
+    func setBought(_ id: UUID, _ bought: Bool) {
+        guard let idx = cartItems.firstIndex(where: { $0.id == id }), cartItems[idx].isBought != bought else { return }
+        cartItems[idx].bought = bought ? true : nil
+        save()
+    }
+
+    func line(_ id: UUID) -> CartItem? { cartItems.first { $0.id == id } }
+
+    // MARK: Bought → At home
+
+    /// What `putAtHome` put in the kitchen, so an undo can take exactly that back out.
+    struct PutAway: Equatable {
+        let lineID: UUID
+        let catalogId: String
+        let amount: Double
+        let unit: String
+    }
+
+    /// What a bought line would put At home: its packs, in the food's own unit. `nil` for food
+    /// with no food record (typed in, a spice mix) or already At home (a list from before
+    /// "bought → At home" filled the kitchen when food was added).
+    func atHomeAmount(for line: CartItem) -> (amount: Double, unit: String)? {
+        guard !line.isCustom, !CartStockLink.isLinked(line.catalogId),
+              let item = CatalogItem.byID[line.catalogId], let food = CartStockLink.food(for: item) else { return nil }
+        return (CartStockLink.packAmount(for: item, food: food) * Double(line.quantity), food.basis.rawValue)
+    }
+
+    /// Puts a bought line's food At home (My Stock), with its amount.
+    @discardableResult
+    func putAtHome(_ id: UUID, stock: StockStore? = nil) -> PutAway? {
+        guard let line = line(id), let (amount, unit) = atHomeAmount(for: line) else { return nil }
+        guard CartStockLink.restore(line.catalogId, amount: amount, stock: stock) else { return nil }
+        return PutAway(lineID: id, catalogId: line.catalogId, amount: amount, unit: unit)
+    }
+
+    /// Undo of "bought, put At home": both changes go back together.
+    func undoPutAway(_ putAway: PutAway, stock: StockStore? = nil) {
+        CartStockLink.takeBack(putAway.catalogId, amount: putAway.amount, stock: stock)
+        setBought(putAway.lineID, false)
+    }
+
+    // MARK: Remove, clear and undo
+
+    /// Everything a removal took away, for its undo: the lines as they were (amounts, ticks,
+    /// reasons), and the kitchen packs or links that went with them.
+    struct Removal {
+        var lines: [CartItem] = []
+        /// Packs an unbought line from an older list had put At home, taken back out with it.
+        var restock: [String: Double] = [:]
+        /// Bought lines whose food stays At home: the link goes, an undo restores it.
+        var links: [String: UUID] = [:]
+        var isEmpty: Bool { lines.isEmpty }
+    }
+
+    /// Takes lines off the list. Bought food stays At home; food never bought leaves the
+    /// kitchen if an older list had put it there.
+    @discardableResult
+    func removeLines(_ ids: Set<UUID>) -> Removal {
+        var removal = Removal()
+        for line in cartItems where ids.contains(line.id) {
+            removal.lines.append(line)
+            if line.isBought {
+                if let link = CartStockLink.forget(line.catalogId) { removal.links[line.catalogId] = link }
+            } else {
+                let left = CartStockLink.removed(line.catalogId, units: line.quantity)
+                if left > 0 { removal.restock[line.catalogId, default: 0] += left }
+            }
+        }
+        guard !removal.isEmpty else { return removal }
+        cartItems.removeAll { ids.contains($0.id) }
+        save()
+        return removal
+    }
+
+    /// "Clear list": everything goes at once, and Undo brings every line back (UX review N13).
+    @discardableResult
+    func clearList() -> Removal { removeLines(Set(cartItems.map(\.id))) }
+
+    /// Undo of a removal: each line comes back with its amount, tick and reason. A line the
+    /// person has meanwhile added again is kept and takes the larger amount.
+    func restore(_ removal: Removal) {
+        guard !removal.isEmpty else { return }
+        for (catalogId, amount) in removal.restock { CartStockLink.restore(catalogId, amount: amount) }
+        for (catalogId, id) in removal.links { CartStockLink.relink(catalogId, to: id) }
+        for line in removal.lines {
+            if let index = cartItems.firstIndex(where: { $0.id == line.id || ($0.catalogId == line.catalogId && $0.store == line.store) }) {
+                cartItems[index].quantity = max(cartItems[index].quantity, line.quantity)
+            } else {
+                let corrected = line.isCustom ? nil : correctedPrice(for: line.catalogId, store: line.store)
+                cartItems.append(line.with(price: corrected))
             }
         }
         save()
     }
 
     /// Undo merges removed quantities with current edits; never overwrite a newer cart.
-    func restoreRemovedLines(_ lines: [CartItem]) {
+    /// `restock`: how much of each catalogue id left My Stock with the lines; exactly that comes back.
+    func restoreRemovedLines(_ lines: [CartItem], restock: [String: Double] = [:]) {
         guard !lines.isEmpty else { return }
+        for (catalogId, amount) in restock { CartStockLink.restore(catalogId, amount: amount) }
         for line in lines {
             if let index = cartItems.firstIndex(where: { $0.catalogId == line.catalogId && $0.store == line.store }) {
                 cartItems[index].quantity += line.quantity
             } else {
-                cartItems.append(CartItem(id: line.id, catalogId: line.catalogId, name: line.name,
-                    store: line.store, price: correctedPrice(for: line.catalogId, store: line.store) ?? line.price,
-                    category: line.category, quantity: line.quantity))
+                cartItems.append(line.with(price: correctedPrice(for: line.catalogId, store: line.store)))
             }
         }
         save()
     }
 
-    func clear() { cartItems = []; save() }
+    /// Empties the list, and takes out of My Stock the packs that older lists put there for food
+    /// not yet bought. `keepStock` (the weekly "empty the cart only") leaves My Stock as it is.
+    /// Returns how much of each food left My Stock, for an undo.
+    @discardableResult
+    func clear(keepStock: Bool = false) -> [String: Double] {
+        if keepStock {
+            CartStockLink.forgetAll()
+            cartItems = []
+            save()
+            return [:]
+        }
+        return clearList().restock
+    }
 
     func resetAll() {
         cartItems = []
@@ -316,6 +540,8 @@ final class ShoppingCartService {
         UserDefaults.standard.removeObject(forKey: budgetKey)
         UserDefaults.standard.removeObject(forKey: overridesKey)
         UserDefaults.standard.removeObject(forKey: Self.tickedQuantitiesKey)
+        UserDefaults.standard.removeObject(forKey: ShoppingListMigration.mergedKey)
+        GroceryStorage.save([])
         NotificationCenter.default.post(name: .cartDidChange, object: nil)
     }
 
@@ -328,75 +554,39 @@ final class ShoppingCartService {
     private func save() {
         guard let data = try? JSONEncoder().encode(cartItems) else { return }
         UserDefaults.standard.set(data, forKey: cartKey)
-        syncToGroceryList()                                                 // mirror into Groceries tab
+        syncToGroceryList()                                                 // mirror for readers of the old key
         NotificationCenter.default.post(name: .cartDidChange, object: nil)  // AgentLoop regenerates plan
     }
 
-    /// Mirrors the cart into the unified grocery list so Shop items appear in the
-    /// Groceries tab. Cart-sourced rows use a "cart_" id prefix and are replaced
-    /// wholesale on every change (one-way sync — the cart is the source of truth).
+    /// Mirrors the list into the old checklist key (`groceryList`) as `cart_` rows with their
+    /// bought ticks, so older builds on the person's other devices, sync and the readers of that
+    /// key see the same list. One-way: the list here is the source of truth.
     private func syncToGroceryList() {
-        let existing = GroceryStorage.load()
-        let previous = Self.previousCartRows(existing)
-        var list = existing.filter { !$0.id.hasPrefix("cart_") }
-        let ticked = Self.loadTickedQuantities()
-        var stillTicked: [String: Int] = [:]
-        for ci in cartItems {
-            let id = Self.cartRowId(catalogId: ci.catalogId, store: ci.store)
-            // Keep the "bought" tick across re-syncs while it still covers every
-            // unit: going above the amount that was ticked un-ticks it, so
-            // removing one and adding it back keeps the tick.
-            var isBought = false
-            if let row = previous[id], row.allBought {
-                let covered = max(ticked[id] ?? 0, row.quantity)
-                isBought = ci.quantity <= covered
-                if isBought { stillTicked[id] = covered }
-            }
-            list.append(GroceryItem(
-                id: id,
-                foodId: ci.catalogId,
-                foodName: ci.name,
-                quantity: String(ci.quantity),
-                estimatedPrice: ci.lineTotal,
+        let rows = cartItems.map { line in
+            GroceryItem(
+                id: Self.cartRowId(catalogId: line.catalogId, store: line.store),
+                foodId: line.isCustom ? "" : line.catalogId,
+                foodName: line.name,
+                quantity: line.amountText ?? String(line.quantity),
+                estimatedPrice: line.lineTotal,
                 storeId: ShopStore.catalog.id,
                 storeName: "",
-                isBought: isBought
-            ))
+                isBought: line.isBought,
+                priceKnown: line.priceKnown
+            )
         }
-        GroceryStorage.save(list)
-        if stillTicked != ticked { Self.saveTickedQuantities(stillTicked) }
+        GroceryStorage.save(rows)
         NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
     }
 
-    // MARK: Bought ticks
+    // MARK: Bought ticks (lists saved before the one Shopping list)
 
-    /// How many units each bought cart row covered when it was ticked, so a
-    /// net-zero quantity edit keeps the tick. Kept on this device only.
+    /// How many units each bought cart row covered when it was ticked in the old checklist.
+    /// Read by the first merge (`ShoppingListMigration`); kept on this device only.
     nonisolated static let tickedQuantitiesKey = "cartTickedQuantities_v1"
 
     private static func loadTickedQuantities() -> [String: Int] {
         UserDefaults.standard.dictionary(forKey: tickedQuantitiesKey) as? [String: Int] ?? [:]
-    }
-
-    private static func saveTickedQuantities(_ ticked: [String: Int]) {
-        if ticked.isEmpty {
-            UserDefaults.standard.removeObject(forKey: tickedQuantitiesKey)
-        } else {
-            UserDefaults.standard.set(ticked, forKey: tickedQuantitiesKey)
-        }
-    }
-
-    /// The Groceries tab ticked or un-ticked a cart row: remember how many
-    /// units the tick covers (the row's quantity right now).
-    static func noteBoughtTick(rowId: String, quantity: String, isBought: Bool) {
-        guard parseCartRowId(rowId) != nil else { return }
-        var ticked = loadTickedQuantities()
-        if isBought, let units = Int(quantity.trimmingCharacters(in: .whitespaces)) {
-            ticked[rowId] = units
-        } else {
-            ticked[rowId] = nil
-        }
-        saveTickedQuantities(ticked)
     }
 
     /// Existing cart-sourced grocery rows keyed by their catalogue row id.
@@ -415,11 +605,17 @@ final class ShoppingCartService {
         return result
     }
 
-    /// Removes an entire cart line (all quantities) — used when the Groceries tab
-    /// deletes a cart-sourced row, so the deletion round-trips back to the cart.
-    func removeLine(catalogId: String, store: String) {
+    /// Removes an entire line (all quantities). `keepStock`: the food was bought, so My Stock
+    /// keeps it; otherwise packs an older list put there leave too. Returns how much left My Stock.
+    @discardableResult
+    func removeLine(catalogId: String, store: String, keepStock: Bool = false) -> Double {
+        let units = cartItems.filter { $0.catalogId == catalogId && $0.store == store }.reduce(0) { $0 + $1.quantity }
         cartItems.removeAll { $0.catalogId == catalogId && $0.store == store }
+        var left = 0.0
+        if keepStock { CartStockLink.forget(catalogId) }
+        else if units > 0 { left = CartStockLink.removed(catalogId, units: units) }
         save()
+        return left
     }
 
     /// The grocery-row id format for cart-sourced rows (see `syncToGroceryList`).
@@ -478,7 +674,26 @@ final class ShoppingCartService {
         }
         migrateToSingleCatalogue()
         applyPriceOverrides()
-        syncToGroceryList()   // ensure the Groceries tab reflects the cart on launch
+        mergeIntoOneList()
+        syncToGroceryList()   // the old checklist key mirrors the list from launch on
+    }
+
+    /// The cart and the checklist become one Shopping list (`ShoppingListMigration`). The first
+    /// run also reads the old bought ticks; later runs fold in only rows an older build or sync
+    /// wrote in the old shape. Safe to run on every launch: nothing is ever added twice, and the
+    /// old keys are only rewritten after the merged list is saved.
+    private func mergeIntoOneList() {
+        let defaults = UserDefaults.standard
+        let firstRun = !defaults.bool(forKey: ShoppingListMigration.mergedKey)
+        let rows = GroceryStorage.load()
+        let merged = ShoppingListMigration.merge(cart: cartItems, rows: rows,
+                                                 ticked: firstRun ? Self.loadTickedQuantities() : [:], firstRun: firstRun)
+        if merged != cartItems {
+            guard let data = try? JSONEncoder().encode(merged) else { return }
+            cartItems = merged
+            defaults.set(data, forKey: cartKey)
+        }
+        if firstRun { defaults.set(true, forKey: ShoppingListMigration.mergedKey) }
     }
 
     /// A correction can arrive without the cart (e.g. pulled by sync), so every
@@ -488,8 +703,7 @@ final class ShoppingCartService {
         for i in cartItems.indices {
             let line = cartItems[i]
             guard let price = correctedPrice(for: line.catalogId, store: line.store), price != line.price else { continue }
-            cartItems[i] = CartItem(id: line.id, catalogId: line.catalogId, name: line.name, store: line.store,
-                                    price: price, category: line.category, quantity: line.quantity)
+            cartItems[i] = line.with(price: price)
             changed = true
         }
         if changed, let data = try? JSONEncoder().encode(cartItems) { UserDefaults.standard.set(data, forKey: cartKey) }
@@ -522,9 +736,8 @@ final class ShoppingCartService {
             if let index = merged.firstIndex(where: { $0.catalogId == line.catalogId }) {
                 merged[index].quantity += line.quantity
             } else {
-                merged.append(CartItem(id: line.id, catalogId: line.catalogId, name: line.name, store: catalogue,
-                                       price: correctedPrice(for: line.catalogId, store: catalogue) ?? line.price,
-                                       category: line.category, quantity: line.quantity))
+                merged.append(line.with(price: correctedPrice(for: line.catalogId, store: catalogue) ?? line.price,
+                                        store: catalogue))
             }
         }
         cartItems = merged
@@ -591,9 +804,9 @@ enum EuroInput {
     static func message(for problem: Problem, example: String) -> String {
         switch problem {
         case .unreadable:
-            return "Enter an amount like \(example)."
+            return String(localized: "Enter an amount like \(example).", bundle: .app)
         case .outOfRange(let range):
-            return "Enter an amount from \(format(range.lowerBound)) to \(format(range.upperBound))."
+            return String(localized: "Enter an amount from \(format(range.lowerBound)) to \(format(range.upperBound)).", bundle: .app)
         }
     }
 

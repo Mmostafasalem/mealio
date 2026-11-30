@@ -11,6 +11,10 @@ struct WorkoutDetailView: View {
     @State private var session = WorkoutSession.shared
     @State private var markedDone = false
     @State private var guide: ExerciseGuide?
+    @State private var mode: WorkoutModeModel?
+    /// Asking before the running session is stopped, with the sets done so far.
+    @State private var confirmStop = false
+    @State private var setsDoneAtStop = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var weight: Double { AppState.shared.userProfile.weight }
@@ -26,15 +30,16 @@ struct WorkoutDetailView: View {
                     }
                     FlowLayout(spacing: Spacing.sm) {
                         fact(workout.kind.symbol, workout.kind.title)
-                        fact("clock", "\(workout.durationMinutes) min")
+                        fact("clock", String(localized: "\(workout.durationMinutes) min", bundle: .app))
                         fact("chart.bar.fill", workout.level.title)
-                        fact("flame.fill", "~\(workout.estimatedCalories(weightKg: weight)) kcal")
+                        fact("flame.fill", "~\((workout.estimatedCalories(weightKg: weight)).formatted()) kcal")
                     }
-                    Label(workout.isFromAI ? "Written by online AI for your stats and request" : (localReason ?? "Built on your phone"),
-                          systemImage: workout.isFromAI ? "sparkles" : "iphone")
-                        .font(.footnote)
-                        .foregroundStyle(Color.labelSecondary)
-                        .accessibilityIdentifier("workout.source")
+                    if workout.isFromAI {
+                        Label("Written by online AI for your stats and request", systemImage: "sparkles")
+                            .font(.footnote)
+                            .foregroundStyle(Color.labelSecondary)
+                            .accessibilityIdentifier("workout.source")
+                    }
                 }
                 .padding(.vertical, Spacing.xs)
             }
@@ -48,23 +53,17 @@ struct WorkoutDetailView: View {
                     let (exercise, item) = pair
                     Button { guide = item } label: {
                         HStack(alignment: .center, spacing: Spacing.md) {
-                            if let drawing = item.drawing {
-                                ExerciseDrawingCanvas(drawing: drawing, frame: 1)
-                                    .padding(4)
-                                    .frame(width: 72, height: 72)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                            } else if item.drawingPending {
-                                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                                    .fill(Color.surfaceSecondary)
-                                    .frame(width: 72, height: 72)
-                            } else if let motion = item.motion {
-                                ExerciseFrame(motion: motion, finish: true)
-                                    .padding(4)
-                                    .frame(width: 72, height: 72)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                            // Every row keeps its picture column, so the names line up.
+                            Group {
+                                if let picture = item.picture, ExercisePictures.shared.has(picture) {
+                                    ExercisePictureTile(picture: picture)
+                                } else {
+                                    ExerciseTilePlaceholder(symbol: workout.kind.symbol)
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(index + 1). \(exercise.name)")
+                            .frame(width: 72, height: 72)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                Text("\(index + 1). \(exercise.name.localizedForApp)" as String)
                                     .font(.headline)
                                     .foregroundStyle(Color.labelPrimary)
                                     .multilineTextAlignment(.leading)
@@ -86,8 +85,9 @@ struct WorkoutDetailView: View {
                             Image(systemName: "chevron.right")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Color.labelTertiary)
+                                .accessibilityHidden(true)
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Spacing.xs)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -98,9 +98,8 @@ struct WorkoutDetailView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Tap an exercise to see the movement and step-by-step notes.")
-                    // The drawings are CC BY-SA 4.0: credited wherever one is shown (not for
-                    // steps that show the posed figure instead).
-                    if guides.contains(where: { $0.drawing != nil }) { ExerciseDrawingCredit() }
+                    // RepDB's licence asks for its credit wherever its pictures are shown.
+                    if guides.contains(where: { $0.picture != nil }) { RepDBCredit() }
                 }
             }
 
@@ -133,6 +132,29 @@ struct WorkoutDetailView: View {
             }
         }
         .sheet(item: $guide) { ExerciseGuideSheet(guide: $0) }
+        .confirmationDialog("Another workout is in progress", isPresented: $confirmReplace, titleVisibility: .visible) {
+            Button("Start this one instead", role: .destructive) { startFresh() }
+            Button("Keep the other one", role: .cancel) {}
+        } message: {
+            if let other = session.workout {
+                Text(String(localized: "Starting this workout ends \(other.title.localizedForApp) without saving its sets.", bundle: .app))
+            } else {
+                Text("Starting this workout ends the other one without saving its sets.")
+            }
+        }
+        .confirmationDialog("Stop this workout?", isPresented: $confirmStop, titleVisibility: .visible) {
+            // Nothing done means nothing to save (and no calories counted).
+            if setsDoneAtStop > 0 { Button("Finish and save") { finishFromStrip() } }
+            Button("Stop without logging", role: .destructive) { stopWithoutLogging() }
+            Button("Keep going", role: .cancel) {}
+        } message: {
+            Text(setsDoneAtStop == 0 ? "No sets are done yet." : setsDoneAtStop == 1 ? "1 set is done." : "\(setsDoneAtStop) sets are done.")
+        }
+        .fullScreenCover(isPresented: Binding(get: { mode != nil }, set: { if !$0 { mode = nil } })) {
+            if let mode {
+                WorkoutModeView(model: mode) { self.mode = nil; markedDone = store.isCompletedToday(workout) }
+            }
+        }
         .safeAreaInset(edge: .bottom) {
             Group {
                 if let state = runningState {
@@ -160,6 +182,29 @@ struct WorkoutDetailView: View {
     private var currentStep: Int? { runningState?.index }
 
     /// Before starting: start the guided session, or just log it as done.
+    @State private var confirmReplace = false
+
+    private func startFresh() {
+        UserDefaults.standard.removeObject(forKey: WorkoutModeModel.draftKey)
+        session.start(workout)
+        mode = WorkoutModeModel(workout: workout)
+    }
+
+    /// Saves the sets done so far (as workout mode's Finish does) and shows the summary.
+    private func finishFromStrip() {
+        let model = WorkoutModeModel(workout: workout)
+        model.finish()
+        mode = model
+    }
+
+    /// Stops the session and drops its draft and pending timer notices; nothing is logged.
+    private func stopWithoutLogging() {
+        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { session.cancel() }
+        UserDefaults.standard.removeObject(forKey: WorkoutModeModel.draftKey)
+        WorkoutModeModel.cancelRestNotice()
+        WorkoutModeModel.cancelTimerNotice()
+    }
+
     @ViewBuilder private var startActions: some View {
         if isDone {
             PrimaryButton(title: "Logged for today", systemImage: "checkmark") {}
@@ -168,7 +213,8 @@ struct WorkoutDetailView: View {
         } else {
             VStack(spacing: Spacing.xs) {
                 PrimaryButton(title: "Start workout", systemImage: "play.fill") {
-                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { session.start(workout) }
+                    // Another workout still running: ask before its sets are dropped.
+                    if session.state != nil && !session.isRunning(workout) { confirmReplace = true } else { startFresh() }
                 }
                 .accessibilityHint("Steps through the exercises one at a time")
                 .accessibilityIdentifier("workout.start")
@@ -198,14 +244,16 @@ struct WorkoutDetailView: View {
                     .foregroundStyle(Color.labelPrimary)
                     .accessibilityLabel("Elapsed time")
                 Button {
-                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { session.cancel() }
+                    setsDoneAtStop = WorkoutModeModel.draftSetsDone(for: workout) ?? 0
+                    confirmStop = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title3)
                         .foregroundStyle(Color.labelTertiary)
-                        .frame(minWidth: 44, minHeight: 32)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Stop without logging")
+                .accessibilityLabel("Stop workout")
                 .accessibilityIdentifier("workout.session.stop")
             }
             if let step = state.current {
@@ -223,20 +271,11 @@ struct WorkoutDetailView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("workout.session.current")
             }
-            HStack(spacing: Spacing.sm) {
-                if state.canAdvance {
-                    SecondaryButton(title: "Next", systemImage: "forward.fill") {
-                        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { session.next() }
-                    }
-                    .accessibilityHint("Moves on to the next exercise")
-                    .accessibilityIdentifier("workout.session.next")
-                }
-                PrimaryButton(title: "Finish", systemImage: "checkmark") {
-                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { session.finish() }
-                }
-                .accessibilityHint("Logs this workout as done")
-                .accessibilityIdentifier("workout.session.finish")
+            PrimaryButton(title: "Continue workout", systemImage: "play.fill") {
+                mode = WorkoutModeModel(workout: workout)
             }
+            .accessibilityHint("Opens workout mode where you left off")
+            .accessibilityIdentifier("workout.session.continue")
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Workout in progress")
@@ -262,13 +301,13 @@ struct WorkoutDetailView: View {
     private var isDone: Bool { markedDone || store.isCompletedToday(workout) }
 
     private func fact(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: Spacing.xs) {
             Image(systemName: symbol)
             Text(text)
         }
             .font(.footnote.weight(.medium))
             .fixedSize()
-            .padding(.horizontal, 10).padding(.vertical, 6)
+            .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
             .background(Color.surfaceSecondary, in: Capsule())
             .foregroundStyle(Color.labelPrimary)
     }
@@ -281,24 +320,54 @@ struct WorkoutHistoryView: View {
     var body: some View {
         List {
             ForEach(store.completed) { session in
-                HStack(spacing: Spacing.sm) {
+                HStack(spacing: Spacing.md) {
                     Image(systemName: session.kind.symbol)
                         .foregroundStyle(Color.labelPrimary)
                         .frame(width: 28)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(session.title)
-                        Text("\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\(session.calories) kcal")
+                        Text(String(localized: "\(session.date.formatted(date: .abbreviated, time: .shortened)) · \(session.minutes) min · ~\((session.calories).formatted()) kcal", bundle: .app))
                             .font(.caption).foregroundStyle(Color.labelSecondary)
                     }
                 }
-                .swipeActions { Button("Delete", role: .destructive) { store.removeCompleted(session) } }
+                .swipeActions {
+                    Button("Delete", role: .destructive) {
+                        store.removeCompleted(session)
+                        // Its sets in Progress go with it.
+                        if let logID = session.logID { TrainingLogStore.shared.remove(id: logID) }
+                    }
+                }
             }
         }
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.surfaceGrouped.ignoresSafeArea())
+        .overlay {
+            // Every session deleted: say so instead of a blank page.
+            if store.completed.isEmpty {
+                ContentUnavailableView("No workouts yet", systemImage: "clock",
+                                       description: Text("Workouts you finish or mark as done show up here."))
+            }
+        }
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarHidden(false)
+    }
+}
+
+/// Stands in for an exercise picture RepDB doesn't have: the kind's symbol on a plain
+/// tile the same size, so rows keep one picture column. Never a drawn figure.
+struct ExerciseTilePlaceholder: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.title3)
+            .foregroundStyle(Color.labelSecondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -313,13 +382,15 @@ struct ExerciseLibraryView: View {
         Exercise.catalog.filter { exercise in
             (kind == nil || exercise.kind == kind)
                 && (query.isEmpty || exercise.name.localizedStandardContains(query)
-                    || exercise.muscles.localizedStandardContains(query))
+                    || exercise.name.localizedForApp.localizedStandardContains(query)
+                    || exercise.muscles.localizedForApp.localizedStandardContains(query)
+                    || exercise.muscles.localizedStandardContains(query)
+                    || exercise.muscleGroup.title.localizedStandardContains(query))
         }
     }
 
     var body: some View {
         let exercises = filtered()        // once per redraw, not once per use
-        let drawings = ExerciseDrawingsStatus.shared
         return List {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -330,40 +401,36 @@ struct ExerciseLibraryView: View {
                         }
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.lg, bottom: 4, trailing: 0))
+                .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: Spacing.xs, trailing: 0))
                 .listRowBackground(Color.clear)
             }
             Section {
                 if exercises.isEmpty {
-                    Text("No exercise matches your search.").foregroundStyle(Color.labelSecondary)
+                    ContentUnavailableView.search(text: query)
+                        .listRowBackground(Color.clear)
                 }
                 ForEach(exercises) { exercise in
                     Button { guide = ExerciseGuide(exercise: exercise) } label: {
                         HStack(spacing: Spacing.md) {
-                            if let drawing = drawings.drawing(forExercise: exercise.id) {
-                                ExerciseDrawingCanvas(drawing: drawing, frame: 1)
-                                    .padding(4)
-                                    .frame(width: 60, height: 60)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                            } else if drawings.isPending(forExercise: exercise.id) {
-                                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                                    .fill(Color.surfaceSecondary)
-                                    .frame(width: 60, height: 60)
-                            } else if let motion = exercise.motion {
-                                ExerciseFrame(motion: motion, finish: true)
-                                    .padding(4)
-                                    .frame(width: 60, height: 60)
-                                    .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                            // Every row keeps its picture column, so the names line up.
+                            Group {
+                                if let picture = exercise.picture, ExercisePictures.shared.has(picture) {
+                                    ExercisePictureTile(picture: picture)
+                                } else {
+                                    ExerciseTilePlaceholder(symbol: exercise.kind.symbol)
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 2) {
+                            .frame(width: 60, height: 60)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(exercise.name).font(.headline).foregroundStyle(Color.labelPrimary)
-                                Text("\(exercise.kind.title) · \(exercise.muscles)")
+                                Text("\(exercise.kind.title.localizedForApp) · \(exercise.muscles.localizedForApp)" as String)
                                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
                             Spacer(minLength: Spacing.sm)
                             Image(systemName: "chevron.right")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Color.labelTertiary)
+                                .accessibilityHidden(true)
                         }
                         .contentShape(Rectangle())
                     }
@@ -371,8 +438,8 @@ struct ExerciseLibraryView: View {
                     .accessibilityIdentifier("exercise." + exercise.id)
                 }
             } header: {
-                // The drawings are CC BY-SA 4.0: credited wherever they are shown, here above the list.
-                ExerciseDrawingCredit().textCase(nil)
+                // RepDB's licence asks for its credit wherever its pictures are shown, here above the list.
+                RepDBCredit().textCase(nil)
             }
         }
         .listStyle(.insetGrouped)

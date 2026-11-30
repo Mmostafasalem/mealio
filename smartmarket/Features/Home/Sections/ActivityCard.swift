@@ -20,9 +20,7 @@ struct ActivityCard: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack {
-                HomeCardTitle(title: "Activity today", symbol: "figure.walk")
-                Spacer()
+            HomeSectionHeader(title: "Activity today", subtitle: "From Apple Health", symbol: "figure.walk", section: .activity) {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.labelTertiary)
@@ -31,13 +29,8 @@ struct ActivityCard: View {
                 HStack(spacing: Spacing.lg) { stats }
                 VStack(alignment: .leading, spacing: Spacing.md) { stats }
             }
-            Text("From Apple Health")
-                .font(.caption)
-                .foregroundStyle(Color.labelSecondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Spacing.lg)
-        .premiumCard()
+        .homeSectionCard(.activity)
     }
 
     @ViewBuilder private var stats: some View {
@@ -49,7 +42,8 @@ struct ActivityCard: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             Image(systemName: symbol)
                 .font(.subheadline)
-                .foregroundStyle(Color.progress)
+                .foregroundStyle(Color.labelPrimary)
+                .accessibilityHidden(true)
             Text(value)
                 .font(.title2.weight(.bold).monospacedDigit())
                 .foregroundStyle(Color.labelPrimary)
@@ -60,15 +54,16 @@ struct ActivityCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Whole numbers with grouping, or a dash while unknown.
+    /// Whole numbers with the reader's thousands separator ("12,631", DESIGN.md › Typography),
+    /// or a dash while unknown.
     static func number(_ value: Double?) -> String {
         guard let value, value.isFinite else { return "–" }
         return Int(value.rounded()).formatted()
     }
 
     static func accessibilityText(steps: Double?, kcal: Double?) -> String {
-        let stepsText = steps.map { "\(Int($0.rounded()).formatted()) steps" } ?? "steps not available"
-        let kcalText = kcal.map { "\(Int($0.rounded()).formatted()) active kilocalories" } ?? "active energy not available"
-        return "Activity today from Apple Health: \(stepsText), \(kcalText)"
+        let stepsText = steps.map { String(localized: "\(Int($0.rounded()).formatted()) steps", bundle: .app) } ?? "steps not available".localizedForApp
+        let kcalText = kcal.map { String(localized: "\(Int($0.rounded()).formatted()) active kilocalories", bundle: .app) } ?? "active energy not available".localizedForApp
+        return String(localized: "Activity today from Apple Health: \(stepsText), \(kcalText)", bundle: .app)
     }
 }

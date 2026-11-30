@@ -10,8 +10,10 @@ struct TodaysLogCard: View {
             HStack(spacing: Spacing.md) {
                 // Title on one line, the remaining calories under it.
                 VStack(alignment: .leading, spacing: 2) {
-                    HomeCardTitle(title: "Today's Log", symbol: "list.bullet.clipboard.fill")
-                    Text("\(vm.remaining) kcal left")
+                    HomeCardTitle(title: "Today's log", symbol: "list.bullet.clipboard.fill")
+                    Text(vm.consumed > vm.goal
+                         ? String(localized: "\((vm.consumed - vm.goal).formatted()) kcal over", bundle: .app)
+                         : String(localized: "\((vm.goal - vm.consumed).formatted()) kcal left", bundle: .app))
                         .font(.footnote.weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(Color.labelSecondary)
@@ -31,7 +33,8 @@ struct TodaysLogCard: View {
                     slot: slot,
                     entries: vm.entries(for: slot),
                     onAdd: { vm.openLog(slot: slot) },
-                    onDelete: { vm.removeLog($0) }
+                    // Removed at once; Home offers Undo for a few seconds.
+                    onDelete: { entry in withAnimation(reduceMotion ? nil : .snappyValue) { vm.removeLog(entry) } }
                 )
                 if idx < MealSlot.allCases.count - 1 {
                     Divider().padding(.leading, HomeGrid.textInset)
@@ -61,11 +64,20 @@ struct MealSlotRow: View {
 
     private var kcal: Int { entries.reduce(0) { $0 + $1.calories } }
 
+    /// "150 g", "0.25 serving", "2 servings".
+    static func amountText(_ entry: FoodLogEntry) -> String {
+        let number = entry.amount.formatted(.number.precision(.fractionLength(0...2)))
+        guard entry.amountUnit == "serving" else { return "\(number) \(entry.amountUnit)" }
+        return "\(number) \(entry.amount > 1 ? "servings" : "serving")"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: HomeGrid.gap) {
                 Image(systemName: slot.sfSymbol)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
+                    // Sits in the 24 pt icon column: grows with the text only up to xLarge.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     .foregroundStyle(slot.accent)
                     .frame(width: HomeGrid.icon, height: HomeGrid.icon)
                     .background(slot.accent.opacity(0.12), in: Circle())
@@ -73,21 +85,21 @@ struct MealSlotRow: View {
                 Text(slot.title).font(.subheadline).fontWeight(.semibold)
                 Spacer()
                 if kcal > 0 {
-                    Text("\(kcal) kcal")
+                    Text(String(localized: "\((kcal).formatted()) kcal", bundle: .app))
                         .font(.footnote).fontWeight(.semibold)
                         .foregroundStyle(Color.labelSecondary).monospacedDigit()
                         .contentTransition(.numericText())
                 }
                 Button(action: onAdd) {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 22))
+                        .font(.title2)
                         .foregroundStyle(slot.accent)
                 }
                 .buttonStyle(.plain)
                 // 44pt target, with the glyph on the card's right edge.
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
-                .accessibilityLabel("Add to \(slot.title)")
+                .accessibilityLabel(String(localized: "Add to \(slot.title.localizedForApp)", bundle: .app))
             }
 
             ForEach(entries) { entry in
@@ -96,23 +108,27 @@ struct MealSlotRow: View {
                     // separate control for VoiceOver, Voice Control and Switch Control.
                     HStack(spacing: Spacing.sm) {
                         // Name only: where the numbers come from is shown in the food's own detail view.
-                        Text(entry.name).font(.caption).foregroundStyle(Color.labelPrimary).lineLimit(2)
-                        Spacer()
-                        Text("\(entry.amount.formatted(.number.precision(.fractionLength(0...1)))) \(entry.amountUnit)").font(.caption2).foregroundStyle(Color.labelSecondary)
-                        Text("\(entry.calories)")
-                            .font(.caption2).fontWeight(.semibold)
+                        // What was eaten is this card's content: footnote, not fine print.
+                        Text(entry.name).font(.footnote).foregroundStyle(Color.labelPrimary).lineLimit(2)
+                        Spacer(minLength: Spacing.sm)
+                        Text(Self.amountText(entry)).font(.caption).foregroundStyle(Color.labelSecondary)
+                            .lineLimit(1)
+                        Text(String(localized: "\((entry.calories).formatted()) kcal", bundle: .app))
+                            .font(.caption).fontWeight(.semibold)
+                            .lineLimit(1)
                             .foregroundStyle(Color.labelSecondary).monospacedDigit()
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(entry.name.localizedForApp), \(Self.amountText(entry)), \(entry.calories) kilocalories")
                     Button { onDelete(entry) } label: {
                         Image(systemName: "minus.circle.fill")
-                            .font(.system(size: 16))
+                            .font(.body)
                             .foregroundStyle(Color.brandDanger.opacity(0.7))
                     }
                     .buttonStyle(.plain)
                     .frame(width: 44, height: 44, alignment: .trailing)
                     .contentShape(Rectangle())
-                    .accessibilityLabel("Remove \(entry.name)")
+                    .accessibilityLabel(String(localized: "Remove \(entry.name.localizedForApp)", bundle: .app))
                 }
                 .padding(.leading, HomeGrid.textInset)
             }

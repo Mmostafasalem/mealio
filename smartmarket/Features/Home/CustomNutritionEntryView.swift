@@ -43,15 +43,17 @@ struct CustomNutritionEntryView: View {
                             .disabled(ingredients.count >= 50)
                             .accessibilityIdentifier("customFood.addIngredient")
                         ForEach($ingredients) { $ingredient in
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(ingredient.food.name).font(.subheadline)
                                 Text(ingredient.food.sourceName).font(.caption).foregroundStyle(Color.labelSecondary)
                                 HStack {
-                                    Text("Amount (\(ingredient.food.basis.rawValue))")
+                                    Text(String(localized: "Amount (\(ingredient.food.basis.rawValue))", bundle: .app))
                                     Spacer()
                                     TextField("Amount", value: $ingredient.amount, format: .number)
                                         .focused($focusedField, equals: ingredient.id.uuidString)
-                                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 90)
+                                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                        // Room for "1,250" at every text size, without pushing the label out.
+                                        .frame(minWidth: 72, maxWidth: 120)
                                 }
                             }
                         }.onDelete { ingredients.remove(atOffsets: $0) }
@@ -78,7 +80,11 @@ struct CustomNutritionEntryView: View {
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
                 }
-                if let error { Text(error).foregroundStyle(Color.brandDanger).accessibilityIdentifier("customFood.error") }
+                if let error {
+                    Label(error, systemImage: "exclamationmark.circle.fill")
+                        .foregroundStyle(Color.brandDanger)
+                        .accessibilityIdentifier("customFood.error")
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Add a dish")
@@ -86,7 +92,10 @@ struct CustomNutritionEntryView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.accessibilityIdentifier("customFood.save")
+                    // Nothing to save until the dish has a name (a disabled state, not an error after the tap).
+                    Button("Save") { save() }
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("customFood.save")
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -126,7 +135,10 @@ struct CustomNutritionEntryView: View {
             try catalog.saveCustom(food)
             onSave(food)
             dismiss()
-        } catch { self.error = error.localizedDescription }
+        } catch {
+            self.error = error.localizedDescription
+            UIAccessibility.post(notification: .announcement, argument: error.localizedDescription)
+        }
     }
 }
 
@@ -156,10 +168,10 @@ private struct NutritionIngredientPicker: View {
                 }
                 ForEach(local) { ingredientRow($0) }
                 if query.count >= 2 {
-                    Section("Packaged ingredients · \(market.title)") {
+                    Section("Packaged ingredients") {
                         Button(loading ? "Searching…" : "Search packaged ingredients") { search() }.disabled(loading)
-                        Text("Sends only this ingredient query and selected market to Open Food Facts.").font(.footnote)
-                        if let notice { Text(notice).font(.footnote) }
+                        Text("Sends only this ingredient search to Open Food Facts.").font(.footnote).foregroundStyle(Color.labelSecondary)
+                        if let notice { Text(notice).font(.footnote).foregroundStyle(Color.labelSecondary) }
                         ForEach(products) { ingredientRow($0) }
                         if hasMore {
                             Button("Load more ingredients") { search(loadMore: true) }.disabled(loading)
@@ -167,6 +179,7 @@ private struct NutritionIngredientPicker: View {
                     }
                 } else {
                     Text("Search a food in English, Lithuanian or Arabic. Choose the exact description before entering its amount.")
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
             }
             .navigationTitle("Choose ingredient")
@@ -182,7 +195,7 @@ private struct NutritionIngredientPicker: View {
             select(food)
             dismiss()
         } label: {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(food.name)
                 Text(food.subtitle + " · " + food.sourceName).font(.caption).foregroundStyle(Color.labelSecondary)
             }

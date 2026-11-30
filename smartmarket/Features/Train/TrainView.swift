@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import TipKit
 
 // MARK: - Train tab
 //
@@ -25,23 +26,11 @@ final class TrainViewModel {
         guard !isGenerating else { return }
         isGenerating = true
         defer { isGenerating = false }
-        let profile = AppState.shared.userProfile
-        let request = WorkoutRequest(kind: kind, level: level, minutes: Int(minutes), focus: focus,
-                                     wishes: wishes, profile: profile)
-        do {
-            generated = try await APIService.shared.generateWorkout(request)
-            localReason = nil
-        } catch {
-            let hadWishes = !request.request.isEmpty
-            if case APIError.aiConsentRequired = error {
-                localReason = "Built on your phone. Turn on online AI in Profile to have sessions written around your request."
-            } else {
-                localReason = "Online AI wasn't available, so this was built on your phone."
-                    + (hadWishes ? " Your note wasn't used." : "")
-            }
-            generated = WorkoutBuilder.build(kind: kind, level: level, minutes: Int(minutes),
-                                             focus: focus, goal: profile.weightGoal)
-        }
+        BuildWorkoutTip().invalidate(reason: .actionPerformed)
+        // Built on the phone from the catalogue (online AI is only for chat and recipes).
+        localReason = nil
+        generated = WorkoutBuilder.build(kind: kind, level: level, minutes: Int(minutes),
+                                         focus: focus, goal: AppState.shared.userProfile.weightGoal)
     }
 }
 
@@ -49,22 +38,51 @@ struct TrainView: View {
 
     @State private var vm = TrainViewModel()
     @State private var store = WorkoutStore.shared
-    @FocusState private var wishesFocused: Bool
     @State private var showLibrary = false
     @State private var guide: ExerciseGuide?
+    @State private var building = false
+    @State private var editingWorkout: Workout?
+    /// Workout mode reopened for a workout still running (after the app was closed).
+    @State private var resumed: WorkoutModeModel?
+    /// A programme day opened from the Programmes section.
+    @State private var programDay: Workout?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
                 VStack(spacing: Spacing.xl) {
+                    if let running = WorkoutSession.shared.workout, WorkoutSession.shared.state != nil {
+                        Button { resumed = WorkoutModeModel(workout: running) } label: {
+                            TrainLinkRow(symbol: "figure.run", title: "Workout in progress",
+                                         detail: String(localized: "\(running.title.localizedForApp) · tap to continue", bundle: .app))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("train.resume")
+                    }
                     weekCard
+                    ProgramsSection { programDay = $0 }
+                        .id(TourTarget.programmes).tourTarget(.programmes)
+                    // Once, right above the builder, until the first workout is built.
+                    TipView(BuildWorkoutTip(), arrowEdge: .bottom)
                     builderCard
-                    if !store.saved.isEmpty { savedSection }
+                        .id(TourTarget.buildWorkout).tourTarget(.buildWorkout)
+                    savedSection
                     exerciseBrowser
+                        .id(TourTarget.exercises).tourTarget(.exercises)
+                    NavigationLink { TrainingProgressView() } label: {
+                        TrainLinkRow(symbol: "chart.line.uptrend.xyaxis", title: "Progress",
+                                     detail: progressDetail)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("train.progress")
                     if !store.completed.isEmpty {
                         NavigationLink { WorkoutHistoryView() } label: {
                             TrainLinkRow(symbol: "clock.fill", title: "History",
-                                         detail: "\(store.completed.count) completed session\(store.completed.count == 1 ? "" : "s")")
+                                         detail: store.completed.count == 1
+                                            ? String(localized: "1 completed session", bundle: .app)
+                                            : String(localized: "\(store.completed.count) completed sessions", bundle: .app))
                         }
                         .buttonStyle(.plain)
                     }
@@ -74,24 +92,52 @@ struct TrainView: View {
                 .padding(.bottom, Spacing.xxl)
             }
             .scrollDismissesKeyboard(.interactively)
+            .tourScrolling([.train], proxy: proxy)
+            }
             .background { GrainyGradient().ignoresSafeArea() }
             .navigationTitle("Train")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar { NourloToolbarItem() }
             .navigationDestination(isPresented: $showLibrary) { ExerciseLibraryView() }
             .sheet(item: $guide) { ExerciseGuideSheet(guide: $0) }
+            .sheet(isPresented: $building) { WorkoutBuilderView() }
+            .sheet(item: $editingWorkout) { WorkoutBuilderView(editing: $0) }
+            .fullScreenCover(isPresented: Binding(get: { resumed != nil }, set: { if !$0 { resumed = nil } })) {
+                if let resumed { WorkoutModeView(model: resumed) { self.resumed = nil } }
+            }
             .navigationDestination(item: $vm.generated) { workout in
                 WorkoutDetailView(workout: workout, localReason: vm.localReason)
             }
+            .navigationDestination(item: $programDay) { WorkoutDetailView(workout: $0, localReason: nil) }
         }
         // "Start a cardio workout" from Siri or Shortcuts preselects that kind.
         .onAppear { applyRequestedKind() }
         .onChange(of: AppRouter.shared.workoutKind) { _, _ in applyRequestedKind() }
+        .onChange(of: AppRouter.shared.workoutRequests) { _, _ in applyRequestedKind() }
+    }
+
+    /// "12 workouts · 3 records", or what Progress will show once there's something.
+    private var progressDetail: String {
+        let log = TrainingLogStore.shared
+        guard !log.workouts.isEmpty else { return "Sets, weights and records from workout mode" }
+        let records = log.workouts.reduce(0) { $0 + $1.records.count }
+        let workouts = log.workouts.count == 1
+            ? String(localized: "1 workout logged", bundle: .app)
+            : String(localized: "\(log.workouts.count) workouts logged", bundle: .app)
+        guard records > 0 else { return workouts }
+        let recordText = records == 1
+            ? String(localized: "1 record", bundle: .app)
+            : String(localized: "\(records) records", bundle: .app)
+        return workouts + " · " + recordText
     }
 
     /// Applies a workout kind Siri or Shortcuts asked for (once).
     private func applyRequestedKind() {
         if let kind = AppRouter.shared.consumeWorkoutKind() { vm.kind = kind }
         if let minutes = AppRouter.shared.consumeWorkoutMinutes() { vm.minutes = Double(minutes) }
+        if let focus = AppRouter.shared.consumeWorkoutFocus() { vm.focus = focus }
+        // "Leg day": that day of the programme, ready to start.
+        if let day = AppRouter.shared.consumeProgramDay() { programDay = day }
     }
 
     // MARK: Exercise browser
@@ -104,24 +150,27 @@ struct TrainView: View {
 
     // MARK: This week
 
+    /// This week, from the person's own week start: the same week Progress counts.
     private var weekCard: some View {
         let week = store.thisWeek
         return HStack(spacing: Spacing.lg) {
             weekStat("\(week.count)", week.count == 1 ? "session" : "sessions")
-            Divider().frame(height: 36)
+            Divider()
             weekStat("\(week.reduce(0) { $0 + $1.minutes })", "minutes")
-            Divider().frame(height: 36)
+            Divider()
             weekStat("~\(week.reduce(0) { $0 + $1.calories })", "kcal")
         }
+        // The dividers run the height of the numbers at every text size.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .padding(Spacing.lg)
         .premiumCard()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Last 7 days: \(week.count) sessions, \(week.reduce(0) { $0 + $1.minutes }) minutes, about \(week.reduce(0) { $0 + $1.calories }) kilocalories")
+        .accessibilityLabel(String(localized: "This week: \(week.count) sessions, \(week.reduce(0) { $0 + $1.minutes }) minutes, about \(week.reduce(0) { $0 + $1.calories }) kilocalories", bundle: .app))
     }
 
     private func weekStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Spacing.xs) {
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold))
                 .monospacedDigit()
@@ -137,6 +186,7 @@ struct TrainView: View {
     private var builderCard: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             Text("Build a workout").font(.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
 
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
                 ForEach(ExerciseKind.allCases) { kind in
@@ -146,17 +196,21 @@ struct TrainView: View {
 
             VStack(spacing: Spacing.xs) {
                 caption("Length")
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(Int(vm.minutes))")
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Text("\(Int(vm.minutes))" as String)
                         .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     Text("min").font(.headline).foregroundStyle(Color.labelSecondary)
                 }
-                .animation(.snappyValue, value: vm.minutes)
+                .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.minutes)
                 .accessibilityHidden(true)
+                TypeNumberButton(title: "Workout length", unit: "minutes", current: "\(Int(vm.minutes))",
+                                 hint: "From 10 to 90 minutes.", keyboard: .numberPad, identifier: "train.minutes.type") { text in
+                    if let m = TypedNumber.parse(text) { vm.minutes = TypedNumber.fitted(m, range: 10...90, step: 5) }
+                }
                 RulerPicker(value: $vm.minutes, range: 10...90, step: 5, majorEvery: 2, midEvery: 1, spacing: 22,
-                            accessibilityName: "Duration", spokenValue: { "\(Int($0)) minutes" })
+                            accessibilityName: "Duration", spokenValue: { String(localized: "\(Int($0)) minutes", bundle: .app) })
                     .frame(height: 96)
             }
 
@@ -182,31 +236,26 @@ struct TrainView: View {
                 .transition(.opacity)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                caption("Anything specific?")
-                TextField("e.g. only dumbbells, easy on the knees", text: $vm.wishes, axis: .vertical)
-                    .lineLimit(1...3)
-                    .focused($wishesFocused)
-                    .padding(.horizontal, Spacing.md)
-                    .padding(.vertical, Spacing.md)
-                    .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                        .strokeBorder(wishesFocused ? Color.labelPrimary : Color.hairline, lineWidth: wishesFocused ? 1.5 : 1))
-                    .accessibilityIdentifier("train.wishes")
-                Text("Used when online AI writes the session.")
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
-            }
-
-            PrimaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
-                          systemImage: "sparkles", isLoading: vm.isGenerating) {
-                wishesFocused = false
-                Task { await vm.generate() }
+            // One solid button per screen: while a programme is followed, its next day is
+            // the main action and building a workout is the tinted alternative.
+            Group {
+                if ProgramStore.shared.program != nil {
+                    SecondaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
+                                    systemImage: "wand.and.stars", isLoading: vm.isGenerating) {
+                        Task { await vm.generate() }
+                    }
+                } else {
+                    PrimaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
+                                  systemImage: "wand.and.stars", isLoading: vm.isGenerating) {
+                        Task { await vm.generate() }
+                    }
+                }
             }
             .accessibilityIdentifier("train.generate")
         }
         .padding(Spacing.lg)
         .premiumCard()
-        .animation(.snappyValue, value: vm.kind)
+        .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.kind)
     }
 
     private func caption(_ text: String) -> some View {
@@ -220,13 +269,26 @@ struct TrainView: View {
 
     private var savedSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("Saved workouts").font(.sectionTitle)
+            Text("My workouts").font(.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
+            Button { building = true } label: {
+                TrainLinkRow(symbol: "plus.square.on.square", title: "Create your own workout",
+                             detail: "Pick exercises from the library or add your own")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("train.createWorkout")
             ForEach(store.saved) { workout in
                 NavigationLink { WorkoutDetailView(workout: workout, localReason: nil) } label: {
-                    TrainLinkRow(symbol: workout.kind.symbol, title: workout.title,
-                                 detail: "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · \(workout.level.title)")
+                    TrainLinkRow(symbol: workout.source == "custom" ? "person.crop.circle.fill" : workout.kind.symbol, title: workout.title,
+                                 detail: workout.source == "custom"
+                                    ? String(localized: "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · built by you", bundle: .app)
+                                    : String(localized: "\(workout.durationMinutes) min · \(workout.exercises.count) exercises · \(workout.level.title.localizedForApp)", bundle: .app))
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    Button { editingWorkout = workout } label: { Label("Edit", systemImage: "pencil") }
+                    Button(role: .destructive) { store.remove(workout) } label: { Label("Delete", systemImage: "trash") }
+                }
             }
         }
     }
@@ -234,13 +296,15 @@ struct TrainView: View {
 
 // MARK: - Pieces
 
-/// The exercise library as a card you drill into in place: type → exercises → one
-/// exercise. Depends only on the catalogue, so its pages are built the first time
-/// it is drawn and kept.
+/// The exercise library as a card you drill into in place: muscle group (or type) →
+/// exercises → one exercise. Depends only on the catalogue, so its pages are built
+/// the first time it is drawn and kept.
 private struct ExerciseBrowserCard: View {
     @Binding var showLibrary: Bool
     @Binding var guide: ExerciseGuide?
     @State private var cache = PageCache()
+    /// Grouped by muscle (the default) or by type of training; remembered.
+    @AppStorage("trainExercisesByMuscle_v1") private var byMuscle = true
 
     /// Holds the built pages; a plain reference so filling it doesn't redraw anything.
     private final class PageCache {
@@ -248,7 +312,17 @@ private struct ExerciseBrowserCard: View {
     }
 
     var body: some View {
-        StackPanel(pages: pages(), root: "root")
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Picker("Group exercises", selection: $byMuscle) {
+                Text("By muscle").tag(true)
+                Text("By type").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("train.exercises.grouping")
+            // A new root starts the panel afresh, on its top page.
+            StackPanel(pages: pages(), root: byMuscle ? "muscles" : "root")
+                .id(byMuscle)
+        }
     }
 
     private func pages() -> [String: StackPanelPage] {
@@ -264,15 +338,42 @@ private struct ExerciseBrowserCard: View {
     private static func makePages(search: @escaping () -> Void,
                                   open: @escaping (Exercise) -> Void) -> [String: StackPanelPage] {
         let byKind = Dictionary(grouping: Exercise.catalog, by: \.kind)
+        let byGroup = Dictionary(grouping: Exercise.catalog, by: \.muscleGroup)
+        let searchRow = StackPanelRow(id: "search", label: "Search all exercises", symbol: "magnifyingglass", action: search)
         var pages: [String: StackPanelPage] = [:]
+
+        // By muscle: each exercise under its main muscle group.
+        pages["muscles"] = StackPanelPage(title: "Exercises", sections: [
+            StackPanelSection(rows: MuscleGroup.allCases.compactMap { group in
+                guard let count = byGroup[group]?.count, count > 0 else { return nil }
+                return StackPanelRow(id: "muscle." + group.rawValue, label: group.title, symbol: group.symbol,
+                                     detail: "\(count)", to: "muscle." + group.rawValue)
+            }),
+            StackPanelSection(rows: [searchRow]),
+        ])
+        for group in MuscleGroup.allCases {
+            let exercises = byGroup[group] ?? []
+            guard !exercises.isEmpty else { continue }
+            // Split by type when the group mixes them (chest work in the gym and at home).
+            let kinds = ExerciseKind.allCases.filter { kind in exercises.contains { $0.kind == kind } }
+            let sections: [(String?, [Exercise])] = kinds.count > 1
+                ? kinds.map { kind in (kind.title, exercises.filter { $0.kind == kind }) }
+                : [(nil, exercises)]
+            pages["muscle." + group.rawValue] = StackPanelPage(title: group.title, sections: sections.map { title, items in
+                StackPanelSection(title: title, rows: items.map { exercise in
+                    StackPanelRow(id: group.rawValue + "." + exercise.id, label: exercise.name,
+                                  detail: exercise.level.title, to: "exercise." + exercise.id)
+                })
+            })
+        }
+
+        // By type.
         pages["root"] = StackPanelPage(title: "Exercises", sections: [
             StackPanelSection(rows: ExerciseKind.allCases.map { kind in
                 StackPanelRow(id: kind.rawValue, label: kind.title, symbol: kind.symbol,
                               detail: "\(byKind[kind]?.count ?? 0)", to: "kind." + kind.rawValue)
             }),
-            StackPanelSection(rows: [
-                StackPanelRow(id: "search", label: "Search all exercises", symbol: "magnifyingglass", action: search),
-            ]),
+            StackPanelSection(rows: [searchRow]),
         ])
         for kind in ExerciseKind.allCases {
             let exercises = byKind[kind] ?? []
@@ -293,6 +394,8 @@ private struct ExerciseBrowserCard: View {
                 pages["exercise." + exercise.id] = StackPanelPage(title: exercise.name, sections: [
                     StackPanelSection(rows: [
                         StackPanelRow(id: exercise.id + ".works", label: "Works", detail: exercise.muscles),
+                        StackPanelRow(id: exercise.id + ".group", label: "Group",
+                                      detail: "\(exercise.muscleGroup.title.localizedForApp) · \(exercise.kind.title.localizedForApp)"),
                         StackPanelRow(id: exercise.id + ".kit", label: "Equipment", detail: exercise.equipment),
                         StackPanelRow(id: exercise.id + ".typical", label: "Typical", detail: exercise.prescription),
                     ]),
@@ -312,13 +415,20 @@ private struct KindTile: View {
     let isSelected: Bool
     let onTap: () -> Void
 
+    /// Side of the square every kind's symbol sits in.
+    static let iconBox: CGFloat = 28
+
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
+                // One fixed box for every symbol, so the titles of side-by-side tiles
+                // start at the same height whatever the glyph's own size.
                 Image(systemName: kind.symbol)
                     .font(.title3)
                     .foregroundStyle(Color.labelPrimary)
-                VStack(alignment: .leading, spacing: 2) {
+                    .frame(width: KindTile.iconBox, height: KindTile.iconBox, alignment: .leading)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(kind.title).font(.headline).foregroundStyle(Color.labelPrimary)
                     Text(kind.detail)
                         .font(.caption).foregroundStyle(Color.labelSecondary)
@@ -328,10 +438,8 @@ private struct KindTile: View {
             }
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
             .padding(Spacing.md)
-            .background(isSelected ? Color.brandLight : Color.surface,
-                        in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
-                .strokeBorder(isSelected ? Color.progress : Color.hairline, lineWidth: isSelected ? 1.5 : 1))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .selectionOutline(isSelected, cornerRadius: Radius.tile)
             .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         }
         .buttonStyle(ScalePressStyle())
@@ -345,19 +453,21 @@ struct ChoiceChip: View {
     let label: String
     let isSelected: Bool
     let onTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onTap) {
             Text(label)
                 .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Spacing.lg)
                 .frame(minHeight: 44)
-                .background(isSelected ? Color.dullPink : Color.surfaceSecondary, in: Capsule())
-                .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
+                .fontWeight(isSelected ? .semibold : .medium)
+                .background(Color.surfaceSecondary, in: Capsule())
+                .foregroundStyle(Color.labelPrimary)
+                .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .animation(.snappyValue, value: isSelected)
         .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -374,7 +484,7 @@ struct TrainLinkRow: View {
                 .font(.title3)
                 .foregroundStyle(Color.almond)
                 .frame(width: 44, height: 44)
-                .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip))
+                .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(title).font(.headline).foregroundStyle(Color.labelPrimary)
@@ -385,7 +495,8 @@ struct TrainLinkRow: View {
             Spacer(minLength: Spacing.sm)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.labelSecondary)
+                .foregroundStyle(Color.labelTertiary)
+                .accessibilityHidden(true)
         }
         .padding(Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)

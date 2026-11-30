@@ -74,7 +74,7 @@ struct ErrorStateView: View {
 
     var body: some View {
         StateLayout(icon: "exclamationmark.triangle.fill", iconColor: .brandDanger, title: title, message: message,
-                    actionTitle: retry == nil ? nil : "Try Again", actionIcon: "arrow.clockwise", action: retry)
+                    actionTitle: retry == nil ? nil : "Try again", actionIcon: "arrow.clockwise", action: retry)
     }
 }
 

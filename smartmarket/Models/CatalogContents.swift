@@ -1,0 +1,176 @@
+import Foundation
+
+// MARK: - What is in a shop food that its name doesn't say
+//
+// The diet rule (`DietaryPreference.conflicts`) reads a food's name and category. Ready
+// meals, sauces and sweets hold things their names don't mention (a lasagne has beef,
+// cheese, wheat and egg), so those foods carry a few plain ingredient words here. They are
+// passed to the rule as its `allergens`, wherever a catalogue food is checked: the food
+// picker, the weekly groceries, the plan and Shop.
+
+extension CatalogItem {
+    /// Ingredient words the name leaves out; empty for most foods.
+    var contents: [String] { CatalogContents.words[id] ?? [] }
+}
+
+enum CatalogContents {
+    static let words: [String: [String]] = [
+        // Ready meals and frozen
+        "frozen-pizza": ["cheese", "wheat"],
+        "frozen-margherita-pizza": ["cheese", "wheat"],
+        "frozen-dumplings": ["meat", "pork", "wheat", "egg"],
+        "frozen-koldunai-meat-dumplings": ["pork", "beef", "wheat", "egg"],
+        "frozen-potato-dumplings": ["wheat", "egg", "potato"],
+        "frozen-vegetable-gyoza": ["wheat", "soy", "sesame"],
+        "frozen-vegetable-spring-rolls": ["wheat", "soy"],
+        "frozen-vegetable-samosas": ["wheat", "potato", "pea"],
+        "frozen-falafel": ["chickpea", "sesame", "wheat"],
+        "falafel": ["chickpea", "sesame", "wheat"],
+        "frozen-lasagne": ["beef", "cheese", "milk", "wheat", "egg"],
+        "frozen-vegetable-lasagne": ["cheese", "milk", "wheat", "egg"],
+        "frozen-paella": ["seafood", "shrimp", "fish", "chicken", "rice"],
+        "frozen-chicken-curry-with-rice": ["cream", "milk"],
+        "frozen-burritos": ["bean", "cheese", "wheat"],
+        "frozen-garlic-bread": ["butter", "wheat", "garlic"],
+        "frozen-pastry-dough": ["butter", "wheat"],
+        "frozen-breaded-fish": ["wheat", "egg"],
+        "frozen-chicken-nuggets": ["wheat", "egg"],
+        "frozen-onion-rings": ["wheat", "egg"],
+        "frozen-meatballs": ["pork", "beef", "wheat", "egg"],
+        "meatballs": ["pork", "beef", "wheat", "egg"],
+        "kibinai-meat-pastry": ["pork", "wheat", "egg", "butter"],
+        "fish-fingers": ["wheat", "egg"],
+        "fish-cakes": ["wheat", "egg", "potato"],
+        "salmon-burgers": ["wheat", "egg"],
+        "calamari-rings": ["wheat", "egg"],
+        "crab-sticks": ["fish", "egg", "wheat"],
+        "surimi-salad": ["fish", "egg", "wheat", "mayonnaise"],
+        "veggie-burgers": ["soy", "wheat"],
+        "vegan-sausages": ["soy", "wheat"],
+        "vegan-nuggets": ["soy", "wheat"],
+        "seitan": ["wheat", "soy"],
+        "soy-mince-tvp": ["soy"],
+        "hummus": ["chickpea", "sesame", "garlic"],
+        "baba-ganoush": ["sesame", "garlic"],
+        "tzatziki": ["yogurt", "garlic"],
+        "guacamole": ["avocado", "onion"],
+        "canned-ravioli": ["beef", "wheat", "egg", "cheese"],
+        "canned-chili": ["beef", "bean", "onion"],
+        "canned-stew": ["beef", "wheat", "onion"],
+        "luncheon-meat": ["pork"],
+        "chicken-noodle-soup": ["wheat", "egg", "celery"],
+        "mushroom-soup": ["cream", "milk", "wheat"],
+        "tomato-soup": ["cream", "wheat"],
+        "lentil-soup": ["onion", "celery"],
+        "borscht-beetroot-soup": ["beet", "onion"],
+        "bouillon-cubes": ["beef", "celery", "soy"],
+        "vegetable-stock-cubes": ["celery", "soy"],
+        "gravy-granules": ["beef", "wheat"],
+        "instant-noodles": ["wheat", "soy"],
+        "ramen-noodles": ["wheat", "soy", "egg"],
+        "udon-noodles": ["wheat"],
+        "stuffed-vine-leaves": ["rice", "onion"],
+        "instant-mashed-potato": ["milk"],
+        // Sauces and spreads
+        "pesto": ["cheese", "nuts", "pine nut", "cashew", "garlic"],
+        "red-pesto": ["cheese", "nuts", "cashew", "garlic"],
+        "worcestershire": ["fish", "anchovy"],
+        "caesar-dressing": ["cheese", "egg", "fish", "anchovy"],
+        "ranch-dressing": ["milk", "egg"],
+        "thousand-island-dressing": ["egg"],
+        "alfredo-sauce": ["cream", "cheese", "milk"],
+        "carbonara-sauce": ["pork", "bacon", "cream", "egg", "cheese"],
+        "bolognese-sauce": ["beef", "onion"],
+        "tikka-masala-sauce": ["cream", "milk", "onion"],
+        "korma-sauce": ["cream", "milk", "cashew", "almond", "onion"],
+        "red-curry-paste": ["shrimp", "garlic"],
+        "green-curry-paste": ["shrimp", "garlic"],
+        "oyster-sauce": ["oyster", "shellfish", "wheat", "soy"],
+        "hoisin-sauce": ["soy", "wheat", "sesame", "garlic"],
+        "teriyaki-sauce": ["soy", "wheat"],
+        "sweet-chili-sauce": ["sugar", "garlic"],
+        "sambal-oelek": ["chili"],
+        "gochujang": ["soy", "wheat", "rice"],
+        "tartar-sauce": ["egg", "mayonnaise"],
+        "aioli": ["egg", "garlic", "mayonnaise"],
+        "horseradish-sauce": ["cream"],
+        "hazelnut-chocolate-spread": ["milk", "hazelnut", "sugar", "soy"],
+        "halva": ["sesame", "sugar"],
+        "sunflower-halva": ["sugar", "seed"],
+        "yeast-extract-spread": ["barley", "wheat"],
+        "kimchi": ["fish", "garlic", "shrimp"],
+        "miso-paste": ["soy"],
+        "mirin": ["alcohol", "wine"],
+        // Bakery and sweets
+        "croissants": ["butter", "wheat", "egg", "milk"],
+        "brioche": ["butter", "egg", "milk"],
+        "naan": ["yogurt", "milk", "wheat"],
+        "cinnamon-rolls": ["butter", "egg", "milk", "sugar"],
+        "danish-pastries": ["butter", "egg", "milk", "sugar"],
+        "doughnuts": ["egg", "milk", "sugar"],
+        "scones": ["butter", "milk", "egg"],
+        "pancakes": ["egg", "milk", "wheat"],
+        "waffles": ["egg", "milk", "wheat"],
+        "frozen-pancakes": ["egg", "milk", "wheat"],
+        "frozen-waffles": ["egg", "milk", "wheat"],
+        "pancake-mix": ["wheat", "milk", "egg"],
+        "cake-mix": ["wheat", "milk", "egg", "sugar"],
+        "brownie-mix": ["wheat", "chocolate", "sugar"],
+        "baklava": ["butter", "walnut", "pistachio", "wheat", "sugar", "honey"],
+        "turkish-delight": ["sugar", "pistachio"],
+        "marshmallows": ["gelatin", "sugar"],
+        "gummy-sweets": ["gelatin", "sugar"],
+        "jelly-pots": ["gelatin", "sugar"],
+        "jelly-powder": ["gelatin", "sugar"],
+        "gelatin": ["gelatin", "pork"],
+        "granola-bars": ["nuts", "honey", "oat", "sugar"],
+        "muesli-bars": ["nuts", "honey", "oat", "sugar"],
+        "nut-bars": ["nuts", "almond", "peanut", "honey", "sugar"],
+        "protein-bars": ["milk", "nuts", "soy", "peanut"],
+        "protein-shake": ["milk"],
+        "protein-pudding": ["milk"],
+        "protein-yogurt": ["milk"],
+        "meal-replacement-shake": ["soy", "milk"],
+        "granola": ["nuts", "honey", "oat", "sugar"],
+        "muesli": ["nuts", "oat", "raisin"],
+        "honey-hoops-cereal": ["honey", "sugar", "nuts", "wheat"],
+        "chocolate-cereal": ["sugar", "wheat"],
+        "trail-mix": ["peanut", "almond", "raisin", "chocolate"],
+        "nut-and-raisin-mix": ["peanut", "almond", "cashew", "raisin"],
+        "bombay-mix": ["peanut", "chickpea", "wheat"],
+        "candied-nuts": ["almond", "peanut", "sugar"],
+        "chocolate-bars": ["milk", "sugar", "peanut", "nuts"],
+        "chocolate-with-nuts": ["milk", "sugar", "hazelnut", "almond"],
+        "rice-pudding": ["milk", "sugar"],
+        "curd-snack-bar-surelis": ["milk", "chocolate", "sugar"],
+        "sesame-snaps": ["sesame", "sugar", "honey"],
+        "pork-scratchings": ["pork"],
+        "nachos": ["cheese", "corn"],
+        "corn-puffs": ["cheese", "corn"],
+        "cheese-crackers": ["cheese", "wheat"],
+        "fried-bread-sticks-kepta-duona": ["rye", "wheat", "garlic"],
+        "croutons": ["wheat"],
+        // Drinks
+        "kombucha": ["sugar"],
+        "energy-drink": ["sugar"],
+        "iced-coffee-drink": ["milk", "sugar"],
+        "hot-chocolate-mix": ["milk", "sugar"],
+        "malted-drink-powder": ["milk", "barley", "sugar"],
+        "smoothie": ["fruit"],
+        "protein-powder": ["milk", "whey"],
+        "vegan-protein-powder": ["soy", "pea"],
+        "horchata": ["milk", "sugar"],
+    ]
+}
+
+extension Set where Element == DietaryPreference {
+    /// True when no selected diet rules the shop food out (its name, category and contents).
+    func allows(_ item: CatalogItem, owned: Bool = false) -> Bool {
+        allows(name: item.name, category: item.category.rawValue, allergens: item.contents, owned: owned)
+    }
+
+    /// The selected diets that rule the shop food out.
+    func conflicting(_ item: CatalogItem, owned: Bool = false) -> [DietaryPreference] {
+        conflicting(name: item.name, category: item.category.rawValue, allergens: item.contents, owned: owned)
+    }
+}

@@ -9,6 +9,7 @@ final class DietaryFallbackTests: XCTestCase {
     private let domain = Bundle.main.bundleIdentifier ?? "com.mostafa.mealio"
 
     override func setUp() {
+        StockStore.shared.clearItems()   // the plan reads My Stock; start each test with an empty shelf
         super.setUp()
         savedDomain = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
         // No cart or grocery rows: exercise the generic menu or the pantry path.
@@ -42,9 +43,16 @@ final class DietaryFallbackTests: XCTestCase {
         }
     }
 
+    /// As many choices at once as can go together (vegan and carnivore can't).
+    private var everyCompatibleChoice: Set<DietaryPreference> {
+        var set: Set<DietaryPreference> = []
+        for pref in DietaryPreference.allCases where set.isDisjoint(with: pref.incompatible) { set.insert(pref) }
+        return set
+    }
+
     func testGenericPlanRespectsEveryPreferenceAloneAndCombined() {
         var cases = DietaryPreference.allCases.map { Set([$0]) }
-        cases.append(Set(DietaryPreference.allCases))
+        cases.append(everyCompatibleChoice)
         for prefs in cases {
             assertNoConflicts(FallbackData.mealPlan(targetKcal: 2000, pantry: [], preferences: prefs), prefs)
         }
@@ -53,7 +61,7 @@ final class DietaryFallbackTests: XCTestCase {
     func testPantryPlanSubstitutesConflictingFoodsAndDefaults() {
         var cases = DietaryPreference.allCases.map { Set([$0]) }
         cases.append([.vegan, .nutAllergy, .glutenFree])
-        cases.append(Set(DietaryPreference.allCases))
+        cases.append(everyCompatibleChoice)
         for prefs in cases {
             assertNoConflicts(FallbackData.mealPlan(targetKcal: 2000, pantry: FallbackData.deals,
                                                     preferences: prefs), prefs)
@@ -65,8 +73,11 @@ final class DietaryFallbackTests: XCTestCase {
             .joined(separator: " ").lowercased()
         XCTAssertFalse(generic.contains("almond") || generic.contains("peanut") || generic.contains("nuts"))
 
+        // Plant milks (oat, almond, soy) are vegan; only animal milk counts here.
         let vegan = texts(FallbackData.mealPlan(targetKcal: 2000, pantry: FallbackData.deals, preferences: [.vegan]))
             .joined(separator: " ").lowercased()
+            .replacingOccurrences(of: "oat milk", with: "").replacingOccurrences(of: "almond milk", with: "")
+            .replacingOccurrences(of: "soy milk", with: "")
         for word in ["pork", "beef", "chicken", "salmon", "yogurt", "egg", "milk"] {
             XCTAssertFalse(vegan.contains(word), "vegan plan contains \(word)")
         }

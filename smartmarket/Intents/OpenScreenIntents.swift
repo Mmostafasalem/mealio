@@ -21,11 +21,11 @@ nonisolated struct OpenFoodLoggerIntent: AppIntent {
     }
 }
 
-/// Opens the grocery list.
+/// Opens the Shopping list.
 nonisolated struct ShowGroceriesIntent: AppIntent {
-    static var title: LocalizedStringResource { "Show grocery list" }
+    static var title: LocalizedStringResource { "Show shopping list" }
     static var description: IntentDescription {
-        IntentDescription("Opens your grocery list in Nourlo.", categoryName: "Groceries")
+        IntentDescription("Opens your shopping list in Nourlo.", categoryName: "Groceries")
     }
     static var openAppWhenRun: Bool { true }
     init() {}

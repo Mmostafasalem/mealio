@@ -36,7 +36,7 @@ struct StarRating: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(rating == 0 ? "Not rated" : "\(rating) of 5, \(words[rating])")
+        .accessibilityValue(rating == 0 ? "Not rated" : String(localized: "\(rating) of 5, \(words[rating])", bundle: .app))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: rating = min(5, rating + 1)

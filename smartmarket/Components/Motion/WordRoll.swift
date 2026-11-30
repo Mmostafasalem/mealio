@@ -118,12 +118,25 @@ private struct WordView: View {
     let color: Color
     let onWidth: (Double) -> Void
 
+    /// Arabic letters join to their neighbours, so an Arabic word rolls as one piece.
+    private var joinsLetters: Bool { word.text.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) } }
+
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(word.chars.enumerated()), id: \.offset) { k, ch in
-                Text(String(ch))
+        Group {
+            if joinsLetters {
+                Text(verbatim: word.text)
                     .foregroundStyle(color)
-                    .modifier(RollLetter(y: k < word.ys.count ? word.ys[k] : 0))
+                    .modifier(RollLetter(y: word.ys.first ?? 0))
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(Array(word.chars.enumerated()), id: \.offset) { k, ch in
+                        Text(verbatim: String(ch))
+                            .foregroundStyle(color)
+                            .modifier(RollLetter(y: k < word.ys.count ? word.ys[k] : 0))
+                    }
+                }
+                // Letters stay in reading order whatever the layout direction.
+                .environment(\.layoutDirection, .leftToRight)
             }
         }
         .fixedSize()

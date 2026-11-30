@@ -113,14 +113,50 @@ enum BMRCalculator {
         }
     }
 
-    static func macroTargets(calories: Int, isKeto: Bool = false) -> MacroTargets {
+    /// How a day's calories are shared between protein, carbs and fat (fractions that add up to 1).
+    struct MacroSplit: Equatable {
+        let protein: Double
+        let carbs: Double
+        let fat: Double
+
+        static let balanced = MacroSplit(protein: 0.30, carbs: 0.40, fat: 0.30)
+        static let keto = MacroSplit(protein: 0.25, carbs: 0.05, fat: 0.70)
+
+        func targets(calories: Int) -> MacroTargets {
+            MacroTargets(calories: calories,
+                         proteinG: Int((Double(calories) * protein / 4).rounded()),
+                         carbsG: Int((Double(calories) * carbs / 4).rounded()),
+                         fatG: Int((Double(calories) * fat / 9).rounded()))
+        }
+    }
+
+    /// The split the chosen diets ask for. One style leads (keto, then carnivore, low-carb,
+    /// low-fat); high-protein moves protein up inside whichever leads.
+    static func macroSplit(for diets: Set<DietaryPreference>) -> MacroSplit {
+        let highProtein = diets.contains(.highProtein)
+        if diets.contains(.keto) { return highProtein ? MacroSplit(protein: 0.30, carbs: 0.05, fat: 0.65) : .keto }
+        if diets.contains(.carnivore) { return MacroSplit(protein: 0.35, carbs: 0.02, fat: 0.63) }
+        if diets.contains(.lowCarb) {
+            return highProtein ? MacroSplit(protein: 0.40, carbs: 0.20, fat: 0.40) : MacroSplit(protein: 0.30, carbs: 0.25, fat: 0.45)
+        }
+        if diets.contains(.lowFat) {
+            return highProtein ? MacroSplit(protein: 0.35, carbs: 0.45, fat: 0.20) : MacroSplit(protein: 0.25, carbs: 0.55, fat: 0.20)
+        }
+        return highProtein ? MacroSplit(protein: 0.40, carbs: 0.35, fat: 0.25) : .balanced
+    }
+
+    /// The macros Nourlo uses: the recommended split of `calories`, with any
+    /// protein, carbs or fat the person typed in Profile in their place.
+    static func macroTargets(calories: Int, isKeto: Bool = false, diets: Set<DietaryPreference>? = nil) -> MacroTargets {
+        TargetOverrides.load().applied(to: recommendedMacroTargets(calories: calories, isKeto: isKeto, diets: diets))
+    }
+
+    /// The split of `calories` for the diets (30/40/30 with none, keto's 25/5/70, and so
+    /// on: `macroSplit(for:)`), ignoring typed targets. `isKeto` is the older way to ask for keto.
+    static func recommendedMacroTargets(calories: Int, isKeto: Bool = false, diets: Set<DietaryPreference>? = nil) -> MacroTargets {
+        if let diets { return macroSplit(for: isKeto ? diets.union([.keto]) : diets).targets(calories: calories) }
         if isKeto { return .ketogenic(calories: calories) }
-        return MacroTargets(
-            calories: calories,
-            proteinG: Int((Double(calories) * 0.30 / 4).rounded()),
-            carbsG:   Int((Double(calories) * 0.40 / 4).rounded()),
-            fatG:     Int((Double(calories) * 0.30 / 9).rounded())
-        )
+        return MacroSplit.balanced.targets(calories: calories)
     }
 
     // MARK: - Convenience: compute all values at once from a profile
@@ -134,15 +170,19 @@ enum BMRCalculator {
                         goal: profile.weightGoal, pace: profile.lossPace)
         profile.bmr              = t.bmr.rounded()
         profile.tdee             = t.tdee.rounded()
-        profile.dailyCalorieGoal = t.dailyGoal
+        // A daily goal typed in Profile › Goals & targets wins until "Use recommended".
+        profile.dailyCalorieGoal = TargetOverrides.load().calories ?? t.dailyGoal
     }
 
     /// The calorie/macro targets the agent and meal planner read from
     /// `AppState.bmrData`. Call after `populate(profile:)`.
-    static func response(for profile: UserProfile, isKeto: Bool) -> BMRResponse {
-        let macros = macroTargets(calories: profile.dailyCalorieGoal, isKeto: isKeto)
+    static func response(for profile: UserProfile, isKeto: Bool = false, diets: Set<DietaryPreference>? = nil) -> BMRResponse {
+        let macros = macroTargets(calories: profile.dailyCalorieGoal, isKeto: isKeto, diets: diets)
+        let typed = TargetOverrides.load().calories != nil
         func goal(_ g: WeightGoal) -> Int {
-            dailyGoal(tdee: profile.tdee, goal: g, pace: profile.lossPace, gender: profile.gender, age: profile.age)
+            // A typed daily goal stands for the person's own goal.
+            if typed && g == profile.weightGoal { return profile.dailyCalorieGoal }
+            return dailyGoal(tdee: profile.tdee, goal: g, pace: profile.lossPace, gender: profile.gender, age: profile.age)
         }
         return BMRResponse(
             bmr: Int(profile.bmr), tdee: Int(profile.tdee),

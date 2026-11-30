@@ -16,6 +16,7 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
     var contentPadding: CGFloat = Spacing.xl
     @ViewBuilder var content: () -> Content
     @ViewBuilder var footer: () -> Footer
+    @State private var counterWidth: CGFloat = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -75,7 +76,9 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
                 if !vm.path.isEmpty { vm.path.removeLast() }
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.body.weight(.semibold))
+                    // Points back toward the leading edge in Arabic too (it pointed left on the right).
+                    .flipsForRightToLeftLayoutDirection(true)
                     .foregroundStyle(Color.labelPrimary)
                     .frame(width: 44, height: 44)
                     .background(Color.surface, in: Circle())
@@ -90,34 +93,46 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.surfaceSecondary)
                     Capsule().fill(Color.labelPrimary)
-                        .frame(width: geo.size.width * step.progress)
+                        .frame(width: geo.size.width * vm.progress(of: step))
                 }
             }
             .frame(height: 4)
 
-            Text("\(step.number) / \(OnboardingStep.total)")
+            Text("\(vm.number(of: step).formatted()) / \(vm.totalSteps.formatted())" as String)
                 .font(.footnote.weight(.medium))
                 .monospacedDigit()
                 .foregroundStyle(Color.labelSecondary)
+                // As wide as the widest count, so the bar keeps one length from "1 / 12" to
+                // "12 / 12" instead of shortening on the later screens.
+                .frame(minWidth: counterWidth, alignment: .trailing)
+                .background {
+                    Text("\(vm.totalSteps.formatted()) / \(vm.totalSteps.formatted())" as String)
+                        .font(.footnote.weight(.medium))
+                        .monospacedDigit()
+                        .fixedSize()
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { counterWidth = $0 }
+                }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Setup progress")
-        .accessibilityValue("Step \(step.number) of \(OnboardingStep.total)")
+        .accessibilityValue(String(localized: "Step \(vm.number(of: step)) of \(vm.totalSteps)", bundle: .app))
     }
 }
 
 // MARK: - Next button
 
-/// The pinned primary action. Pushes `next` onto the onboarding path.
+/// The pinned primary action. Pushes the screen after `from` onto the onboarding
+/// path, or finishes onboarding ("Get started") when `from` is the last screen
+/// the chosen features need.
 struct OnboardingNextButton: View {
     @Bindable var vm: OnboardingViewModel
-    let next: OnboardingStep
-    var title: String = "Next"
+    let from: OnboardingStep
     let identifier: String
 
     var body: some View {
-        Button { vm.advance(to: next) } label: {
-            Text(title).primaryButtonLabel()
+        Button { vm.continueFrom(from) } label: {
+            Text(vm.step(after: from) == nil ? "Get started" : "Next").primaryButtonLabel()
         }
         .buttonStyle(ScalePressStyle())
         .accessibilityIdentifier(identifier)
@@ -126,28 +141,39 @@ struct OnboardingNextButton: View {
 
 // MARK: - Option row
 
-/// A single-choice card: icon tile, title, optional detail and a radio mark.
+/// A choice card: icon tile, title and optional detail. For a single choice the
+/// outline alone shows it; `multiSelect` rows (several can be on) look the same: highlighted, no tick.
 struct OnboardingOptionRow: View {
     let symbol: String
     let title: String
     var subtitle: String? = nil
     var trailing: String? = nil
+    var multiSelect = false
     let isSelected: Bool
     let onTap: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// At accessibility sizes the figure ("1,996 kcal") goes under the words, so the title
+    /// and its line get the row's width instead of breaking word by word.
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
+    private var trailingText: some View {
+        Text(trailing ?? "")
+            .font(.footnote.weight(.medium))
+            .monospacedDigit()
+            .foregroundStyle(Color.labelSecondary)
+            .lineLimit(1)
+    }
 
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: symbol)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.labelPrimary)
-                    .frame(width: 44, height: 44)
-                    .background(isSelected ? Color.brandLight : Color.surfaceSecondary,
-                                in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                // The shared icon tile; onboarding caps text at accessibility 1, so it stays near 44 pt.
+                IconTile(symbol: symbol, size: 44, font: .body.weight(.medium), maxScale: 1.25)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
@@ -155,33 +181,27 @@ struct OnboardingOptionRow: View {
                         Text(subtitle)
                             .font(.footnote)
                             .foregroundStyle(Color.labelSecondary)
+                            // Lines rather than shrinking: German and Russian run long.
+                            .lineLimit(stacked ? 4 : 2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    if trailing != nil, stacked { trailingText }
                 }
                 .multilineTextAlignment(.leading)
 
                 Spacer(minLength: Spacing.sm)
 
-                if let trailing {
-                    Text(trailing)
-                        .font(.footnote.weight(.medium))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.labelSecondary)
+                if trailing != nil, !stacked {
+                    trailingText.layoutPriority(1)
                 }
 
-                ZStack {
-                    Circle().strokeBorder(isSelected ? Color.progress : Color.labelTertiary, lineWidth: 1.5)
-                    Circle().fill(Color.progress).padding(5).scaleEffect(isSelected ? 1 : 0.01).opacity(isSelected ? 1 : 0)
-                }
-                .frame(width: 24, height: 24)
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
             .frame(minHeight: 68)
+            // No tick: a chosen row is the one whose accent outline draws itself round it.
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                    .strokeBorder(isSelected ? Color.progress : Color.hairline, lineWidth: isSelected ? 1.5 : 1)
-            )
+            .selectionOutline(isSelected, cornerRadius: Radius.card)
             .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(ScalePressStyle())
@@ -199,8 +219,10 @@ struct OnboardingOptionList<Content: View>: View {
     var body: some View {
         ViewThatFits(in: .vertical) {
             VStack(spacing: Spacing.md) { content() }
-            ScrollView { VStack(spacing: Spacing.md) { content() } }
+            // Scrolling only as a fallback; the faded edge says there is more below.
+            ScrollView { VStack(spacing: Spacing.md) { content() }.padding(.bottom, Spacing.lg) }
                 .scrollIndicators(.hidden)
+                .bottomScrollFade()
         }
     }
 }
@@ -209,11 +231,14 @@ struct OnboardingOptionList<Content: View>: View {
 struct OnboardingReadout: View {
     let number: String
     var unit: String = ""
+    /// 56 pt at the default text size, growing and shrinking with Dynamic Type.
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 56
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs + 2) {
             Text(number)
-                .font(.system(size: 56, weight: .semibold, design: .rounded))
+                .font(.system(size: numberSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(Color.labelPrimary)
                 .contentTransition(.numericText())
@@ -225,7 +250,7 @@ struct OnboardingReadout: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .animation(.snappyValue, value: number)
+        .animation(reduceMotion ? nil : .snappyValue, value: number)
         .accessibilityHidden(true)
     }
 }

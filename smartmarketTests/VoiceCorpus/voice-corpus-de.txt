@@ -1,0 +1,124 @@
+# German voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | ich hab eine banane gegessen | log: banana
+log1 | trag einen apfel ein | log: apple
+log1 | ich esse gerade ein schinkenbrot | log: ham sandwich
+log1 | füge griechischen joghurt hinzu | log: greek yogurt
+log1 | hey nourlo notier eine brezel | log: pretzel
+log1 | äh ich hatte müsli | log: muesli
+log1 | eine scheibe brot eintragen bitte | log: bread*1slice
+log1 | ich trinke gerade einen eiweißshake | log: protein shake
+log1 | ich hab ein gekochtes ei gegessen | log: boiled egg
+logN | zum frühstück hatte ich zwei eier ein brötchen mit butter und einen kaffee mit milch | log: egg*2, bread roll, butter, coffee, milk @breakfast
+logN | trag hähnchenbrust reis und brokkoli fürs mittagessen ein | log: chicken breast, rice, broccoli @lunch
+logN | ich hab eine banane einen apfel und eine handvoll mandeln gegessen | log: banana, apple, almonds*1handful
+logN | zum abendessen gab es lachs kartoffeln und salat | log: salmon, potatoes, salad @dinner
+logN | ich hatte einen kaffee mit milch und 2 zucker | log: coffee, milk, sugar*2
+logN | gerade nudeln mit tomatensoße gegessen und dazu ein glas orangensaft | log: pasta, tomato sauce, orange juice*1glass
+logN | füg ein vollkornbrot mit frischkäse und einen cappuccino hinzu | log: whole grain bread, cream cheese, cappuccino
+logN | ich hab schnitzel mit pommes und gurkensalat gegessen | log: schnitzel, fries, cucumber salad
+amount | trag 200 gramm hähnchenbrust ein | log: chicken breast*200g
+amount | ich hatte eine tasse reis | log: rice*1cup
+amount | füge zwei esslöffel erdnussbutter hinzu | log: peanut butter*2tbsp
+amount | ich hab 250 milliliter milch getrunken | log: milk*250ml
+amount | ich hab eine halbe avocado gegessen | log: avocado*0.5
+amount | drei scheiben vollkornbrot eintragen | log: whole grain bread*3slice
+amount | ich hatte eine schüssel hühnersuppe | log: chicken soup*1bowl
+amount | hundertfünfzig gramm hüttenkäse hinzufügen | log: cottage cheese*150g
+amount | ich hab anderthalb tassen nudeln gegessen | log: pasta*1.5cup
+amount | zwei kekse und einen teelöffel honig | log: cookie*2, honey*1tsp
+amount | zweihundertfünfzig gramm joghurt | log: yogurt*250g
+amount | ich hab einen halben liter buttermilch getrunken | log: buttermilk*0.5l
+amount | notier eine dose thunfisch | log: tuna*1can
+amount | 3 stück schokolade gegessen | log: chocolate*3piece
+regional | ich hatte eine currywurst mit pommes | log: currywurst, fries | rare
+regional | zum mittag gab es käsespätzle | log: cheese spaetzle @lunch | rare
+regional | trag zwei weißwürste mit süßem senf und eine breze ein | log: weisswurst*2, sweet mustard, pretzel | rare
+regional | ich hab kartoffelsalat mit würstchen gegessen | log: potato salad, sausage
+regional | ich hatte ein wiener schnitzel mit bratkartoffeln | log: wiener schnitzel, fried potatoes
+regional | drei kartoffelpuffer mit apfelmus eintragen | log: potato pancake*3, applesauce
+regional | ich hatte eine schüssel linseneintopf | log: lentil stew*1bowl
+regional | ich hab ein stück apfelstrudel mit vanillesoße gegessen | log: apple strudel*1piece, vanilla sauce
+regional | zum frühstück hatte ich birchermüesli | log: bircher muesli @breakfast | rare
+regional | ich hab zwei scheiben leberkäse mit spiegelei gegessen | log: leberkase*2slice, fried egg | rare
+regional | es gab sauerbraten mit rotkohl und knödeln | log: sauerbraten, red cabbage, dumplings | rare
+regional | ich hatte kaiserschmarrn | log: kaiserschmarrn | rare
+colloquial | hab mir grad nen döner reingezogen | log: doner kebab
+colloquial | hab eben schnell nen kaffee und ein croissant geholt | log: coffee, croissant
+colloquial | hab zwei bier getrunken | log: beer*2
+colloquial | grad ne schüssel cornflakes mit milch verdrückt | log: cornflakes*1bowl, milk
+colloquial | hab drei stück pizza verputzt | log: pizza*3piece
+colloquial | ich hab bisschen trauben genascht | log: grapes
+colloquial | hab mir ne käsestulle gemacht und gegessen | log: cheese sandwich
+slot | heute morgen hatte ich rührei | log: scrambled eggs @breakfast
+slot | mittags gab es ein thunfischsandwich | log: tuna sandwich @lunch
+slot | als snack hatte ich einen apfel | log: apple @snack
+slot | heute abend hab ich hähnchencurry mit reis gegessen | log: chicken curry, rice @dinner
+slot | gestern hatte ich einen salat | log: salad
+slot | pack einen joghurt zu meinem frühstück dazu | log: yogurt @breakfast
+slot | zum abendbrot gab es 2 scheiben brot mit schinken und käse | log: bread*2slice, ham, cheese @dinner
+correct | nein mach drei draus | amend: 3
+correct | eigentlich waren es 200 gramm | amend: 200g
+correct | lösch den letzten eintrag | undo
+correct | mach das rückgängig | undo
+correct | ne doch nur eine halbe | amend: 0.5
+cart | leg milch in den warenkorb | cart: milk
+cart | pack eier brot und butter in meinen einkaufswagen | cart: eggs, bread, butter
+cart | ich muss noch tomaten und zwiebeln kaufen | list: tomatoes, onions
+cart | wir haben keinen kaffee mehr | list: coffee
+cart | setz olivenöl auf die einkaufsliste | list: olive oil
+cart | ich hab ein kilo reis gekauft pack das in meinen vorrat | stock: rice*1kg
+cart | füg 10 eier und zwei liter milch zu meinem vorrat hinzu | stock: egg*10, milk*2l
+cart | schreib haferflocken und bananen auf den einkaufszettel | list: oats, bananas
+remove | nimm die milch aus dem warenkorb | uncart: milk
+remove | streich das brot von der einkaufsliste | unlist: bread
+remove | lösch die eier aus meinem vorrat | unstock: eggs
+remove | die bananen im warenkorb brauch ich doch nicht mehr | uncart: bananas
+remove | der joghurt ist alle nimm ihn aus dem vorrat | unstock: yogurt
+question | wie viele kalorien hab ich noch übrig | ask: caloriesLeft
+question | wie viel eiweiß hatte ich heute schon | ask: protein
+question | was gibt es zum abendessen | ask: planned@dinner
+question | wie viele kalorien hab ich heute gegessen | ask: caloriesEaten
+question | was kostet mein warenkorb | ask: cartTotal
+question | wie viel budget hab ich noch | ask: budgetLeft
+question | wie lang ist meine serie | ask: streak
+question | wie viel wasser hab ich heute getrunken | ask: water
+question | was hab ich noch im vorrat | ask: stock
+question | was steht heute zum frühstück auf dem plan | ask: planned@breakfast
+question | wie viele kohlenhydrate hatte ich heute | ask: carbs
+workout | starte einen 20 minuten lauf | workout: cardio 20
+workout | heute ist beintag | workout: legs
+workout | trag dreißig minuten radfahren ein | workout: cardio 30
+workout | ich will ein 45 minuten training im fitnessstudio | workout: gym 45
+workout | starte ein push training | workout: push
+workout | gib mir eine kurze dehneinheit | workout: mobility
+workout | ganzkörpertraining zu hause eine halbe stunde | workout: fullBody 30
+workout | eine viertelstunde bauchtraining bitte | workout: core 15
+workout | starte ein training | workout:
+nav | öffne meinen vorrat | open: stock
+nav | zeig mir den essensplan | open: meals
+nav | geh zum shop | open: shop
+nav | was kann ich kochen | open: cook
+nav | zeig meine statistik | open: insights
+nav | öffne die einstellungen | open: profile
+nav | bring mich zu meinem trainingsfortschritt | open: progress
+nav | mach den barcode scanner auf | open: scan
+nav | zeig mir meine erinnerungen | open: reminders
+body | ich hab zwei gläser wasser getrunken | water: 500
+body | trag eine flasche wasser ein | water: 500
+body | anderthalb liter wasser getrunken | water: 1500
+body | ich wiege 82 kilo | weight: 82
+body | mein gewicht ist 74,5 kilogramm | weight: 74.5
+exercise | wie mache ich eine liegestütze | exercise: push up
+exercise | zeig mir wie kreuzheben geht | exercise: deadlift
+exercise | zeig die übung unterarmstütz | exercise: plank
+exercise | wie geht ein ausfallschritt richtig | exercise: lunge
+chat | ist reis gesund | chat
+chat | erzähl mir einen witz | chat
+chat | warum hab ich abends immer so hunger | chat
+multi | trag eine banane ein und leg milch in den warenkorb | multi: log: banana ;; cart: milk
+multi | ich hatte zwei eier zum frühstück und hab ein glas wasser getrunken | multi: log: egg*2 @breakfast ;; water: 250
+multi | setz brot auf die einkaufsliste und öffne den warenkorb | multi: list: bread ;; open: cart
+multi | ich wiege 80 kilo und starte ein beintraining | multi: weight: 80 ;; workout: legs
+other | erinner mich um sieben ans abendessen eintragen | remind: 19:00
+other | mach mir einen neuen essensplan | regen
+other | such ein rezept mit hähnchen | recipe: chicken

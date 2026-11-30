@@ -1,0 +1,102 @@
+# English voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | i had a banana | log: banana
+log1 | log an apple | log: apple
+log1 | i just ate a chicken sandwich | log: chicken sandwich
+log1 | add greek yogurt | log: greek yogurt
+log1 | i'm having a protein shake | log: protein shake
+log1 | um i ate some oatmeal | log: oatmeal
+log1 | hey nourlo log a slice of pizza | log: pizza*1slice
+log1 | track a cheeseburger please | log: cheeseburger
+logN | i had two eggs toast with butter and a coffee with milk for breakfast | log: egg*2, toast, butter, coffee, milk @breakfast
+logN | log chicken breast rice and broccoli for lunch | log: chicken breast, rice, broccoli @lunch
+logN | i ate a banana an apple and a handful of almonds | log: banana, apple, almonds*1handful
+logN | for dinner i had salmon, potatoes and a salad | log: salmon, potatoes, salad @dinner
+logN | i had a coffee with milk and two sugars | log: coffee, milk, sugar*2
+logN | just had pasta with tomato sauce plus a glass of orange juice | log: pasta, tomato sauce, orange juice*1glass
+logN | add a bagel with cream cheese and a latte | log: bagel, cream cheese, latte
+logN | i ate steak with mashed potatoes and green beans | log: steak, mashed potatoes, green beans
+amount | log 200 grams of chicken breast | log: chicken breast*200g
+amount | i had a cup of rice | log: rice*1cup
+amount | add two tablespoons of peanut butter | log: peanut butter*2tbsp
+amount | i drank 250 ml of milk | log: milk*250ml
+amount | i ate half an avocado | log: avocado*0.5
+amount | log three slices of whole wheat bread | log: whole wheat bread*3slice
+amount | i had a bowl of chicken soup | log: chicken soup*1bowl
+amount | add a hundred and fifty grams of cottage cheese | log: cottage cheese*150g
+amount | i ate one and a half cups of pasta | log: pasta*1.5cup
+amount | log a couple of cookies and a teaspoon of honey | log: cookie*2, honey*1tsp
+amount | two hundred and fifty grams of yoghurt | log: yogurt*250g
+regional | i had fish and chips for dinner | log: fish, chips @dinner
+regional | log a bowl of porridge with honey | log: porridge*1bowl, honey
+regional | i ate mac and cheese | log: mac and cheese
+regional | had beans on toast this morning | log: baked beans, toast @breakfast
+regional | i had a peanut butter and jelly sandwich | log: peanut butter and jelly sandwich
+regional | log two pancakes with maple syrup | log: pancake*2, maple syrup
+regional | i ate a shepherd's pie | log: shepherd's pie | rare
+regional | had a full english this morning | log: full english breakfast @breakfast | rare
+colloquial | just ate a burger and fries | log: burger, fries
+colloquial | grabbed a coffee and a croissant | log: coffee, croissant
+colloquial | had a couple of beers | log: beer*2
+colloquial | i just finished a bowl of cereal with milk | log: cereal*1bowl, milk
+colloquial | wolfed down three slices of pizza | log: pizza*3slice
+colloquial | i snacked on some grapes | log: grapes
+slot | this morning i had scrambled eggs | log: scrambled eggs @breakfast
+slot | for lunch i had a tuna sandwich | log: tuna sandwich @lunch
+slot | i had an apple as a snack | log: apple @snack
+slot | tonight i ate chicken curry with rice | log: chicken curry, rice @dinner
+slot | yesterday i had a salad | log: salad
+slot | add a yogurt to my breakfast | log: yogurt @breakfast
+correct | no make that three | amend: 3
+correct | actually it was 200 grams | amend: 200g
+correct | delete the last thing i logged | undo
+correct | undo that | undo
+cart | add milk to my cart | cart: milk
+cart | put eggs bread and butter in my basket | cart: eggs, bread, butter
+cart | i need to buy tomatoes and onions | list: tomatoes, onions
+cart | we're out of coffee | list: coffee
+cart | add olive oil to my shopping list | list: olive oil
+cart | i bought a kilo of rice put it in my stock | stock: rice*1kg
+cart | add ten eggs and two litres of milk to my stock | stock: egg*10, milk*2l
+remove | remove milk from my cart | uncart: milk
+remove | take the bread off my shopping list | unlist: bread
+remove | delete eggs from my stock | unstock: eggs
+remove | i don't need the bananas in my cart anymore | uncart: bananas
+question | how many calories do i have left | ask: caloriesLeft
+question | how much protein have i had today | ask: protein
+question | what's for dinner | ask: planned@dinner
+question | how many calories have i eaten today | ask: caloriesEaten
+question | how much is my cart | ask: cartTotal
+question | how much budget do i have left | ask: budgetLeft
+question | what's my streak | ask: streak
+question | how much water did i drink today | ask: water
+question | what do i have in stock | ask: stock
+workout | start a 20 minute run | workout: cardio 20
+workout | leg day | workout: legs
+workout | log 30 minutes of cycling | workout: cardio 30
+workout | i want a 45 minute gym workout | workout: gym 45
+workout | start a push workout | workout: push
+workout | give me a quick stretching session | workout: mobility
+workout | start a full body workout at home for half an hour | workout: fullBody 30
+nav | open my stock | open: stock
+nav | show the meal plan | open: meals
+nav | go to shop | open: shop
+nav | what can i cook | open: cook
+nav | show my insights | open: insights
+nav | open settings | open: profile
+nav | take me to my training progress | open: progress
+body | i drank two glasses of water | water: 500
+body | log a bottle of water | water: 500
+body | i weigh 82 kilos | weight: 82
+body | my weight is 180 pounds | weight: 81.6
+exercise | how do i do a push up | exercise: push up
+exercise | show me how to do a deadlift | exercise: deadlift
+exercise | show the plank exercise | exercise: plank
+chat | is rice healthy | chat
+chat | tell me a joke | chat
+chat | why am i always hungry at night | chat
+multi | log a banana and add milk to my cart | multi: log: banana ;; cart: milk
+multi | i had two eggs for breakfast and i drank a glass of water | multi: log: egg*2 @breakfast ;; water: 250
+multi | add bread to my shopping list and open my cart | multi: list: bread ;; open: cart
+other | remind me to log dinner at 7 | remind: 19:00
+other | make me a new meal plan | regen
+other | find a recipe with chicken | recipe: chicken

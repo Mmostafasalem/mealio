@@ -1,0 +1,123 @@
+# Japanese voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | バナナを食べた | log: banana
+log1 | りんごを記録して | log: apple
+log1 | さっきチキンサンドを食べました | log: chicken sandwich
+log1 | ヨーグルトを追加 | log: yogurt
+log1 | プロテインシェイク飲んでる | log: protein shake
+log1 | えっとオートミールを食べた | log: oatmeal
+log1 | ねえnourloピザ一切れ記録して | log: pizza*1slice
+log1 | チーズバーガーを記録お願いします | log: cheeseburger
+log1 | ゆで卵食べた | log: boiled egg
+logN | 朝ごはんに卵2個とトースト1枚あとミルク入りのコーヒーを飲みました | log: egg*2, toast*1slice, coffee, milk @breakfast
+logN | お昼に鶏むね肉とご飯とブロッコリーを食べた | log: chicken breast, rice, broccoli @lunch
+logN | バナナとりんごとアーモンドひとつかみ食べた | log: banana, apple, almonds*1handful
+logN | 夜ご飯は鮭、じゃがいも、サラダでした | log: salmon, potatoes, salad @dinner
+logN | パスタとトマトソースあとオレンジジュース一杯 | log: pasta, tomato sauce, orange juice*1glass
+logN | ハンバーグとポテトサラダとコーンスープを食べました | log: hamburger steak, potato salad, corn soup
+logN | 食パンにバター塗って食べたあとカフェラテも | log: bread, butter, latte
+logN | ステーキとマッシュポテトといんげんを食べた | log: steak, mashed potatoes, green beans
+amount | 鶏むね肉200グラム記録して | log: chicken breast*200g
+amount | ご飯を茶碗一杯食べた | log: rice*1bowl
+amount | ピーナッツバター大さじ2追加 | log: peanut butter*2tbsp
+amount | 牛乳を250ミリリットル飲んだ | log: milk*250ml
+amount | アボカド半分食べました | log: avocado*0.5
+amount | 全粒粉パン三枚 | log: whole wheat bread*3slice
+amount | 豆腐百五十グラム | log: tofu*150g
+amount | はちみつ小さじ1とクッキー2枚 | log: honey*1tsp, cookie*2
+amount | ヨーグルト二百五十グラム食べた | log: yogurt*250g
+amount | くるみをひとつかみ | log: walnuts*1handful
+amount | ご飯1.5杯食べた | log: rice*1.5bowl
+amount | コーラ一缶飲んだ | log: cola*1can
+amount | 野菜ジュースをコップ1杯 | log: vegetable juice*1glass
+regional | 朝は味噌汁とご飯でした | log: miso soup, rice @breakfast
+regional | おにぎり2個食べた | log: onigiri*2
+regional | 納豆ご飯を食べました | log: natto, rice
+regional | お昼にラーメン一杯食べた | log: ramen*1bowl @lunch
+regional | 牛丼を食べた | log: gyudon
+regional | 夜はカレーライスでした | log: curry rice @dinner
+regional | ざるそばを食べた | log: soba
+regional | たこ焼き6個食べた | log: takoyaki*6 | rare
+regional | 卵焼き二切れ | log: tamagoyaki*2piece | rare
+regional | お好み焼き1枚食べました | log: okonomiyaki*1 | rare
+regional | うどんを一杯 | log: udon*1bowl
+regional | 唐揚げ5個食べた | log: karaage*5 | rare
+regional | 寿司を8貫食べた | log: sushi*8
+colloquial | さっきハンバーガーとポテト食った | log: hamburger, fries
+colloquial | コンビニでコーヒーとクロワッサン買って食べた | log: coffee, croissant
+colloquial | ビール2杯飲んじゃった | log: beer*2glass
+colloquial | シリアルに牛乳かけて一杯食べたとこ | log: cereal*1bowl, milk
+colloquial | ピザ三切れぺろっといっちゃった | log: pizza*3slice
+colloquial | ちょっとぶどうつまんだ | log: grapes
+slot | 今朝スクランブルエッグを食べました | log: scrambled eggs @breakfast
+slot | 昼ごはんにツナサンドを食べた | log: tuna sandwich @lunch
+slot | おやつにりんごを1個食べた | log: apple*1 @snack
+slot | 今夜はチキンカレーとご飯を食べた | log: chicken curry, rice @dinner
+slot | 昨日サラダを食べた | log: salad
+slot | 朝食にヨーグルトを追加して | log: yogurt @breakfast
+slot | おやつにプリン食べた | log: pudding @snack
+correct | 違う3個にして | amend: 3
+correct | やっぱり200グラムだった | amend: 200g
+correct | さっき記録したの消して | undo
+correct | 今の取り消して | undo
+cart | 牛乳をカートに入れて | cart: milk
+cart | 卵とパンとバターをカートに追加 | cart: eggs, bread, butter
+cart | トマトと玉ねぎ買わなきゃ | list: tomatoes, onions
+cart | 醤油がもうない | list: soy sauce
+cart | オリーブオイルを買い物リストに追加して | list: olive oil
+cart | お米を5キロ買ったからストックに入れて | stock: rice*5kg
+cart | ストックに卵10個と牛乳2リットル追加 | stock: egg*10, milk*2l
+cart | 買い物リストに納豆と豆腐入れといて | list: natto, tofu
+remove | カートから牛乳を削除して | uncart: milk
+remove | 買い物リストのパンを消して | unlist: bread
+remove | ストックから卵を削除 | unstock: eggs
+remove | カートのバナナはもういらない | uncart: bananas
+question | あと何カロリー食べられる | ask: caloriesLeft
+question | 今日タンパク質どれくらいとった | ask: protein
+question | 今日の晩ごはんは何 | ask: planned@dinner
+question | 今日は何カロリー食べましたか | ask: caloriesEaten
+question | カートの合計はいくら | ask: cartTotal
+question | 予算はあといくら残ってる | ask: budgetLeft
+question | 連続記録は何日 | ask: streak
+question | 今日水どのくらい飲んだ | ask: water
+question | ストックに何がある | ask: stock
+question | 今日の脂質はどれくらい | ask: fat
+question | 今の体重は何キロだっけ | ask: weight
+question | お昼は何の予定 | ask: planned@lunch
+workout | 20分ランニングを始めて | workout: cardio 20
+workout | 今日は脚の日 | workout: legs
+workout | サイクリング三十分記録して | workout: cardio 30
+workout | 45分のジムトレーニングお願い | workout: gym 45
+workout | プル系のトレーニングを始める | workout: pull
+workout | 軽くストレッチしたい | workout: mobility
+workout | 家で30分全身トレーニング | workout: fullBody 30
+workout | ヨガを15分 | workout: mobility 15
+workout | 体幹トレーニング十分やりたい | workout: core 10
+workout | ピラティス始めて | workout: pilates
+nav | ストックを開いて | open: stock
+nav | 献立を見せて | open: meals
+nav | ショップに行って | open: shop
+nav | 今あるもので何が作れる | open: cook
+nav | 設定を開いて | open: profile
+nav | トレーニングの進捗を見たい | open: progress
+nav | カートを開いて | open: cart
+nav | バーコードをスキャンしたい | open: scan
+nav | ワークアウトの履歴見せて | open: history
+body | 水をコップ2杯飲んだ | water: 500
+body | 水をペットボトル1本記録 | water: 500
+body | 水1.5リットル飲みました | water: 1500
+body | 水を三百ミリ飲んだ | water: 300
+body | 体重は62キロです | weight: 62
+body | 今朝測ったら58.4キロだった | weight: 58.4
+exercise | 腕立て伏せのやり方を教えて | exercise: push up
+exercise | デッドリフトってどうやるの | exercise: deadlift
+exercise | プランクのやり方見せて | exercise: plank
+exercise | スクワットの正しいフォームは | exercise: squat
+chat | お米って体にいいの | chat
+chat | なんか面白いこと言って | chat
+chat | なんで夜になるといつもお腹すくんだろう | chat
+multi | バナナを記録して牛乳をカートに入れて | multi: log: banana ;; cart: milk
+multi | 朝ごはんに卵を二個食べて水を一杯飲んだ | multi: log: egg*2 @breakfast ;; water: 250
+multi | パンを買い物リストに追加してカートを開いて | multi: list: bread ;; open: cart
+other | 7時に晩ごはんの記録をリマインドして | remind: 19:00
+other | 新しい献立を作って | regen
+other | 鶏肉を使ったレシピを探して | recipe: chicken

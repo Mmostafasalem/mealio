@@ -16,6 +16,12 @@ struct StoreProductsView: View {
     @State private var minPrice: Double?
     @State private var maxPrice: Double?
     @State private var priceBounds: ClosedRange<Double> = 0...1
+    /// The person's diets, and the foods they hide (the food picker's rule): hidden here too
+    /// until "Show all", then marked.
+    @State private var diets: Set<DietaryPreference> = []
+    @State private var hidden = HiddenFoods(sections: [], items: [])
+    @State private var hiddenIDs: Set<String> = []
+    @State private var showsHidden = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Slider step: ten cents.
@@ -26,44 +32,49 @@ struct StoreProductsView: View {
             categoryStrip
             priceFilter
             productList
-            cartBar
         }
         .background(Color.surfaceGrouped.ignoresSafeArea())
         .navigationTitle("Catalogue")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(false)
-        .searchable(text: $searchQuery, prompt: "Search products…")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { CartView() } label: { CartBadge(count: cart.itemCount) }
-            }
-        }
+        .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: String(localized: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products", bundle: .app))
+        // One way to the list: the "View list" bar (UX review N12), not a second cart button here.
         .onChange(of: searchQuery)      { _, _ in scheduleFilter() }
         .onChange(of: selectedCategory) { _, _ in scheduleFilter() }
         .onChange(of: minPrice)         { _, _ in scheduleFilter() }
         .onChange(of: maxPrice)         { _, _ in scheduleFilter() }
         // A price correction moves the product within (or out of) the price range.
         .onChange(of: cart.priceOverrides) { _, _ in scheduleFilter() }
-        .onAppear { scheduleFilter() }
+        .onChange(of: showsHidden) { _, _ in scheduleFilter() }
+        .onAppear {
+            let now = Set<DietaryPreference>.load()
+            if now != diets {
+                diets = now
+                hidden = FoodChoices.hidden(diets: now)
+                hiddenIDs = Set(hidden.items.map(\.id))
+            }
+            scheduleFilter()
+        }
     }
 
     // MARK: - Category strip
 
     private var categoryStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                FilterChip(label: "All", color: .brandPrimary, isSelected: selectedCategory == nil) {
+            HStack(spacing: Spacing.sm) {
+                FilterChip(label: "All", isSelected: selectedCategory == nil) {
                     selectedCategory = nil
                 }
                 ForEach(CatalogCategory.allCases) { cat in
-                    FilterChip(label: cat.displayName, color: .brandPrimary, isSelected: selectedCategory == cat) {
+                    FilterChip(label: cat.displayName, isSelected: selectedCategory == cat) {
                         selectedCategory = (selectedCategory == cat) ? nil : cat
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.xs)
         }
+        .sensoryFeedback(.selection, trigger: selectedCategory)
         .background(Color.surface)
         .overlay(Divider(), alignment: .bottom)
     }
@@ -85,7 +96,7 @@ struct StoreProductsView: View {
 
     private var isPriceFiltered: Bool { minPrice != nil || maxPrice != nil }
 
-    private func euro(_ v: Double) -> String { String(format: "€%.2f", v) }
+    private func euro(_ v: Double) -> String { Money.format(eur: v) }
 
     private var priceSummary: String {
         let b = priceBounds
@@ -108,8 +119,9 @@ struct StoreProductsView: View {
                 showPriceFilter.toggle()
             } label: {
                 HStack(spacing: Spacing.sm) {
-                    Image(systemName: "eurosign.circle")
+                    Image(systemName: "tag")
                         .foregroundStyle(Color.labelSecondary)
+                        .accessibilityHidden(true)
                     Text("Price")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.labelPrimary)
@@ -122,6 +134,7 @@ struct StoreProductsView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.labelTertiary)
                         .rotationEffect(.degrees(showPriceFilter ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -130,7 +143,6 @@ struct StoreProductsView: View {
             .accessibilityLabel("Price filter")
             .accessibilityValue(priceSummary)
             .accessibilityHint(showPriceFilter ? "Hides the price range" : "Shows a price range for catalogue products")
-            .accessibilityAddTraits(showPriceFilter ? .isSelected : [])
             .accessibilityIdentifier("shop.priceFilter")
 
             if showPriceFilter {
@@ -138,27 +150,29 @@ struct StoreProductsView: View {
                     RangeSlider(lower: low, upper: high, in: b, step: Self.priceStep,
                                 lowerLabel: "Minimum price", upperLabel: "Maximum price", format: euro)
                         .padding(.horizontal, Spacing.xs)
-                    HStack {
-                        Text("\(displayItems.count) of \(matchingCount) products")
+                    HStack(spacing: Spacing.sm) {
+                        Text(String(localized: "\(displayItems.count) of \(matchingCount) products", bundle: .app))
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(Color.labelSecondary)
                             .accessibilityIdentifier("shop.priceFilterCount")
-                        Spacer()
+                        Spacer(minLength: Spacing.sm)
                         if isPriceFiltered {
                             Button("Clear filter") { minPrice = nil; maxPrice = nil }
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Color.brandPrimary)
                                 .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                                 .accessibilityIdentifier("shop.priceFilterClear")
                         }
                     }
                     .frame(minHeight: 44)
                 }
+                .padding(.bottom, Spacing.xs)
                 .transition(.opacity)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Spacing.lg)
         .background(Color.surface)
         .overlay(Divider(), alignment: .bottom)
         .animation(reduceMotion ? .none : .snappyValue, value: showPriceFilter)
@@ -170,12 +184,13 @@ struct StoreProductsView: View {
     @ViewBuilder
     private var productList: some View {
         List {
+            if !hidden.isEmpty { hiddenLine }
             if displayItems.isEmpty && !searchQuery.isEmpty {
                 ContentUnavailableView.search(text: searchQuery)
                     .listRowBackground(Color.clear)
             } else if displayItems.isEmpty && isPriceFiltered {
                 ContentUnavailableView {
-                    Label("No products in this price range", systemImage: "eurosign.circle")
+                    Label("No products in this price range", systemImage: "tag")
                 } description: {
                     Text("Widen the range or clear the price filter.")
                 } actions: {
@@ -184,68 +199,41 @@ struct StoreProductsView: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayItems) { item in
-                    ProductShopRow(item: item, store: store)
+                    ProductShopRow(item: item, store: store,
+                                   hiddenFor: hiddenIDs.contains(item.id) ? diets.conflicting(item, owned: true) : [])
                 }
             }
         }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.immediately)
+        // Floats over the list; the inset lets the last rows scroll clear of it.
+        .safeAreaInset(edge: .bottom, spacing: 0) { CartToast() }
     }
 
-    // MARK: - Sticky cart bar
-
-    private var cartBar: some View {
-        // Own container so the implicit animation scopes to the bar's insert/remove only.
-        VStack(spacing: 0) {
-            if cart.itemCount > 0 {
-                cartBarContent
+    /// "Hidden for your diet: 152 foods · Show all", as in the food picker.
+    private var hiddenLine: some View {
+        HStack(spacing: Spacing.sm) {
+            Label {
+                Text(showsHidden ? "Showing foods your diet hides, marked." : String(localized: "Hidden for your diet: \(hidden.summary)", bundle: .app))
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: showsHidden ? "eye" : "eye.slash")
             }
-        }
-        .animation(reduceMotion ? .none : .snappyValue, value: cart.itemCount > 0)
-    }
-
-    private var cartBarContent: some View {
-        Group {
-            NavigationLink(destination: CartView()) {
-                HStack(spacing: 14) {
-                    // Item count badge
-                    Text("\(cart.itemCount)")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(Color.almond)
-                        .frame(width: 28, height: 28)
-                        .background(Color.white.opacity(0.25), in: Circle())
-
-                    Text("View cart")
-                        .font(.headline)
-                        .foregroundStyle(Color.almond)
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(String(format: "€%.2f", cart.total))
-                            .font(.headline).fontWeight(.bold)
-                            .foregroundStyle(Color.almond)
-                            .monospacedDigit()
-                        if cart.budgetFraction > 0.01 {
-                            Text("\(Int(cart.budgetFraction * 100))% of budget")
-                                .font(.caption2)
-                                .foregroundStyle(Color.almond.opacity(0.75))
-                        }
-                    }
-
-                    Image(systemName: "chevron.right")
-                        .font(.caption).fontWeight(.semibold)
-                        .foregroundStyle(Color.almond.opacity(0.8))
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-                .background(
-                    Color.rhino
-                )
+            .font(.footnote)
+            .foregroundStyle(Color.labelSecondary)
+            .accessibilityIdentifier("shop.hiddenLine")
+            Spacer(minLength: Spacing.sm)
+            Button(showsHidden ? "Hide them" : "Show all") {
+                withAnimation(reduceMotion ? .reducedFade : .snappyValue) { showsHidden.toggle() }
             }
-            .buttonStyle(.plain)
+            .font(.footnote.weight(.semibold))
+            // Ink, not the accent: the accent is 2.3:1 on the fill and is never text (DESIGN.md › Colors).
+            .foregroundStyle(Color.brandPrimary)
+            .buttonStyle(.borderless)
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("shop.showHidden")
         }
-        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+        .listRowBackground(Color.surfaceSecondary)
     }
 
     // MARK: - Filtering
@@ -257,10 +245,10 @@ struct StoreProductsView: View {
             guard !Task.isCancelled else { return }
             let bounds = computePriceBounds()
             if bounds != priceBounds { priceBounds = bounds }
-            var base = CatalogItem.all
+            var base = showsHidden || hiddenIDs.isEmpty ? CatalogItem.all : CatalogItem.all.filter { !hiddenIDs.contains($0.id) }
             if let cat = selectedCategory { base = base.filter { $0.category == cat } }
             let q = searchQuery.lowercased()
-            if !q.isEmpty { base = base.filter { $0.name.lowercased().contains(q) } }
+            if !q.isEmpty { base = CatalogSearch.filter(base, query: q) }
             matchingCount = base.count
             if minPrice != nil || maxPrice != nil {
                 let lo = minPrice ?? -.infinity, hi = maxPrice ?? .infinity
@@ -278,25 +266,28 @@ struct StoreProductsView: View {
 // MARK: - Filter chip
 
 private struct FilterChip: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let label: String
-    let color: Color
     let isSelected: Bool
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
+            // A 36 pt pill (DESIGN.md › chip) inside a 44 pt tap area. Selected: tint fill
+            // and the selection outline, like every chip in the app.
             Text(label)
                 .font(.subheadline)
-                .padding(.horizontal, 14).padding(.vertical, 6)
+                .fontWeight(isSelected ? .semibold : .regular)
+                .lineLimit(1)
+                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+                .frame(minHeight: 36)
+                .background(isSelected ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
+                .foregroundStyle(Color.labelPrimary)
+                .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
                 .frame(minHeight: 44)
-                .background(isSelected ? Color.dullPink : Color.surfaceSecondary)
-                .foregroundStyle(isSelected ? Color.onAccent : Color.labelPrimary)
-                .clipShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .animation(reduceMotion ? .none : .snappyValue, value: isSelected)
     }
 }
 
@@ -305,6 +296,8 @@ private struct FilterChip: View {
 struct ProductShopRow: View {
     let item: CatalogItem
     let store: ShopStore
+    /// The person's diets that hide this food (shown after "Show all").
+    var hiddenFor: [DietaryPreference] = []
     @State private var cart = ShoppingCartService.shared
     @State private var showPriceEditor = false
     @State private var priceInput = ""
@@ -321,46 +314,44 @@ struct ProductShopRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         rowLayout {
-            // Category icon
-            Circle()
-                .fill(Color.brandPrimary.opacity(0.12))
-                .frame(width: 40, height: 40)
-                .overlay(
-                    Image(systemName: item.category.symbol)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Color.brandPrimary)
-                )
-
-            // Name + price
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(item.name)
-                        .font(.subheadline).fontWeight(.medium)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                // Price row — tap to enter the real price you paid
+            // Name with the price right under it (UX review N12: one compact block, no
+            // repeated category icon). The block is the price editor's button: the pencil
+            // says the price can be changed, and the block is the 44 pt target.
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Button {
-                    priceInput = String(format: "%.2f", price)
+                    priceInput = Money.inputText(eur: price)
                     priceError = nil
                     showPriceEditor = true
                 } label: {
-                    HStack(spacing: 5) {
-                        Text(String(format: "€%.2f", price)).monospacedDigit()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.name)
+                            .font(.body)
                             .foregroundStyle(Color.labelPrimary)
-                        Text(isEstimated ? "est." : "your price")
-                            .foregroundStyle(isEstimated ? Color.brandAmber : Color.labelSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: Spacing.xs) {
+                            Text(Money.format(eur: price)).monospacedDigit()
+                                .foregroundStyle(Color.labelPrimary)
+                            Text(isEstimated ? "est." : "your price")
+                                .foregroundStyle(Color.labelSecondary)
+                            Image(systemName: "pencil")
+                                .imageScale(.small)
+                                .foregroundStyle(Color.labelSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .font(.footnote)
                     }
-                    .font(.caption)
-                    .frame(minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Edit price for \(item.name)")
-                .accessibilityValue((isEstimated ? "Estimate " : "Your price ") + String(format: "€%.2f", price))
+                .accessibilityLabel(String(localized: "Edit price for \(item.name.localizedForApp)", bundle: .app))
+                .accessibilityValue((isEstimated ? "Estimate " : "Your price ") + Money.format(eur: price))
+                if !hiddenFor.isEmpty {
+                    FoodDietBadge(diets: hiddenFor)
+                }
             }
 
-            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
 
             QuantityStepper(
                 quantity: qty,
@@ -369,9 +360,11 @@ struct ProductShopRow: View {
                 onRemove: { cart.remove(item.id, store: store.name) }
             )
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Spacing.xs)
+        .frame(minHeight: 72 - 2 * Spacing.sm)
         .contentShape(Rectangle())
-        .listRowBackground(qty > 0 ? Color.brandPrimary.opacity(0.04) : Color.surface)
+        // On the list: the theme's tint, the app's one highlight background (DESIGN.md › Colors).
+        .listRowBackground(qty > 0 ? Color.brandLight.opacity(0.6) : Color.surface)
         .animation(reduceMotion ? .none : .snappyValue, value: qty)
         .sheet(isPresented: $showPriceEditor) { priceEditorSheet }
     }
@@ -380,37 +373,45 @@ struct ProductShopRow: View {
         NavigationStack {
             Form {
                 Section {
-                    HStack {
-                        Text("€")
-                        TextField("0.00", text: $priceInput)
+                    HStack(spacing: Spacing.sm) {
+                        Text(Money.symbol())
+                            .foregroundStyle(Color.labelSecondary)
+                            .accessibilityHidden(true)
+                        TextField(Money.inputText(eur: 2.5), text: $priceInput)
+                            .font(.body.monospacedDigit())
                             .keyboardType(.decimalPad)
-                            .accessibilityLabel("Price in euros")
+                            .accessibilityLabel("Price in \(Money.current.name)")
                             .accessibilityIdentifier("shop.priceInput")
                             .onChange(of: priceInput) { _, _ in priceError = nil }
                     }
                     if let priceError {
-                        Text(priceError)
+                        Label(priceError, systemImage: "exclamationmark.circle.fill")
                             .font(.footnote).foregroundStyle(Color.brandDanger)
                             .accessibilityIdentifier("shop.priceError")
                     }
                 } header: {
-                    Text(item.name)
+                    // The product's own name, as written (not upper-cased like a section label).
+                    Text(item.name).textCase(nil)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
                 } footer: {
                     Text("Enter the price you actually pay. It replaces the estimate everywhere in the app.")
-                        .font(.caption)
+                        .font(.footnote)
                 }
             }
-            .navigationTitle("Set Real Price")
+            .navigationTitle("Set real price")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        switch EuroInput.validate(priceInput, in: ShoppingCartService.priceRange) {
-                        case .success(let value):
-                            cart.setRealPrice(value, for: item.id, store: store.name)
+                        // Typed in the chosen currency, kept in euros like every price.
+                        let range = ShoppingCartService.priceRange
+                        switch Money.validateLocal(priceInput, eurRange: range) {
+                        case .success(let eur):
+                            cart.setRealPrice(min(max(eur, range.lowerBound), range.upperBound), for: item.id, store: store.name)
                             showPriceEditor = false
                         case .failure(let problem):
-                            priceError = EuroInput.message(for: problem, example: "2.50")
+                            priceError = Money.message(for: problem, example: Money.inputText(eur: 2.5))
                             UIAccessibility.post(notification: .announcement, argument: priceError)
                         }
                     }

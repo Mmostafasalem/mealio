@@ -37,7 +37,8 @@ struct WeightWaveText: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init(_ text: String, autoplay: Bool = true, kerning: CGFloat = 0) {
-        self.text = text
+        // Shown in the app's language.
+        self.text = AppLocalization.translate(text)
         self.autoplay = autoplay
         self.kerning = kerning
     }
@@ -49,11 +50,25 @@ struct WeightWaveText: View {
         return UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 34, compatibleWith: traits)
     }
 
-    var body: some View {
+    /// Arabic letters join to their neighbours, so they can't be drawn one by one.
+    private var joinsLetters: Bool { text.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) } }
+
+    @ViewBuilder var body: some View {
+        if joinsLetters {
+            Text(verbatim: text)
+                .font(Font(UIFont.systemFont(ofSize: fontSize, weight: .bold)))
+        } else {
+            wave
+                // Letters stay in reading order whatever the layout direction.
+                .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    private var wave: some View {
         HStack(spacing: kerning) {
             ForEach(Array(letters.enumerated()), id: \.offset) { index, letter in
                 let weight = reduceMotion ? WeightWaveMotion.reducedWeight : model.weight(at: index)
-                Text(letter)
+                Text(verbatim: letter)
                     .font(Font(UIFont.systemFont(ofSize: fontSize, weight: .css(weight))))
                     .fixedSize()
                     .background(GeometryReader { geometry in

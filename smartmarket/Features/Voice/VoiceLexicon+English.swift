@@ -4,12 +4,13 @@ extension VoiceLexicon {
 
     static let english = VoiceLexicon(
         fillers: [
-            #"^(?:hey|hi|ok|okay|yo)? ?nourlo(?: ,)? "#,
+            #"^(?:hey|hi|ok|okay|yo|hello)? ?nourlo(?: ,)? "#,
+            #"^(?:um+|uh+|er+|erm|hmm+|so|well|ok|okay|oh|right|alright|hey|yeah)(?: ,)? "#,
             #"^(?:please|can you|could you|would you|will you|i'd like to|i would like to|i want to|i wanna|i'd like you to|go ahead and|let's|lets) "#,
             #" (?:please|thanks|thank you|for me)$"#,
         ],
         calorieWords: ["calorie", "kcal"],
-        calorieCues: ["left", "remaining", "how many", "how much", "can i eat", "do i have"],
+        calorieCues: ["left", "remaining", "can i eat", "can i still eat", "have i got", "do i have"],
         exercisePatterns: [
             #"^(?:show me |tell me |teach me )?how (?:do i|do you|to|should i) (?:do |perform )?(?:a |an |the )?(.+)$"#,
             #"^(?:show|open)(?: me)? (?:the )?(.+?) exercise$"#,
@@ -69,13 +70,23 @@ extension VoiceLexicon {
             "i just drank", "i have eaten", "i have had", "i've eaten", "i've had", "i am having", "i'm having", "i am eating", "i'm eating",
             "i am drinking", "i'm drinking", "i had", "i ate", "i drank", "i eat", "we had", "we ate",
             "log that i had", "log that i ate", "log", "track", "record", "add", "note", "enter", "save", "put down", "had", "ate", "drank", "eaten",
+            "just had", "just ate", "just drank", "just finished", "just grabbed", "i grabbed", "grabbed", "i just grabbed", "i wolfed down", "wolfed down",
+            "i snacked on", "snacked on", "i munched on", "munched on", "i scoffed", "scoffed", "i devoured", "devoured", "i polished off", "polished off",
+            "i finished", "finished", "i've just finished", "i downed", "downed", "i chugged", "i sipped", "i nibbled on", "nibbled on", "i picked at",
+            "i also had", "also had", "and i had", "then i had", "i also ate", "i then had", "i went for", "i got", "i made", "i cooked", "i made myself",
+            "i treated myself to", "having", "eating", "drinking", "i'll have", "i will have", "i'm going to have", "i'm gonna have", "gonna have",
+            "log me", "add me", "put", "i was having", "we're having", "we just had", "i ended up having", "i ended up eating", "i only had", "only had",
+            "i had like", "had like", "i ate like", "i just had like", "i already had", "i already ate", "there was", "it was",
         ].sorted { $0.count > $1.count },
-        separators: #" (?:and|plus|also|then|with a side of|along with|as well as) "#,
+        separators: #" (?:and then|and also|and some|and|plus|also|then|with a side of|with some|with a|with an|with|along with|as well as|followed by|on the side|topped with|washed down with|and a side of|next to|alongside|in|on) (?!the side)"#,
         amountRewrites: [
             (#"(\d+) and a half"#, "$1.5"), (#"(\d+) and a quarter"#, "$1.25"),
             (#"\bhalf (?:a|an|of a|of an)\b"#, "0.5"), (#"\b(?:a|1) half\b"#, "0.5"), (#"^half\b"#, "0.5"), (#"(?<=, |and )half\b"#, "0.5"),
             (#"\b(?:a|1) quarter(?: of (?:a|an))?\b"#, "0.25"),
-            (#"\b(?:a|1) couple(?: of)?\b"#, "2"), (#"\ba few\b"#, "3"),
+            (#"\b(?:a|1) couple(?: of)?\b"#, "2"), (#"\ba few\b"#, "3"), (#"\ba dozen\b"#, "12"), (#"\bhalf a dozen\b"#, "6"),
+            (#"\bseveral\b"#, "3"), (#"\b(\d+) and (\d)/(\d)\b"#, "$1 $2/$3"), (#"\b(\d+) and 3 quarters\b"#, "$1.75"),
+            (#"\b3 quarters of (?:a|an)\b"#, "0.75"), (#"\b(?:a|1) third of (?:a|an)\b"#, "0.33"), (#"\b2 thirds of (?:a|an)\b"#, "0.67"),
+            (#"\b(\d+) point (\d)\b"#, "$1.$2"), (#"\bquarter (?:of )?(?:a|an)\b"#, "0.25"),
         ],
         units: [
             "g": .gram, "gram": .gram, "grams": .gram, "gramme": .gram, "grammes": .gram,
@@ -93,13 +104,18 @@ extension VoiceLexicon {
             "bottle": .bottle, "bottles": .bottle,
             "slice": .slice, "slices": .slice,
             "piece": .piece, "pieces": .piece,
-            "handful": .handful, "handfuls": .handful,
+            "handful": .handful, "handfuls": .handful, "fistful": .handful, "scoop": .tablespoon, "scoops": .tablespoon,
+            "plate": .bowl, "plates": .bowl, "plateful": .bowl, "bowlful": .bowl, "pint": .bottle, "pints": .bottle, "shot": .tablespoon, "shots": .tablespoon,
+            "spoon": .tablespoon, "spoons": .tablespoon, "spoonful": .tablespoon, "spoonfuls": .tablespoon, "carton": .bottle, "tub": .serving, "pot": .serving,
+            "pack": .serving, "packet": .serving, "bag": .serving, "stick": .piece, "sticks": .piece, "cube": .piece, "cubes": .piece, "pc": .piece, "pcs": .piece,
+            "square": .piece, "squares": .piece, "wedge": .slice, "wedges": .slice, "rasher": .slice, "rashers": .slice, "loaf": .serving, "loaves": .serving,
+            "gm": .gram, "gms": .gram, "mls": .millilitre, "cl": .millilitre,
             "serving": .serving, "servings": .serving, "portion": .serving, "portions": .serving,
         ],
         ofWords: ["of"],
         oneArticles: ["a", "an"],
-        leadingNoise: ["the", "some", "my", "of", "about", "around", "roughly", "approximately", "just", "like"],
-        trailingNoise: ["please", "too", "today", "now", "thanks"],
+        leadingNoise: ["the", "some", "my", "of", "about", "around", "roughly", "approximately", "just", "like", "another", "more", "extra", "maybe", "probably", "nearly", "almost", "only", "plain", "whole", "entire"],
+        trailingNoise: ["please", "too", "today", "now", "thanks", "also", "as well", "i think", "or so", "again", "there", "earlier", "yesterday"],
         numbers: [
             "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
             "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
@@ -108,6 +124,9 @@ extension VoiceLexicon {
         ],
         hundredWords: ["hundred"],
         numberJoiners: ["and"],
-        attachedJoiner: nil
+        attachedJoiner: nil,
+        shoppingVerbs: ["buy", "purchase", "pick up"],
+        calorieExclusions: [#"(?:^| )in (?:a|an|the) (?!day(?: |$))"#],
+        mealPrepositions: ["for", "as", "at", "to", "during"]
     )
 }

@@ -82,14 +82,13 @@ struct HealthSettingsView: View {
             }
 
             Section {
-                Text("Health data stays on this iPhone and in Apple Health and isn't sent anywhere. If you use your Health weight in your profile, it's used like a weight you type in, including for AI meal plans if you've allowed online AI.")
+                Text("Health data stays on this iPhone and in Apple Health and isn't sent anywhere. If you use your Health weight in your profile, it's used like a weight you type in.")
                     .font(.footnote)
                     .foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background { GrainyGradient().ignoresSafeArea() }
+        .profileCanvas()
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -109,15 +108,15 @@ struct HealthSettingsView: View {
     private func weightSection(_ kilograms: Double) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Health says \(WeightRuler.text(kilograms, weightUnit)). Use it?")
+                Text(String(localized: "Health says \(WeightRuler.text(kilograms, weightUnit)). Use it?", bundle: .app))
                     .font(.body)
                     .foregroundStyle(Color.labelPrimary)
-                Text("Your profile says \(WeightRuler.text(vm.profile.weight, weightUnit)). Using Health's weight updates your daily targets.")
+                Text(String(localized: "Your profile says \(WeightRuler.text(vm.profile.weight, weightUnit)). Using Health's weight updates your daily targets.", bundle: .app))
                     .font(.footnote)
                     .foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let date = health.latestWeightDate {
-                    Text("Measured \(date.formatted(date: .abbreviated, time: .shortened))")
+                    Text(String(localized: "Measured \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
                         .font(.caption)
                         .foregroundStyle(Color.labelSecondary)
                 }
@@ -125,7 +124,7 @@ struct HealthSettingsView: View {
             .padding(.vertical, Spacing.xs)
             .accessibilityElement(children: .combine)
 
-            Button("Use \(WeightRuler.text(kilograms, weightUnit))") {
+            Button(String(localized: "Use \(WeightRuler.text(kilograms, weightUnit))", bundle: .app)) {
                 vm.applyHealthWeight(kilograms)
             }
             .font(.body.weight(.semibold))
@@ -148,7 +147,7 @@ struct HealthSettingsView: View {
                 }
             }
             if let date = health.lastSync {
-                Text("Last synced \(date.formatted(date: .abbreviated, time: .shortened))")
+                Text(String(localized: "Last synced \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
                     .font(.caption)
                     .foregroundStyle(Color.labelSecondary)
             }
@@ -158,16 +157,17 @@ struct HealthSettingsView: View {
         }
     }
 
+    /// A Label, so its icon and text share the column of the Apple Health switch above.
     private func infoRow(_ text: String, symbol: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Image(systemName: symbol)
-                .foregroundStyle(Color.labelPrimary)
-                .frame(width: 26)
-                .accessibilityHidden(true)
+        Label {
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(Color.labelPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: symbol)
+                .foregroundStyle(Color.labelPrimary)
+                .accessibilityHidden(true)
         }
     }
 }

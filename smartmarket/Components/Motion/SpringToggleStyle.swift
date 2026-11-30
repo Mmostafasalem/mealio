@@ -53,18 +53,23 @@ private struct SpringToggleRow: View {
 private struct SpringSwitchTrack: View {
     let model: SpringToggleModel
 
-    private static let knobColor = Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xF4 / 255, green: 0xDA / 255, blue: 0xD4 / 255, alpha: 1) // almond
-            : .white
-    })
+    /// When on: white in light mode, the theme's pale tint (Almond in Nourlo Pink) in dark
+    /// mode; white instead when the pale tint would vanish on a pale accent (Graphite's light
+    /// grey). When off the knob is plain white, as on the system switch, so a tinted knob on
+    /// the dark track never reads as half on; the tint fades in with the track.
+    private static var onKnobColor: Color {
+        let p = ThemeStore.shared.theme.palette
+        let dark = ThemeContrast.ratio(p.soft.dark, p.accent.dark) < 1.5 ? 0xFFFFFF : p.soft.dark
+        return Color(ThemeHex(0xFFFFFF, dark))
+    }
 
     var body: some View {
         ZStack(alignment: .leading) {
             Capsule().fill(Color.surfaceSecondary)
             Capsule().fill(Color.dullPink).opacity(model.fill)
             Capsule()
-                .fill(Self.knobColor)
+                .fill(Color.white)
+                .overlay(Capsule().fill(Self.onKnobColor).opacity(model.fill))
                 .frame(width: model.knobWidth, height: 26)
                 .shadow(color: .black.opacity(0.14), radius: 2, y: 1)
                 .offset(x: 3 + model.knobX)

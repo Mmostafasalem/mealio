@@ -79,7 +79,50 @@ final class AppRouter {
     func startWorkout(kind: ExerciseKind?, minutes: Int? = nil) {
         workoutKind = kind
         workoutMinutes = minutes
+        workoutRequests &+= 1
         NourloLinkInbox.post(.train)
+    }
+
+    /// A programme day a voice command asked for ("leg day"); Train opens it with `consumeProgramDay()`.
+    private(set) var programDay: Workout?
+    /// The body part to build for ("a core workout"); Train reads it with `consumeWorkoutFocus()`.
+    private(set) var workoutFocus: ExerciseFocus?
+
+    /// Opens Train on a named day: push, pull, legs, upper, lower and full body
+    /// open that day of the matching programme, Pilates and HYROX their first
+    /// session, and core presets the builder.
+    func startWorkout(focus: VoiceWorkoutFocus, minutes: Int? = nil) {
+        func day(_ program: String, _ index: Int) -> Workout? { WorkoutProgram.named(id: program)?.workout(day: index) }
+        switch focus {
+        case .push: programDay = day("ppl-3", 0)
+        case .pull: programDay = day("ppl-3", 1)
+        case .legs: programDay = day("ppl-3", 2)
+        case .upper: programDay = day("upper-lower", 0)
+        case .lower: programDay = day("upper-lower", 1)
+        case .fullBody: programDay = day("full-body-3", 0)
+        case .pilates: programDay = WorkoutProgram.all.first { $0.category == .pilates }?.workout(day: 0)
+        case .hyrox: programDay = WorkoutProgram.all.first { $0.category == .hyrox }?.workout(day: 0)
+        case .core: programDay = nil
+        }
+        if programDay == nil {
+            workoutFocus = focus == .core ? .core : nil
+            workoutMinutes = minutes
+        }
+        workoutRequests &+= 1
+        NourloLinkInbox.post(.train)
+    }
+
+    /// Bumps on every workout request, so Train applies one made while it is already showing.
+    private(set) var workoutRequests = 0
+
+    func consumeProgramDay() -> Workout? {
+        defer { programDay = nil }
+        return programDay
+    }
+
+    func consumeWorkoutFocus() -> ExerciseFocus? {
+        defer { workoutFocus = nil }
+        return workoutFocus
     }
 
     /// The requested workout kind, cleared so it's applied once.
@@ -95,8 +138,8 @@ final class AppRouter {
     }
 
     func showExercise(id: String) {
-        let id = Self.exerciseID(fromIdentifier: id)
-        guard Exercise.catalog.contains(where: { $0.id == id }) else { return }
+        // A retired exercise's id (an old Spotlight item or shortcut) opens its replacement.
+        guard let id = Exercise.withID(Self.exerciseID(fromIdentifier: id))?.id else { return }
         request = Request(id: UUID(), destination: .exercise(id), at: now())
     }
 

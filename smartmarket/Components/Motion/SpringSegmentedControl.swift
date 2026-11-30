@@ -61,7 +61,7 @@ struct SpringSegmentedControl<T: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityHint(on ? "" : "Shows \(label(option))")
+                .accessibilityHint(on ? "" : String(localized: "Shows \(label(option))", bundle: .app))
             }
         }
         .padding(Self.pad)

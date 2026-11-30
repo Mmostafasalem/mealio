@@ -85,8 +85,8 @@ final class HomeViewModel {
     private(set) var fatGoal: Double     = 0
 
     private func refreshMacroTargets() {
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
-        let t = BMRCalculator.macroTargets(calories: goal, isKeto: isKeto)
+        let diets = Set<DietaryPreference>.load()
+        let t = BMRCalculator.macroTargets(calories: goal, diets: diets)
         proteinGoal = Double(t.proteinG)
         carbsGoal   = Double(t.carbsG)
         fatGoal     = Double(t.fatG)
@@ -232,14 +232,31 @@ final class HomeViewModel {
 
     // MARK: - Food logging (local, optimistic)
 
-    func logFood(_ food: NutritionFood, slot: MealSlot, amount: Double) {
-        guard food.isValid, amount.isFinite, amount >= food.minimumAmount, amount <= food.maximumAmount else { return }
+    /// False when the food or amount isn't valid and nothing was logged.
+    @discardableResult
+    func logFood(_ food: NutritionFood, slot: MealSlot, amount: Double, kcal: Int? = nil) -> Bool {
+        guard food.isValid, amount.isFinite, amount >= food.minimumAmount, amount <= food.maximumAmount else { return false }
         NutritionCatalogService.shared.remember(food)
-        log.add(FoodLogEntry(nutritionFood: food, slot: slot, amount: amount))
+        log.add(FoodLogEntry(nutritionFood: food, slot: slot, amount: amount, kcal: kcal))
         mascotCelebration = UUID()
+        return true
     }
 
-    func removeLog(_ entry: FoodLogEntry) { log.remove(entry) }
+    /// The food just taken off today's log, while its Undo is offered.
+    var lastRemoved: FoodLogEntry?
+
+    /// Removes at once and offers Undo (no "are you sure?": HIG Alerts › Best practices).
+    func removeLog(_ entry: FoodLogEntry) {
+        log.remove(entry)
+        lastRemoved = entry
+    }
+
+    /// Puts the last removed food back, taking it out of My Stock again as logging did.
+    func undoRemove() {
+        guard let entry = lastRemoved else { return }
+        lastRemoved = nil
+        log.add(entry)
+    }
 
     func openLog(slot: MealSlot? = nil) {
         logSheetSlot = slot
@@ -266,10 +283,9 @@ final class HomeViewModel {
                 storeName: deal.store.name,
                 isBought: false
             )
-            if !groceryList.contains(where: { $0.foodId == item.foodId && $0.storeId == item.storeId }) {
-                groceryList.append(item)
-                GroceryStorage.save(groceryList)
-            }
+            // Joins the one Shopping list by the same rule as the old checklist rows (never twice).
+            ShoppingCartService.shared.absorb([item])
+            groceryList = GroceryStorage.load()
         }
         activeDealBanner = nil
     }
@@ -313,7 +329,7 @@ final class HomeViewModel {
             else if error is URLError, OwnerAITestConfiguration.current != nil {
                 message = "Could not reach the AI on your Mac. Keep the Mac awake, connect both devices to the same Wi-Fi, and allow Nourlo access to your local network in iPhone Settings."
             }
-            else { message = "Sorry, I couldn't reach the agent. Please try again." }
+            else { message = "Sorry, I couldn't reach Nourlo's AI. Please try again." }
             chatNotice = message
             lastChatFailed = true
         }

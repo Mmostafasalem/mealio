@@ -1,10 +1,19 @@
 import SwiftUI
 import TipKit
 
+/// The two halves of Shop (UX review section 3): what you need to buy, and what you have.
+enum ShopSegment: String, CaseIterable, Identifiable {
+    case toBuy, atHome
+    var id: String { rawValue }
+    var title: String { self == .toBuy ? "To buy" : "At home" }
+}
+
 struct StoreBrowserView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var cart = ShoppingCartService.shared
+    @State private var list = ShoppingListModel()
+    @State private var segment: ShopSegment = .toBuy
     @State private var showBudgetEditor = false
     @State private var budgetInput = ""
     @State private var budgetError: String?
@@ -13,170 +22,194 @@ struct StoreBrowserView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: Spacing.xl) {
-                    budgetCard
-                    // Inline under the card, so it never covers the Edit button.
-                    TipView(budgetTip, arrowEdge: .top)
-                    storeGrid
-                    if cart.itemCount > 0 { cartPreview }
+            Group {
+                switch segment {
+                case .toBuy: toBuyPage
+                case .atHome: StockView(embedded: true)
                 }
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
-                .padding(.bottom, Spacing.xxl)
-                .animation(.snappyValue, value: cart.itemCount)
             }
-            .background { GrainyGradient().ignoresSafeArea() }
+            .safeAreaInset(edge: .top, spacing: 0) { segmentPicker }
             .navigationTitle("Shop")
-            .navigationBarTitleDisplayMode(.large)
+            // Inline: the switch is pinned right under the bar (a large title can't sit above
+            // a pinned control without leaving an empty band when the page switches).
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        CartView()
-                    } label: {
-                        CartBadge(count: cart.itemCount)
-                    }
+                if segment == .toBuy {
+                    ToolbarItem(placement: .topBarTrailing) { ShoppingListMenu(model: list) }
                 }
+                NourloToolbarItem()
             }
         }
         .sheet(isPresented: $showBudgetEditor) { budgetSheet }
         .task(id: cart.weeklyBudget) {
             WeeklyBudgetTip.hasCustomBudget = cart.weeklyBudget != 60  // ShoppingCartService's default budget
         }
+        .onReceive(NotificationCenter.default.publisher(for: .openShoppingList)) { _ in segment = .toBuy }
+        .onReceive(NotificationCenter.default.publisher(for: .openAtHome)) { _ in segment = .atHome }
     }
 
+    /// "To buy" / "At home", pinned under the title (a native segmented control).
+    private var segmentPicker: some View {
+        Picker("Shop", selection: $segment) {
+            ForEach(ShopSegment.allCases) { segment in
+                Text(segment.title.localizedForApp).tag(segment)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.sm)
+        .background(Color.surfaceGrouped)
+        .sensoryFeedback(.selection, trigger: segment)
+        .accessibilityIdentifier("shop.segment")
+        .tourTarget(.cart)
+    }
+
+    // MARK: - To buy
+
+    /// Budget (estimated total and what's left), the list by aisle, Add food, then this
+    /// week's suggestions and what the prices are (UX layout "Shop: To buy").
+    private var toBuyPage: some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: Spacing.xl) {
+                    budgetCard
+                        .id(TourTarget.budget).tourTarget(.budget)
+                    // Inline under the card, so it never covers the Edit button.
+                    TipView(budgetTip, arrowEdge: .top)
+                    if cart.cartItems.isEmpty {
+                        ShoppingListEmpty()
+                    } else {
+                        ShoppingListSections(model: list)
+                    }
+                    AddFoodLink()
+                        .id(TourTarget.catalogue).tourTarget(.catalogue)
+                    WeeklyGroceryCard()
+                        .id(TourTarget.weeklyGroceries).tourTarget(.weeklyGroceries)
+                    // What these prices are and which currency.
+                    aboutPrices
+                        .id(TourTarget.aboutPrices).tourTarget(.aboutPrices)
+                }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.sm)
+                .padding(.bottom, Spacing.xxl)
+            }
+            .tourScrolling([.shop], proxy: proxy)
+        }
+        .background { GrainyGradient().ignoresSafeArea() }
+        .safeAreaInset(edge: .bottom, spacing: 0) { ShoppingListBottomBar(model: list) }
+        .accessibilityIdentifier("shop.toBuy")
+    }
     // MARK: - Budget card
 
     private var budgetCard: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Spacing.md) {
             let headerLayout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
-                : AnyLayout(HStackLayout())
+                : AnyLayout(HStackLayout(alignment: .top))
             headerLayout {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Weekly Budget")
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("Weekly budget")
                         .font(.subheadline).fontWeight(.semibold)
                         .foregroundStyle(Color.labelSecondary)
                     let amountsLayout = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
                     amountsLayout {
-                        Text(String(format: "€%.2f", cart.total))
+                        Text(Money.format(eur: cart.total))
                             .font(.system(.title, design: .rounded).bold())
                             .foregroundStyle(cart.budgetColor)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                             .contentTransition(.numericText())
-                        Text("/ \(String(format: "€%.2f", cart.weeklyBudget))")
+                        Text("/ \(Money.format(eur: cart.weeklyBudget))")
                             .font(.subheadline).foregroundStyle(Color.labelSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     }
                 }
-                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 Button {
-                    budgetInput = cart.weeklyBudget == cart.weeklyBudget.rounded()
-                        ? String(format: "%.0f", cart.weeklyBudget) : String(format: "%.2f", cart.weeklyBudget)
+                    budgetInput = Money.inputText(eur: cart.weeklyBudget)
                     budgetError = nil
                     showBudgetEditor = true
                 } label: {
                     Label("Edit", systemImage: "slider.horizontal.3")
                         .fixedSize(horizontal: true, vertical: false)
                         .font(.caption).fontWeight(.semibold)
-                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
                         .background(Color.brandLight, in: Capsule())
                         .foregroundStyle(Color.brandPrimary)
+                        // The pill stays small; the tap area is 44 pt.
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(ScalePressStyle())
+                .accessibilityLabel("Edit weekly budget")
+                .accessibilityIdentifier("shop.editBudget")
             }
 
             // Progress bar
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color(.systemFill)).frame(height: 8)
+                    Capsule().fill(Color.progressTrack).frame(height: 8)
                     Capsule()
-                        .fill(Color.dullPink)
-                        .frame(width: geo.size.width * cart.budgetFraction, height: 8)
+                        // Red from 90% of the budget, as the budget sheet says.
+                        .fill(cart.budgetFraction >= 0.9 ? Color.brandDanger : Color.progress)
+                        .frame(width: geo.size.width * min(max(cart.budgetFraction, 0), 1), height: 8)
                         .animation(reduceMotion ? .none : .snappyValue, value: cart.budgetFraction)
                 }
             }
             .frame(height: 8)
             .accessibilityElement()
             .accessibilityLabel("Weekly budget")
-            .accessibilityValue(String(format: "€%.2f of €%.2f spent", cart.total, cart.weeklyBudget))
+            .accessibilityValue(Money.spoken(eur: cart.total) + String(localized: " of \(Money.spoken(eur: cart.weeklyBudget)) spent", bundle: .app))
 
-            HStack {
-                Spacer()
-                Text("\(String(format: "€%.2f", max(cart.budgetRemaining, 0))) left")
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
+            HStack(spacing: Spacing.xs) {
+                Spacer(minLength: 0)
+                // Over budget is said with an icon as well as the word, never by colour alone.
+                if cart.budgetRemaining < 0 {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundStyle(Color.brandDanger)
+                        .accessibilityHidden(true)
+                }
+                Text(cart.budgetRemaining < 0 ? String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) over", bundle: .app) : String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) left", bundle: .app))
+                    .monospacedDigit()
+                    .foregroundStyle(cart.budgetRemaining < 0 ? Color.brandDanger : Color.labelSecondary)
+                    .contentTransition(.numericText())
             }
+            .font(.footnote)
         }
         .padding(Spacing.lg)
         .premiumCard()
     }
 
-    // MARK: - Catalogue and stock
+    // MARK: - About prices
 
-    private var storeGrid: some View {
-        VStack(spacing: Spacing.sm) {
+    /// What the prices are (estimates, not live) and the currency they are in.
+    private var aboutPrices: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            AboutPricesNote(compact: true, collapsible: true)
             NavigationLink {
-                StoreProductsView(store: .catalog)
+                CurrencySettingsView()
             } label: {
-                ShopLinkCard(symbol: "basket.fill", title: "Product catalogue",
-                             detail: "\(CatalogItem.all.count) items · estimated prices")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("shop.catalog")
-
-            NavigationLink {
-                StockView()
-            } label: {
-                ShopLinkCard(symbol: "cabinet.fill", title: "My stock",
-                             detail: "Food you have at home · add your own")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("shop.stock")
-        }
-    }
-
-    // MARK: - Cart preview
-
-    private var cartPreview: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("In Cart")
-                    .font(.headline)
-                Spacer()
-                NavigationLink("View all", destination: CartView())
-                    .font(.subheadline).foregroundStyle(Color.brandPrimary)
-            }
-
-            ForEach(cart.cartItems.prefix(3)) { item in
-                HStack(spacing: 12) {
-                    Circle()
-                        .fill(Color.labelPrimary.opacity(0.12))
-                        .frame(width: 36, height: 36)
-                        .overlay(
-                            Image(systemName: (CatalogCategory(rawValue: item.category) ?? .snacks).symbol)
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(Color.labelPrimary)
-                        )
-                    Text(item.name).font(.subheadline).fontWeight(.medium).lineLimit(1)
-                    Spacer()
-                    Text("×\(item.quantity)")
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
-                    Text(String(format: "€%.2f", item.lineTotal))
-                        .font(.subheadline).fontWeight(.semibold).monospacedDigit()
+                HStack {
+                    Text(String(localized: "Prices in \(Money.current.name) (\(Money.current.code))", bundle: .app))
+                        .font(.footnote.weight(.semibold))
+                    Spacer(minLength: Spacing.sm)
+                    Text("Change").font(.footnote.weight(.semibold))
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                 }
+                .foregroundStyle(Color.brandPrimary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
-
-            if cart.cartItems.count > 3 {
-                Text("+ \(cart.cartItems.count - 3) more items")
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
-            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("shop.currency")
         }
-        .padding(16)
-        .premiumCard()
+        .padding(Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .premiumCard(radius: Radius.tile)
     }
 
     // MARK: - Budget sheet
@@ -185,12 +218,24 @@ struct StoreBrowserView: View {
     /// a valid typed amount glides the ruler there. The ruler covers the whole
     /// allowed budget range, and only a drag to another tick writes, so opening
     /// or touching it never changes a typed amount like €7 or €500.
+    /// The ruler works in the chosen currency (in steps of 5, or 500 for yen);
+    /// the budget is kept in euros like every price.
+    private var budgetRulerStep: Double { Money.niceStep() }
+
+    private var budgetRulerRange: ClosedRange<Double> {
+        let local = Money.localRange(ShoppingCartService.budgetRange)
+        let step = budgetRulerStep
+        let lo = max((local.lowerBound / step).rounded(.up) * step, step)
+        let hi = max((local.upperBound / step).rounded(.down) * step, lo + step)
+        return lo...hi
+    }
+
     private var budgetSliderValue: Binding<Double> {
         Binding(
             get: {
-                let range = ShoppingCartService.budgetRange
-                let typed = EuroInput.parse(budgetInput)
-                return min(max(typed ?? cart.weeklyBudget, range.lowerBound), range.upperBound)
+                let range = budgetRulerRange
+                let typed = Money.parseLocal(budgetInput)
+                return min(max(typed ?? Money.local(fromEUR: cart.weeklyBudget), range.lowerBound), range.upperBound)
             },
             set: { budgetInput = String(format: "%.0f", $0) }
         )
@@ -199,44 +244,52 @@ struct StoreBrowserView: View {
     private var budgetSheet: some View {
         NavigationStack {
             Form {
-                Section("Weekly grocery budget") {
-                    RulerPicker(value: budgetSliderValue, range: ShoppingCartService.budgetRange, step: 5,
+                Section(String(localized: "Weekly grocery budget in \(Money.current.code)", bundle: .app)) {
+                    RulerPicker(value: budgetSliderValue, range: budgetRulerRange, step: budgetRulerStep,
                                 majorEvery: 10, midEvery: 2, spacing: 12,
-                                tickLabel: { "€\(Int($0))" },
-                                accessibilityName: "Weekly budget")
+                                tickLabel: { Money.formatLocalWhole($0) },
+                                accessibilityName: "Weekly budget",
+                                spokenValue: { "\(Int($0)) \(Money.current.code)" })
                         .frame(height: 96)
                         .padding(.vertical, Spacing.xs)
-                    HStack {
-                        Text("€")
-                        TextField("60", text: $budgetInput)
+                    HStack(spacing: Spacing.sm) {
+                        Text(Money.symbol())
+                            .foregroundStyle(Color.labelSecondary)
+                            .accessibilityHidden(true)
+                        TextField(Money.inputText(eur: 60), text: $budgetInput)
+                            .font(.body.monospacedDigit())
                             .keyboardType(.decimalPad)
-                            .accessibilityLabel("Weekly budget in euros")
+                            .accessibilityLabel("Weekly budget in \(Money.current.name)")
                             .accessibilityIdentifier("shop.budgetInput")
                             .onChange(of: budgetInput) { _, _ in budgetError = nil }
                     }
                     if let budgetError {
-                        Text(budgetError)
+                        Label(budgetError, systemImage: "exclamationmark.circle.fill")
                             .font(.footnote).foregroundStyle(Color.brandDanger)
                             .accessibilityIdentifier("shop.budgetError")
                     }
                 }
                 Section {
-                    Text("We'll warn you as you approach your limit while shopping.")
-                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                    Text("The budget bar fills as your shopping list grows and turns red once you have used 90% of the budget. Under it you see how much is left.")
+                        .font(.footnote).foregroundStyle(Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    AboutPricesNote(compact: true)
                 }
             }
-            .navigationTitle("Set Budget")
+            .navigationTitle("Set budget")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        switch EuroInput.validate(budgetInput, in: ShoppingCartService.budgetRange) {
-                        case .success(let value):
-                            cart.weeklyBudget = value
+                        // Typed in the chosen currency, kept in euros like every price.
+                        let range = ShoppingCartService.budgetRange
+                        switch Money.validateLocal(budgetInput, eurRange: range) {
+                        case .success(let eur):
+                            cart.weeklyBudget = min(max(eur, range.lowerBound), range.upperBound)
                             budgetTip.invalidate(reason: .actionPerformed)
                             showBudgetEditor = false
                         case .failure(let problem):
-                            budgetError = EuroInput.message(for: problem, example: "60")
+                            budgetError = Money.message(for: problem, example: Money.inputText(eur: 60))
                             UIAccessibility.post(notification: .announcement, argument: budgetError)
                         }
                     }
@@ -248,154 +301,6 @@ struct StoreBrowserView: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-    }
-}
-
-// MARK: - Link card
-
-private struct ShopLinkCard: View {
-    let symbol: String
-    let title: String
-    let detail: String
-
-    var body: some View {
-        HStack(spacing: Spacing.md) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(Color.almond)
-                .frame(width: 44, height: 44)
-                .background(Color.rhino, in: RoundedRectangle(cornerRadius: Radius.chip))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(title).font(.headline).foregroundStyle(Color.labelPrimary)
-                Text(detail)
-                    .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Spacing.sm)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.labelSecondary)
-        }
-        .padding(Spacing.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .premiumCard(radius: Radius.tile)
-        .contentShape(Rectangle())
-    }
-}
-
-// MARK: - Cart badge
-
-struct CartBadge: View {
-    let count: Int
-    var body: some View {
-        ZStack(alignment: .topTrailing) {
-            Image(systemName: "cart.fill")
-                .font(.system(size: 18))
-                .foregroundStyle(Color.brandPrimary)
-            if count > 0 {
-                Text("\(min(count, 99))")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Color.onAccent)
-                    .padding(3)
-                    .background(Color.dullPink, in: Circle())
-                    .offset(x: 8, y: -8)
-            }
-        }
-        .frame(width: 32, height: 32)
-    }
-}
-
-// MARK: - Cart view (full list)
-
-struct CartView: View {
-    @State private var cart = ShoppingCartService.shared
-    /// Created once on appear: a `@State` initial value would be rebuilt (storage
-    /// load and a notification task) every time the parent re-renders.
-    @State private var undo: GroceryListViewModel?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        List {
-            if cart.cartItems.isEmpty {
-                ContentUnavailableView(
-                    "Your cart is empty",
-                    systemImage: "cart",
-                    description: Text("Browse the catalogue and add items to get started.")
-                )
-                .listRowBackground(Color.clear)
-            } else {
-                Section {
-                    ForEach(cart.cartItems, content: CartItemRow.init)
-                }
-
-                Section {
-                    VStack(spacing: 10) {
-                        HStack {
-                            Text("Subtotal")
-                            Spacer()
-                            Text(String(format: "€%.2f", cart.total)).fontWeight(.semibold).monospacedDigit()
-                        }
-                        HStack {
-                            Text("Budget remaining")
-                            Spacer()
-                            Text(String(format: "€%.2f", max(cart.budgetRemaining, 0)))
-                                .foregroundStyle(cart.budgetColor).monospacedDigit()
-                        }
-                    }
-                    .font(.subheadline)
-                }
-            }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("My Cart")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !cart.cartItems.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear", role: .destructive) { undoModel.clearCart() }
-                        .accessibilityIdentifier("cart.clear")
-                }
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            if let message = undo?.undoMessage {
-                UndoToast(message: message) { undo?.undoDelete() }
-                    .padding(.vertical, Spacing.sm)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(reduceMotion ? .none : .snappyValue, value: undo?.undoMessage)
-        .onAppear { if undo == nil { undo = GroceryListViewModel() } }
-    }
-
-    private var undoModel: GroceryListViewModel {
-        if let undo { return undo }
-        let model = GroceryListViewModel()
-        undo = model
-        return model
-    }
-}
-
-private struct CartItemRow: View {
-    let item: CartItem
-    @State private var cart = ShoppingCartService.shared
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.name).font(.subheadline).fontWeight(.medium)
-                Text(String(format: cart.isEstimated(item.catalogId, store: item.store) ? "est. €%.2f" : "your price €%.2f", item.price)).font(.caption).foregroundStyle(Color.labelSecondary)
-            }
-            Spacer()
-            QuantityStepper(quantity: item.quantity, name: item.name,
-                            onAdd:    { cart.add(CatalogItem(id: item.catalogId, name: item.name, category: CatalogCategory(rawValue: item.category) ?? .snacks),
-                                                 store: .catalog) },
-                            onRemove: { cart.remove(item.catalogId, store: item.store) })
-            Text(String(format: "€%.2f", item.lineTotal))
-                .font(.subheadline).fontWeight(.semibold).monospacedDigit()
-                .frame(width: 52, alignment: .trailing)
-        }
     }
 }
 

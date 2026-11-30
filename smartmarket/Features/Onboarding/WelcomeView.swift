@@ -10,6 +10,10 @@ struct WelcomeView: View {
     @State private var ctaVisible = false
     /// Each bump makes Nourlo hop and wave.
     @State private var greeting = 0
+    /// The app's language (also the voice language), chosen here before anything else.
+    @AppStorage(VoiceLanguage.storageKey) private var languageCode = VoiceLanguage.deviceDefault.rawValue
+    /// The wordmark follows the reader's text size a little, within what fits the screen.
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkSize: CGFloat = 44
 
     var body: some View {
         ZStack {
@@ -30,11 +34,12 @@ struct WelcomeView: View {
 
                 VStack(spacing: compact ? Spacing.xs : Spacing.md) {
                     Text("Nourlo")
-                        .font(.system(size: compact ? 30 : 44, weight: .bold, design: .rounded))
+                        .font(.system(size: compact ? 30 : min(wordmarkSize, 60), weight: .bold, design: .rounded))
                         .foregroundStyle(Color.almond)
                     WordRoll(
                         lead: "Helps you",
-                        words: ["plan meals", "track calories", "shop on budget", "train smarter"],
+                        words: ["plan meals", "track calories", "shop on budget", "train smarter"].map(\.localizedForApp),
+                        interval: 1.5,
                         font: .title3.weight(.semibold),
                         leadColor: .almond.opacity(0.7),
                         wordColor: .almond,
@@ -49,12 +54,10 @@ struct WelcomeView: View {
                 if !compact { Spacer(minLength: Spacing.xl) }
 
                 Button(action: onGetStarted) {
+                    // The same button, size and place as onboarding's pinned Next, so it
+                    // doesn't jump when the first question slides in.
                     Text("Get started")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: compact ? 48 : 56)
-                        .background(Color.dullPink, in: Capsule())
-                        .foregroundStyle(Color.onAccent)
+                        .primaryButtonLabel()
                         .contentShape(Capsule())
                 }
                 .buttonStyle(ScalePressStyle())
@@ -62,21 +65,50 @@ struct WelcomeView: View {
                 .opacity(ctaVisible ? 1 : 0)
                 .accessibilityIdentifier("onboarding.start")
                 .padding(.horizontal, Spacing.xl)
-                .padding(.bottom, compact ? 40 : 48)
+                .padding(.bottom, max(Spacing.lg, 40 - geo.safeAreaInsets.bottom))
             }
             .frame(width: geo.size.width, height: geo.size.height)
             }
         }
+        .overlay(alignment: .topTrailing) { languageMenu }
+        // One screen that never scrolls, like onboarding: very large text is capped here.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .onAppear { animate() }
         .task {
             // A fresh hello every few seconds; the bowl rests in between.
             guard !reduceMotion else { return }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(for: .seconds(3.5))
                 guard !Task.isCancelled else { return }
                 greeting += 1
             }
         }
+    }
+
+    /// A globe with the language's own name; picking one redraws the app in it.
+    private var languageMenu: some View {
+        Menu {
+            Picker("Language", selection: $languageCode) {
+                ForEach(VoiceLanguage.allCases) { language in
+                    Text(verbatim: language.name).tag(language.rawValue)
+                }
+            }
+        } label: {
+            Label {
+                Text(verbatim: VoiceLanguage(rawValue: languageCode)?.name ?? "English")
+            } icon: {
+                Image(systemName: "globe")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.almond)
+            .padding(.horizontal, Spacing.md)
+            .frame(minHeight: 44)
+            .background(.ultraThinMaterial, in: Capsule())
+        }
+        .padding(.trailing, Spacing.lg)
+        .padding(.top, Spacing.sm)
+        .accessibilityLabel("Language")
+        .accessibilityIdentifier("welcome.language")
     }
 
     private func animate() {
@@ -84,12 +116,12 @@ struct WelcomeView: View {
             mascotVisible = true; textVisible = true; ctaVisible = true
             return
         }
-        withAnimation(.spring(duration: 0.7, bounce: 0.45)) { mascotVisible = true }
-        withAnimation(.spring(duration: 0.5, bounce: 0.2).delay(0.25)) { textVisible = true }
-        withAnimation(.spring(duration: 0.5, bounce: 0.15).delay(0.45)) { ctaVisible = true }
+        withAnimation(.spring(duration: 0.45, bounce: 0.3)) { mascotVisible = true }
+        withAnimation(.spring(duration: 0.35, bounce: 0.2).delay(0.12)) { textVisible = true }
+        withAnimation(.spring(duration: 0.35, bounce: 0.15).delay(0.22)) { ctaVisible = true }
         // The first hello, once it has landed.
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(0.6))
+            try? await Task.sleep(for: .seconds(0.35))
             greeting += 1
         }
     }

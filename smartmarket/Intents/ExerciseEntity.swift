@@ -33,8 +33,8 @@ nonisolated struct ExerciseEntityQuery: EntityStringQuery {
     @MainActor
     func entities(for identifiers: [ExerciseEntity.ID]) async throws -> [ExerciseEntity] {
         // Spotlight items indexed before schema 2 carry an "exercise:" prefix.
-        let wanted = Set(identifiers.map(AppRouter.exerciseID(fromIdentifier:)))
-        return Exercise.catalog.filter { wanted.contains($0.id) }.map(ExerciseEntity.init)
+        // A retired exercise's id resolves to the exercise that replaced it.
+        identifiers.compactMap { Exercise.withID(AppRouter.exerciseID(fromIdentifier: $0)) }.map(ExerciseEntity.init)
     }
 
     @MainActor

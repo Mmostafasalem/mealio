@@ -25,10 +25,13 @@ struct CartButton: View {
     @State private var shake: CGFloat = 0
     @State private var hold: Task<Void, Never>?
     @State private var limitTask: Task<Void, Never>?
+    /// The closed label's own width, so a long word ("Hinzufügen") widens the pill instead of clipping.
+    @State private var labelWidth: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let widthClosed: CGFloat = 88
-    private static let widthOpen: CGFloat = 124
+    // The pill widens with the text size (capped below), so "Add" and "12" never clip.
+    @ScaledMetric(relativeTo: .subheadline) private var widthClosed: CGFloat = 88
+    @ScaledMetric(relativeTo: .subheadline) private var widthOpen: CGFloat = 124
     private static let side: CGFloat = 44
     private static let fade = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.2)
     private static let resize = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.32)
@@ -45,14 +48,14 @@ struct CartButton: View {
                 // − (a bin at one), then the count; they slide in from the right.
                 HStack(spacing: 0) {
                     control(systemImage: quantity == 1 ? "trash" : "minus", delta: -1,
-                            label: quantity == 1 ? "Remove \(name) from cart" : "Decrease quantity")
-                    Text("\(quantity)")
+                            label: quantity == 1 ? String(localized: "Remove \(name) from the list", bundle: .app) : "Decrease quantity")
+                    Text("\(quantity)" as String)
                         .font(.system(.callout, design: .rounded).weight(.bold))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(quantity)))
                         .frame(maxWidth: .infinity)
                         .offset(x: shake)
-                        .accessibilityLabel("\(quantity) \(name) in cart")
+                        .accessibilityLabel(String(localized: "\(quantity) \(name) on the list", bundle: .app))
                     Color.clear.frame(width: Self.side)
                 }
                 .foregroundStyle(Color.onAccent)
@@ -68,17 +71,27 @@ struct CartButton: View {
             }
 
             // The + stays put in both states.
-            control(systemImage: "plus", delta: 1, label: isOpen ? "Increase quantity" : "Add to cart")
+            control(systemImage: "plus", delta: 1, label: isOpen ? "Increase quantity" : "Add to list")
                 .foregroundStyle(isOpen ? Color.onAccent.opacity(quantity >= max ? 0.4 : 1) : Color.labelPrimary)
         }
-        .frame(width: isOpen ? Self.widthOpen : Self.widthClosed, height: Self.side)
+        .frame(width: isOpen ? widthOpen : Swift.max(widthClosed, labelWidth + 16 + Self.side), height: Self.side)
+        .background {
+            // Measures the closed label at its full width.
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize()
+                .hidden()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { labelWidth = $0 }
+                .accessibilityHidden(true)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .clipShape(Capsule())
         .contentShape(Capsule())
         // Closed, the whole pill adds one.
         .onTapGesture { if !isOpen { step(1) } }
         .overlay(alignment: .topTrailing) {
             if showLimit {
-                Text("Limit \(max)")
+                Text(String(localized: "Limit \(max)", bundle: .app))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Color.surface)
                     .padding(.horizontal, 8).padding(.vertical, 4)
@@ -167,7 +180,7 @@ struct CartButton: View {
     @Previewable @State var count = 0
     VStack(spacing: 24) {
         CartButton(quantity: count, max: 5, name: "Oats", onAdd: { count += 1 }, onRemove: { count -= 1 })
-        Text("In cart: \(count)")
+        Text(String(localized: "On the list: \(count)", bundle: .app))
     }
     .padding(40)
 }
