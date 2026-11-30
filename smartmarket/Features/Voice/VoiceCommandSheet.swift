@@ -387,12 +387,12 @@ struct VoiceCommandSheet: View {
         case .food(let matches, _, _):
             let kcal = matches.reduce(0) { $0 + $1.kcal }
             return matches.count == 1 ? String(localized: "Log · \((kcal).formatted()) kcal", bundle: .app) : String(localized: "Log \(matches.count) foods · \((kcal).formatted()) kcal", bundle: .app)
-        case .cart(let items, _): return items.count == 1 ? "Add to cart" : "Add \(items.count) to cart"
-        case .checklist(let names): return names.count == 1 ? "Add to checklist" : "Add \(names.count) to checklist"
-        case .stock(let matches, _): return matches.count == 1 ? "Add to My Stock" : "Add \(matches.count) to My Stock"
-        case .removeCart(let lines, _): return lines.count == 1 ? "Remove from cart" : "Remove \(lines.count) from cart"
-        case .removeChecklist(let rows, _): return rows.count == 1 ? "Remove from checklist" : "Remove \(rows.count) from checklist"
-        case .removeStock(let items, _): return items.count == 1 ? "Remove from My Stock" : "Remove \(items.count) from My Stock"
+        case .cart(let items, _): return items.count == 1 ? "Add to list" : "Add \(items.count) to list"
+        case .checklist(let names): return names.count == 1 ? "Add to list" : "Add \(names.count) to list"
+        case .stock(let matches, _): return matches.count == 1 ? "Add to At home" : "Add \(matches.count) to At home"
+        case .removeCart(let lines, _): return lines.count == 1 ? "Remove from list" : "Remove \(lines.count) from list"
+        case .removeChecklist(let rows, _): return rows.count == 1 ? "Remove from list" : "Remove \(rows.count) from list"
+        case .removeStock(let items, _): return items.count == 1 ? "Remove from At home" : "Remove \(items.count) from At home"
         case .several(let plans): return "Do all \(plans.filter(\.hasSomethingToDo).count)"
         default: return "Confirm"
         }
@@ -405,24 +405,24 @@ struct VoiceCommandSheet: View {
             foodReview(matches, missing: missing, slot: slot)
         case .stock(let matches, let missing):
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Label("Add to My Stock", systemImage: "refrigerator")
+                Label("Add to At home", systemImage: "refrigerator")
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
                 ForEach(matches) { foodRow($0, showsStock: false) }
                 missingChips(missing)
             }
         case .cart(let items, let missing):
-            listReview(title: "Add to your cart", symbol: "cart", names: items.map(\.name), missing: missing)
+            listReview(title: "Add to your shopping list", symbol: "cart", names: items.map(\.name), missing: missing)
         case .checklist(let names):
-            listReview(title: "Add to your checklist", symbol: "checklist", names: names, missing: [])
+            listReview(title: "Add to your shopping list", symbol: "checklist", names: names, missing: [])
         case .removeCart(let lines, let missing):
-            listReview(title: "Remove from your cart", symbol: "cart.badge.minus", names: lines.map(\.name), missing: missing, notFound: "Not in your cart: ")
+            listReview(title: "Remove from your shopping list", symbol: "cart.badge.minus", names: lines.map(\.name), missing: missing, notFound: "Not on your shopping list: ")
         case .removeChecklist(let rows, let missing):
-            listReview(title: "Remove from your checklist", symbol: "checklist", names: rows.map(\.foodName), missing: missing, notFound: "Not on your checklist: ")
+            listReview(title: "Remove from your shopping list", symbol: "checklist", names: rows.map(\.foodName), missing: missing, notFound: "Not on your shopping list: ")
         case .removeStock(let items, let missing):
-            listReview(title: "Remove from My Stock", symbol: "refrigerator",
+            listReview(title: "Remove from At home", symbol: "refrigerator",
                        names: items.map { VoiceAnswers.displayName($0.food.name) + " · " + LogFoodSheet.amountText($0.amount, basis: $0.food.basis) },
-                       missing: missing, notFound: "Not in My Stock: ")
+                       missing: missing, notFound: "Not At home: ")
         default:
             // Things that need no checking (a question, water, a screen) run with the rest.
             Label(Self.stepTitle(plan), systemImage: Self.stepSymbol(plan))

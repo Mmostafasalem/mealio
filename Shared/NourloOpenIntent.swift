@@ -57,7 +57,7 @@ nonisolated extension NourloLink: AppEnum {
             .home: DisplayRepresentation(title: "Today", image: .init(systemName: "house")),
             .logFood: DisplayRepresentation(title: "Log food", image: .init(systemName: "plus.circle")),
             .meals: DisplayRepresentation(title: "Meal plan", image: .init(systemName: "fork.knife")),
-            .groceries: DisplayRepresentation(title: "Grocery list", image: .init(systemName: "checklist")),
+            .groceries: DisplayRepresentation(title: "Shopping list", image: .init(systemName: "checklist")),
             .train: DisplayRepresentation(title: "Workouts", image: .init(systemName: "figure.strengthtraining.traditional")),
             .scan: DisplayRepresentation(title: "Scan a barcode", image: .init(systemName: "barcode.viewfinder")),
         ]

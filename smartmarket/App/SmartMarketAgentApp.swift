@@ -155,7 +155,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-NourloUITesting"), args.contains("-NourloEmptyKitchen") {
-            for key in ["shoppingCart_v1", "nourloStock_v1", "cartStockLinks_v1", Constants.Storage.currentMealPlan] {
+            for key in ["shoppingCart_v1", Constants.Storage.groceryList, ShoppingCartService.tickedQuantitiesKey,
+                        "nourloStock_v1", "cartStockLinks_v1", Constants.Storage.currentMealPlan] {
                 UserDefaults.standard.removeObject(forKey: key)
             }
             // The shared stores may already have read the old values: read again.
@@ -164,6 +165,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             AppState.shared.weeklyMealPlan = nil
         }
         UITestSeeds.apply()
+        UITestSeeds.seedLegacyList()
         #endif
         // Native navigation titles follow the same adaptive palette as content.
         UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: UIColor(Color.labelPrimary)]
@@ -217,8 +219,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                     storeName: storeName,
                     isBought: false
                 )
-                GroceryStorage.add(item)
-                NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+                // The one Shopping list takes it (combined with the same food, never twice).
+                ShoppingCartService.shared.absorb([item])
             }
         }
         // Skip = do nothing

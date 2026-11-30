@@ -23,7 +23,7 @@ enum VoiceExamples {
         let phrases = table[language] ?? table[.english] ?? []
         let heads: [(String, String)] = [
             ("Log food and drink", "fork.knife"), ("Fix or undo", "arrow.uturn.backward"), ("Ask about today", "questionmark.bubble"),
-            ("Shopping and My Stock", "cart"), ("Training", "figure.run"), ("Water, weight and more", "sparkles"),
+            ("Shopping and At home", "cart"), ("Training", "figure.run"), ("Water, weight and more", "sparkles"),
         ]
         return zip(heads, phrases).map { Group(title: $0.0, symbol: $0.1, phrases: $1) }
     }

@@ -1,10 +1,19 @@
 import SwiftUI
 import TipKit
 
+/// The two halves of Shop (UX review section 3): what you need to buy, and what you have.
+enum ShopSegment: String, CaseIterable, Identifiable {
+    case toBuy, atHome
+    var id: String { rawValue }
+    var title: String { self == .toBuy ? "To buy" : "At home" }
+}
+
 struct StoreBrowserView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var cart = ShoppingCartService.shared
+    @State private var list = ShoppingListModel()
+    @State private var segment: ShopSegment = .toBuy
     @State private var showBudgetEditor = false
     @State private var budgetInput = ""
     @State private var budgetError: String?
@@ -13,41 +22,20 @@ struct StoreBrowserView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: Spacing.xl) {
-                    budgetCard
-                        .id(TourTarget.budget).tourTarget(.budget)
-                    // Inline under the card, so it never covers the Edit button.
-                    TipView(budgetTip, arrowEdge: .top)
-                    // Right under the budget: what these prices are and which currency.
-                    aboutPrices
-                        .id(TourTarget.aboutPrices).tourTarget(.aboutPrices)
-                    WeeklyGroceryCard()
-                        .id(TourTarget.weeklyGroceries).tourTarget(.weeklyGroceries)
-                    storeGrid
-                        .id(TourTarget.catalogue).tourTarget(.catalogue)
-                    if cart.itemCount > 0 { cartPreview }
+            Group {
+                switch segment {
+                case .toBuy: toBuyPage
+                case .atHome: StockView(embedded: true)
                 }
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
-                .padding(.bottom, Spacing.xxl)
-                .animation(reduceMotion ? nil : .snappyValue, value: cart.itemCount)
             }
-            .tourScrolling([.shop], proxy: proxy)
-            }
-            .background { GrainyGradient().ignoresSafeArea() }
+            .safeAreaInset(edge: .top, spacing: 0) { segmentPicker }
             .navigationTitle("Shop")
-            .navigationBarTitleDisplayMode(.large)
+            // Inline: the switch is pinned right under the bar (a large title can't sit above
+            // a pinned control without leaving an empty band when the page switches).
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        CartView()
-                    } label: {
-                        CartBadge(count: cart.itemCount)
-                    }
-                    .accessibilityIdentifier("shop.cart")
-                    .tourTarget(.cart)
+                if segment == .toBuy {
+                    ToolbarItem(placement: .topBarTrailing) { ShoppingListMenu(model: list) }
                 }
                 NourloToolbarItem()
             }
@@ -56,8 +44,61 @@ struct StoreBrowserView: View {
         .task(id: cart.weeklyBudget) {
             WeeklyBudgetTip.hasCustomBudget = cart.weeklyBudget != 60  // ShoppingCartService's default budget
         }
+        .onReceive(NotificationCenter.default.publisher(for: .openShoppingList)) { _ in segment = .toBuy }
+        .onReceive(NotificationCenter.default.publisher(for: .openAtHome)) { _ in segment = .atHome }
     }
 
+    /// "To buy" / "At home", pinned under the title (a native segmented control).
+    private var segmentPicker: some View {
+        Picker("Shop", selection: $segment) {
+            ForEach(ShopSegment.allCases) { segment in
+                Text(segment.title.localizedForApp).tag(segment)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.sm)
+        .background(Color.surfaceGrouped)
+        .sensoryFeedback(.selection, trigger: segment)
+        .accessibilityIdentifier("shop.segment")
+        .tourTarget(.cart)
+    }
+
+    // MARK: - To buy
+
+    /// Budget (estimated total and what's left), the list by aisle, Add food, then this
+    /// week's suggestions and what the prices are (UX layout "Shop: To buy").
+    private var toBuyPage: some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: Spacing.xl) {
+                    budgetCard
+                        .id(TourTarget.budget).tourTarget(.budget)
+                    // Inline under the card, so it never covers the Edit button.
+                    TipView(budgetTip, arrowEdge: .top)
+                    if cart.cartItems.isEmpty {
+                        ShoppingListEmpty()
+                    } else {
+                        ShoppingListSections(model: list)
+                    }
+                    AddFoodLink()
+                        .id(TourTarget.catalogue).tourTarget(.catalogue)
+                    WeeklyGroceryCard()
+                        .id(TourTarget.weeklyGroceries).tourTarget(.weeklyGroceries)
+                    // What these prices are and which currency.
+                    aboutPrices
+                        .id(TourTarget.aboutPrices).tourTarget(.aboutPrices)
+                }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.sm)
+                .padding(.bottom, Spacing.xxl)
+            }
+            .tourScrolling([.shop], proxy: proxy)
+        }
+        .background { GrainyGradient().ignoresSafeArea() }
+        .safeAreaInset(edge: .bottom, spacing: 0) { ShoppingListBottomBar(model: list) }
+        .accessibilityIdentifier("shop.toBuy")
+    }
     // MARK: - Budget card
 
     private var budgetCard: some View {
@@ -171,83 +212,6 @@ struct StoreBrowserView: View {
         .premiumCard(radius: Radius.tile)
     }
 
-    // MARK: - Catalogue and stock
-
-    private var storeGrid: some View {
-        VStack(spacing: Spacing.sm) {
-            NavigationLink {
-                StoreProductsView(store: .catalog)
-            } label: {
-                ShopLinkCard(symbol: "basket.fill", title: "Product catalogue",
-                             detail: String(localized: "\(CatalogItem.countText(CatalogItem.all.count)) foods · estimated prices", bundle: .app))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("shop.catalog")
-
-            NavigationLink {
-                StockView()
-            } label: {
-                ShopLinkCard(symbol: "cabinet.fill", title: "My Stock",
-                             detail: "Food you have at home · add your own")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("shop.stock")
-        }
-    }
-
-    // MARK: - Cart preview
-
-    private var cartPreview: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(alignment: .firstTextBaseline) {
-                Label("In cart", systemImage: "cart")
-                    .font(.headline)
-                Spacer(minLength: Spacing.sm)
-                NavigationLink {
-                    CartView()
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Text("View all")
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.labelTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.brandPrimary)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-
-            VStack(spacing: Spacing.sm) {
-                ForEach(cart.cartItems.prefix(3)) { item in
-                    HStack(spacing: Spacing.md) {
-                        IconTile(symbol: (CatalogCategory(rawValue: item.category) ?? .snacks).symbol, size: 36)
-                        Text(item.name).font(.subheadline).fontWeight(.medium).lineLimit(2)
-                        Spacer(minLength: Spacing.sm)
-                        Text("×\(item.quantity)" as String)
-                            .font(.footnote).monospacedDigit().foregroundStyle(Color.labelSecondary)
-                        Text(Money.format(eur: item.lineTotal))
-                            .font(.subheadline).fontWeight(.semibold).monospacedDigit()
-                            .lineLimit(1).fixedSize()
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-
-            if cart.cartItems.count > 3 {
-                Text(String(localized: "\(cart.cartItems.count - 3) more in your cart", bundle: .app))
-                    .font(.footnote).foregroundStyle(Color.labelSecondary)
-            }
-        }
-        .padding(Spacing.lg)
-        .premiumCard()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("shop.cartPreview")
-    }
-
     // MARK: - Budget sheet
 
     /// The ruler and the text field share `budgetInput`: dragging rewrites the text,
@@ -306,7 +270,7 @@ struct StoreBrowserView: View {
                     }
                 }
                 Section {
-                    Text("The budget bar fills as your cart grows and turns red once you have used 90% of the budget. Under it you see how much is left.")
+                    Text("The budget bar fills as your shopping list grows and turns red once you have used 90% of the budget. Under it you see how much is left.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     AboutPricesNote(compact: true)
@@ -337,184 +301,6 @@ struct StoreBrowserView: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-    }
-}
-
-// MARK: - Link card
-
-private struct ShopLinkCard: View {
-    let symbol: String
-    let title: String
-    let detail: String
-
-    var body: some View {
-        HStack(spacing: Spacing.md) {
-            IconTile(symbol: symbol, size: 44)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(title).font(.headline).foregroundStyle(Color.labelPrimary)
-                Text(detail)
-                    .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Spacing.sm)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.labelTertiary)
-                .accessibilityHidden(true)
-        }
-        .padding(Spacing.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .premiumCard(radius: Radius.tile)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Cart badge
-
-struct CartBadge: View {
-    let count: Int
-    var body: some View {
-        Image(systemName: "cart.fill")
-            .font(.body)
-            .imageScale(.large)
-            .foregroundStyle(Color.brandPrimary)
-            .frame(minWidth: 32, minHeight: 32)
-            .overlay(alignment: .topTrailing) {
-                if count > 0 {
-                    Text("\(min(count, 99))" as String)
-                        .font(.caption2.weight(.bold).monospacedDigit())
-                        .foregroundStyle(Color.onAccent)
-                        .padding(.horizontal, Spacing.xs)
-                        .frame(minWidth: 18, minHeight: 18)
-                        .background(Color.dullPink, in: Capsule())
-                        .offset(x: Spacing.sm, y: -Spacing.xs)
-                        .contentTransition(.numericText(value: Double(count)))
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                }
-            }
-            // The toolbar gives the 44 pt tap area; VoiceOver hears "Cart, 3 items".
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Cart")
-            .accessibilityValue(count == 0 ? String(localized: "Empty", bundle: .app)
-                                : count == 1 ? String(localized: "1 item", bundle: .app)
-                                : String(localized: "\(count) items", bundle: .app))
-    }
-}
-
-// MARK: - Cart view (full list)
-
-struct CartView: View {
-    @State private var cart = ShoppingCartService.shared
-    /// Created once on appear: a `@State` initial value would be rebuilt (storage
-    /// load and a notification task) every time the parent re-renders.
-    @State private var undo: GroceryListViewModel?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        List {
-            if cart.cartItems.isEmpty {
-                ContentUnavailableView(
-                    "Your cart is empty",
-                    systemImage: "cart",
-                    description: Text("Browse the catalogue and add items to get started.")
-                )
-                .listRowBackground(Color.clear)
-            } else {
-                Section {
-                    ForEach(cart.cartItems, content: CartItemRow.init)
-                }
-
-                // Native rows, one fact each; the label already says "over", so the value is the amount.
-                Section {
-                    LabeledContent("Subtotal") {
-                        Text(Money.format(eur: cart.total))
-                            .fontWeight(.semibold).monospacedDigit()
-                            .foregroundStyle(Color.labelPrimary)
-                            .contentTransition(.numericText())
-                    }
-                    LabeledContent {
-                        Text(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total))
-                            .monospacedDigit()
-                            .foregroundStyle(cart.budgetRemaining < 0 ? Color.brandDanger : Color.labelSecondary)
-                            .contentTransition(.numericText())
-                    } label: {
-                        if cart.budgetRemaining < 0 {
-                            Label("Over budget", systemImage: "exclamationmark.circle.fill")
-                                .foregroundStyle(Color.brandDanger)
-                        } else {
-                            Text("Budget remaining")
-                        }
-                    }
-                }
-                .animation(reduceMotion ? .none : .snappyValue, value: cart.total)
-            }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("My cart")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !cart.cartItems.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear", role: .destructive) { undoModel.clearCart() }
-                        .accessibilityIdentifier("cart.clear")
-                }
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            if let message = undo?.undoMessage {
-                UndoToast(message: message) { undo?.undoDelete() }
-                    .padding(.vertical, Spacing.sm)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(reduceMotion ? .none : .snappyValue, value: undo?.undoMessage)
-        .onAppear { if undo == nil { undo = GroceryListViewModel() } }
-    }
-
-    private var undoModel: GroceryListViewModel {
-        if let undo { return undo }
-        let model = GroceryListViewModel()
-        undo = model
-        return model
-    }
-}
-
-private struct CartItemRow: View {
-    let item: CartItem
-    @State private var cart = ShoppingCartService.shared
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        // At accessibility sizes the stepper and total go under the name instead of squeezing it.
-        let large = dynamicTypeSize.isAccessibilitySize
-        let rowLayout = large
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Spacing.md))
-        rowLayout {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(item.name).font(.subheadline).fontWeight(.medium)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: Spacing.xs) {
-                    Text(cart.isEstimated(item.catalogId, store: item.store) ? "est." : "your price")
-                    Text(Money.format(eur: item.price)).monospacedDigit()
-                }
-                .font(.caption).foregroundStyle(Color.labelSecondary)
-            }
-            if !large { Spacer(minLength: Spacing.sm) }
-            HStack(spacing: Spacing.md) {
-                QuantityStepper(quantity: item.quantity, name: item.name,
-                                onAdd:    { cart.add(CatalogItem(id: item.catalogId, name: item.name, category: CatalogCategory(rawValue: item.category) ?? .snacks),
-                                                     store: .catalog) },
-                                onRemove: { cart.remove(item.catalogId, store: item.store) })
-                Text(Money.format(eur: item.lineTotal))
-                    .font(.subheadline).fontWeight(.semibold).monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize()
-                    .contentTransition(.numericText())
-            }
-        }
-        .padding(.vertical, Spacing.xs)
     }
 }
 

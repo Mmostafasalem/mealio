@@ -68,7 +68,7 @@ nonisolated struct NourloShortcuts: AppShortcutsProvider {
                 "Open my shopping list in \(.applicationName)",
                 "What do I need to buy in \(.applicationName)",
             ],
-            shortTitle: "Grocery list",
+            shortTitle: "Shopping list",
             systemImageName: "checklist"
         )
         AppShortcut(

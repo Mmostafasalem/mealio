@@ -411,7 +411,7 @@ enum VoiceCommandRunner {
             let kcal = added.reduce(0) { $0 + $1.calories }
             let what = added.count == 1 ? added[0].name : String(localized: "\(added.count) foods", bundle: .app)
             let fromStock = added.filter { !StockStore.shared.draws(for: $0.id).isEmpty }.count
-            let stockNote = fromStock == 0 ? "" : fromStock == added.count ? " Taken out of My Stock." : String(localized: " \(fromStock) taken out of My Stock.", bundle: .app)
+            let stockNote = fromStock == 0 ? "" : fromStock == added.count ? " Taken from At home." : String(localized: " \(fromStock) taken from At home.", bundle: .app)
             // Undo takes the food off the log and puts what it took back into My Stock.
             return VoiceOutcome(message: String(localized: "Logged \(what) to \(slot.title.lowercased()), \((kcal).formatted()) kcal.\(stockNote)", bundle: .app),
                                 undo: { added.forEach { FoodLogStore.shared.remove($0) } })
@@ -421,25 +421,17 @@ enum VoiceCommandRunner {
             let cart = ShoppingCartService.shared
             items.forEach { cart.add($0, store: .catalog) }
             let what = items.count == 1 ? items[0].name : String(localized: "\(items.count) items", bundle: .app)
-            return VoiceOutcome(message: String(localized: "Added \(what) to your cart.", bundle: .app),
+            return VoiceOutcome(message: String(localized: "Added \(what) to your shopping list.", bundle: .app),
                                 undo: { items.forEach { cart.remove($0.id, store: ShopStore.catalog.name) } })
 
         case .checklist(let names):
-            var list = GroceryStorage.load()
-            var addedIDs: [String] = []
-            for name in names where !list.contains(where: { $0.foodName.caseInsensitiveCompare(name) == .orderedSame && !$0.isBought }) {
-                let id = "voice_" + UUID().uuidString
-                list.append(GroceryItem(id: id, foodId: id, foodName: name, quantity: "1", estimatedPrice: 0,
-                                        storeId: "unassigned", storeName: "", isBought: false, priceKnown: false))
-                addedIDs.append(id)
-            }
-            guard !addedIDs.isEmpty else { return VoiceOutcome(message: "Already on your checklist.") }
-            GroceryStorage.save(list)
-            NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+            // The one Shopping list: a name already there (still to buy) isn't added twice.
+            let cart = ShoppingCartService.shared
+            let addedIDs = names.compactMap { cart.addCustom(name: $0, key: "voice_" + UUID().uuidString) }
+            guard !addedIDs.isEmpty else { return VoiceOutcome(message: "Already on your shopping list.") }
             let what = addedIDs.count == 1 ? names.first ?? "1 item" : String(localized: "\(addedIDs.count) items", bundle: .app)
-            return VoiceOutcome(message: String(localized: "Added \(what) to your checklist.", bundle: .app), undo: {
-                GroceryStorage.save(GroceryStorage.load().filter { !addedIDs.contains($0.id) })
-                NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+            return VoiceOutcome(message: String(localized: "Added \(what) to your shopping list.", bundle: .app), undo: {
+                cart.removeLines(Set(addedIDs))
             })
 
         case .workout(let kind, let minutes):
@@ -469,46 +461,33 @@ enum VoiceCommandRunner {
             guard !names.isEmpty else { return VoiceOutcome(message: "Nothing was added.") }
             let added = store.items.map(\.id).filter { !before.contains($0) }
             let what = names.count == 1 ? names[0] : String(localized: "\(names.count) foods", bundle: .app)
-            return VoiceOutcome(message: String(localized: "Added \(what) to My Stock.", bundle: .app), undo: { added.forEach { try? store.remove(id: $0) } })
+            return VoiceOutcome(message: String(localized: "Added \(what) to At home.", bundle: .app), undo: { added.forEach { try? store.remove(id: $0) } })
 
         case .removeCart(let lines, _):
-            guard !lines.isEmpty else { return VoiceOutcome(message: "That isn't in your cart.") }
+            guard !lines.isEmpty else { return VoiceOutcome(message: "That isn't on your shopping list.") }
             let cart = ShoppingCartService.shared
             var restock: [String: Double] = [:]
             for line in lines { restock[line.catalogId] = cart.removeLine(catalogId: line.catalogId, store: line.store) }
             let what = lines.count == 1 ? lines[0].name : String(localized: "\(lines.count) items", bundle: .app)
-            return VoiceOutcome(message: String(localized: "Removed \(what) from your cart.", bundle: .app), undo: { cart.restoreRemovedLines(lines, restock: restock) })
+            return VoiceOutcome(message: String(localized: "Removed \(what) from your shopping list.", bundle: .app), undo: { cart.restoreRemovedLines(lines, restock: restock) })
 
         case .removeChecklist(let rows, _):
-            guard !rows.isEmpty else { return VoiceOutcome(message: "That isn't on your checklist.") }
-            let ids = Set(rows.map(\.id))
+            guard !rows.isEmpty else { return VoiceOutcome(message: "That isn't on your shopping list.") }
+            // The rows are the Shopping list's own (its mirror in the old checklist shape).
             let cart = ShoppingCartService.shared
-            // A row the cart put on the list goes with its cart line.
-            var lines: [CartItem] = []
-            var restock: [String: Double] = [:]
-            for row in rows {
-                guard let key = ShoppingCartService.parseCartRowId(row.id) else { continue }
-                lines += cart.cartItems.filter { $0.catalogId == key.catalogId && $0.store == key.store }
-                restock[key.catalogId] = cart.removeLine(catalogId: key.catalogId, store: key.store)
-            }
-            let own = rows.filter { ShoppingCartService.parseCartRowId($0.id) == nil }
-            GroceryStorage.save(GroceryStorage.load().filter { !ids.contains($0.id) })
-            NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+            let keys = Set(rows.compactMap { ShoppingCartService.parseCartRowId($0.id)?.catalogId })
+            let removal = cart.removeLines(Set(cart.cartItems.filter { keys.contains($0.catalogId) }.map(\.id)))
             let what = rows.count == 1 ? rows[0].foodName : String(localized: "\(rows.count) items", bundle: .app)
-            return VoiceOutcome(message: String(localized: "Removed \(what) from your checklist.", bundle: .app), undo: {
-                if !lines.isEmpty { cart.restoreRemovedLines(lines, restock: restock) }
-                var list = GroceryStorage.load()
-                for row in own where !list.contains(where: { $0.id == row.id }) { list.append(row) }
-                GroceryStorage.save(list)
-                NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
+            return VoiceOutcome(message: String(localized: "Removed \(what) from your shopping list.", bundle: .app), undo: {
+                cart.restore(removal)
             })
 
         case .removeStock(let items, _):
-            guard !items.isEmpty else { return VoiceOutcome(message: "That isn't in My Stock.") }
+            guard !items.isEmpty else { return VoiceOutcome(message: "That isn't At home.") }
             let store = StockStore.shared
             items.forEach { try? store.remove(id: $0.id) }
             let what = items.count == 1 ? VoiceAnswers.displayName(items[0].food.name) : String(localized: "\(items.count) foods", bundle: .app)
-            return VoiceOutcome(message: String(localized: "Removed \(what) from My Stock.", bundle: .app), undo: {
+            return VoiceOutcome(message: String(localized: "Removed \(what) from At home.", bundle: .app), undo: {
                 items.forEach { try? store.add(food: $0.food, amount: $0.amount, expiresAt: $0.expiryDay()) }
             })
 
@@ -629,12 +608,12 @@ extension VoiceScreen {
         case .shop: return "the shop"
         case .train: return "Train"
         case .cart: return "your cart"
-        case .checklist: return "your checklist"
+        case .checklist: return "your shopping list"
         case .profile: return "your profile"
         case .logFood: return "the food logger"
         case .chat: return "the chat"
         case .scan: return "the barcode scanner"
-        case .stock: return "My Stock"
+        case .stock: return "At home"
         case .insights: return "your insights"
         case .cook: return "Cook with what I have"
         case .recipes: return "recipe import"

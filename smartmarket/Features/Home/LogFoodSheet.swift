@@ -134,7 +134,7 @@ struct LogFoodSheet: View {
                                 ForEach(vm.plannedEntries(for: slot)) { entry in
                                     planRow(entry)
                                 }
-                                Text("One tap logs the planned portions of each food and takes them out of My Stock where you have them.")
+                                Text("One tap logs the planned portions of each food and takes them from At home where you have them.")
                                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
                         }
@@ -196,7 +196,7 @@ struct LogFoodSheet: View {
                 .listStyle(.insetGrouped)
                 .scrollDismissesKeyboard(.immediately)
                 .navigationDestination(item: $detailFood) { food in
-                    ServingDetailView(food: food, slot: slot, actionTitle: onSelect == nil ? nil : (pickTitle ?? "Add to stock"),
+                    ServingDetailView(food: food, slot: slot, actionTitle: onSelect == nil ? nil : (pickTitle ?? "Add to At home"),
                                       stocking: onSelect != nil && pickTitle == nil,
                                       slotSelection: onSelect == nil ? $slot : nil) { food, grams, kcal in
                         // A scanned or searched product is saved only once it's actually used
@@ -213,7 +213,7 @@ struct LogFoodSheet: View {
                 let prefs = Set<DietaryPreference>.load()
                 cookbook = await Task.detached(priority: .utility) { CookbookLibrary.recipes.filter { $0.fits(prefs) } }.value
             }
-            .navigationTitle(onSelect == nil ? "Add food" : pickTitle == nil ? "Add to stock" : "Choose a food")
+            .navigationTitle(onSelect == nil ? "Add food" : pickTitle == nil ? "Add to At home" : "Choose a food")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -545,7 +545,7 @@ struct LogFoodSheet: View {
     }
 
     /// Opens the scanner for a fresh scan request from a widget, control or
-    /// shortcut. Only the food logger takes it ("Add to stock" leaves it to
+    /// shortcut. Only the food logger takes it ("Add to At home" leaves it to
     /// expire). The camera opens once this sheet has finished presenting, so the
     /// nested sheet isn't dropped.
     private func takeScanRequest() {

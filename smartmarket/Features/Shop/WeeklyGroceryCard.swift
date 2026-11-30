@@ -2,7 +2,7 @@ import SwiftUI
 
 /// "This week's groceries": a list built on the phone that fits what's left of the
 /// budget (see `WeeklyGroceryPlanner`). Remove what you don't want; Add all puts the
-/// rest in the cart (and, through the cart, in My Stock).
+/// rest on the Shopping list, each line saying why ("Balanced week", "Your food").
 struct WeeklyGroceryCard: View {
     @State private var cart = ShoppingCartService.shared
     @State private var removed: Set<String> = []
@@ -24,7 +24,7 @@ struct WeeklyGroceryCard: View {
     /// Said plainly when there is nothing to suggest.
     static func emptyMessage(_ plan: GroceryPlan, removedAny: Bool) -> String {
         if plan.available < WeeklyGroceryPlanner.fillUntil {
-            return String(localized: "Your cart leaves \(Money.format(eur: plan.available)) of this week's budget, which is too little to plan more groceries.", bundle: .app)
+            return String(localized: "Your shopping list leaves \(Money.format(eur: plan.available)) of this week's budget, which is too little to plan more groceries.", bundle: .app)
         }
         return removedAny
             ? "You removed every suggestion that fits your diet and what's left. Show them again or raise the budget."
@@ -91,9 +91,11 @@ struct WeeklyGroceryCard: View {
                         if line.id != plan.lines.last?.id { Divider() }
                     }
                 }
-                PrimaryButton(title: String(localized: "Add all \(plan.lines.reduce(0) { $0 + $1.quantity }) to cart", bundle: .app), systemImage: "cart.badge.plus") {
+                PrimaryButton(title: String(localized: "Add all \(plan.lines.reduce(0) { $0 + $1.quantity }) to list", bundle: .app), systemImage: "cart.badge.plus") {
+                    // Each with why it's there (N10), combined with what's already on the list.
                     for line in plan.lines {
-                        for _ in 0..<line.quantity { cart.add(line.item, store: .catalog) }
+                        let already = cart.quantity(of: line.item.id, store: ShopStore.catalog.name)
+                        cart.ensure(line.item, quantity: already + line.quantity, reason: line.reason.rawValue.localizedForApp)
                     }
                     added &+= 1
                 }

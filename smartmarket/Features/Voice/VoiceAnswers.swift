@@ -126,8 +126,8 @@ enum VoiceAnswers {
             let cart = ShoppingCartService.shared
             let count = cart.cartItems.reduce(0) { $0 + $1.quantity }
             let total = Money.format(eur: cart.total)
-            return VoiceAnswer(symbol: "cart.fill", title: "Your cart", value: total,
-                               detail: count == 0 ? "Your cart is empty." : "\(count) item\(count == 1 ? "" : "s") · \(Money.format(eur: max(cart.budgetRemaining, 0))) of your budget left",
+            return VoiceAnswer(symbol: "cart.fill", title: "Your shopping list", value: total,
+                               detail: count == 0 ? "Your shopping list is empty." : "\(count) item\(count == 1 ? "" : "s") · \(Money.format(eur: max(cart.budgetRemaining, 0))) of your budget left",
                                spoken: words.cart(total, count))
         case .budgetLeft:
             let cart = ShoppingCartService.shared
@@ -135,17 +135,17 @@ enum VoiceAnswers {
             let budget = Money.format(eur: cart.weeklyBudget)
             if left < 0 {
                 return VoiceAnswer(symbol: "eurosign.circle.fill", title: "Over your budget", value: Money.format(eur: -left),
-                                   detail: String(localized: "Cart \(Money.format(eur: cart.total)) of \(budget) a week", bundle: .app), spoken: words.overBudget(Money.format(eur: -left)))
+                                   detail: String(localized: "Shopping list \(Money.format(eur: cart.total)) of \(budget) a week", bundle: .app), spoken: words.overBudget(Money.format(eur: -left)))
             }
             return VoiceAnswer(symbol: "eurosign.circle.fill", title: "Budget left this week", value: Money.format(eur: left),
-                               detail: String(localized: "Cart \(Money.format(eur: cart.total)) of \(budget) a week", bundle: .app), spoken: words.budget(Money.format(eur: left)))
+                               detail: String(localized: "Shopping list \(Money.format(eur: cart.total)) of \(budget) a week", bundle: .app), spoken: words.budget(Money.format(eur: left)))
         case .stock:
             let items = StockStore.shared.items
             let names = items.map { displayName($0.food.name) }
             var seen = Set<String>()
             let unique = names.filter { seen.insert($0).inserted }
             let listed = unique.prefix(6).joined(separator: ", ") + (unique.count > 6 ? String(localized: " and \(unique.count - 6) more", bundle: .app) : "")
-            return VoiceAnswer(symbol: "refrigerator.fill", title: "In My Stock", value: "\(unique.count) food\(unique.count == 1 ? "" : "s")",
+            return VoiceAnswer(symbol: "refrigerator.fill", title: "At home", value: "\(unique.count) food\(unique.count == 1 ? "" : "s")",
                                detail: unique.isEmpty ? "Nothing yet. Say \u{201C}add rice to my stock\u{201D}." : listed,
                                spoken: words.stock(unique.count, Array(unique.prefix(4))))
         case .planned(let asked):
@@ -217,7 +217,7 @@ struct VoiceAnswerWords {
                 macro: { name, grams, target in target.map { String(localized: "\(grams) grams of \(name) today, out of \($0).", bundle: .app) } ?? String(localized: "\(grams) grams of \(name) today.", bundle: .app) },
                 water: { String(localized: "You've had \($0) millilitres of water today.", bundle: .app) }, weight: { String(localized: "Your weight is \($0) kilos.", bundle: .app) },
                 streak: { $0 == 1 ? "Your streak is 1 day." : String(localized: "Your streak is \($0) days.", bundle: .app) },
-                cart: { total, count in count == 0 ? "Your cart is empty." : String(localized: "Your cart comes to \(total), for \(count) items.", bundle: .app) },
+                cart: { total, count in count == 0 ? "Your shopping list is empty." : String(localized: "Your shopping list comes to \(total), for \(count) items.", bundle: .app) },
                 budget: { String(localized: "You have \($0) of your budget left.", bundle: .app) }, overBudget: { String(localized: "You're \($0) over your budget.", bundle: .app) },
                 stock: { count, names in count == 0 ? "Your stock is empty." : "You have \(count) foods in stock, including \(names.joined(separator: ", "))." },
                 planned: { String(localized: "The plan says: \($0).", bundle: .app) }, nothingPlanned: "Nothing is planned for that meal.")

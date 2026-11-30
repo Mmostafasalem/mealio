@@ -12,9 +12,9 @@ struct GrocerySummaryCard: View {
 
     private var subtitle: String {
         // One sentence for one item and one for many: no English plural glued on.
-        if cart.cartItems.isEmpty { return "Your cart is empty".localizedForApp }
-        return cart.itemCount == 1 ? "1 item in your cart".localizedForApp
-            : String(localized: "\(cart.itemCount) items in your cart", bundle: .app)
+        if cart.cartItems.isEmpty { return "Your shopping list is empty".localizedForApp }
+        return cart.itemCount == 1 ? "1 item on your shopping list".localizedForApp
+            : String(localized: "\(cart.itemCount) items on your shopping list", bundle: .app)
     }
 
     var body: some View {
@@ -54,7 +54,7 @@ struct GrocerySummaryCard: View {
                 .accessibilityIdentifier("home.groceries.shop")
                 if showsStock {
                     NavigationLink { StockView() } label: {
-                        HomeSectionButtonLabel(title: "My Stock", symbol: "cabinet.fill", section: .groceries, prominent: false)
+                        HomeSectionButtonLabel(title: "At home", symbol: "cabinet.fill", section: .groceries, prominent: false)
                     }
                     .buttonStyle(ScalePressStyle())
                     .accessibilityHint("Food you have at home")

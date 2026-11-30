@@ -192,7 +192,7 @@ final class LoggingStockTests: XCTestCase {
         XCTAssertEqual(shared.summary(for: match.food, amount: match.amount).text,
                        "From your stock: Veggie burger, on bun (220 g left after this)")
         let outcome = VoiceCommandRunner.perform(plan)
-        XCTAssertTrue(outcome.message.contains("Taken out of My Stock"), outcome.message)
+        XCTAssertTrue(outcome.message.contains("Taken from At home"), outcome.message)
         XCTAssertEqual(shared.items.first { $0.id == id }?.amount, 220)
         outcome.undo?()
         XCTAssertEqual(shared.items.first { $0.id == id }?.amount, 440)

@@ -73,7 +73,7 @@ struct NextMealCard: View {
                     .accessibilityHidden(true)
             } else {
                 Text(vm.mealPlan == nil
-                     ? "Your plan builds itself from your cart and My Stock."
+                     ? "Your plan builds itself from your shopping list and the food At home."
                      : "That's all for today's plan.")
                     .font(.subheadline)
                     .foregroundStyle(Color.labelSecondary)

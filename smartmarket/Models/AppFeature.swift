@@ -47,7 +47,7 @@ enum AppFeature: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .tracking: return "Log meals, calories and macros"
         case .meals: return "Weekly meals and recipes"
-        case .groceries: return "List, cart, budget and stock"
+        case .groceries: return "Shopping list, budget and the food At home"
         case .workouts: return "Build workouts and follow along"
         }
     }
@@ -151,7 +151,7 @@ enum FeatureLayout {
             ids.append("addRecipe")
         }
         if features.contains(.groceries) {
-            ids.append(MealioQuickAction.cart.rawValue)
+            // One Shopping list (the cart and the checklist were two pills).
             ids.append(MealioQuickAction.groceries.rawValue)
         }
         if features.contains(.meals) { ids.append(MealioQuickAction.meals.rawValue) }

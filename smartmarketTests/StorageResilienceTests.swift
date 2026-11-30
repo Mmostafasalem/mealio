@@ -29,18 +29,22 @@ final class StorageResilienceTests: XCTestCase {
             UserDefaults.standard.setPersistentDomain(saved, forName: domain)
             ShoppingCartService.shared.reloadFromStorage()
         }
-        ShoppingCartService.shared.resetAll()
-        let shared = GroceryItem(id: "manual_1", foodId: "apple", foodName: "Apples", quantity: "1",
-                                 estimatedPrice: 1, storeId: "shop", storeName: "Shop", isBought: false)
-        let planned = GroceryItem(id: "planned_op_rice", foodId: "rice", foodName: "Rice", quantity: "100 g",
-                                  estimatedPrice: 0, storeId: "unassigned", storeName: "Choose a store",
-                                  isBought: false, priceKnown: false)
-        GroceryStorage.save([shared, planned])
+        let cart = ShoppingCartService.shared
+        cart.resetAll()
+        cart.addCustom(name: "Apples", price: 1, reason: "Balanced week", key: "manual_1")
+        cart.addCustom(name: "Rice", amountText: "100 g", reason: "For Rice bowl", key: "planned_op_rice")
         let snapshot = try SyncStorageAdapter.snapshot()
-        XCTAssertTrue(snapshot.keys.contains("groceryList/manual_1"))
+        XCTAssertTrue(snapshot.keys.contains("groceryList/cart_custom-manual_1_Catalogue"))
+        // Plan-made lines and every reason (which can name a meal) stay on this device.
+        let text = snapshot.values.map { String(decoding: $0, as: UTF8.self) }.joined()
         XCTAssertFalse(snapshot.keys.contains { $0.contains("planned_") })
-        // An inbound document without the planned row must not delete it.
+        XCTAssertFalse(text.contains("planned_"))
+        XCTAssertFalse(text.contains("Balanced week"))
+        // An inbound document without the planned line must not delete it, nor the local reasons.
         try SyncStorageAdapter.apply(snapshot)
-        XCTAssertEqual(Set(GroceryStorage.load().map(\.id)), ["manual_1", "planned_op_rice"])
+        XCTAssertEqual(Set(cart.cartItems.map(\.name)), ["Apples", "Rice"])
+        XCTAssertEqual(cart.cartItems.first { $0.name == "Apples" }?.reason, "Balanced week")
+        XCTAssertEqual(Set(GroceryStorage.load().map(\.id)),
+                       ["cart_custom-manual_1_Catalogue", "cart_custom-planned_op_rice_Catalogue"])
     }
 }

@@ -164,29 +164,19 @@ struct MainTabView: View {
             if phase == .active { AppRouter.shared.takeInbox(); routeRequest(); checkNewWeek() }
         }
         .confirmationDialog("A new week has started", isPresented: $askNewWeek, titleVisibility: .visible) {
-            Button("Empty cart and stock") { WeeklyReset.answer(.cartAndStock) }
-            Button("Empty the cart only") { WeeklyReset.answer(.cartOnly) }
+            Button("Empty the list and At home") { WeeklyReset.answer(.cartAndStock) }
+            Button("Empty the list only") { WeeklyReset.answer(.cartOnly) }
             Button("Keep everything", role: .cancel) { WeeklyReset.answer(.keep) }
         } message: {
-            Text("Start this week fresh? Emptying clears last week's cart and the food in My Stock. Your food log and history stay. You can change your week's start day in Profile.")
+            Text("Start this week fresh? Emptying clears last week's shopping list and the food At home. Your food log and history stay. You can change your week's start day in Profile.")
         }
         .sheet(item: $sheet, onDismiss: { if awaitingDismissal { finishDismissal() } }) { sheet in
             switch sheet {
             case .logFood: LogFoodSheet(vm: quickLog)
-            case .cart:
-                NavigationStack {
-                    CartView()
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button("Done") { self.sheet = nil }
-                                    .accessibilityIdentifier("quickCart.done")
-                            }
-                        }
-                }
-                .presentationDragIndicator(.visible)
-                .presentationDetents([.large])
-            case .groceries:
-                GroceryListView()
+            // The cart and the checklist are one Shopping list now (UX review N08); links,
+            // Siri and voice commands that asked for either open it.
+            case .cart, .groceries:
+                ShoppingListSheet()
                     .presentationDragIndicator(.visible)
                     .presentationDetents([.large])
             case .chat:

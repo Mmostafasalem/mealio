@@ -283,10 +283,9 @@ final class HomeViewModel {
                 storeName: deal.store.name,
                 isBought: false
             )
-            if !groceryList.contains(where: { $0.foodId == item.foodId && $0.storeId == item.storeId }) {
-                groceryList.append(item)
-                GroceryStorage.save(groceryList)
-            }
+            // Joins the one Shopping list by the same rule as the old checklist rows (never twice).
+            ShoppingCartService.shared.absorb([item])
+            groceryList = GroceryStorage.load()
         }
         activeDealBanner = nil
     }

@@ -48,14 +48,14 @@ struct CartButton: View {
                 // − (a bin at one), then the count; they slide in from the right.
                 HStack(spacing: 0) {
                     control(systemImage: quantity == 1 ? "trash" : "minus", delta: -1,
-                            label: quantity == 1 ? String(localized: "Remove \(name) from cart", bundle: .app) : "Decrease quantity")
+                            label: quantity == 1 ? String(localized: "Remove \(name) from the list", bundle: .app) : "Decrease quantity")
                     Text("\(quantity)" as String)
                         .font(.system(.callout, design: .rounded).weight(.bold))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(quantity)))
                         .frame(maxWidth: .infinity)
                         .offset(x: shake)
-                        .accessibilityLabel(String(localized: "\(quantity) \(name) in cart", bundle: .app))
+                        .accessibilityLabel(String(localized: "\(quantity) \(name) on the list", bundle: .app))
                     Color.clear.frame(width: Self.side)
                 }
                 .foregroundStyle(Color.onAccent)
@@ -71,7 +71,7 @@ struct CartButton: View {
             }
 
             // The + stays put in both states.
-            control(systemImage: "plus", delta: 1, label: isOpen ? "Increase quantity" : "Add to cart")
+            control(systemImage: "plus", delta: 1, label: isOpen ? "Increase quantity" : "Add to list")
                 .foregroundStyle(isOpen ? Color.onAccent.opacity(quantity >= max ? 0.4 : 1) : Color.labelPrimary)
         }
         .frame(width: isOpen ? widthOpen : Swift.max(widthClosed, labelWidth + 16 + Self.side), height: Self.side)
@@ -180,7 +180,7 @@ struct CartButton: View {
     @Previewable @State var count = 0
     VStack(spacing: 24) {
         CartButton(quantity: count, max: 5, name: "Oats", onAdd: { count += 1 }, onRemove: { count -= 1 })
-        Text(String(localized: "In cart: \(count)", bundle: .app))
+        Text(String(localized: "On the list: \(count)", bundle: .app))
     }
     .padding(40)
 }

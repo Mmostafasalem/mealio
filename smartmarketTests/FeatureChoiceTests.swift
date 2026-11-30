@@ -134,14 +134,14 @@ final class FeatureChoiceTests: XCTestCase {
 
     func testEveryFeatureKeepsAllQuickActions() {
         XCTAssertEqual(FeatureLayout.quickActionIDs(for: AppFeature.all),
-                       ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "cart", "groceries", "meals", "stock", "train", "profile"])
+                       ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "groceries", "meals", "stock", "train", "profile"])
     }
 
     func testQuickActionsFollowTheChoice() {
         XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.workouts]), ["chat", "voice", "train", "profile"])
         XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.meals]), ["chat", "meals", "stock", "profile"])
         XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.tracking]), ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "profile"])
-        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.groceries]), ["chat", "voice", "cart", "groceries", "stock", "profile"])
+        XCTAssertEqual(FeatureLayout.quickActionIDs(for: [.groceries]), ["chat", "voice", "groceries", "stock", "profile"])
     }
 
     func testLinksAndActionsNameTheirFeature() {
@@ -262,7 +262,7 @@ final class FeatureChoiceTests: XCTestCase {
 
     func testQuickActionPillsFollowTheChoice() {
         let all = QuickActionsMenu.items(for: AppFeature.all, offersChat: true).map(\.id)
-        XCTAssertEqual(all, ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "stock", "cart", "groceries",
+        XCTAssertEqual(all, ["chat", "voice", "logFood", "mealPhoto", "addRecipe", "stock", "groceries",
                              "meals", "train", "profile", "pageHelp"])
         XCTAssertEqual(QuickActionsMenu.items(for: AppFeature.all, offersChat: false).first?.id, "voice",
                        "no chat pill while online AI isn't offered")

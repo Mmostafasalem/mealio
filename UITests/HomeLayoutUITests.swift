@@ -110,10 +110,10 @@ final class HomeLayoutUITests: XCTestCase {
         capture("b3-quick-actions-grid")
         app.buttons["quickActions.done"].tap()
         app.tab("Meals").tap()
-        XCTAssertTrue(app.navigationBars.buttons["My Stock"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.navigationBars.buttons["At home"].waitForExistence(timeout: 8))
         capture("b3-meals-header-stock")
         app.tab("Shop").tap()
-        let shopStock = app.descendants(matching: .any)["My Stock"].firstMatch
+        let shopStock = app.descendants(matching: .any)["At home"].firstMatch
         for _ in 0..<6 where !(shopStock.exists && shopStock.isHittable) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(shopStock.exists)
         capture("b3-shop-stock")

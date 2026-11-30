@@ -316,7 +316,7 @@ struct RecipeView: View {
         List {
             Section {
                 if recipes.isEmpty {
-                    Label("No cookbook recipe uses these foods yet. Browse every recipe from Add Food or My Stock.",
+                    Label("No cookbook recipe uses these foods yet. Browse every recipe from Add Food or At home.",
                           systemImage: "book.closed")
                         .foregroundStyle(Color.labelSecondary)
                 }

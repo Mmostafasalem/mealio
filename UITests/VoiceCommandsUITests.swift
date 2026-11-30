@@ -85,7 +85,7 @@ final class VoiceCommandsUITests: XCTestCase {
         let result = app.staticTexts["voice.result"]
         if !result.waitForExistence(timeout: 15), confirm.exists { confirm.tap() }
         XCTAssertTrue(wait(result, "add-result"))
-        XCTAssertTrue(result.label.contains("to your cart"), result.label)
+        XCTAssertTrue(result.label.contains("to your shopping list"), result.label)
         app.terminate()
 
         // The cart is kept this time.
@@ -98,7 +98,7 @@ final class VoiceCommandsUITests: XCTestCase {
         if !removed.waitForExistence(timeout: 15), app.buttons["voice.confirm"].exists { app.buttons["voice.confirm"].tap() }
         XCTAssertTrue(wait(removed, "remove-result"))
         XCTAssertTrue(removed.label.hasPrefix("Removed"), removed.label)
-        XCTAssertTrue(removed.label.contains("from your cart"), removed.label)
+        XCTAssertTrue(removed.label.contains("from your shopping list"), removed.label)
     }
 
     // MARK: Screenshots of every card

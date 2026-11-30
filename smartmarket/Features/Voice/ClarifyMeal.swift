@@ -175,7 +175,7 @@ struct ClarifyMealSheet: View {
                     } header: {
                         Text("What was in it")
                     } footer: {
-                        Text("Pick each food and the amount you ate. Foods in My Stock come out of it.")
+                        Text("Pick each food and the amount you ate. Food you have At home is taken from there.")
                     }
                     if MealPhotoAccess.isUsable {
                         Section {
