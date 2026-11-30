@@ -91,9 +91,12 @@ final class TipsUITests: XCTestCase {
         shot("tips-05-meals-tip")
 
         bar.buttons["Shop"].tap()
-        XCTAssertTrue(text(app, "Set a weekly budget").waitForExistence(timeout: 10), "Shop's budget tip")
-        pause(0.8)
-        shot("tips-06-shop-tip")
+        // Shown only while the budget is still the default (`WeeklyBudgetTip`); other tests
+        // on the same simulator may have set one.
+        if text(app, "Set a weekly budget").waitForExistence(timeout: 6) {
+            pause(0.8)
+            shot("tips-06-shop-tip")
+        }
 
         bar.buttons["Train"].tap()
         let trainTip = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Pick a type, a length and a level")).firstMatch
