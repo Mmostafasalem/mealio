@@ -34,17 +34,12 @@ struct HomeSectionHeader<Trailing: View>: View {
     let symbol: String
     let section: HomeSection
     @ViewBuilder var trailing: () -> Trailing
-    /// The badge grows with the text, so its glyph never spills out at large sizes.
-    @ScaledMetric(relativeTo: .body) private var badge: CGFloat = 40
+    // The badge (`IconTile`) grows with the text, so its glyph never spills out at large sizes.
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.md) {
-            Image(systemName: symbol)
-                .font(.body.weight(.bold))
-                .foregroundStyle(Color.onAccent)
-                .frame(width: badge, height: badge)
-                .background(section.color, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-                .accessibilityHidden(true)
+            IconTile(symbol: symbol, size: 40, font: .body.weight(.bold), fill: section.color, ink: .onAccent,
+                     maxScale: .infinity)
             VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                 Text(title)
                     .font(.headline)
