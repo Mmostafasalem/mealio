@@ -57,9 +57,21 @@ final class DailyQuestTests: XCTestCase {
         }
     }
 
-    func testBudgetNeedsCartItems() {
+    /// UX review N15: no quest rewards shopping, so "Shop within budget" is never offered.
+    func testBudgetQuestIsNeverOffered() {
         XCTAssertFalse(DailyLoop.available(day: F.day(), F.inputs(cartHasItems: false)).contains(.budget))
-        XCTAssertTrue(DailyLoop.available(day: F.day(), F.inputs(cartHasItems: true)).contains(.budget))
+        XCTAssertFalse(DailyLoop.available(day: F.day(), F.inputs(cartHasItems: true)).contains(.budget))
+        for offset in 0..<14 {
+            let i = F.inputs(cartHasItems: true, hasStock: true)
+            XCTAssertFalse(DailyLoop.pickQuests(for: F.day(offset), i).contains(.budget))
+        }
+    }
+
+    /// No quest rewards eating less: the calorie quest asks to land near the target, not under it.
+    func testNoQuestRewardsEatingLess() {
+        let i = F.inputs(food: [F.food(slot: .breakfast, kcal: 200), F.food(slot: .lunch, kcal: 200)],
+                         now: F.date(0, hour: 20))
+        XCTAssertFalse(q(.onTarget, i).isDone, "far under the target is not a win")
     }
 
     func testFromStockNeedsStock() {

@@ -256,8 +256,8 @@ final class AlignmentShotTests: XCTestCase {
 
     /// Home's sections, any one of which proves the page is Home when scrolled.
     private var homeSections: [Mark] {
-        [.text("Today's quests"), .text("Today's log"), .text("Today's meals"), .text("Your training"),
-         .text("Workouts"), .text("Activity")]
+        [.text("Today's quests"), .text("Today's log"), .text("Next meal"), .text("Groceries"),
+         .text("Today's workout"), .text("Your training"), .text("Activity")]
     }
 
     func testQuickActions() {

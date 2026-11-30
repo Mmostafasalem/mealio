@@ -251,7 +251,10 @@ final class FeatureChoiceTests: XCTestCase {
     func testTodaysPickIsRedoneWhenItsFeatureIsTurnedOff() {
         let day = LoopFixture.day()
         var inputs = LoopFixture.inputs(ledger: [.questsChosen(day, [.logAny, .workout, .budget])])
-        XCTAssertEqual(DailyLoop.chosenQuests(day: day, inputs), [.logAny, .workout, .budget])
+        // A pick saved with the old budget quest is redone (UX review N15).
+        XCTAssertNil(DailyLoop.chosenQuests(day: day, inputs))
+        inputs.ledger = [.questsChosen(day, [.logAny, .workout, .protein])]
+        XCTAssertEqual(DailyLoop.chosenQuests(day: day, inputs), [.logAny, .workout, .protein])
         inputs.features = [.tracking]
         XCTAssertNil(DailyLoop.chosenQuests(day: day, inputs))
         XCTAssertTrue(DailyLoop.quests(for: day, inputs).allSatisfy { FeatureLayout.allows($0.id, [.tracking]) })

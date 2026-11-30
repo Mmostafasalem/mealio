@@ -6,6 +6,8 @@ struct HomeView: View {
     @State private var showProfile = false
     @State private var reminders = ReminderStore.shared
     @State private var loop = DailyLoopStore.shared
+    /// Daily quests are optional and off for new people (UX review N15).
+    @State private var quests = DailyQuestsSetting.shared
     @State private var showStock = false
     /// Nourlo's one-line hello, once for new people (UX review N06, instead of the tour).
     @State private var showWelcome = NourloWelcome.shouldShow()
@@ -58,6 +60,42 @@ struct HomeView: View {
     /// The microphone sits beside Log food on the calorie card.
     private var showsVoice: Bool { FeatureLayout.showsVoice(AppState.shared.enabledFeatures) }
 
+    private var rows: [FeatureLayout.HomeRow] {
+        FeatureLayout.homeRows(AppState.shared.enabledFeatures, questsOn: quests.isOn)
+    }
+
+    @ViewBuilder private func row(_ row: FeatureLayout.HomeRow) -> some View {
+        switch row {
+        case .calories:
+            CalorieSummaryCard(vm: vm, showsVoice: showsVoice, onLog: { vm.openLog() })
+                .id(TourTarget.calories)
+            PendingMealsCard()
+        case .nextMeal:
+            NextMealCard(vm: vm, tracking: has(.tracking), leads: rows.first == .nextMeal)
+                .id(TourTarget.todaysMeals).tourTarget(.todaysMeals)
+        case .groceryLine:
+            GroceryLine().id(TourTarget.groceries).tourTarget(.groceries)
+        case .groceryCard:
+            GrocerySummaryCard(showsStock: showsStock).id(TourTarget.groceries).tourTarget(.groceries)
+        case .workoutLine:
+            WorkoutLine().id(TourTarget.training).tourTarget(.training)
+        case .workoutCard:
+            WorkoutSummaryCard().id(TourTarget.training).tourTarget(.training)
+        case .quests:
+            if !loop.state.quests.isEmpty {
+                DailyQuestCard(state: loop.state, onOpen: openQuest)
+                    .id(TourTarget.quests)
+                    .tourTarget(.quests)
+            }
+        case .activity:
+            // Only while Apple Health is on; refreshes itself when shown.
+            ActivityCard()
+        case .todaysLog:
+            // Last: what was eaten today, to check it or take a food off.
+            TodaysLogCard(vm: vm).zIndex(1)
+        }
+    }
+
     private func openQuest(_ destination: QuestDestination) {
         switch destination {
         case .logFood: vm.openLog()
@@ -89,43 +127,12 @@ struct HomeView: View {
                                 .padding(.top, -Spacing.md)
                                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
                         }
-                        // One hero (calories today, or the first thing the person chose), then
-                        // sections that each have their own colour, icon and call to action.
+                        // What to do next (UX review N07, N21): the calorie card, the next meal,
+                        // one grocery line, one optional line. `FeatureLayout.homeRows` decides
+                        // which, for every mix of features.
                         VStack(spacing: Spacing.lg) {
                             dueReminders
-                            if has(.tracking) {
-                                CalorieSummaryCard(vm: vm, showsVoice: showsVoice, onLog: { vm.openLog() })
-                                    .id(TourTarget.calories)
-                                PendingMealsCard()
-                            }
-                            if !loop.state.quests.isEmpty {
-                                DailyQuestCard(state: loop.state, onOpen: openQuest)
-                                    .id(TourTarget.quests)
-                                    .tourTarget(.quests)
-                            }
-                            if has(.tracking) {
-                                // Above the cards below it: its goo menu pours out over them.
-                                TodaysLogCard(vm: vm).zIndex(1)
-                            }
-                            if has(.meals) {
-                                MealPlanPreviewCard(vm: vm).id(TourTarget.todaysMeals).tourTarget(.todaysMeals)
-                            }
-                            if has(.groceries) {
-                                GrocerySummaryCard(showsStock: showsStock).id(TourTarget.groceries).tourTarget(.groceries)
-                            }
-                            if has(.workouts) {
-                                WorkoutSummaryCard().id(TourTarget.training).tourTarget(.training)
-                            }
-                            // Only while Apple Health is on; refreshes itself when shown.
-                            ActivityCard()
-                            // My Stock without Shop (meals only): its own way in.
-                            if showsStock && !has(.groceries) {
-                                NavigationLink { StockView() } label: {
-                                    HomeSectionButtonLabel(title: "My Stock", symbol: "cabinet.fill", section: .meals, prominent: false)
-                                }
-                                .buttonStyle(ScalePressStyle())
-                                .accessibilityIdentifier("home.stock")
-                            }
+                            ForEach(rows, id: \.self) { row($0) }
                         }
                         .padding(.horizontal, Spacing.lg)
                         .padding(.bottom, Spacing.xxl)
@@ -201,11 +208,8 @@ struct HomeView: View {
         .onChange(of: AppState.shared.userProfile.dailyCalorieGoal) { _, _ in loop.refresh() }
         // Turning a feature on or off changes which quests make sense.
         .onChange(of: AppState.shared.enabledFeatures) { _, _ in loop.refresh() }
-        .task(id: loop.pendingMilestone) {
-            guard loop.pendingMilestone != nil else { return }
-            try? await Task.sleep(for: .seconds(3.5))
-            if !Task.isCancelled { loop.consumeMilestone() }
-        }
+        // No streak celebrations on Home (UX review N15): a milestone is simply let go.
+        .onChange(of: loop.pendingMilestone) { _, days in if days != nil { loop.consumeMilestone() } }
         .onChange(of: NetworkMonitor.shared.isOnline) { _, online in
             showBackOnline = online
             AccessibilityNotification.Announcement(online ? "Back online" : "Offline, using saved data").post()
@@ -222,7 +226,6 @@ struct HomeView: View {
     /// The deal the person tapped wins over connection status.
     private var notice: HomeNotice? {
         if let deal = vm.activeDealBanner { return .deal(deal) }
-        if let days = loop.pendingMilestone { return .milestone(days) }
         if !NetworkMonitor.shared.isOnline { return .offline }
         if showBackOnline { return .backOnline }
         return nil
@@ -235,8 +238,6 @@ struct HomeView: View {
                 .accessibilityLabel("Offline, using saved data")
         case .backOnline:
             statusPill("Back online", systemImage: "wifi")
-        case .milestone(let days):
-            statusPill(String(localized: "\(days)-day streak! Nourlo is proud of you.", bundle: .app), systemImage: "sparkles")
         case .deal(let deal):
             DealNotificationBanner(
                 deal: deal,
@@ -253,7 +254,7 @@ struct HomeView: View {
         }
         .font(.footnote.weight(.semibold))
         .foregroundStyle(Color.labelPrimary)
-        // The streak sentence needs room at larger text sizes.
+        // The status sentence needs room at larger text sizes.
         .lineLimit(2)
         .minimumScaleFactor(0.85)
         .multilineTextAlignment(.leading)
@@ -268,14 +269,12 @@ enum HomeNotice: Identifiable, Equatable {
     case offline
     case backOnline
     case deal(MarketDeal)
-    case milestone(Int)
 
     var id: String {
         switch self {
         case .offline: return "offline"
         case .backOnline: return "backOnline"
         case .deal(let deal): return "deal-\(deal.id)"
-        case .milestone(let days): return "milestone-\(days)"
         }
     }
 

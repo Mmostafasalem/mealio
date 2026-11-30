@@ -201,10 +201,60 @@ enum FeatureLayout {
         case .workout, .anyWorkout:
             return features.contains(.workouts)
         case .budget:
-            return features.contains(.groceries)
+            // "Shop within budget" made filling the cart part of a good day: no quest may
+            // reward shopping more or eating less (UX review N15). Kept only so old picks decode.
+            return false
         case .fromStock:
             return features.contains(.tracking) && showsStock(features)
         }
+    }
+
+    // MARK: Home
+
+    /// One part of Home, top to bottom.
+    enum HomeRow: Hashable {
+        /// Calories left, the rings, Log food and the microphone.
+        case calories
+        /// The next meal on today's plan, with "See today's plan".
+        case nextMeal
+        /// Spent of the budget, what's left, "View list".
+        case groceryLine
+        /// The full groceries card, when groceries lead Home (no tracking, no meals).
+        case groceryCard
+        /// Today's workout as one line.
+        case workoutLine
+        /// The week's training card, when workouts lead Home (nothing else on).
+        case workoutCard
+        /// Today's quests, while daily quests are on.
+        case quests
+        /// Apple Health's steps and active energy (shows itself only while Health is on).
+        case activity
+        /// Today's food log under everything, to check or take food off.
+        case todaysLog
+    }
+
+    /// Home focuses on what to do next (UX review N07, N21): the calorie card, the next
+    /// meal, one grocery line, then one optional line (quests, today's workout or activity).
+    /// Whatever is first leads: without tracking the next meal; without meals too, the
+    /// groceries or today's workout, shown as their full card.
+    static func homeRows(_ features: Set<AppFeature>, questsOn: Bool) -> [HomeRow] {
+        let tracking = features.contains(.tracking), workouts = features.contains(.workouts)
+        var rows: [HomeRow] = []
+        if tracking { rows.append(.calories) }
+        if features.contains(.meals) { rows.append(.nextMeal) }
+        if features.contains(.groceries) { rows.append(rows.isEmpty ? .groceryCard : .groceryLine) }
+        let workoutLeads = rows.isEmpty && workouts
+        if workoutLeads { rows.append(.workoutCard) }
+        // The one optional line. Quests exist only for food tracking and workouts.
+        if questsOn && (tracking || workouts) {
+            rows.append(.quests)
+        } else if workouts && !workoutLeads {
+            rows.append(.workoutLine)
+        } else {
+            rows.append(.activity)
+        }
+        if tracking { rows.append(.todaysLog) }
+        return rows
     }
 
     // MARK: Onboarding

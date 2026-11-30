@@ -7,7 +7,7 @@ import SwiftUI
 // Meals, Shop and Train) is the one way into the quick actions. It looks and moves
 // exactly as the old header bowl did: it breathes and blinks, strikes a pose every
 // few seconds, thinks while a meal plan is being written, celebrates a logged meal
-// and shows the streak badge. Tapping it makes it hop and drops the action pills
+// and, while daily quests are on, shows this week's counted days. Tapping it makes it hop and drops the action pills
 // down from under it (`QuickActionsMenu`); tapping it again closes them.
 
 /// Whether the quick-actions pills are open, and where the Nourlo that opened them is.
@@ -67,6 +67,7 @@ struct NourloButton: View {
     @State private var pose = 0
     @State private var celebrating = false
     @State private var loop = DailyLoopStore.shared
+    @State private var quests = DailyQuestsSetting.shared
     @State private var center = QuickActionsCenter.shared
     @State private var frame: CGRect = .zero
     @State private var owner = UUID()
@@ -77,8 +78,15 @@ struct NourloButton: View {
         if AppState.shared.isGeneratingMealPlan { return .thinking }
         if center.isOpen { return .happy }
         if celebrating { return .celebrate }
-        return loop.state.mood
+        // A missed day never makes Nourlo worried or sleepy (UX review N15).
+        switch loop.state.mood {
+        case .worried, .sleepy: return .happy
+        case let mood: return mood
+        }
     }
+
+    /// Days that counted this week, on Nourlo only while daily quests are on (no streak).
+    private var daysThisWeek: Int { quests.isOn ? loop.state.daysThisWeek : 0 }
 
     private func celebrate() {
         celebrating = true
@@ -99,8 +107,8 @@ struct NourloButton: View {
             .frame(width: 56, height: 44)
             .accessibilityValue(center.isOpen ? "Open" : "")
             .overlay(alignment: .bottomTrailing) {
-                if loop.state.streak > 0 && !center.isOpen {
-                    Text("\(loop.state.streak)" as String)
+                if daysThisWeek > 0 && !center.isOpen {
+                    Text("\(daysThisWeek)" as String)
                         .font(.system(.caption2, design: .rounded).weight(.heavy).monospacedDigit())
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .foregroundStyle(Color.onAccent)
@@ -110,7 +118,7 @@ struct NourloButton: View {
                         .overlay(Capsule().strokeBorder(Color.surfaceGrouped, lineWidth: 2))
                         .contentTransition(.numericText())
                         .offset(x: 2, y: 2)
-                        .accessibilityLabel(String(localized: "\(loop.state.streak)-day streak", bundle: .app))
+                        .accessibilityLabel(DailyQuestCard.daysThisWeekText(daysThisWeek))
                         .accessibilityIdentifier("home.streakBadge")
                         .allowsHitTesting(false)
                         .transition(.scale.combined(with: .opacity))

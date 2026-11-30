@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Today's three quests, the streak and this week's days. Quests tick
-/// themselves as the person logs food, trains or shops; a row takes them to
-/// where it gets done.
+/// Today's quests and this week's days. Quests tick themselves as the person
+/// logs food or trains; a row takes them to where it gets done. Optional and off
+/// for new people (Profile › Features › Daily quests). No streak: the card counts
+/// the days this week, and a missed day says nothing at all (UX review N15).
 struct DailyQuestCard: View {
     let state: LoopState
     var onOpen: (QuestDestination) -> Void = { _ in }
@@ -11,9 +12,9 @@ struct DailyQuestCard: View {
     private var doneCount: Int { state.quests.filter(\.isDone).count }
 
     private var subtitle: String {
-        if state.perfectToday { return "3 for 3. Nourlo is thrilled." }
-        if state.todayKept { return "Today counts. Go for a perfect day?" }
-        return "One quest and today counts."
+        if state.perfectToday { return "All done. Nourlo is thrilled." }
+        if state.todayKept { return "Today counts. Nice work." }
+        return "Any one quest makes today count."
     }
 
     var body: some View {
@@ -28,7 +29,7 @@ struct DailyQuestCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: Spacing.sm)
-                streakBadge
+                weekBadge
             }
 
             VStack(spacing: Spacing.sm) {
@@ -50,46 +51,24 @@ struct DailyQuestCard: View {
         .accessibilityIdentifier("home.quests")
     }
 
-    private var streakSpoken: String {
-        let streak = state.streak == 0 ? "No streak yet".localizedForApp : String(localized: "\(state.streak)-day streak", bundle: .app)
-        switch state.saversHeld {
-        case 0: return streak
-        case 1: return String(localized: "\(streak), 1 streak saver", bundle: .app)
-        default: return String(localized: "\(streak), \(state.saversHeld) streak savers", bundle: .app)
+    /// "2 days this week", only once a day has counted: nothing to start, nothing to lose.
+    @ViewBuilder private var weekBadge: some View {
+        let days = state.daysThisWeek
+        if days > 0 {
+            Text(Self.daysThisWeekText(days))
+                .font(.footnote.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Color.labelPrimary)
+                .multilineTextAlignment(.trailing)
+                .contentTransition(.numericText())
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("quests.daysThisWeek")
         }
     }
 
-    private var streakBadge: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            if state.streak == 0 {
-                Text("Start a streak")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.labelSecondary)
-            } else {
-                HStack(spacing: Spacing.xs) {
-                    Text(verbatim: state.streak.formatted())
-                        .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
-                        .contentTransition(.numericText())
-                    Text(state.streak == 1 ? "day" : "days")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.labelSecondary)
-                }
-            }
-            if state.saversHeld > 0 {
-                HStack(spacing: Spacing.xs / 2) {
-                    ForEach(0..<state.saversHeld, id: \.self) { _ in
-                        Image(systemName: "shield.fill").font(.caption2)
-                    }
-                    // The one and the many words, so each language can say it its own way.
-                    Text(state.saversHeld == 1 ? "saver" : "savers").font(.caption2.weight(.medium))
-                }
-                .foregroundStyle(Color.labelPrimary)
-            }
-        }
-        .foregroundStyle(Color.labelPrimary)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(streakSpoken)
-        .accessibilityIdentifier("quests.streak")
+    /// One sentence for one day and one for many, so each language can say it its own way.
+    static func daysThisWeekText(_ days: Int) -> String {
+        days == 1 ? "1 day this week".localizedForApp
+            : String(localized: "\(days) days this week", bundle: .app)
     }
 }
 

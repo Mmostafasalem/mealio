@@ -1,8 +1,9 @@
 import Foundation
 import UserNotifications
 
-/// The one evening nudge: "your streak is about to end". Only when a streak
-/// is at risk, at most one a day, only with Reminders on (see ReminderStore).
+/// The one evening nudge: "a small quest is waiting". Only after a run of counted
+/// days, at most one a day, only with Reminders and daily quests on (see ReminderStore).
+/// The words never speak of losing a streak (UX review N15).
 enum StreakNudge {
     static let prefix = "streak_"
     static let hour = 20
@@ -29,10 +30,10 @@ enum StreakNudge {
             switch offset {
             case 0:
                 guard !todayKept else { continue }
-                body = String(localized: "Nourlo's getting sleepy… one quest keeps your \(streak)-day streak.", bundle: .app)
+                body = "One small quest is waiting for you today."
             case 1:
-                body = todayKept || saversHeld > 0 ? String(localized: "Nourlo's getting sleepy… one quest keeps your \(streak)-day streak.", bundle: .app)
-                                                   : "Nourlo misses you. Log one thing to start a new streak."
+                body = todayKept || saversHeld > 0 ? "One small quest is waiting for you today."
+                                                   : "Nourlo's here when you're ready. One quest is all it takes."
             default:
                 body = "Nourlo saved you a spot. One quest is all it takes."
             }

@@ -45,27 +45,61 @@ final class HomeLayoutUITests: XCTestCase {
         }
     }
 
-    /// B2/B3(a): Nourlo at the top is quick actions; B3(c), B4, B5: Home's hierarchy, no bell.
-    func testHomeHasOneHeroColouredSectionsAndNoBell() {
-        let app = launch()
+    /// B2/B3(a): Nourlo at the top is quick actions; B5: no bell. UX review N07, N21: the calorie
+    /// card, the next meal, one grocery line and one optional line; no quests unless turned on (N15).
+    func testHomeShowsWhatToDoNext() {
+        let app = launch(["-dailyQuests_v1", "NO"])
         XCTAssertTrue(app.buttons["navigation.quickActions"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["home.reminders"].exists, "the bell is gone from Home")
         XCTAssertTrue(app.buttons["home.insights"].exists)
         XCTAssertTrue(app.buttons["home.logFood"].exists)
         XCTAssertTrue(app.buttons["home.voice"].exists, "the microphone sits beside Log food")
         XCTAssertFalse(app.staticTexts["Grocery estimates"].exists)
-        capture("b4-home-1-hero")
-        scrollTo("home.meals.open", in: app)
-        XCTAssertTrue(app.buttons["home.meals.open"].exists)
-        capture("b4-home-2-meals")
-        scrollTo("home.groceries.shop", in: app)
-        XCTAssertTrue(app.buttons["home.groceries.shop"].exists)
-        XCTAssertTrue(app.buttons["home.stock"].exists, "My Stock sits with the groceries")
-        capture("b4-home-3-groceries")
-        scrollTo("home.training.open", in: app)
-        XCTAssertTrue(app.buttons["home.training.open"].exists)
-        capture("b4-home-4-training")
-        XCTAssertFalse(app.staticTexts["Grocery estimates"].exists, "no price-card section on Home")
+        capture("n07-home-1-hero")
+        scrollTo("home.seeTodaysPlan", in: app)
+        XCTAssertTrue(element("home.seeTodaysPlan", in: app).exists)
+        XCTAssertFalse(element("home.mealsSection", in: app).exists, "no list of every meal on Home")
+        capture("n07-home-2-next-meal")
+        scrollTo("home.groceryLine", in: app)
+        XCTAssertTrue(element("home.groceryLine", in: app).exists)
+        XCTAssertFalse(element("home.grocerySummary", in: app).exists, "one grocery line, not the big card")
+        XCTAssertTrue(element("home.workoutLine", in: app).exists, "today's workout is the optional line")
+        XCTAssertFalse(element("home.quests", in: app).exists, "quests are off unless turned on")
+        capture("n07-home-3-lines")
+        // View list opens Shop; See today's plan opens Meals.
+        element("home.groceryLine", in: app).tap()
+        let selected = NSPredicate(format: "isSelected == true")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: selected, object: app.tab("Shop"))], timeout: 5), .completed)
+        app.tab("Home").tap()
+        scrollTo("home.seeTodaysPlan", in: app)
+        element("home.seeTodaysPlan", in: app).tap()
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: selected, object: app.tab("Meals"))], timeout: 5), .completed)
+    }
+
+    /// UX review N15: with quests on, the card counts days this week, never a streak.
+    func testQuestsCardCountsDaysThisWeek() {
+        let app = launch(["-dailyQuests_v1", "YES"])
+        scrollTo("home.quests", in: app)
+        XCTAssertTrue(element("home.quests", in: app).exists)
+        XCTAssertFalse(app.staticTexts["Start a streak"].exists)
+        XCTAssertFalse(element("quests.streak", in: app).exists)
+        XCTAssertFalse(element("home.workoutLine", in: app).exists, "one optional line: the quests")
+        XCTAssertFalse(element("quest.budget", in: app).exists, "no quest rewards shopping")
+        capture("n15-home-quests")
+    }
+
+    /// Tracking off: the next meal leads Home; meals off too: the groceries do.
+    func testHomeLeadsWithWhatThePersonUses() {
+        let noTracking = launch(["-enabledFeatures_v1", "meals,groceries,workouts", "-dailyQuests_v1", "NO"])
+        XCTAssertTrue(element("home.nextMealCard", in: noTracking).waitForExistence(timeout: 10))
+        XCTAssertFalse(noTracking.buttons["home.logFood"].exists)
+        capture("n07-home-no-tracking")
+        noTracking.terminate()
+        let groceries = launch(["-enabledFeatures_v1", "groceries,workouts", "-dailyQuests_v1", "NO"])
+        XCTAssertTrue(element("home.grocerySummary", in: groceries).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("home.workoutLine", in: groceries).exists)
+        XCTAssertFalse(element("home.nextMealCard", in: groceries).exists)
+        capture("n07-home-groceries-lead")
     }
 
     /// B3(b): My Stock from quick actions, Meals' header and Shop.

@@ -83,6 +83,10 @@ struct GuidedTourStep: Equatable, Identifiable {
         func has(_ f: AppFeature) -> (Set<AppFeature>) -> Bool { { $0.contains(f) } }
         let tracking = has(.tracking)
         let voice: (Set<AppFeature>) -> Bool = { $0.contains(.tracking) && FeatureLayout.showsVoice($0) }
+        // Home's rows follow the features and the daily quests switch.
+        func onHome(_ rows: FeatureLayout.HomeRow...) -> (Set<AppFeature>) -> Bool {
+            { features in !Set(FeatureLayout.homeRows(features, questsOn: DailyQuestsSetting.shared.isOn)).isDisjoint(with: rows) }
+        }
         return [
             // Home
             (GuidedTourStep(id: "hello", page: .home, target: .nourlo, title: "Hi, I'm Nourlo!",
@@ -105,18 +109,22 @@ struct GuidedTourStep: Equatable, Identifiable {
                             what: "The microphone turns what you say into a log, a cart item or a workout.",
                             how: "Tap it and say something like \"two eggs for breakfast\". It stops when you stop.", mood: .cheeky,
                             scrollTo: .calories, scrollAnchor: .top), voice),
-            (GuidedTourStep(id: "quests", page: .home, target: .quests, title: "Today's quests",
-                            what: "Small goals for today that build your streak.",
-                            how: "Tap a quest to go straight to it.", mood: .celebrate, scrollTo: .quests, scrollAnchor: .top), always),
-            (GuidedTourStep(id: "todaysMeals", page: .home, target: .todaysMeals, title: "Today's meals",
-                            what: "A preview of today's plan and its calories.",
-                            how: "Tap Open plan to see every meal.", mood: .happy, scrollTo: .todaysMeals, scrollAnchor: .top), has(.meals)),
+            (GuidedTourStep(id: "todaysMeals", page: .home, target: .todaysMeals, title: "Next meal",
+                            what: "The next meal on today's plan and its calories.",
+                            how: "Tap it for the ingredients, or See today's plan for every meal.", mood: .happy,
+                            scrollTo: .todaysMeals, scrollAnchor: .top), onHome(.nextMeal)),
             (GuidedTourStep(id: "groceries", page: .home, target: .groceries, title: "Groceries",
-                            what: "Your cart, checklist and My Stock at a glance.",
-                            how: "Tap a row to open it, or Shop to fill your week.", mood: .happy, scrollTo: .groceries, scrollAnchor: .top), has(.groceries)),
+                            what: "What you've spent of this week's budget, and what's left.",
+                            how: "Tap it to open your shopping list.", mood: .happy,
+                            scrollTo: .groceries, scrollAnchor: .top), onHome(.groceryLine, .groceryCard)),
             (GuidedTourStep(id: "training", page: .home, target: .training, title: "Training",
-                            what: "This week's workouts and minutes.",
-                            how: "Tap it to build a workout and start.", mood: .flex, scrollTo: .training, scrollAnchor: .top), has(.workouts)),
+                            what: "Today's workout.",
+                            how: "Tap it to build a workout and start.", mood: .flex,
+                            scrollTo: .training, scrollAnchor: .top), onHome(.workoutLine, .workoutCard)),
+            (GuidedTourStep(id: "quests", page: .home, target: .quests, title: "Today's quests",
+                            what: "Small goals for today. You can turn them off in Profile › Features.",
+                            how: "Tap a quest to go straight to it.", mood: .celebrate,
+                            scrollTo: .quests, scrollAnchor: .top), onHome(.quests)),
             (GuidedTourStep(id: "quickActions", page: .home, target: .nourlo, title: "I'm your shortcut",
                             what: "I sit at the top of every page.",
                             how: "Tap me and your quick actions drop down. Tap me again to close them.", mood: .help,
