@@ -473,8 +473,8 @@ final class AlignmentShotTests: XCTestCase {
         // Pages one level further in, by the page they're on.
         let inner: [String: [(String, String)]] = [
             "profile.category.goals": [("profile.goal", "Goal"), ("profile.targets", "Daily targets"),
-                                       ("profile.bodyStats", "Body Stats"), ("profile.mealSplit", "Daily calorie split")],
-            "profile.category.food": [("profile.diet", "Dietary Preferences"), ("profile.favourites", "Favourite foods")],
+                                       ("profile.bodyStats", "Body stats"), ("profile.mealSplit", "Daily calorie split")],
+            "profile.category.food": [("profile.diet", "Dietary preferences"), ("profile.favourites", "Favourite foods")],
             "profile.category.data": [("profile.appleHealth", "Apple Health")],
             "profile.category.help": [("profile.acknowledgements", "Acknowledgements")],
         ]
