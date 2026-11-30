@@ -30,10 +30,10 @@ enum ActivityLevel: String, Codable, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .sedentary:        return "Sedentary"
-        case .lightlyActive:    return "Lightly Active"
-        case .moderatelyActive: return "Moderately Active"
-        case .veryActive:       return "Very Active"
-        case .superActive:      return "Super Active"
+        case .lightlyActive:    return "Lightly active"
+        case .moderatelyActive: return "Moderately active"
+        case .veryActive:       return "Very active"
+        case .superActive:      return "Super active"
         }
     }
 
@@ -79,9 +79,9 @@ enum WeightGoal: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .lose:     return "Lose Weight"
-        case .maintain: return "Maintain Weight"
-        case .gain:     return "Gain Weight"
+        case .lose:     return "Lose weight"
+        case .maintain: return "Maintain weight"
+        case .gain:     return "Gain weight"
         }
     }
 

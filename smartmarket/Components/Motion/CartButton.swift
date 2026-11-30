@@ -25,6 +25,8 @@ struct CartButton: View {
     @State private var shake: CGFloat = 0
     @State private var hold: Task<Void, Never>?
     @State private var limitTask: Task<Void, Never>?
+    /// The closed label's own width, so a long word ("Hinzufügen") widens the pill instead of clipping.
+    @State private var labelWidth: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // The pill widens with the text size (capped below), so "Add" and "12" never clip.
@@ -72,7 +74,16 @@ struct CartButton: View {
             control(systemImage: "plus", delta: 1, label: isOpen ? "Increase quantity" : "Add to cart")
                 .foregroundStyle(isOpen ? Color.onAccent.opacity(quantity >= max ? 0.4 : 1) : Color.labelPrimary)
         }
-        .frame(width: isOpen ? widthOpen : widthClosed, height: Self.side)
+        .frame(width: isOpen ? widthOpen : Swift.max(widthClosed, labelWidth + 16 + Self.side), height: Self.side)
+        .background {
+            // Measures the closed label at its full width.
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize()
+                .hidden()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { labelWidth = $0 }
+                .accessibilityHidden(true)
+        }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .clipShape(Capsule())
         .contentShape(Capsule())

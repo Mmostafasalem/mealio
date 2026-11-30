@@ -71,7 +71,7 @@ struct FlapSelect<Value: Hashable>: View {
                 dot(selectedIndex)
                 Text(label(selection).uppercased())
                     .font(Self.font(.semibold))
-                    .tracking(1.4)
+                    .tracking(Self.tracking(label(selection)))
                     .foregroundStyle(Color.labelPrimary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -113,7 +113,7 @@ struct FlapSelect<Value: Hashable>: View {
             dot(index)
             Text(label(value).uppercased())
                 .font(Self.font(chosen ? .heavy : .medium))
-                .tracking(1.4)
+                .tracking(Self.tracking(label(value)))
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -161,6 +161,12 @@ struct FlapSelect<Value: Hashable>: View {
             .fill(Color.progress.opacity(max(0.3, 1 - Double(index % 4) * 0.22)))
             .frame(width: 10, height: 10)
             .accessibilityHidden(true)
+    }
+
+    /// The board's spaced capitals. Arabic letters join to their neighbours, so Arabic is
+    /// drawn whole, without tracking (DESIGN.md › Layout, right-to-left).
+    private static func tracking(_ text: String) -> CGFloat {
+        text.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) || (0x0750...0x077F).contains($0.value) } ? 0 : 1.4
     }
 
     private static func font(_ weight: Font.Weight) -> Font {

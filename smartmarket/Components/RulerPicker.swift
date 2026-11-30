@@ -323,7 +323,7 @@ private struct RulerTicks: View, Animatable {
 enum WeightUnit: String, CaseIterable, Identifiable {
     case kg, lb
     var id: String { rawValue }
-    var label: String { self == .kg ? "Kg" : "Lbs" }
+    var label: String { self == .kg ? "kg" : "lb" }
     var suffix: String { self == .kg ? "kg" : "lbs" }
     static let kgPerPound = 0.45359237
 }
@@ -331,7 +331,7 @@ enum WeightUnit: String, CaseIterable, Identifiable {
 enum HeightUnit: String, CaseIterable, Identifiable {
     case cm, ft
     var id: String { rawValue }
-    var label: String { self == .cm ? "Cm" : "Ft" }
+    var label: String { self == .cm ? "cm" : "ft" }
     static let cmPerInch = 2.54
 
     /// "5′ 11″" from a whole number of inches.
