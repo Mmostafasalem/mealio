@@ -893,7 +893,11 @@ final class ReleaseSmokeTests: XCTestCase {
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO", "-bowlGuideVisible_v2", "NO",
                                "-NourloEmptyKitchen"]
         launchForTesting(app)
-        tap("home.stock", in: app)
+        // My Stock is in Meals' header (Home keeps one grocery line, UX review N21).
+        app.tabBars.buttons["Meals"].tap()
+        let stock = app.navigationBars.buttons["My Stock"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 8))
+        stock.tap()
         tap("stock.add", in: app)
         let search = app.textFields["logFood.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
