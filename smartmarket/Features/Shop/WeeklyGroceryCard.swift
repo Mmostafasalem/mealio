@@ -31,6 +31,27 @@ struct WeeklyGroceryCard: View {
             : "Nothing in the shop fits your diet and what's left of the budget."
     }
 
+    /// The lines Add all puts on the list: only foods not on it yet. A food already there
+    /// keeps its amount and is never added twice, however often Add all is tapped.
+    static func newLines(_ lines: [GroceryPlanLine], cart: ShoppingCartService) -> [GroceryPlanLine] {
+        let onList = Set(cart.cartItems.map(\.catalogId))
+        return lines.filter { !onList.contains($0.item.id) }
+    }
+
+    /// Packs Add all would put on the list now.
+    static func addableCount(_ lines: [GroceryPlanLine], cart: ShoppingCartService) -> Int {
+        newLines(lines, cart: cart).reduce(0) { $0 + $1.quantity }
+    }
+
+    /// Puts the new suggestions on the list, each with why it's there (N10), through
+    /// `ensure` so nothing is doubled. Returns the packs added.
+    @discardableResult
+    static func addAll(_ lines: [GroceryPlanLine], to cart: ShoppingCartService) -> Int {
+        newLines(lines, cart: cart).reduce(0) {
+            $0 + cart.ensure($1.item, quantity: $1.quantity, reason: $1.reason.rawValue.localizedForApp)
+        }
+    }
+
     var body: some View {
         let plan = plan
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -91,14 +112,11 @@ struct WeeklyGroceryCard: View {
                         if line.id != plan.lines.last?.id { Divider() }
                     }
                 }
-                PrimaryButton(title: String(localized: "Add all \(plan.lines.reduce(0) { $0 + $1.quantity }) to list", bundle: .app), systemImage: "cart.badge.plus") {
-                    // Each with why it's there (N10), combined with what's already on the list.
-                    for line in plan.lines {
-                        let already = cart.quantity(of: line.item.id, store: ShopStore.catalog.name)
-                        cart.ensure(line.item, quantity: already + line.quantity, reason: line.reason.rawValue.localizedForApp)
-                    }
-                    added &+= 1
+                let addable = Self.addableCount(plan.lines, cart: cart)
+                PrimaryButton(title: addable == 0 ? "All on your list" : String(localized: "Add all \(addable) to list", bundle: .app), systemImage: "cart.badge.plus") {
+                    if Self.addAll(plan.lines, to: cart) > 0 { added &+= 1 }
                 }
+                .disabled(addable == 0)
                 .accessibilityIdentifier("shop.weeklyPlan.addAll")
             }
             if !removed.isEmpty {

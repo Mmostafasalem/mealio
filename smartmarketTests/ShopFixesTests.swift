@@ -345,4 +345,33 @@ final class ShopFixesTests: XCTestCase {
         try store.add(food: food, amount: 5)
         XCTAssertEqual(StockStore(defaults: defaults).items.map(\.amount), [250, 5])
     }
+
+    // MARK: Weekly suggestions, Add all
+
+    func testAddAllSuggestionsNeverDoublesOrRaisesFoodsAlreadyOnTheList() throws {
+        try withCleanDefaults {
+            let cart = ShoppingCartService.shared
+            let items = Array(CatalogItem.all.prefix(3))
+            XCTAssertEqual(items.count, 3)
+            // The first food is on the list already, two packs.
+            cart.ensure(items[0], quantity: 2, reason: nil)
+            let lines = [
+                GroceryPlanLine(item: items[0], price: 1, reason: .another),
+                GroceryPlanLine(item: items[1], price: 1, reason: .staple, quantity: 2),
+                GroceryPlanLine(item: items[2], price: 1, reason: .favourite),
+            ]
+            XCTAssertEqual(WeeklyGroceryCard.addableCount(lines, cart: cart), 3)
+            XCTAssertEqual(WeeklyGroceryCard.addAll(lines, to: cart), 3)
+            XCTAssertEqual(cart.cartItems.count, 3, "One line per food")
+            XCTAssertEqual(cart.quantity(of: items[0].id, store: ShopStore.catalog.name), 2, "A food already on the list keeps its amount")
+            XCTAssertEqual(cart.quantity(of: items[1].id, store: ShopStore.catalog.name), 2)
+            XCTAssertEqual(cart.quantity(of: items[2].id, store: ShopStore.catalog.name), 1)
+
+            // Tapping Add all again changes nothing.
+            XCTAssertEqual(WeeklyGroceryCard.addableCount(lines, cart: cart), 0)
+            XCTAssertEqual(WeeklyGroceryCard.addAll(lines, to: cart), 0)
+            XCTAssertEqual(cart.cartItems.count, 3)
+            XCTAssertEqual(cart.cartItems.map(\.quantity).reduce(0, +), 5)
+        }
+    }
 }
