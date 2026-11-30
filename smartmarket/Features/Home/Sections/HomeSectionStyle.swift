@@ -74,7 +74,9 @@ struct HomeSectionButton: View {
     let title: String
     let symbol: String
     let section: HomeSection
-    var prominent = true
+    /// Tinted by default: Log food is Home's one solid (primary) button, so it stands out
+    /// (DESIGN.md: one primary per screen; Von Restorff effect).
+    var prominent = false
     let action: () -> Void
 
     var body: some View {

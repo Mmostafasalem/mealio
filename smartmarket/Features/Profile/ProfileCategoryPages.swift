@@ -479,8 +479,46 @@ struct CurrencySettingsView: View {
 /// Shown in Shop and in Profile › Currency & prices.
 struct AboutPricesNote: View {
     var compact = false
+    /// Folded to its title until tapped (Shop), so the budget and groceries stay in view.
+    var collapsible = false
+    @State private var expanded = false
 
     var body: some View {
+        if collapsible {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Button {
+                    withAnimation(.snappyValue) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: "info.circle.fill").foregroundStyle(Color.brandPrimary)
+                        Text("About prices").font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
+                        Text("Estimates").font(.footnote).foregroundStyle(Color.labelSecondary)
+                        Spacer(minLength: Spacing.sm)
+                        Image(systemName: "chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.labelSecondary)
+                            .rotationEffect(.degrees(expanded ? 180 : 0))
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(expanded ? "Shown" : "Hidden")
+                .accessibilityIdentifier("prices.about")
+                if expanded {
+                    Text(Money.aboutPricesText)
+                        .font(.footnote)
+                        .foregroundStyle(Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
+            }
+        } else {
+            fullNote
+        }
+    }
+
+    private var fullNote: some View {
         HStack(alignment: .top, spacing: Spacing.sm) {
             Image(systemName: "info.circle.fill")
                 .foregroundStyle(Color.brandPrimary)

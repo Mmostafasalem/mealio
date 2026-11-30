@@ -138,7 +138,7 @@ struct StoreBrowserView: View {
     /// What the prices are (estimates, not live) and the currency they are in.
     private var aboutPrices: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            AboutPricesNote(compact: true)
+            AboutPricesNote(compact: true, collapsible: true)
             NavigationLink {
                 CurrencySettingsView()
             } label: {

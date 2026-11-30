@@ -166,7 +166,7 @@ struct GuidedTourStep: Equatable, Identifiable {
                             how: "Choose them, tap Build, then follow along set by set.", mood: .flex,
                             scrollTo: .buildWorkout, scrollAnchor: .top), has(.workouts)),
             (GuidedTourStep(id: "exercises", page: .train, target: .exercises, title: "Exercises by muscle",
-                            what: "Every exercise, with a moving demo of how to do it.",
+                            what: "Every exercise, with pictures of how to do it.",
                             how: "Tap a muscle, then an exercise to see how it's done.", mood: .happy, scrollTo: .exercises, scrollAnchor: .top), has(.workouts)),
             // Profile
             (GuidedTourStep(id: "profileCard", page: .profile, target: .profileCard, title: "Your profile",

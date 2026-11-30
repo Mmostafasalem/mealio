@@ -221,7 +221,8 @@ final class ProfileReviewUITests: XCTestCase {
     /// D2: in Canada prices start in Canadian dollars, the budget is typed in them,
     /// and Shop says what the prices are; another currency can be picked.
     func testPricesInTheRegionsCurrencyWithAboutPrices() {
-        let app = launch(["-AppleLocale", "en_CA", "-weeklyBudget", "60"])
+        // No chosen currency (an earlier run leaves pounds picked): the region's is used.
+        let app = launch(["-AppleLocale", "en_CA", "-weeklyBudget", "60", "-currencyCode_v1", ""])
         sleep(8)
         for _ in 0..<3 where !app.navigationBars["Shop"].exists {
             tapTab(app, "Shop")
