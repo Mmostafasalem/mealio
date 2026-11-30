@@ -136,7 +136,7 @@ struct QuickActionsMenu: View {
         let hole = CGRect(x: anchor.midX - 32, y: anchor.midY - 32, width: 64, height: 64)
         // One gradient, no blur and no mask (a mask is drawn off screen on every frame
         // of the fade): clear over Nourlo, then an even dim over the rest of the page.
-        return RadialGradient(colors: [.clear, Color.black.opacity(dark ? 0.55 : 0.28)],
+        return RadialGradient(colors: [.clear, Color.black.opacity(dark ? 0.6 : 0.34)],
                               center: UnitPoint(x: hole.midX / max(size.width, 1), y: hole.midY / max(size.height, 1)),
                               startRadius: 24, endRadius: 46)
         .contentShape(HoleShape(hole: hole), eoFill: true)

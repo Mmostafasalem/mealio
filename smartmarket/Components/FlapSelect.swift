@@ -69,9 +69,9 @@ struct FlapSelect<Value: Hashable>: View {
         Button { setOpen(!open || !down) } label: {
             HStack(spacing: 10) {
                 dot(selectedIndex)
-                Text(label(selection).uppercased())
+                Text(verbatim: shown(selection).uppercased())
                     .font(Self.font(.semibold))
-                    .tracking(Self.tracking(label(selection)))
+                    .tracking(Self.tracking(shown(selection)))
                     .foregroundStyle(Color.labelPrimary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -93,7 +93,7 @@ struct FlapSelect<Value: Hashable>: View {
         // One button: "Meal, Lunch". Swiping up or down changes it without opening.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(label(selection))
+        .accessibilityValue(Text(verbatim: shown(selection)))
         .accessibilityHint(down ? "Closes the choices" : "Shows the choices")
         .accessibilityAddTraits(.isButton)
         .accessibilityAdjustableAction { direction in
@@ -111,9 +111,9 @@ struct FlapSelect<Value: Hashable>: View {
         let inked = pressed == index
         return HStack(spacing: 10) {
             dot(index)
-            Text(label(value).uppercased())
+            Text(verbatim: shown(value).uppercased())
                 .font(Self.font(chosen ? .heavy : .medium))
-                .tracking(Self.tracking(label(value)))
+                .tracking(Self.tracking(shown(value)))
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,7 +148,7 @@ struct FlapSelect<Value: Hashable>: View {
         )
         .allowsHitTesting(down)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label(value))
+        .accessibilityLabel(Text(verbatim: shown(value)))
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { pick(value) }
         .accessibilityHidden(!down)
@@ -162,6 +162,10 @@ struct FlapSelect<Value: Hashable>: View {
             .frame(width: 10, height: 10)
             .accessibilityHidden(true)
     }
+
+    /// The value in the app's language. Translated before it is put in capitals: the table has
+    /// "Breakfast", not "BREAKFAST", so capitals first left every language showing English.
+    private func shown(_ value: Value) -> String { AppLocalization.translate(label(value)) }
 
     /// The board's spaced capitals. Arabic letters join to their neighbours, so Arabic is
     /// drawn whole, without tracking (DESIGN.md › Layout, right-to-left).

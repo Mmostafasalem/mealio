@@ -306,6 +306,8 @@ struct VoiceCommandSheet: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // In the half-height sheet the card runs under the buttons: fade it, don't slice it.
+            .bottomScrollFade(Spacing.lg)
             // Touching the card means the person is deciding: stop the countdown.
             .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in model.holdCountdown() })
 
