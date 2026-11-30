@@ -64,7 +64,7 @@ struct CookWithWhatIHaveView: View {
                 }
             } else if stock.items.isEmpty {
                 ContentUnavailableView("Your stock is empty", systemImage: "cabinet",
-                                       description: Text(String(localized: "Add what's in your kitchen to My Stock, and recipes that use it show up here. You can also search all \(all.count) recipes.", bundle: .app)))
+                                       description: Text(String(localized: "Add what's in your kitchen At home, and recipes that use it show up here. You can also search all \(all.count) recipes.", bundle: .app)))
                     .listRowBackground(Color.clear)
             } else if shown.isEmpty {
                 ContentUnavailableView("Nothing close yet", systemImage: "frying.pan",
@@ -219,20 +219,24 @@ struct CookbookRecipeView: View {
                         var added = 0
                         var notInShop: [String] = []
                         for line in missing {
-                            if let item = CookbookSuggester.catalogItem(for: line) { ShoppingCartService.shared.add(item, store: .catalog); added += 1 }
+                            if let item = CookbookSuggester.catalogItem(for: line) {
+                                // Combined with the list; tapping again adds nothing twice (N10).
+                                ShoppingCartService.shared.ensure(item, reason: String(localized: "For \(translations.text(recipe.title))", bundle: .app))
+                                added += 1
+                            }
                             else { notInShop.append(line.text) }
                         }
                         addedToCart = added > 0
                         noShopMatch = notInShop
                         if added > 0 { addedTrigger.toggle() }
                     } label: {
-                        Label(addedToCart ? "Added to your cart" : "Add what's missing to the cart", systemImage: addedToCart ? "checkmark" : "cart.badge.plus")
+                        Label(addedToCart ? "Added to your shopping list" : "Add what's missing to the shopping list", systemImage: addedToCart ? "checkmark" : "cart.badge.plus")
                     }
                     .disabled(addedToCart)
                     .sensoryFeedback(.success, trigger: addedTrigger)
                     .accessibilityIdentifier("cookbook.addMissing")
                     if !noShopMatch.isEmpty {
-                        Text(String(localized: "Not in the shop's catalogue: \(noShopMatch.joined(separator: "; ")). Add to My Stock when you have it.", bundle: .app))
+                        Text(String(localized: "Not in the shop's catalogue: \(noShopMatch.joined(separator: "; ")). Add it At home when you have it.", bundle: .app))
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
                 }
@@ -389,7 +393,7 @@ struct CookedRecipeSheet: View {
                 } header: { Text("Log what you ate") }
 
                 Section {
-                    Toggle("Take the ingredients out of My Stock", isOn: $useStock)
+                    Toggle("Take the ingredients from At home", isOn: $useStock)
                         .toggleStyle(.spring)
                         .accessibilityIdentifier("cookbook.useStock")
                     if useStock {

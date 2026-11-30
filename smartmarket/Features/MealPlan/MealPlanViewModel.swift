@@ -51,7 +51,7 @@ final class MealPlanViewModel {
         // Preserve the saved plan until its replacement is ready.
         await fetchTodaysPlan()
         if errorMessage == nil, before != nil, Self.fingerprint(AppState.shared.weeklyMealPlan) == before {
-            notice = "Same plan: there's one food for each part of the plate. Add more foods to your cart or stock for variety."
+            notice = "Same plan: there's one food for each part of the plate. Add more foods to your shopping list or At home for variety."
         }
         await loadWeekPlans()
     }
@@ -199,21 +199,16 @@ final class MealPlanViewModel {
 
     /// Adds the given recommendations (skipping names already on the list).
     func addToGroceryList(_ items: [ShoppingRecommendation]) {
-        var list = GroceryStorage.load()
+        // On the Shopping list with the recommendation's reason; a name already there isn't added twice.
+        let cart = ShoppingCartService.shared
         for rec in items {
-            guard !list.contains(where: { $0.foodName == rec.foodName }) else { continue }
-            list.append(GroceryItem(
-                id: UUID().uuidString,
-                foodId: rec.id,
-                foodName: rec.foodName,
-                quantity: "1 serving",
-                estimatedPrice: rec.estimatedPrice,
-                storeId: rec.storeName,
-                storeName: rec.storeName,
-                isBought: false
-            ))
+            if let product = CatalogItem.byID[rec.id] {
+                cart.ensure(product, reason: rec.reason.isEmpty ? nil : rec.reason)
+            } else {
+                cart.addCustom(name: rec.foodName, price: rec.estimatedPrice,
+                               reason: rec.reason.isEmpty ? nil : rec.reason, key: "rec_" + rec.id)
+            }
         }
-        GroceryStorage.save(list)
-        groceryList = list
+        groceryList = GroceryStorage.load()
     }
 }

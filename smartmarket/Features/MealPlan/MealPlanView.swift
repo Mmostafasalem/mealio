@@ -81,7 +81,7 @@ struct MealPlanView: View {
         .navigationTitle("Meal plan")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink("My Stock") { StockView() }
+                NavigationLink("At home") { StockView() }
                     .accessibilityIdentifier("meals.stock")
                     .tourTarget(.mealsStock)
             }
@@ -173,7 +173,7 @@ struct MealPlanView: View {
             dayPlan(plan, offset: offset)
         } else if vm.todaysPlan != nil {
             EmptyStateView(icon: "calendar", title: "Nothing planned for this day",
-                           message: "Regenerate to plan the whole week from your cart and stock.",
+                           message: "Regenerate to plan the whole week from your shopping list and the food At home.",
                            actionTitle: "Regenerate plan") { Task { await vm.regenerate() } }
                 .padding(.top, Spacing.xl)
         } else {
@@ -639,7 +639,7 @@ private struct MealEntryRow: View {
             if let missing, !missing.isEmpty, entry.stockOperationID != nil {
                 actionButton("Add missing ingredients to checklist", systemImage: "cart.badge.plus", prominent: false) {
                     if MealReviewSheet.addMissingToGroceries(entry: entry, missing: missing) {
-                        addedNotice = "Missing quantities added to your checklist."
+                        addedNotice = "Missing quantities added to your shopping list."
                         addedTrigger.toggle()
                     }
                 }
@@ -744,7 +744,7 @@ private struct RecommendationsSection: View {
                 }
             }
 
-            SwipeDeck(items: remaining, acceptLabel: "Add to checklist", skipLabel: "Skip",
+            SwipeDeck(items: remaining, acceptLabel: "Add to list", skipLabel: "Skip",
                       label: { item in
                           String(localized: "\(item.foodName). \(item.reason). \(Money.format(eur: item.estimatedPrice)). \(PriorityBadge.label(item.priority)) priority", bundle: .app)
                       },
@@ -758,7 +758,7 @@ private struct RecommendationsSection: View {
                     Label("All done", systemImage: "checkmark.circle")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.labelPrimary)
-                    Text("Added items are in your checklist.")
+                    Text("Added items are on your shopping list.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -919,23 +919,38 @@ private struct SkeletonMealSection: View {
     NavigationStack { MealPlanView() }
 }
 
-/// Shown when the plan uses foods that aren't in the cart or My Stock: what they
-/// are, and one tap to add them (the cart fills My Stock, and the plan is rebuilt).
+/// Shown when the plan uses foods that aren't on the Shopping list or At home: what they
+/// are, and one tap to put them on the list, each with the meal it's for (the plan is rebuilt).
 private struct MissingFoodsBanner: View {
     @State private var appState = AppState.shared
     @State private var added = 0
 
-    private var missing: [(id: String, name: String)] {
+    /// Each missing food once, with the first meal that needs it (the reason the list shows, N10).
+    private var missing: [(id: String, name: String, reason: String)] {
         guard let plan = appState.weeklyMealPlan else { return [] }
-        var seen = Set<String>(), out: [(String, String)] = []
-        for day in plan.allDays.map(\.plan) {
-            for meal in [day.pusryciai, day.pietus, day.vakariene, day.uzkandziai].compactMap({ $0 }) {
+        var seen = Set<String>(), out: [(String, String, String)] = []
+        for (label, day) in plan.allDays {
+            let meals: [(MealSlot, MealItem?)] = [(.breakfast, day.pusryciai), (.lunch, day.pietus), (.dinner, day.vakariene), (.snack, day.uzkandziai)]
+            for (slot, meal) in meals {
+                guard let meal else { continue }
                 for (i, id) in (meal.missingCatalogIds ?? []).enumerated() where seen.insert(id).inserted {
-                    out.append((id, meal.missing?.indices.contains(i) == true ? meal.missing![i] : id))
+                    out.append((id, meal.missing?.indices.contains(i) == true ? meal.missing![i] : id,
+                                Self.reason(day: label, slot: slot)))
                 }
             }
         }
         return out
+    }
+
+    /// "For Tuesday's dinner", as whole sentences so every language can say them.
+    static func reason(day: String, slot: MealSlot) -> String {
+        let name = day.localizedForApp
+        switch slot {
+        case .breakfast: return String(localized: "For \(name)'s breakfast", bundle: .app)
+        case .lunch: return String(localized: "For \(name)'s lunch", bundle: .app)
+        case .dinner: return String(localized: "For \(name)'s dinner", bundle: .app)
+        default: return String(localized: "For \(name)'s snack", bundle: .app)
+        }
     }
 
     var body: some View {
@@ -946,19 +961,20 @@ private struct MissingFoodsBanner: View {
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(String(localized: "Not in your cart or stock: \(missing.map { $0.name.localizedForApp }.joined(separator: ", ")). Add them so the plan is made from your own kitchen.", bundle: .app))
+                Text(String(localized: "Not on your shopping list or At home: \(missing.map { $0.name.localizedForApp }.joined(separator: ", ")). Add them so the plan is made from your own kitchen.", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     for m in missing {
-                        if let item = CatalogItem.all.first(where: { $0.id == m.id }) { ShoppingCartService.shared.add(item, store: .catalog) }
+                        // Combined with what's already on the list; tapping again adds nothing twice.
+                        if let item = CatalogItem.byID[m.id] { ShoppingCartService.shared.ensure(item, reason: m.reason) }
                     }
                     AgentLoop.rebuildPlanNow()
                     added &+= 1
                 } label: {
                     // A dark button (DESIGN.md: strong secondary action), so the open meal's
                     // "Review recipe and log" stays the one accent button in view.
-                    Label(String(localized: "Add \(missing.count) to cart and stock", bundle: .app), systemImage: "plus")
+                    Label(String(localized: "Add \(missing.count) to shopping list", bundle: .app), systemImage: "plus")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, Spacing.lg).frame(minHeight: 44)
                         .background(Color.labelPrimary, in: Capsule())

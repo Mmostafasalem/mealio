@@ -11,8 +11,8 @@ enum MealioQuickAction: String, CaseIterable, Identifiable {
         case .train: return "Workouts and exercises"
         case .profile: return "Profile and settings"
         case .logFood: return "Log food"
-        case .cart: return "View cart"
-        case .groceries: return "Checklist"
+        case .cart: return "Shopping list"
+        case .groceries: return "Shopping list"
         }
     }
     var symbol: String {

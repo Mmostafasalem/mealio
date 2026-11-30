@@ -207,7 +207,7 @@ Rules:
 - Values use thousands separators in the reader's locale ("12,631 kcal").
 - Onboarding caps Dynamic Type at accessibility size 1 so a screen never needs scrolling; everywhere
   else layouts survive the largest sizes.
-- Sentence case for every label, button and title ("Log food", "Add to cart").
+- Sentence case for every label, button and title ("Log food", "Add to list"). "At home" and "To buy" are place names: "Put At home", "Nothing At home yet".
 
 ## Layout
 
@@ -283,6 +283,9 @@ All corners are continuous (squircle) curves.
 | Ruler | `RulerPicker` | Drag to pick a number (height, weight, budget). Replaces sliders, except the two-thumb price range |
 | Quick actions | `NourloButton` + `QuickActionsMenu` | The animated bowl at top right; tapping makes it hop and frosted pills cascade down |
 | Exercise picture | `ExercisePictureView` | RepDB start and finish pictures, clothes tinted with `progress`, on a light tile; credit line underneath |
+| Shopping list row | `ShoppingListRow` | A 44 pt bought circle (open: secondary ink; ticked: `progress` fill), the name (body) with why Nourlo added it under it (footnote, sparkles), "2 ×" in secondary ink and the estimated price. Tapping "2 ×" opens a neutral − / + (ink on the grey fill, 44 pt each) and Remove in the row; never an accent stepper on every row. Rows sit in aisle cards; bought food moves to a "Bought" group, struck through, until cleared. Stacks at accessibility sizes |
+| At home row | `StockView` rows | Name, amount ("500 g available"), use-by date (red with an icon once past), chevron to its details; grouped Use soon (past or within 3 days) and Everything else, Cook with what I have first, Add food last |
+| Undo | `UndoToast` | Ink bar at the bottom with what happened (icon + sentence) and Undo, 8 s. Used instead of a confirmation for anything that can be put back: remove, Clear list, Clear bought, bought → At home |
 | Lists and settings | system `List(.insetGrouped)` | Profile pages, libraries; rows use the 44 pt minimum height |
 | Legal pages | `LegalDocumentView` | Markdown read as title, date, headings, bullets and flowing paragraphs |
 | Mascot | `MascotGuideView`, `MascotRig` | Nourlo greets once, helps with the page you're on and reacts. Always optional to interact with |

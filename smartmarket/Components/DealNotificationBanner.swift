@@ -49,7 +49,7 @@ struct DealNotificationBanner: View {
                         .contentShape(Capsule())
                 }
                 Button(action: onBuy) {
-                    Label("Add to checklist", systemImage: "plus")
+                    Label("Add to list", systemImage: "plus")
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(Color.surface)
                         .background(Color.labelPrimary, in: Capsule())

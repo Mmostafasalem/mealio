@@ -20,7 +20,7 @@ final class CookbookUITests: XCTestCase {
         XCTAssertTrue(addMissing.waitForExistence(timeout: 15))
         addMissing.tap()
 
-        app.navigationBars.buttons["My Stock"].tap()
+        app.navigationBars.buttons["At home"].tap()
         let cook = app.buttons["stock.cook"]
         XCTAssertTrue(cook.waitForExistence(timeout: 10))
         cook.tap()

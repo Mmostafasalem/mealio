@@ -103,7 +103,7 @@ struct FoodDietPage: View {
                 LabeledContent("Daily calorie split", value: MealSplit.presets.first { $0.split == split }?.name ?? "Your own")
             }
             .accessibilityIdentifier("profile.mealSplit")
-            Toggle("Ask to empty cart and stock each week", isOn: $weeklyResetAsk)
+            Toggle("Ask to empty the shopping list and At home each week", isOn: $weeklyResetAsk)
                 .toggleStyle(.spring)
                 .accessibilityIdentifier("profile.weeklyReset")
         } header: {

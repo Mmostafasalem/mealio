@@ -61,7 +61,7 @@ final class AlignmentShotTests: XCTestCase {
             return [app.descendants(matching: .any).matching(identifier: id).firstMatch]
         case .title(let text):
             // Only a navigation bar's title: the same words as a button or pill elsewhere
-            // ("Checklist" in quick actions) must not pass for the page.
+            // ("Shopping list" in quick actions) must not pass for the page.
             return [app.navigationBars[text].firstMatch]
         case .text(let text):
             return [app.staticTexts.matching(NSPredicate(format: "label == %@", text)).firstMatch,
@@ -309,7 +309,7 @@ final class AlignmentShotTests: XCTestCase {
 
     func testMyStock() {
         let app = launch()
-        let stock: [Mark] = [.title("My Stock")]
+        let stock: [Mark] = [.title("At home")]
         guard openQuickAction("stock", until: stock, in: app) else { return }
         shot("stock-1", expect: stock, in: app)
         app.swipeUp(velocity: .slow)
@@ -373,19 +373,17 @@ final class AlignmentShotTests: XCTestCase {
             shot("shop-catalogue-2", expect: catalogue + [.id("shop.priceFilter")], in: app)
             back(to: shop, in: app)
         }
-        let cart: [Mark] = [.title("My cart")]
+        // At home: Shop's second half (the To buy / At home switch).
         toTop(app)
-        if go(id("shop.cart", in: app), until: cart, in: app, scroll: false) {
-            shot("cart-1", expect: cart, in: app)
-            app.swipeUp(velocity: .slow)
-            shot("cart-2", expect: cart, in: app)
-            back(to: shop, in: app)
+        if go(app.buttons["At home"].firstMatch, until: [.id("shop.atHome")], in: app, scroll: false) {
+            shot("shop-athome", expect: shop + [.id("shop.atHome")], in: app)
+            _ = go(app.buttons["To buy"].firstMatch, until: [.id("shop.toBuy")], in: app, scroll: false)
         }
-        let checklist: [Mark] = [.title("Checklist")]
-        if openQuickAction("groceries", until: checklist, in: app) {
-            shot("checklist-1", expect: checklist, in: app)
+        let list: [Mark] = [.title("Shopping list")]
+        if openQuickAction("groceries", until: list, in: app) {
+            shot("shopping-list-1", expect: list, in: app)
             app.swipeUp(velocity: .slow)
-            shot("checklist-2", expect: checklist + [.id("groceries.done"), .id("groceries.actions")], in: app)
+            shot("shopping-list-2", expect: list + [.id("groceries.done"), .id("shoppingList.menu")], in: app)
         }
     }
 
@@ -547,16 +545,12 @@ final class AlignmentShotTests: XCTestCase {
             shot("empty-shop-2", expect: shop + [.id("shop.weeklyPlan"), .id("shop.catalog"), .id("shop.weeklyPlan.empty")], in: app)
         }
         toTop(app)
-        if go(id("shop.cart", in: app), until: [.title("My cart")], in: app, scroll: false) {
-            shot("empty-cart", expect: [.title("My cart")], in: app)
-            back(to: shop, in: app)
-        }
-        if openQuickAction("groceries", until: [.title("Checklist")], in: app) {
-            shot("empty-checklist", expect: [.title("Checklist")], in: app)
+        if openQuickAction("groceries", until: [.title("Shopping list")], in: app) {
+            shot("empty-shopping-list", expect: [.title("Shopping list"), .id("shoppingList.empty")], in: app)
             closeSheet(app, done: "groceries.done", until: shop)
         }
-        if openQuickAction("stock", until: [.title("My Stock")], in: app) {
-            shot("empty-stock", expect: [.title("My Stock")], in: app)
+        if openQuickAction("stock", until: [.title("At home")], in: app) {
+            shot("empty-stock", expect: [.title("At home")], in: app)
         }
     }
 

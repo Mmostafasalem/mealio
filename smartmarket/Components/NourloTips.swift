@@ -98,7 +98,7 @@ nonisolated struct LogFoodTip: Tip {
 nonisolated struct MealReviewTip: Tip {
     var id: String { "nourlo.mealReview" }
     var title: Text { Text("Review and log a meal") }
-    var message: Text? { Text("Open a meal and tap Review recipe and log to check the portions. Logging takes the food out of My Stock.") }
+    var message: Text? { Text("Open a meal and tap Review recipe and log to check the portions. Logging takes the food from At home.") }
     var image: Image? { Image(systemName: "checklist.checked") }
 }
 

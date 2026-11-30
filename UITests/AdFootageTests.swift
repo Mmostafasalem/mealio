@@ -58,7 +58,7 @@ final class AdFootageTests: XCTestCase {
             mark("meals-owned", since: start)
             hold(1.5)
         }
-        app.navigationBars.buttons["My Stock"].tap()
+        app.navigationBars.buttons["At home"].tap()
         hold(2)
         mark("stock", since: start)
         if app.buttons["stock.cook"].waitForExistence(timeout: 5) {
@@ -130,7 +130,7 @@ final class StoreScreenshotTests: XCTestCase {
         shot("store-1-home")
 
         // Meals once the missing foods are in the kitchen.
-        let stockButton = app.navigationBars.buttons["My Stock"]
+        let stockButton = app.navigationBars.buttons["At home"]
         for _ in 0..<3 where !stockButton.waitForExistence(timeout: 4) {
             app.tab("Meals").tap()
         }
@@ -143,7 +143,7 @@ final class StoreScreenshotTests: XCTestCase {
         shot("store-3-meals")
 
         // Cook with what I have, from My Stock.
-        app.navigationBars.buttons["My Stock"].tap()
+        app.navigationBars.buttons["At home"].tap()
         if app.buttons["stock.cook"].waitForExistence(timeout: 8) {
             app.buttons["stock.cook"].tap()
             let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cookbook.recipe.'")).firstMatch

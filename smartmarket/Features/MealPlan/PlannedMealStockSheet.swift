@@ -71,27 +71,20 @@ struct MealReviewSheet: View {
         .presentationCornerRadius(Radius.sheet)
     }
 
-    /// Adds (or refreshes) the missing quantities as unbought grocery rows. Shared
-    /// with the expanded meal card on the Meal Plan screen. Returns false when the
-    /// entry has no stock operation to key the rows by.
+    /// Adds (or refreshes) the missing quantities on the Shopping list, each saying which meal
+    /// it's for (UX review N10). Keyed by the meal and the food, so adding again refreshes the
+    /// amount instead of adding it twice. Shared with the expanded meal card on the Meal Plan
+    /// screen. Returns false when the entry has no stock operation to key the lines by.
     @discardableResult
     static func addMissingToGroceries(entry: MealEntry, missing: [NutritionIngredient]) -> Bool {
         guard let operationID = entry.stockOperationID else { return false }
-        var groceries = GroceryStorage.load()
+        let cart = ShoppingCartService.shared
+        let reason = String(localized: "For \(entry.foodName.localizedForApp)", bundle: .app)
         for ingredient in missing {
-            let id = "planned_" + operationID + "_" + ingredient.food.id
             let quantity = "\(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue)"
-            if let index = groceries.firstIndex(where: { $0.id == id }) {
-                groceries[index].quantity = quantity
-                groceries[index].isBought = false
-            } else {
-                groceries.append(GroceryItem(id: id, foodId: ingredient.food.id, foodName: ingredient.food.name,
-                                              quantity: quantity, estimatedPrice: 0, storeId: "unassigned", storeName: "",
-                                              isBought: false, priceKnown: false))
-            }
+            cart.addCustom(name: ingredient.food.name, amountText: quantity, reason: reason,
+                           key: "planned_" + operationID + "_" + ingredient.food.id)
         }
-        GroceryStorage.save(groceries)
-        NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
         return true
     }
 }
@@ -122,7 +115,7 @@ struct PlannedMealReview: View {
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                 } else {
                     Text(String(localized: "\((entry.calories).formatted()) kcal · protein, carbs and fat not available", bundle: .app))
-                    Text("This meal has no ingredient portions, so it can't be logged from My Stock. Log what you ate from Add Food.")
+                    Text("This meal has no ingredient portions, so it can't be logged from At home. Log what you ate from Add Food.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                 }
             }
@@ -160,9 +153,9 @@ struct PlannedMealReview: View {
                         ForEach(missing) { ingredient in
                             Text(String(localized: "\(ingredient.food.name) · \(ingredient.amount.formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue) missing", bundle: .app))
                         }
-                        Button("Add missing ingredients to checklist") { addMissing(missing) }
+                        Button("Add missing ingredients to shopping list") { addMissing(missing) }
                             .accessibilityIdentifier("plannedMeal.addMissing")
-                        Text("No store or price is assumed. After buying, add the actual quantity to My Stock.")
+                        Text("No store or price is assumed. After buying, tick it off on your shopping list to put it At home.")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
                 } else if missing == nil {
@@ -176,7 +169,7 @@ struct PlannedMealReview: View {
                         guard let operationID = entry.stockOperationID else { return }
                         do {
                             try stock.consumeMeal(ingredients, slot: slot, operationID: operationID)
-                            notice = Notice(text: "Logged. My Stock and today's totals are updated.", isError: false)
+                            notice = Notice(text: "Logged. At home and today's totals are updated.", isError: false)
                         } catch { notice = Notice(text: error.localizedDescription, isError: true) }
                     } label: {
                         Text("Log meal from stock").fontWeight(.semibold)
@@ -204,6 +197,6 @@ struct PlannedMealReview: View {
 
     private func addMissing(_ missing: [NutritionIngredient]) {
         guard MealReviewSheet.addMissingToGroceries(entry: entry, missing: missing) else { return }
-        notice = Notice(text: "Missing quantities added to your checklist.", isError: false)
+        notice = Notice(text: "Missing quantities added to your shopping list.", isError: false)
     }
 }

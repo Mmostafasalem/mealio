@@ -15,6 +15,9 @@ extension Notification.Name {
     /// Ask the tab bar to show Home / Shop (streak nudge, quest rows).
     static let openHome             = Notification.Name("openHome")
     static let openShop             = Notification.Name("openShop")
+    /// Shop's switch to "To buy" / "At home" (posted with `openShop`).
+    static let openShoppingList     = Notification.Name("openShoppingList")
+    static let openAtHome           = Notification.Name("openAtHome")
     /// The bowl in Home's header was tapped: open or close its guide.
     /// Home's microphone button: `MainTabView` shows the voice sheet.
     static let openVoice            = Notification.Name("openVoice")

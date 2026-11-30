@@ -494,7 +494,7 @@ struct RecipeReviewView: View {
                 }
                 Section {
                     FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
-                    Toggle("Take the ingredients out of My Stock", isOn: $takeFromStock)
+                    Toggle("Take the ingredients from At home", isOn: $takeFromStock)
                         .toggleStyle(.spring)
                         .accessibilityIdentifier("recipe.useStock")
                 } footer: {

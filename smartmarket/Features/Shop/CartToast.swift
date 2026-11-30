@@ -1,25 +1,25 @@
 import SwiftUI
 
-// MARK: - Cart toast
+// MARK: - View list (UX review N12)
 //
-// The floating "View cart" card over the catalogue, like the cart bar in Uber Eats
-// or DoorDash: a rounded, elevated brand-coloured card with side margins, above
-// the tab bar. It rises when the cart gets its first item, gives a small nod each
-// time an item is added, and goes when the cart is empty. Put it in the list's
-// `safeAreaInset(edge: .bottom)` so the last rows can scroll clear of it.
-// Reduce Motion: it fades in and out and doesn't bounce.
+// The one control over the catalogue that goes to the Shopping list: "View list · N"
+// with the estimated total, floating above the tab bar. The catalogue is opened from
+// the list ("Add food"), so it goes back there. It rises when the list gets its first
+// item, gives a small nod each time an item is added, and goes when the list is empty.
+// Put it in the list's `safeAreaInset(edge: .bottom)` so the last rows can scroll clear
+// of it. Reduce Motion: it fades in and out and doesn't bounce.
 
 struct CartToast: View {
     @State private var cart = ShoppingCartService.shared
     /// Counts additions, to bounce the card.
     @State private var bumps = 0
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         // Own container so the insert/remove animation is scoped to the card.
         VStack(spacing: 0) {
-            if cart.itemCount > 0 {
+            if cart.lineCount > 0 {
                 card
                     .padding(.horizontal, Spacing.lg)
                     .padding(.vertical, Spacing.sm)
@@ -28,60 +28,35 @@ struct CartToast: View {
             }
         }
         // The card motion token (DESIGN.md › Motion): settles without a wobble.
-        .animation(reduceMotion ? .reducedFade : .smoothCard, value: cart.itemCount > 0)
+        .animation(reduceMotion ? .reducedFade : .smoothCard, value: cart.lineCount > 0)
         .onChange(of: cart.itemCount) { old, new in
             if new > old, old > 0, !reduceMotion { bumps &+= 1 }
         }
     }
 
-    private var budgetHint: String? {
-        guard cart.budgetFraction > 0.01 else { return nil }
-        return cart.budgetRemaining < 0
-            ? (String(localized: "\(Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)) over budget", bundle: .app))
-            : String(localized: "\(Int(cart.budgetFraction * 100))% of budget", bundle: .app)
-    }
-
     private var card: some View {
-        NavigationLink(destination: CartView()) {
+        Button { dismiss() } label: {
             HStack(spacing: Spacing.md) {
-                Text("\(cart.itemCount)" as String)
-                    .font(.subheadline.weight(.bold).monospacedDigit())
-                    .contentTransition(.numericText(value: Double(cart.itemCount)))
-                    .foregroundStyle(Color.dullPink)
-                    .padding(.horizontal, Spacing.sm)
-                    .frame(minWidth: 32, minHeight: 32)
-                    .background(Color.onAccent, in: Capsule())
-
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("View cart")
-                        .font(.headline)
-                    if let budgetHint {
-                        Label(budgetHint, systemImage: cart.budgetRemaining < 0 ? "exclamationmark.circle.fill" : "chart.pie.fill")
-                            .font(.caption.weight(.medium))
-                            .labelStyle(BudgetLabelStyle())
-                            .opacity(0.85)
-                            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                    }
-                }
-
+                Text(String(localized: "View list · \(cart.lineCount)", bundle: .app))
+                    .font(.headline)
+                    .contentTransition(.numericText(value: Double(cart.lineCount)))
+                    .lineLimit(2)
                 Spacer(minLength: Spacing.sm)
-
                 Text(Money.format(eur: cart.total))
-                    .font(.headline.weight(.bold).monospacedDigit())
+                    .font(.headline.monospacedDigit())
                     .contentTransition(.numericText(value: cart.total))
                     .lineLimit(1)
                     .fixedSize()
-
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))
                     .opacity(0.85)
+                    .flipsForRightToLeftLayoutDirection(true)
                     .accessibilityHidden(true)
             }
             .foregroundStyle(Color.onAccent)
-            .padding(.leading, Spacing.md)
-            .padding(.trailing, Spacing.lg)
+            .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
-            .frame(minHeight: 60)
+            .frame(minHeight: 52)
             .background {
                 // Card radius and the floating-overlay shadow (DESIGN.md › Shapes, Elevation).
                 RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
@@ -100,21 +75,11 @@ struct CartToast: View {
             SpringKeyframe(1.0, duration: 0.25, spring: .smooth)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("View cart")
-        .accessibilityValue((cart.itemCount == 1 ? String(localized: "1 item", bundle: .app)
-                                                 : String(localized: "\(cart.itemCount) items", bundle: .app))
-                            + ", " + Money.format(eur: cart.total)
-                            + (budgetHint.map { ", " + $0 } ?? ""))
+        .accessibilityLabel("View list")
+        .accessibilityValue((cart.lineCount == 1 ? String(localized: "1 item", bundle: .app)
+                                                 : String(localized: "\(cart.lineCount) items", bundle: .app))
+                            + ", " + Money.format(eur: cart.total))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("shop.viewCart")
-    }
-}
-
-private struct BudgetLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: Spacing.xs) {
-            configuration.icon.imageScale(.small)
-            configuration.title
-        }
     }
 }

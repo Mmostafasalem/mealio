@@ -749,16 +749,12 @@ final class ReleaseSmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO"]
         launchForTesting(app)
-        chooseQuickAction("cart", in: app)
-        XCTAssertTrue(app.buttons["quickCart.done"].waitForExistence(timeout: 5))
-        capture("quick-actions-cart")
-        app.navigationBars["My cart"].swipeDown()
-        if app.buttons["quickCart.done"].exists && app.buttons["quickCart.done"].isHittable { tap("quickCart.done", in: app) }
-        // The next tap only counts once the sheet has fully gone.
-        waitUntilGone(app.buttons["quickCart.done"])
-        XCTAssertTrue(control("navigation.quickActions", in: app).waitForExistence(timeout: 5))
+        // The cart and the checklist are one Shopping list now (UX review N08): one pill opens it.
+        XCTAssertFalse(app.buttons["quickActions.cart"].exists)
         chooseQuickAction("groceries", in: app)
         XCTAssertTrue(app.buttons["groceries.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Shopping list"].exists)
+        capture("quick-actions-shopping-list")
         tap("groceries.done", in: app)
         XCTAssertTrue(control("tab.home", in: app).waitForExistence(timeout: 5))
     }
@@ -895,7 +891,7 @@ final class ReleaseSmokeTests: XCTestCase {
         launchForTesting(app)
         // My Stock is in Meals' header (Home keeps one grocery line, UX review N21).
         app.tabBars.buttons["Meals"].tap()
-        let stock = app.navigationBars.buttons["My Stock"]
+        let stock = app.navigationBars.buttons["At home"]
         XCTAssertTrue(stock.waitForExistence(timeout: 8))
         stock.tap()
         tap("stock.add", in: app)
@@ -948,7 +944,7 @@ final class ReleaseSmokeTests: XCTestCase {
         launchForTesting(app)
         tap("tab.shop", in: app)
         tap("shop.catalog", in: app)
-        let add = app.buttons["Add to cart"].firstMatch
+        let add = app.buttons["Add to list"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(add.frame.width, 44 - 0.001)
         XCTAssertGreaterThanOrEqual(add.frame.height, 44 - 0.001)

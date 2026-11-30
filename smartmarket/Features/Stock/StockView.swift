@@ -1,6 +1,12 @@
 import SwiftUI
 
+/// At home (formerly "My Stock"): the food in the kitchen. Cook with what I have first, then
+/// what to use soon (when dates are known), then everything else with its amount, then Add food
+/// (UX layout "Shop: At home"). Shown in Shop's "At home" half, and on its own from Meals,
+/// Home and quick actions.
 struct StockView: View {
+    /// Inside Shop (under its "To buy / At home" switch): Shop keeps its own title.
+    var embedded = false
     @State private var store = StockStore.shared
     @State private var logVM = HomeViewModel()
     @State private var showAdd = false
@@ -11,88 +17,74 @@ struct StockView: View {
     @State private var lastRemoved: StockItem?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Food whose use-by date is past, today or within this many days.
+    static let useSoonDays = 3
+
     private var filtered: [StockItem] {
         store.items.filter { query.isEmpty || $0.food.name.localizedStandardContains(query) || $0.food.name.localizedForApp.localizedStandardContains(query) }
             .sorted { StockItem.expiryOrder($0, $1) }
     }
 
+    static func usesSoon(_ item: StockItem, now: Date = Date()) -> Bool {
+        guard let expiry = item.expiryDay() else { return false }
+        let calendar = Calendar.current
+        let limit = calendar.date(byAdding: .day, value: useSoonDays, to: calendar.startOfDay(for: now)) ?? now
+        return expiry <= limit
+    }
+
     var body: some View {
-        List {
-            Section {
-                Text("Food you have at home. Add the quantity you own, then log what you eat from here.")
-                    .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button { showAdd = true } label: {
-                    Label("Add food to stock", systemImage: "plus")
-                        .fontWeight(.semibold)
+        if embedded {
+            content
+        } else {
+            content.navigationTitle(String(localized: "At home", bundle: .app))
+        }
+    }
+
+    private var content: some View {
+        let soon = filtered.filter { Self.usesSoon($0) }
+        let rest = filtered.filter { !Self.usesSoon($0) }
+        return List {
+            if !store.items.isEmpty {
+                Section {
+                    NavigationLink {
+                        CookWithWhatIHaveView()
+                    } label: {
+                        Label("Cook with what I have", systemImage: "frying.pan")
+                    }
+                    .accessibilityIdentifier("stock.cook")
                 }
-                .accessibilityIdentifier("stock.add")
-                NavigationLink {
-                    CookWithWhatIHaveView()
-                } label: {
-                    Label("Cook with what I have", systemImage: "frying.pan")
-                }
-                .accessibilityIdentifier("stock.cook")
             }
             if store.items.isEmpty {
-                ContentUnavailableView("Your stock starts here", systemImage: "cabinet",
-                                       description: Text("Search reference foods, enter a barcode, or choose one of your saved dishes."))
-                    .listRowBackground(Color.clear)
-            }
-            else if filtered.isEmpty && !query.isEmpty {
+                // Its purpose in one sentence, and Add food under it (UX layout "Shop: At home").
+                ContentUnavailableView {
+                    Label("Nothing At home yet", systemImage: "house")
+                } description: {
+                    Text("At home is the food in your kitchen: meal plans use it first, and what you log comes out of it.")
+                }
+                .listRowBackground(Color.clear)
+            } else if filtered.isEmpty && !query.isEmpty {
                 ContentUnavailableView.search(text: query)
                     .listRowBackground(Color.clear)
             }
-            ForEach(filtered) { item in
-                Button { selected = item } label: {
-                    HStack(spacing: Spacing.sm) {
-                        VStack(alignment: .leading, spacing: Spacing.xs) {
-                            Text(item.food.name.localizedForApp).foregroundStyle(Color.labelPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
-                                .font(.subheadline).foregroundStyle(Color.labelSecondary)
-                                .monospacedDigit()
-                            if let expiry = item.expiryDay() {
-                                let date = expiry.formatted(date: .abbreviated, time: .omitted)
-                                // Whole sentences; an expired date is red with an icon, never colour alone.
-                                if item.isExpired() {
-                                    Label(String(localized: "Expired · use by \(date)", bundle: .app), systemImage: "exclamationmark.circle.fill")
-                                        .font(.footnote).foregroundStyle(Color.brandDanger)
-                                } else {
-                                    Text(String(localized: "Use by \(date)", bundle: .app))
-                                        .font(.footnote).foregroundStyle(Color.labelSecondary)
-                                }
-                            }
-                        }
-                        Spacer(minLength: Spacing.sm)
-                        // Opens the item's details: the same mark as the row above it.
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.labelTertiary)
-                            .flipsForRightToLeftLayoutDirection(true)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.vertical, 2)
-                    .contentShape(Rectangle())
+            if !soon.isEmpty {
+                Section("Use soon") { ForEach(soon) { row($0) } }
+            }
+            if !rest.isEmpty {
+                Section(soon.isEmpty ? "At home" : "Everything else") { ForEach(rest) { row($0) } }
+            }
+            Section {
+                Button { showAdd = true } label: {
+                    Label("Add food", systemImage: "plus")
+                        .fontWeight(.semibold)
                 }
-                .accessibilityHint("Log a portion, adjust the amount or remove it")
-                .accessibilityIdentifier("stock.item." + item.food.id)
-                .swipeActions(allowsFullSwipe: false) {
-                    Button("Remove", role: .destructive) { remove(item) }
-                        .tint(Color.brandDangerFill)
-                        .accessibilityLabel(String(localized: "Remove \(item.food.name.localizedForApp)", bundle: .app))
-                }
-                .contextMenu {
-                    Button("Remove from stock", systemImage: "trash", role: .destructive) { remove(item) }
-                }
-                .accessibilityAction(named: "Remove from stock") { remove(item) }
+                .accessibilityIdentifier("stock.add")
             }
         }
         .scrollContentBackground(.hidden)
         .background { GrainyGradient().ignoresSafeArea() }
-        .navigationTitle("My Stock")
         .navigationBarHidden(false)
-        .searchable(text: $query, prompt: "Find food in your stock")
+        .searchable(text: $query, prompt: "Find food At home")
+        .accessibilityIdentifier("shop.atHome")
         .sheet(isPresented: $showAdd) {
             LogFoodSheet(vm: logVM, onSelect: { food, amount in
                 do { try store.add(food: food, amount: amount) }
@@ -125,6 +117,52 @@ struct StockView: View {
         .alert("Could not update stock", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
+    }
+
+    /// One food At home: name, amount, use-by date; opens its details.
+    private func row(_ item: StockItem) -> some View {
+        Button { selected = item } label: {
+            HStack(spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(item.food.name.localizedForApp).foregroundStyle(Color.labelPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(String(localized: "\(item.amount.formatted(.number.grouping(.never))) \(item.food.basis.rawValue) available", bundle: .app))
+                        .font(.subheadline).foregroundStyle(Color.labelSecondary)
+                        .monospacedDigit()
+                    if let expiry = item.expiryDay() {
+                        let date = expiry.formatted(date: .abbreviated, time: .omitted)
+                        // Whole sentences; an expired date is red with an icon, never colour alone.
+                        if item.isExpired() {
+                            Label(String(localized: "Expired · use by \(date)", bundle: .app), systemImage: "exclamationmark.circle.fill")
+                                .font(.footnote).foregroundStyle(Color.brandDanger)
+                        } else {
+                            Text(String(localized: "Use by \(date)", bundle: .app))
+                                .font(.footnote).foregroundStyle(Color.labelSecondary)
+                        }
+                    }
+                }
+                Spacer(minLength: Spacing.sm)
+                // Opens the item's details: the same mark as the row above it.
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.labelTertiary)
+                    .flipsForRightToLeftLayoutDirection(true)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
+        }
+        .accessibilityHint("Log a portion, adjust the amount or remove it")
+        .accessibilityIdentifier("stock.item." + item.food.id)
+        .swipeActions(allowsFullSwipe: false) {
+            Button("Remove", role: .destructive) { remove(item) }
+                .tint(Color.brandDangerFill)
+                .accessibilityLabel(String(localized: "Remove \(item.food.name.localizedForApp)", bundle: .app))
+        }
+        .contextMenu {
+            Button("Remove from At home", systemImage: "trash", role: .destructive) { remove(item) }
+        }
+        .accessibilityAction(named: "Remove from At home") { remove(item) }
     }
 
     /// Removes at once and offers Undo (no confirmation for something that can be undone).

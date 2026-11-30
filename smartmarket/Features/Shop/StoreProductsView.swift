@@ -38,11 +38,7 @@ struct StoreProductsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: String(localized: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products", bundle: .app))
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { CartView() } label: { CartBadge(count: cart.itemCount) }
-            }
-        }
+        // One way to the list: the "View list" bar (UX review N12), not a second cart button here.
         .onChange(of: searchQuery)      { _, _ in scheduleFilter() }
         .onChange(of: selectedCategory) { _, _ in scheduleFilter() }
         .onChange(of: minPrice)         { _, _ in scheduleFilter() }
@@ -318,44 +314,41 @@ struct ProductShopRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         rowLayout {
-            // Category icon
-            IconTile(symbol: item.category.symbol, size: 40)
-
-            // Name + price
-            VStack(alignment: .leading, spacing: 0) {
-                Text(item.name)
-                    .font(.subheadline).fontWeight(.medium)
-                    .foregroundStyle(Color.labelPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, Spacing.xs)
-                if !hiddenFor.isEmpty {
-                    FoodDietBadge(diets: hiddenFor).padding(.top, Spacing.xs)
-                }
-
-                // Price row — tap to enter the real price you paid
+            // Name with the price right under it (UX review N12: one compact block, no
+            // repeated category icon). The block is the price editor's button: the pencil
+            // says the price can be changed, and the block is the 44 pt target.
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Button {
                     priceInput = Money.inputText(eur: price)
                     priceError = nil
                     showPriceEditor = true
                 } label: {
-                    // The pencil says the price can be changed (it's the only hint it's a button).
-                    HStack(spacing: Spacing.xs) {
-                        Text(Money.format(eur: price)).monospacedDigit()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.name)
+                            .font(.body)
                             .foregroundStyle(Color.labelPrimary)
-                        Text(isEstimated ? "est." : "your price")
-                            .foregroundStyle(Color.labelSecondary)
-                        Image(systemName: "pencil")
-                            .imageScale(.small)
-                            .foregroundStyle(Color.labelSecondary)
-                            .accessibilityHidden(true)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: Spacing.xs) {
+                            Text(Money.format(eur: price)).monospacedDigit()
+                                .foregroundStyle(Color.labelPrimary)
+                            Text(isEstimated ? "est." : "your price")
+                                .foregroundStyle(Color.labelSecondary)
+                            Image(systemName: "pencil")
+                                .imageScale(.small)
+                                .foregroundStyle(Color.labelSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .font(.footnote)
                     }
-                    .font(.footnote)
-                    .frame(minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Edit price for \(item.name.localizedForApp)", bundle: .app))
                 .accessibilityValue((isEstimated ? "Estimate " : "Your price ") + Money.format(eur: price))
+                if !hiddenFor.isEmpty {
+                    FoodDietBadge(diets: hiddenFor)
+                }
             }
 
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
@@ -368,8 +361,9 @@ struct ProductShopRow: View {
             )
         }
         .padding(.vertical, Spacing.xs)
+        .frame(minHeight: 72 - 2 * Spacing.sm)
         .contentShape(Rectangle())
-        // In the cart: the theme's tint, the app's one highlight background (DESIGN.md › Colors).
+        // On the list: the theme's tint, the app's one highlight background (DESIGN.md › Colors).
         .listRowBackground(qty > 0 ? Color.brandLight.opacity(0.6) : Color.surface)
         .animation(reduceMotion ? .none : .snappyValue, value: qty)
         .sheet(isPresented: $showPriceEditor) { priceEditorSheet }

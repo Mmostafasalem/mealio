@@ -76,7 +76,7 @@ struct WeekStepView: View {
                 }
 
                 SetupCard {
-                    SetupToggleRow(symbol: "arrow.counterclockwise", title: "Ask to empty cart and stock each week",
+                    SetupToggleRow(symbol: "arrow.counterclockwise", title: "Ask to empty the shopping list and At home each week",
                                    detail: nil,
                                    isOn: $weeklyResetAsk, identifier: "onboarding.week.reset")
                 }
