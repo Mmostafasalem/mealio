@@ -43,7 +43,7 @@ struct NameStepView: View {
                 }
                 // Age sits above gender, so the keyboard never covers it on a small phone.
                 ageStepper
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
                     label("Gender")
                     SpringSegmentedControl(selection: $vm.gender, options: Gender.allCases,
                                            label: \.displayName, accessibilityName: "Gender")
@@ -55,18 +55,10 @@ struct NameStepView: View {
         } footer: {
             OnboardingNextButton(vm: vm, from: .name, identifier: "onboarding.name.continue")
                 .disabled(typedAge == nil)
-                .opacity(typedAge == nil ? 0.5 : 1)
+                .opacity(typedAge == nil ? 0.45 : 1)
         }
         // The page keeps its place when the keyboard comes up: no scrolling, no squeeze.
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { focusedField = nil }
-                    .fontWeight(.semibold)
-                    .accessibilityIdentifier("onboarding.keyboardDone")
-            }
-        }
         .onAppear { if ageText.isEmpty { ageText = String(vm.age) } }
         .onChange(of: ageText) { _, text in
             // Western digits only, three at most.
@@ -98,7 +90,7 @@ struct NameStepView: View {
 
     private func field(_ title: String, text: Binding<String>, field: Field,
                        contentType: UITextContentType) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
             label(title)
             fieldFrame(focused: focusedField == field) {
                 TextField("", text: text)
@@ -136,7 +128,7 @@ struct NameStepView: View {
     }
 
     private var ageStepper: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
             label("Age")
             HStack(spacing: Spacing.md) {
                 fieldFrame(focused: focusedField == .age, invalid: typedAge == nil && focusedField != .age, padding: 0) {
@@ -167,16 +159,19 @@ struct NameStepView: View {
                                    disabled: (typedAge ?? Self.ageRange.lowerBound) >= Self.ageRange.upperBound)
                     }
                 }
-                // The number pad has no return key and the keyboard bar doesn't always show,
-                // so a plain button closes it. Beside the field, it stays above the keyboard.
+                // The number pad has no return key, so a plain button closes the keyboard.
+                // Beside the field it stays above the keyboard. It is the only Done (the
+                // keyboard bar's second one is gone) and it is neutral: the screen's one
+                // accent button is Next.
                 if focusedField != nil {
                     Button { focusedField = nil } label: {
                         Text("Done")
                             .font(.headline)
-                            .foregroundStyle(Color.onAccent)
+                            .foregroundStyle(Color.labelPrimary)
                             .padding(.horizontal, Spacing.xl)
                             .frame(minHeight: 52)
-                            .background(Color.dullPink, in: Capsule())
+                            .background(Color.surface, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(ScalePressStyle())
@@ -186,8 +181,10 @@ struct NameStepView: View {
             }
             .sensoryFeedback(.selection, trigger: vm.age)
             if typedAge == nil {
-                Text(String(localized: "Enter an age from \(Self.ageRange.lowerBound) to \(Self.ageRange.upperBound).", bundle: .app))
-                    .font(.caption)
+                // An error says so with an icon too, not by colour alone.
+                Label(String(localized: "Enter an age from \(Self.ageRange.lowerBound) to \(Self.ageRange.upperBound).", bundle: .app),
+                      systemImage: "exclamationmark.circle.fill")
+                    .font(.footnote)
                     .foregroundStyle(Color.brandDanger)
             }
         }
@@ -230,6 +227,9 @@ struct HeightStepView: View {
                         }
                     }
                 }
+                // On the question's leading edge, like the readout and Nourlo below it.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.xl)
                 HeightScene(growth: growth, height: $vm.height, unit: unit, range: range, pose: mascot.pose)
             }
         } footer: {

@@ -39,6 +39,7 @@ struct GoalSelectionView: View {
 struct PaceSelectionView: View {
 
     @Bindable var vm: OnboardingViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         OnboardingScaffold(vm: vm, step: .pace, title: "How fast do you want to lose?") {
@@ -58,7 +59,7 @@ struct PaceSelectionView: View {
                 Spacer(minLength: 0)
                 DailyTargetCard(calories: vm.liveDailyGoal)
             }
-            .animation(.snappyValue, value: vm.isBelowSafeFloor)
+            .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.isBelowSafeFloor)
         } footer: {
             OnboardingNextButton(vm: vm, from: .pace, identifier: "onboarding.pace.continue")
         }
@@ -124,19 +125,20 @@ private struct NoteCard: View {
 
 private struct DailyTargetCard: View {
     let calories: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack {
             Text("Your daily target")
                 .font(.subheadline)
                 .foregroundStyle(Color.labelSecondary)
-            Spacer()
+            Spacer(minLength: Spacing.sm)
             Text(String(localized: "\(calories.formatted()) kcal", bundle: .app))
                 .font(.title3.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(Color.labelPrimary)
                 .contentTransition(.numericText())
-                .animation(.snappyValue, value: calories)
+                .animation(reduceMotion ? nil : .snappyValue, value: calories)
         }
         .padding(Spacing.lg)
         .background(Color.brandLight, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))

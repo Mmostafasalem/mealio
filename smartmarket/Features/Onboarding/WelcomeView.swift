@@ -12,6 +12,8 @@ struct WelcomeView: View {
     @State private var greeting = 0
     /// The app's language (also the voice language), chosen here before anything else.
     @AppStorage(VoiceLanguage.storageKey) private var languageCode = VoiceLanguage.deviceDefault.rawValue
+    /// The wordmark follows the reader's text size a little, within what fits the screen.
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkSize: CGFloat = 44
 
     var body: some View {
         ZStack {
@@ -32,7 +34,7 @@ struct WelcomeView: View {
 
                 VStack(spacing: compact ? Spacing.xs : Spacing.md) {
                     Text("Nourlo")
-                        .font(.system(size: compact ? 30 : 44, weight: .bold, design: .rounded))
+                        .font(.system(size: compact ? 30 : min(wordmarkSize, 60), weight: .bold, design: .rounded))
                         .foregroundStyle(Color.almond)
                     WordRoll(
                         lead: "Helps you",
@@ -52,12 +54,10 @@ struct WelcomeView: View {
                 if !compact { Spacer(minLength: Spacing.xl) }
 
                 Button(action: onGetStarted) {
+                    // The same button, size and place as onboarding's pinned Next, so it
+                    // doesn't jump when the first question slides in.
                     Text("Get started")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: compact ? 48 : 56)
-                        .background(Color.dullPink, in: Capsule())
-                        .foregroundStyle(Color.onAccent)
+                        .primaryButtonLabel()
                         .contentShape(Capsule())
                 }
                 .buttonStyle(ScalePressStyle())
@@ -65,12 +65,14 @@ struct WelcomeView: View {
                 .opacity(ctaVisible ? 1 : 0)
                 .accessibilityIdentifier("onboarding.start")
                 .padding(.horizontal, Spacing.xl)
-                .padding(.bottom, compact ? 40 : 48)
+                .padding(.bottom, max(Spacing.lg, 40 - geo.safeAreaInsets.bottom))
             }
             .frame(width: geo.size.width, height: geo.size.height)
             }
         }
         .overlay(alignment: .topTrailing) { languageMenu }
+        // One screen that never scrolls, like onboarding: very large text is capped here.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .onAppear { animate() }
         .task {
             // A fresh hello every few seconds; the bowl rests in between.
@@ -114,7 +116,7 @@ struct WelcomeView: View {
             mascotVisible = true; textVisible = true; ctaVisible = true
             return
         }
-        withAnimation(.spring(duration: 0.45, bounce: 0.4)) { mascotVisible = true }
+        withAnimation(.spring(duration: 0.45, bounce: 0.3)) { mascotVisible = true }
         withAnimation(.spring(duration: 0.35, bounce: 0.2).delay(0.12)) { textVisible = true }
         withAnimation(.spring(duration: 0.35, bounce: 0.15).delay(0.22)) { ctaVisible = true }
         // The first hello, once it has landed.
