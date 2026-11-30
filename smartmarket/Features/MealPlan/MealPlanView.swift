@@ -583,7 +583,10 @@ private struct MealEntryRow: View {
 
     @ViewBuilder private var macros: some View {
         if entry.macrosAvailable {
-            let chips = [("Protein", entry.proteinG), ("Carbs", entry.carbsG), ("Fat", entry.fatG)]
+            // The macro's name in the app's language (it was passed in as English text).
+            let chips = [(String(localized: "Protein", bundle: .app), entry.proteinG),
+                         (String(localized: "Carbs", bundle: .app), entry.carbsG),
+                         (String(localized: "Fat", bundle: .app), entry.fatG)]
             FlowLayout(spacing: Spacing.sm) {
                 ForEach(chips, id: \.0) { chip in
                     Text(String(localized: "\(chip.0) \(chip.1.formatted(.number.precision(.fractionLength(0...1)))) g", bundle: .app))
