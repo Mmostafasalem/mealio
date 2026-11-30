@@ -40,6 +40,11 @@ struct StockView: View {
         }
     }
 
+    /// Section titles in secondary ink: the list's default grey is 3.6:1 on the canvas (needs 4.5:1).
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title).foregroundStyle(Color.labelSecondary)
+    }
+
     private var content: some View {
         let soon = filtered.filter { Self.usesSoon($0) }
         let rest = filtered.filter { !Self.usesSoon($0) }
@@ -54,12 +59,22 @@ struct StockView: View {
                 }
                 .accessibilityIdentifier("stock.cook")
             }
+            // Inside Shop the search field is a row under the switch: a navigation-bar search
+            // field would sit above the To buy / At home switch and push it as it opens.
+            if embedded && !store.items.isEmpty {
+                Section {
+                    StockSearchField(query: $query)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
             if store.items.isEmpty {
                 // Its purpose in one sentence, and Add food under it (UX layout "Shop: At home").
                 ContentUnavailableView {
                     Label("Nothing At home yet", systemImage: "house")
                 } description: {
                     Text("At home is the food in your kitchen: meal plans use it first, and what you log comes out of it.")
+                        .foregroundStyle(Color.labelSecondary)
                 }
                 .listRowBackground(Color.clear)
             } else if filtered.isEmpty && !query.isEmpty {
@@ -67,10 +82,10 @@ struct StockView: View {
                     .listRowBackground(Color.clear)
             }
             if !soon.isEmpty {
-                Section("Use soon") { ForEach(soon) { row($0) } }
+                Section { ForEach(soon) { row($0) } } header: { sectionHeader("Use soon") }
             }
             if !rest.isEmpty {
-                Section(soon.isEmpty ? "At home" : "Everything else") { ForEach(rest) { row($0) } }
+                Section { ForEach(rest) { row($0) } } header: { sectionHeader(soon.isEmpty ? "At home" : "Everything else") }
             }
             Section {
                 Button { showAdd = true } label: {
@@ -83,10 +98,13 @@ struct StockView: View {
         .scrollContentBackground(.hidden)
         .background { GrainyGradient().ignoresSafeArea() }
         .navigationBarHidden(false)
-        .searchable(text: $query, prompt: "Find food At home")
+        .modifier(StockSearchable(enabled: !embedded, query: $query))
         .sheet(isPresented: $showAdd) {
             LogFoodSheet(vm: logVM, onSelect: { food, amount in
                 do { try store.add(food: food, amount: amount) }
+                catch { errorMessage = error.localizedDescription }
+            }, onStock: { food, amount, useBy in
+                do { try store.add(food: food, amount: amount, expiresAt: useBy) }
                 catch { errorMessage = error.localizedDescription }
             })
         }
@@ -289,5 +307,58 @@ struct FoodHistoryView: View {
         .navigationTitle("Food history")
         .navigationBarHidden(false)
         .onAppear { log.reload() }
+    }
+}
+
+/// The navigation-bar search, used when At home is a page of its own.
+private struct StockSearchable: ViewModifier {
+    let enabled: Bool
+    @Binding var query: String
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.searchable(text: $query, prompt: Text("Find food At home"))
+        } else {
+            content
+        }
+    }
+}
+
+/// At home's search inside Shop: a pill field in the list, so the switch above never moves.
+private struct StockSearchField: View {
+    @Binding var query: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color.labelSecondary)
+                .accessibilityHidden(true)
+            TextField(text: $query, prompt: Text("Find food At home").foregroundStyle(Color.labelSecondary)) {
+                Text("Find food At home")
+            }
+            .focused($focused)
+            .submitLabel(.search)
+            .autocorrectionDisabled()
+            .foregroundStyle(Color.labelPrimary)
+            .accessibilityIdentifier("stock.search")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Color.labelSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, Spacing.md)
+        .frame(minHeight: 44)
+        .background(Color.surfaceSecondary, in: Capsule())
+        .contentShape(Capsule())
+        .onTapGesture { focused = true }
     }
 }

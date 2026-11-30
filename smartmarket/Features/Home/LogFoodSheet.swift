@@ -9,6 +9,9 @@ struct LogFoodSheet: View {
     var onSelect: ((NutritionFood, Double) -> Void)? = nil
     /// With `onSelect`: the foods are picked for something else (a meal photo), not added to stock.
     var pickTitle: String? = nil
+    /// Adding to At home from the amount screen: the food, the amount and the optional use-by day.
+    /// Without it, `onSelect` gets the food and amount.
+    var onStock: ((NutritionFood, Double, Date?) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var slot: MealSlot = .suggested()
@@ -198,11 +201,12 @@ struct LogFoodSheet: View {
                 .navigationDestination(item: $detailFood) { food in
                     ServingDetailView(food: food, slot: slot, actionTitle: onSelect == nil ? nil : (pickTitle ?? "Add to At home"),
                                       stocking: onSelect != nil && pickTitle == nil,
-                                      slotSelection: onSelect == nil ? $slot : nil) { food, grams, kcal in
+                                      slotSelection: onSelect == nil ? $slot : nil) { food, grams, kcal, useBy in
                         // A scanned or searched product is saved only once it's actually used
                         // (`HomeViewModel.logFood` saves it when logging). Going to stock, it
-                        // carries the package size and pieces set on the screen.
-                        if let onSelect { catalog.remember(food); onSelect(food, grams) }
+                        // carries the package size and pieces set on the screen, and its use-by day.
+                        if let onStock, pickTitle == nil { catalog.remember(food); onStock(food, grams, useBy) }
+                        else if let onSelect { catalog.remember(food); onSelect(food, grams) }
                         else { vm.logFood(food, slot: slot, amount: grams, kcal: kcal); LogFoodTip().invalidate(reason: .actionPerformed) }
                         dismiss()
                     }
@@ -663,8 +667,9 @@ struct ServingDetailView: View {
     /// When set, the meal can be changed here (spring dropdown) and is written back.
     let slotSelection: Binding<MealSlot>?
     /// The food (with the package size and pieces set here, going to stock), the amount,
-    /// and the person's own calories when they typed them (logging only).
-    let onAdd: (NutritionFood, Double, Int?) -> Void
+    /// the person's own calories when they typed them (logging only) and the use-by day
+    /// (going to stock only).
+    let onAdd: (NutritionFood, Double, Int?, Date?) -> Void
 
     @State private var grams: Double
     @State private var slot: MealSlot
@@ -679,6 +684,9 @@ struct ServingDetailView: View {
     /// Going to stock: how many pieces the package holds, and what a piece is called.
     @State private var piecesInPackage: Double?
     @State private var pieceWord: String
+    /// Going to stock: an optional use-by day, off until the switch is turned on.
+    @State private var hasUseBy = false
+    @State private var useBy = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
     @State private var stock = StockStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The portion's calories, the screen's one big number (Large Title × 1.35, scaled with the text).
@@ -690,7 +698,7 @@ struct ServingDetailView: View {
     private let isStocking: Bool
 
     init(food: NutritionFood, slot: MealSlot, actionTitle: String? = nil, stocking: Bool? = nil,
-         slotSelection: Binding<MealSlot>? = nil, onAdd: @escaping (NutritionFood, Double, Int?) -> Void) {
+         slotSelection: Binding<MealSlot>? = nil, onAdd: @escaping (NutritionFood, Double, Int?, Date?) -> Void) {
         self.food = food
         self.onAdd = onAdd
         self.actionTitle = actionTitle
@@ -956,38 +964,38 @@ struct ServingDetailView: View {
 
                 if isStocking, food.basis != .serving { packagePieces }
                 if isStocking {
-                    // Nutrition stays available but quiet: adding to stock logs nothing.
-                    Label(String(localized: "Adds nothing to your food log. All of it: \(kcal.formatted()) kcal.", bundle: .app),
-                          systemImage: "info.circle")
+                    useByCard
+                    // Adding to stock logs nothing: say so, and keep nutrition folded away below.
+                    Label("Adds nothing to your food log.", systemImage: "info.circle")
                         .font(.footnote)
                         .foregroundStyle(Color.labelSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                if food.packageAmount != nil || food.servingLabel != nil || food.servingAmount != nil {
-                    packageFacts
-                }
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(food.sourceName).font(.headline)
-                    if food.source == .openFoodFacts, let date = food.sourceDate {
-                        Text(String(localized: "Retrieved \(date)", bundle: .app)).font(.caption).foregroundStyle(Color.labelSecondary)
-                    }
-                    Text(String(localized: "\(food.referenceLabel): \(Self.oneDecimal(food.kcal)) kcal · Protein \(Self.oneDecimal(food.protein)) g · Carbs \(Self.oneDecimal(food.carbs)) g · Fat \(Self.oneDecimal(food.fat)) g", bundle: .app))
-                        .font(.footnote)
-                    if let url = food.sourceURL { Link(food.source == .cookbook ? "Open the recipe on Wikibooks (CC BY-SA 4.0)" : "View original nutrition record", destination: url) }
-                    if let recipe = food.recipeDetails {
-                        Text(String(localized: "Final weighed yield: \(recipe.cookedYieldG.formatted(.number.grouping(.never))) g", bundle: .app)).font(.footnote)
-                        ForEach(recipe.ingredients) { ingredient in
-                            Text("\(ingredient.food.name) · \(Self.oneDecimal(ingredient.amount)) \(ingredient.food.basis.rawValue)" as String)
-                                .font(.footnote)
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: Spacing.md) {
+                            Text(String(localized: "All of it: \(kcal.formatted()) kcal", bundle: .app))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.labelPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if food.packageAmount != nil || food.servingLabel != nil || food.servingAmount != nil {
+                                packageFactsContent
+                                Divider()
+                            }
+                            sourceDetails
                         }
+                        .padding(.top, Spacing.sm)
+                    } label: {
+                        Text("Nutrition").font(.headline).foregroundStyle(Color.labelPrimary)
                     }
-                    Text(food.sourceExplanation)
-                        .font(.footnote).foregroundStyle(Color.labelSecondary)
+                    .tint(Color.labelPrimary)
+                    .padding(Spacing.lg)
+                    .premiumCard()
+                    .accessibilityIdentifier("logFood.nutrition")
+                } else {
+                    if food.packageAmount != nil || food.servingLabel != nil || food.servingAmount != nil {
+                        packageFacts
+                    }
+                    sourceDetails
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("logFood.source")
             }
             .padding(Spacing.lg)
         }
@@ -1029,13 +1037,59 @@ struct ServingDetailView: View {
                 return true
             } onFinished: {
                 // Close after the success moment.
-                onAdd(isStocking ? stockedFood : food, grams, canTypeKcal ? kcalOverride : nil)
+                onAdd(isStocking ? stockedFood : food, grams, canTypeKcal ? kcalOverride : nil, isStocking && hasUseBy ? useBy : nil)
             }
             .disabled(didAdd)
             .accessibilityIdentifier("logFood.addServing")
             .padding(.horizontal, Spacing.lg).padding(.bottom, Spacing.sm)
             .pinnedActionBackdrop()
         }
+    }
+
+    /// Where the nutrition comes from, with the values per 100 g / ml and the recipe's lines.
+    private var sourceDetails: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(food.sourceName).font(.headline)
+            if food.source == .openFoodFacts, let date = food.sourceDate {
+                Text(String(localized: "Retrieved \(date)", bundle: .app)).font(.caption).foregroundStyle(Color.labelSecondary)
+            }
+            Text(String(localized: "\(food.referenceLabel): \(Self.oneDecimal(food.kcal)) kcal · Protein \(Self.oneDecimal(food.protein)) g · Carbs \(Self.oneDecimal(food.carbs)) g · Fat \(Self.oneDecimal(food.fat)) g", bundle: .app))
+                .font(.footnote)
+            if let url = food.sourceURL { Link(food.source == .cookbook ? "Open the recipe on Wikibooks (CC BY-SA 4.0)" : "View original nutrition record", destination: url) }
+            if let recipe = food.recipeDetails {
+                Text(String(localized: "Final weighed yield: \(recipe.cookedYieldG.formatted(.number.grouping(.never))) g", bundle: .app)).font(.footnote)
+                ForEach(recipe.ingredients) { ingredient in
+                    Text("\(ingredient.food.name) · \(Self.oneDecimal(ingredient.amount)) \(ingredient.food.basis.rawValue)" as String)
+                        .font(.footnote)
+                }
+            }
+            Text(food.sourceExplanation)
+                .font(.footnote).foregroundStyle(Color.labelSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("logFood.source")
+    }
+
+    /// Going to stock: an optional use-by day, so At home can say what to use soon.
+    private var useByCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Toggle(isOn: $hasUseBy) {
+                VStack(alignment: .leading, spacing: Spacing.xs / 2) {
+                    Text("Use-by date").font(.headline)
+                    Text("Optional. Food near its date shows under Use soon.")
+                        .font(.caption).foregroundStyle(Color.labelSecondary)
+                }
+            }
+            .toggleStyle(.spring)
+            .accessibilityIdentifier("logFood.useBy.toggle")
+            if hasUseBy {
+                DatePicker("Date", selection: $useBy, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
+                    .accessibilityIdentifier("logFood.useBy.date")
+            }
+        }
+        .padding(Spacing.lg)
+        .premiumCard()
+        .animation(reduceMotion ? nil : .snappyValue, value: hasUseBy)
     }
 
     /// The spoken name of a preset amount: "1 serving", "3 servings", "150 g".
@@ -1076,6 +1130,13 @@ struct ServingDetailView: View {
 
     /// What the package says, from Open Food Facts: its size, the label's serving and its pieces.
     private var packageFacts: some View {
+        packageFactsContent
+            .padding(Spacing.lg)
+            .premiumCard()
+    }
+
+    /// The package facts without their card (inside the Nutrition disclosure, which is the card).
+    private var packageFactsContent: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Label("On the package", systemImage: "shippingbox")
                 .font(.headline)
@@ -1097,8 +1158,6 @@ struct ServingDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Spacing.lg)
-        .premiumCard()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("logFood.packageFacts")
     }
@@ -1193,7 +1252,7 @@ struct ServingDetailView: View {
             Text(String(localized: "\(grams.formatted(.number.precision(.fractionLength(0...1)))) g", bundle: .app))
                 .font(.system(.headline, design: .rounded).weight(.bold))
                 .foregroundStyle(color).monospacedDigit()
-            Text(label).font(.caption2).foregroundStyle(Color.labelSecondary)
+            Text(label).font(.caption2).foregroundStyle(Color.labelPrimary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
