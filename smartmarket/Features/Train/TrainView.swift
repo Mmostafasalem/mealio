@@ -236,10 +236,10 @@ struct TrainView: View {
             // the main action and building a workout is the tinted alternative.
             Group {
                 if ProgramStore.shared.program != nil {
-                    SecondaryButton(title: "Generate workout", systemImage: "wand.and.stars") {
+                    SecondaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
+                                    systemImage: "wand.and.stars", isLoading: vm.isGenerating) {
                         Task { await vm.generate() }
                     }
-                    .disabled(vm.isGenerating)
                 } else {
                     PrimaryButton(title: vm.isGenerating ? "Building…" : "Generate workout",
                                   systemImage: "wand.and.stars", isLoading: vm.isGenerating) {
