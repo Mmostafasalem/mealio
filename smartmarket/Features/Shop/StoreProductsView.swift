@@ -36,7 +36,6 @@ struct StoreProductsView: View {
         .background(Color.surfaceGrouped.ignoresSafeArea())
         .navigationTitle("Catalogue")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(false)
         .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: String(localized: "Search \(CatalogItem.countText(showsHidden ? CatalogItem.all.count : CatalogItem.all.count - hiddenIDs.count)) products", bundle: .app))
         .toolbar {
@@ -66,19 +65,20 @@ struct StoreProductsView: View {
 
     private var categoryStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                FilterChip(label: "All", color: .brandPrimary, isSelected: selectedCategory == nil) {
+            HStack(spacing: Spacing.sm) {
+                FilterChip(label: "All", isSelected: selectedCategory == nil) {
                     selectedCategory = nil
                 }
                 ForEach(CatalogCategory.allCases) { cat in
-                    FilterChip(label: cat.displayName, color: .brandPrimary, isSelected: selectedCategory == cat) {
+                    FilterChip(label: cat.displayName, isSelected: selectedCategory == cat) {
                         selectedCategory = (selectedCategory == cat) ? nil : cat
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.xs)
         }
+        .sensoryFeedback(.selection, trigger: selectedCategory)
         .background(Color.surface)
         .overlay(Divider(), alignment: .bottom)
     }
@@ -125,6 +125,7 @@ struct StoreProductsView: View {
                 HStack(spacing: Spacing.sm) {
                     Image(systemName: "tag")
                         .foregroundStyle(Color.labelSecondary)
+                        .accessibilityHidden(true)
                     Text("Price")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.labelPrimary)
@@ -137,6 +138,7 @@ struct StoreProductsView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.labelTertiary)
                         .rotationEffect(.degrees(showPriceFilter ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -145,7 +147,6 @@ struct StoreProductsView: View {
             .accessibilityLabel("Price filter")
             .accessibilityValue(priceSummary)
             .accessibilityHint(showPriceFilter ? "Hides the price range" : "Shows a price range for catalogue products")
-            .accessibilityAddTraits(showPriceFilter ? .isSelected : [])
             .accessibilityIdentifier("shop.priceFilter")
 
             if showPriceFilter {
@@ -153,27 +154,29 @@ struct StoreProductsView: View {
                     RangeSlider(lower: low, upper: high, in: b, step: Self.priceStep,
                                 lowerLabel: "Minimum price", upperLabel: "Maximum price", format: euro)
                         .padding(.horizontal, Spacing.xs)
-                    HStack {
+                    HStack(spacing: Spacing.sm) {
                         Text(String(localized: "\(displayItems.count) of \(matchingCount) products", bundle: .app))
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(Color.labelSecondary)
                             .accessibilityIdentifier("shop.priceFilterCount")
-                        Spacer()
+                        Spacer(minLength: Spacing.sm)
                         if isPriceFiltered {
                             Button("Clear filter") { minPrice = nil; maxPrice = nil }
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Color.brandPrimary)
                                 .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                                 .accessibilityIdentifier("shop.priceFilterClear")
                         }
                     }
                     .frame(minHeight: 44)
                 }
+                .padding(.bottom, Spacing.xs)
                 .transition(.opacity)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Spacing.lg)
         .background(Color.surface)
         .overlay(Divider(), alignment: .bottom)
         .animation(reduceMotion ? .none : .snappyValue, value: showPriceFilter)
@@ -225,10 +228,11 @@ struct StoreProductsView: View {
             .accessibilityIdentifier("shop.hiddenLine")
             Spacer(minLength: Spacing.sm)
             Button(showsHidden ? "Hide them" : "Show all") {
-                withAnimation(reduceMotion ? nil : .snappy) { showsHidden.toggle() }
+                withAnimation(reduceMotion ? .reducedFade : .snappyValue) { showsHidden.toggle() }
             }
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(Color.progress)
+            // Ink, not the accent: the accent is 2.3:1 on the fill and is never text (DESIGN.md › Colors).
+            .foregroundStyle(Color.brandPrimary)
             .buttonStyle(.borderless)
             .frame(minHeight: 44)
             .accessibilityIdentifier("shop.showHidden")
@@ -266,23 +270,25 @@ struct StoreProductsView: View {
 // MARK: - Filter chip
 
 private struct FilterChip: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let label: String
-    let color: Color
     let isSelected: Bool
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
+            // A 36 pt pill (DESIGN.md › chip) inside a 44 pt tap area. Selected: tint fill
+            // and the selection outline, like every chip in the app.
             Text(label)
                 .font(.subheadline)
-                .padding(.horizontal, 14).padding(.vertical, 6)
-                .frame(minHeight: 44)
                 .fontWeight(isSelected ? .semibold : .regular)
-                .background(Color.surfaceSecondary, in: Capsule())
+                .lineLimit(1)
+                .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.xs)
+                .frame(minHeight: 36)
+                .background(isSelected ? Color.brandLight : Color.surfaceSecondary, in: Capsule())
                 .foregroundStyle(Color.labelPrimary)
                 .selectionOutline(isSelected, cornerRadius: .infinity, showsResting: false)
-                .contentShape(Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -313,23 +319,18 @@ struct ProductShopRow: View {
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         rowLayout {
             // Category icon
-            Circle()
-                .fill(Color.brandPrimary.opacity(0.12))
-                .frame(width: 40, height: 40)
-                .overlay(
-                    Image(systemName: item.category.symbol)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Color.brandPrimary)
-                )
+            ShopIconTile(symbol: item.category.symbol, size: 40)
 
             // Name + price
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(item.name)
-                        .font(.subheadline).fontWeight(.medium)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.name)
+                    .font(.subheadline).fontWeight(.medium)
+                    .foregroundStyle(Color.labelPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.xs)
+                if !hiddenFor.isEmpty {
+                    FoodDietBadge(diets: hiddenFor).padding(.top, Spacing.xs)
                 }
-                if !hiddenFor.isEmpty { FoodDietBadge(diets: hiddenFor) }
 
                 // Price row — tap to enter the real price you paid
                 Button {
@@ -337,13 +338,18 @@ struct ProductShopRow: View {
                     priceError = nil
                     showPriceEditor = true
                 } label: {
-                    HStack(spacing: 5) {
+                    // The pencil says the price can be changed (it's the only hint it's a button).
+                    HStack(spacing: Spacing.xs) {
                         Text(Money.format(eur: price)).monospacedDigit()
                             .foregroundStyle(Color.labelPrimary)
                         Text(isEstimated ? "est." : "your price")
-                            .foregroundStyle(isEstimated ? Color.brandAmber : Color.labelSecondary)
+                            .foregroundStyle(Color.labelSecondary)
+                        Image(systemName: "pencil")
+                            .imageScale(.small)
+                            .foregroundStyle(Color.labelSecondary)
+                            .accessibilityHidden(true)
                     }
-                    .font(.caption)
+                    .font(.footnote)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -352,7 +358,7 @@ struct ProductShopRow: View {
                 .accessibilityValue((isEstimated ? "Estimate " : "Your price ") + Money.format(eur: price))
             }
 
-            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
 
             QuantityStepper(
                 quantity: qty,
@@ -361,9 +367,10 @@ struct ProductShopRow: View {
                 onRemove: { cart.remove(item.id, store: store.name) }
             )
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Spacing.xs)
         .contentShape(Rectangle())
-        .listRowBackground(qty > 0 ? Color.brandPrimary.opacity(0.04) : Color.surface)
+        // In the cart: the theme's tint, the app's one highlight background (DESIGN.md › Colors).
+        .listRowBackground(qty > 0 ? Color.brandLight.opacity(0.6) : Color.surface)
         .animation(reduceMotion ? .none : .snappyValue, value: qty)
         .sheet(isPresented: $showPriceEditor) { priceEditorSheet }
     }
@@ -372,24 +379,30 @@ struct ProductShopRow: View {
         NavigationStack {
             Form {
                 Section {
-                    HStack {
+                    HStack(spacing: Spacing.sm) {
                         Text(Money.symbol())
-                        TextField("0.00", text: $priceInput)
+                            .foregroundStyle(Color.labelSecondary)
+                            .accessibilityHidden(true)
+                        TextField(Money.inputText(eur: 2.5), text: $priceInput)
+                            .font(.body.monospacedDigit())
                             .keyboardType(.decimalPad)
                             .accessibilityLabel("Price in \(Money.current.name)")
                             .accessibilityIdentifier("shop.priceInput")
                             .onChange(of: priceInput) { _, _ in priceError = nil }
                     }
                     if let priceError {
-                        Text(priceError)
+                        Label(priceError, systemImage: "exclamationmark.circle.fill")
                             .font(.footnote).foregroundStyle(Color.brandDanger)
                             .accessibilityIdentifier("shop.priceError")
                     }
                 } header: {
-                    Text(item.name)
+                    // The product's own name, as written (not upper-cased like a section label).
+                    Text(item.name).textCase(nil)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
                 } footer: {
                     Text("Enter the price you actually pay. It replaces the estimate everywhere in the app.")
-                        .font(.caption)
+                        .font(.footnote)
                 }
             }
             .navigationTitle("Set real price")

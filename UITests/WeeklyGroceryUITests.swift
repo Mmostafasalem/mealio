@@ -15,7 +15,7 @@ final class WeeklyGroceryUITests: XCTestCase {
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "weekly-groceries"; shot.lifetime = .keepAlways; add(shot)
         for _ in 0..<4 where !addAll.isHittable { app.swipeUp() }
         addAll.tap()
-        XCTAssertTrue(app.staticTexts["In Cart"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["shop.cartPreview"].firstMatch.waitForExistence(timeout: 5))
         let after = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); after.name = "weekly-groceries-added"; after.lifetime = .keepAlways; add(after)
     }
 }

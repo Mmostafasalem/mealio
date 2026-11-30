@@ -4,8 +4,8 @@ import SwiftUI
 //
 // The floating "View cart" card over the catalogue, like the cart bar in Uber Eats
 // or DoorDash: a rounded, elevated brand-coloured card with side margins, above
-// the tab bar. It springs up when the cart gets its first item, gives a small bounce
-// each time an item is added, and goes when the cart is empty. Put it in the list's
+// the tab bar. It rises when the cart gets its first item, gives a small nod each
+// time an item is added, and goes when the cart is empty. Put it in the list's
 // `safeAreaInset(edge: .bottom)` so the last rows can scroll clear of it.
 // Reduce Motion: it fades in and out and doesn't bounce.
 
@@ -21,15 +21,14 @@ struct CartToast: View {
         VStack(spacing: 0) {
             if cart.itemCount > 0 {
                 card
-                    .padding(.leading, Spacing.lg)
-                    .padding(.trailing, Spacing.lg)
-                    .padding(.top, Spacing.sm)
-                    .padding(.bottom, Spacing.sm)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.vertical, Spacing.sm)
                     .transition(reduceMotion ? .opacity
                                 : .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.94, anchor: .bottom)))
             }
         }
-        .animation(reduceMotion ? .reducedFade : .spring(response: 0.42, dampingFraction: 0.74), value: cart.itemCount > 0)
+        // The card motion token (DESIGN.md › Motion): settles without a wobble.
+        .animation(reduceMotion ? .reducedFade : .smoothCard, value: cart.itemCount > 0)
         .onChange(of: cart.itemCount) { old, new in
             if new > old, old > 0, !reduceMotion { bumps &+= 1 }
         }
@@ -48,19 +47,19 @@ struct CartToast: View {
                 Text("\(cart.itemCount)" as String)
                     .font(.subheadline.weight(.bold).monospacedDigit())
                     .contentTransition(.numericText(value: Double(cart.itemCount)))
-                    .foregroundStyle(Color.progress)
-                    .padding(.horizontal, 6)
+                    .foregroundStyle(Color.dullPink)
+                    .padding(.horizontal, Spacing.sm)
                     .frame(minWidth: 32, minHeight: 32)
                     .background(Color.onAccent, in: Capsule())
 
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text("View cart")
                         .font(.headline)
                     if let budgetHint {
                         Label(budgetHint, systemImage: cart.budgetRemaining < 0 ? "exclamationmark.circle.fill" : "chart.pie.fill")
-                            .font(.caption2.weight(.medium))
+                            .font(.caption.weight(.medium))
                             .labelStyle(BudgetLabelStyle())
-                            .opacity(0.78)
+                            .opacity(0.85)
                             .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     }
                 }
@@ -75,7 +74,7 @@ struct CartToast: View {
 
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))
-                    .opacity(0.7)
+                    .opacity(0.85)
                     .accessibilityHidden(true)
             }
             .foregroundStyle(Color.onAccent)
@@ -84,24 +83,27 @@ struct CartToast: View {
             .padding(.vertical, Spacing.md)
             .frame(minHeight: 60)
             .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(Color.progress)
-                    .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 8)
-                    .shadow(color: .black.opacity(0.08), radius: 2, x: 0, y: 1)
+                // Card radius and the floating-overlay shadow (DESIGN.md › Shapes, Elevation).
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .fill(Color.dullPink)
+                    .elevation(Elevation.high)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .animation(reduceMotion ? nil : .snappyValue, value: cart.itemCount)
         }
         .buttonStyle(ScalePressStyle())
         .keyframeAnimator(initialValue: 1.0, trigger: bumps) { content, scale in
             content.scaleEffect(scale, anchor: .bottom)
         } keyframes: { _ in
-            SpringKeyframe(1.045, duration: 0.12, spring: .snappy)
-            SpringKeyframe(1.0, duration: 0.4, spring: .bouncy)
+            // A small nod for each item added: frequent, so short and without a wobble.
+            SpringKeyframe(1.03, duration: 0.1, spring: .snappy)
+            SpringKeyframe(1.0, duration: 0.25, spring: .smooth)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("View cart")
-        .accessibilityValue("\(cart.itemCount) items, " + Money.format(eur: cart.total)
+        .accessibilityValue((cart.itemCount == 1 ? String(localized: "1 item", bundle: .app)
+                                                 : String(localized: "\(cart.itemCount) items", bundle: .app))
+                            + ", " + Money.format(eur: cart.total)
                             + (budgetHint.map { ", " + $0 } ?? ""))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("shop.viewCart")
@@ -110,7 +112,7 @@ struct CartToast: View {
 
 private struct BudgetLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Spacing.xs) {
             configuration.icon.imageScale(.small)
             configuration.title
         }

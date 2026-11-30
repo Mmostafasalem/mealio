@@ -65,19 +65,26 @@ struct GroceryListView: View {
         }
     }
 
+    // Whole sentences for one and for many, so every language can translate them
+    // (DESIGN.md › Do: no English plural endings added in code).
     private var clearBoughtTitle: String {
         let count = vm.boughtItems.count, cartCount = vm.boughtCartCount
-        let noun = count == 1 ? "item" : "items"
-        return cartCount == count
-            ? String(localized: "Remove \(count) bought \(noun) from your cart?", bundle: .app)
-            : String(localized: "Remove \(count) bought \(noun)?", bundle: .app)
+        if cartCount == count {
+            return count == 1
+                ? String(localized: "Remove 1 bought item from your cart?", bundle: .app)
+                : String(localized: "Remove \(count) bought items from your cart?", bundle: .app)
+        }
+        return count == 1
+            ? String(localized: "Remove 1 bought item?", bundle: .app)
+            : String(localized: "Remove \(count) bought items?", bundle: .app)
     }
 
     private var clearBoughtMessage: String {
         let cartCount = vm.boughtCartCount
         guard cartCount > 0 else { return "They're removed from your checklist." }
-        let noun = cartCount == 1 ? "item" : "items"
-        return String(localized: "\(cartCount) \(noun) also leave your cart, so they no longer count toward your weekly budget.", bundle: .app)
+        return cartCount == 1
+            ? String(localized: "1 item also leaves your cart, so it no longer counts toward your weekly budget.", bundle: .app)
+            : String(localized: "\(cartCount) items also leave your cart, so they no longer count toward your weekly budget.", bundle: .app)
     }
 
     /// Share and Clear bought, in the toolbar's springy menu.
@@ -158,9 +165,12 @@ private struct GroceryRow: View {
             Text(item.quantity)
                 .font(.caption).foregroundStyle(Color.labelSecondary)
         } trailing: {
+            // Secondary ink in both states (tertiary is too faint for text under 18 pt);
+            // a bought price is struck through like its name.
             Text(priceText)
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(item.isBought ? .tertiary : .secondary)
+                .foregroundStyle(Color.labelSecondary)
+                .strikethrough(item.isBought && item.priceKnown != false, color: Color.labelSecondary)
         }
         .padding(.vertical, 2)
     }
@@ -176,7 +186,7 @@ private struct GrocerySummaryRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 RollingNumber(value: bought)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.labelPrimary)
@@ -205,30 +215,33 @@ private struct FooterBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(hasUnknownPrices ? "Known estimates only" : "Estimated total")
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
+                    .font(.footnote).foregroundStyle(Color.labelSecondary)
                 Text(Money.format(eur: total))
-                    .font(.title2).fontWeight(.bold)
-                    .foregroundStyle(Color.brandPrimary)
-                    .monospacedDigit()
+                    .font(.statValue)
+                    .foregroundStyle(Color.labelPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     .contentTransition(.numericText())
             }
-            Spacer()
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: Spacing.sm)
             VStack(alignment: .trailing, spacing: 2) {
                 Text("Items")
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
+                    .font(.footnote).foregroundStyle(Color.labelSecondary)
                 Text("\(count)" as String)
-                    .font(.title2).fontWeight(.bold)
-                    .monospacedDigit()
+                    .font(.statValue)
+                    .foregroundStyle(Color.labelPrimary)
                     .contentTransition(.numericText())
             }
+            .accessibilityElement(children: .combine)
         }
         .padding(.horizontal, Spacing.xl)
-        .padding(.vertical, Spacing.lg)
-        .background(.ultraThinMaterial)
-        .overlay(Divider(), alignment: .top)
+        .padding(.vertical, Spacing.md)
+        // A solid surface, not a blur behind text (DESIGN.md › Elevation & Depth).
+        .background(Color.surface.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Color.hairline).frame(height: 0.5) }
         .animation(reduceMotion ? nil : .snappyValue, value: total)
     }
 }

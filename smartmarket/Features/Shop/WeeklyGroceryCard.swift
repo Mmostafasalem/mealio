@@ -47,7 +47,7 @@ struct WeeklyGroceryCard: View {
                     Spacer(minLength: Spacing.sm)
                     total.fixedSize()
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     title
                     total.lineLimit(1).minimumScaleFactor(0.8)
                 }
@@ -61,26 +61,33 @@ struct WeeklyGroceryCard: View {
                      ? "Your budget is tight, so the basics for a balanced week come first, then your foods (two of a kind at most)."
                      : String(localized: "The foods you picked, what a balanced week still needs, and more for the week until less than \(Money.formatWhole(eur: WeeklyGroceryPlanner.fillUntil)) of your budget is left. Your meal plan is made from what you buy.", bundle: .app))
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
                     ForEach(plan.lines) { line in
-                        HStack(spacing: Spacing.md) {
+                        HStack(spacing: Spacing.sm) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(line.quantity > 1 ? "\(line.item.name) × \(line.quantity)" : line.item.name)
                                     .font(.subheadline.weight(.medium))
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(line.reason.rawValue).font(.caption).foregroundStyle(Color.labelSecondary)
                             }
-                            Spacer()
+                            Spacer(minLength: Spacing.sm)
                             Text(Money.format(eur: line.price)).font(.subheadline).monospacedDigit()
+                                .lineLimit(1).fixedSize()
                             Button {
                                 withAnimation(reduceMotion ? .reducedFade : .snappyValue) { _ = removed.insert(line.item.id) }
                             } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(Color.labelTertiary)
-                                    .frame(width: 36, height: 36)
+                                // The mark stays small; the tap area is 44 pt and ends on the card's edge.
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.body)
+                                    .foregroundStyle(Color.labelTertiary)
+                                    .frame(width: 44, height: 44, alignment: .trailing)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(String(localized: "Remove \(line.item.name) from the suggestions", bundle: .app))
                         }
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 2)
                         if line.id != plan.lines.last?.id { Divider() }
                     }
                 }
@@ -93,11 +100,18 @@ struct WeeklyGroceryCard: View {
                 .accessibilityIdentifier("shop.weeklyPlan.addAll")
             }
             if !removed.isEmpty {
-                Button("Show removed suggestions again") { withAnimation { removed = [] } }
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
+                Button {
+                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { removed = [] }
+                } label: {
+                    Label("Show removed suggestions again", systemImage: "arrow.uturn.backward")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
-        .padding(16)
+        .padding(Spacing.lg)
         .premiumCard()
         .sensoryFeedback(.success, trigger: added)
         .animation(reduceMotion ? .reducedFade : .snappyValue, value: plan.lines.map(\.id))
