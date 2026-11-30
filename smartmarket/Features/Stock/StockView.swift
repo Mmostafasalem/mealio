@@ -44,15 +44,15 @@ struct StockView: View {
         let soon = filtered.filter { Self.usesSoon($0) }
         let rest = filtered.filter { !Self.usesSoon($0) }
         return List {
-            if !store.items.isEmpty {
-                Section {
-                    NavigationLink {
-                        CookWithWhatIHaveView()
-                    } label: {
-                        Label("Cook with what I have", systemImage: "frying.pan")
-                    }
-                    .accessibilityIdentifier("stock.cook")
+            // Always second, under the switch (UX layout "Shop: At home"); with an empty
+            // kitchen the cookbook says what to add.
+            Section {
+                NavigationLink {
+                    CookWithWhatIHaveView()
+                } label: {
+                    Label("Cook with what I have", systemImage: "frying.pan")
                 }
+                .accessibilityIdentifier("stock.cook")
             }
             if store.items.isEmpty {
                 // Its purpose in one sentence, and Add food under it (UX layout "Shop: At home").

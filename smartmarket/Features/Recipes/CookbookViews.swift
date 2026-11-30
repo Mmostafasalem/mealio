@@ -63,12 +63,12 @@ struct CookWithWhatIHaveView: View {
                     }
                 }
             } else if stock.items.isEmpty {
-                ContentUnavailableView("Your stock is empty", systemImage: "cabinet",
+                ContentUnavailableView("Nothing At home yet", systemImage: "house",
                                        description: Text(String(localized: "Add what's in your kitchen At home, and recipes that use it show up here. You can also search all \(all.count) recipes.", bundle: .app)))
                     .listRowBackground(Color.clear)
             } else if shown.isEmpty {
                 ContentUnavailableView("Nothing close yet", systemImage: "frying.pan",
-                                       description: Text(String(localized: "No recipe can be made with what's in stock or with one or two more things. Search to browse all \(all.count) recipes.", bundle: .app)))
+                                       description: Text(String(localized: "No recipe can be made with what's At home or with one or two more things. Search to browse all \(all.count) recipes.", bundle: .app)))
                     .listRowBackground(Color.clear)
             } else {
                 let ready = shown.filter { $0.missing.isEmpty }
