@@ -19,7 +19,7 @@ final class PolishMealsShotTests: XCTestCase {
 
     private var styleArguments: [String] {
         switch style {
-        case "dark": return ["-AppleInterfaceStyle", "Dark", "-voiceLanguage_v1", "en"]
+        case "dark": return ["-AppleInterfaceStyle", "Dark", "-appearanceOverride_v1", "dark", "-voiceLanguage_v1", "en"]
         case "large": return ["-AppleInterfaceStyle", "Light", "-voiceLanguage_v1", "en",
                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
         case "de", "ar": return ["-AppleInterfaceStyle", "Light", "-voiceLanguage_v1", style]
