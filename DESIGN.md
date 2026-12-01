@@ -232,6 +232,13 @@ Rules:
   the next meal (with a "View meal" button); without meals too, the groceries card or the training
   card. Quests are off for new people (Profile › Features › Daily quests), show "N days this week",
   never a streak or "Start a streak", and a missed day shows nothing negative.
+- **Profile structure** (UX review N18): the person's card, then four headed groups: My goals
+  (Goals & targets), Food preferences (Food & diet), App settings (Features, Currency & prices,
+  Appearance, Language, Notifications) and Privacy and help (AI & account, Data & iCloud, Help &
+  legal). Language is one page: the language picker at the top, then the voice settings (what
+  listens, read answers aloud, the offline model and its credits); there is no separate Voice row.
+  Long explanations go one level down ("What's synced"), except what online AI sends and who
+  receives it, which stays under the AI switch so it is read before AI is turned on.
 - **Cards:** one leading edge and one trailing edge per card: icon column, text and controls align
   to the same x. Rows keep icons in one column and chevrons in one column.
 - **Onboarding:** one question per screen in `OnboardingScaffold`: back button and a "3 / 11"
@@ -285,6 +292,8 @@ All corners are continuous (squircle) curves.
 | Exercise picture | `ExercisePictureView` | RepDB start and finish pictures, clothes tinted with `progress`, on a light tile; credit line underneath |
 | Shopping list row | `ShoppingListRow` | A 44 pt bought circle (open: secondary ink; ticked: `progress` fill), the name (body) with why Nourlo added it under it (footnote, sparkles), "2 ×" in secondary ink and the estimated price. Tapping "2 ×" opens a neutral − / + (ink on the grey fill, 44 pt each) and Remove in the row; never an accent stepper on every row. Rows sit in aisle cards; bought food moves to a "Bought" group, struck through, until cleared. Stacks at accessibility sizes |
 | At home row | `StockView` rows | Name, amount ("500 g available"), use-by date (red with an icon once past), chevron to its details; grouped Use soon (past or within 3 days) and Everything else, Cook with what I have first, Add food last |
+| Sync status | `SyncStatusRow` (Profile › Data & iCloud) | One status at a time under the iCloud switch: Syncing…, "Last synced …", or "Couldn't sync. Your changes are saved on this iPhone." (the reason when known) with one "Try again". No switch where sync can't work (a status line instead); no separate "Sync now" |
+| Reminder days | `RemindersView` day circles | The one exception to "no ticks" (UX review N20): a chosen day is filled with the accent **and** carries a small ink tick badge; an open day has a hairline ring, so the two read apart in greyscale. Each day is a full seventh of the row, 44 pt tall; VoiceOver reads the full day name and "Selected" / "Not selected". A reminder that is off hides its time (kept for when it is turned back on); the master "Reminders" control is a standard switch |
 | Undo | `UndoToast` | Ink bar at the bottom with what happened (icon + sentence) and Undo, 8 s. Used instead of a confirmation for anything that can be put back: remove, Clear list, Clear bought, bought → At home |
 | Lists and settings | system `List(.insetGrouped)` | Profile pages, libraries; rows use the 44 pt minimum height |
 | Legal pages | `LegalDocumentView` | Markdown read as title, date, headings, bullets and flowing paragraphs |
@@ -319,5 +328,6 @@ and the app, `reducedFade` (0.2 s) when Reduce Motion is on. Haptics: selection 
 - Don't show retailer names or use location; there is one catalogue with estimated prices.
 - Don't draw, pose or animate exercise figures; exercises use RepDB pictures only.
 - Don't use sliders for numbers (use `RulerPicker`) or tick boxes for selection (use the
-  selection outline).
+  selection outline). Exception: reminder days carry a tick badge with their fill, because
+  the outline doesn't fit circles that small (see Reminder days above).
 - Don't let onboarding screens scroll.
