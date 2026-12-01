@@ -773,7 +773,56 @@
     },
     "%@ %@" : {
       "extractionState" : "manual",
-      "localizations" : {}
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        }
+      }
     },
     "%@ %@ available" : {
       "extractionState" : "manual",
@@ -883,11 +932,109 @@
     },
     "%@ %@ g" : {
       "extractionState" : "manual",
-      "localizations" : {}
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ غ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ 克"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ g"
+          }
+        }
+      }
     },
     "%@ %@ · %@" : {
       "extractionState" : "manual",
-      "localizations" : {}
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ · %@"
+          }
+        }
+      }
     },
     "%@ %@ · %@ kcal" : {
       "extractionState" : "manual",
@@ -1368,7 +1515,56 @@
     },
     "%@ g" : {
       "extractionState" : "manual",
-      "localizations" : {}
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ غ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 克"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g"
+          }
+        }
+      }
     },
     "%@ is already in the library. It won't be made twice; Add puts it in the workout." : {
       "extractionState" : "manual",
@@ -3916,7 +4112,56 @@
     },
     "%@ ×" : {
       "extractionState" : "manual",
-      "localizations" : {}
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ×"
+          }
+        }
+      }
     },
     "%@, %@ kcal" : {
       "extractionState" : "manual",
@@ -8637,7 +8882,56 @@
     },
     "%lld%%" : {
       "extractionState" : "manual",
-      "localizations" : {}
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        }
+      }
     },
     "%lld%% of budget" : {
       "extractionState" : "manual",
@@ -20882,6 +21176,59 @@
         }
       }
     },
+    "Add what you ate, snap a meal or add a recipe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag ein, was du gegessen hast, fotografiere eine Mahlzeit oder füge ein Rezept hinzu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra lo que comiste, haz una foto de tu comida o añade una receta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notez ce que vous avez mangé, photographiez un repas ou ajoutez une recette"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишите, что вы съели, сфотографируйте еду или добавьте рецепт"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įrašykite, ką suvalgėte, nufotografuokite valgį arba pridėkite receptą"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل ما أكلته أو صوّر وجبة أو أضف وصفة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录吃了什么、拍下一餐或添加食谱"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食べたものを記録、食事を撮影、またはレシピを追加"
+          }
+        }
+      }
+    },
     "Add what you need this week in Shop. Your budget is %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22150,6 +22497,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ワークアウトに追加します"
+          }
+        }
+      }
+    },
+    "Adds nothing to your food log." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nicht in dein Ernährungstagebuch eingetragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se añade nada a tu registro de comidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N'ajoute rien à votre journal alimentaire."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В дневник питания ничего не добавляется."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Į maisto žurnalą nieko neįrašoma."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُضاف شيء إلى سجل طعامك."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不会记入你的饮食记录。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食事の記録には何も追加されません。"
           }
         }
       }
@@ -23532,6 +23932,59 @@
         }
       }
     },
+    "Age and gender set your calorie estimate; you can change them in Profile later. Your name is optional." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter und Geschlecht bestimmen deinen geschätzten Kalorienbedarf; du kannst sie später im Profil ändern. Dein Name ist freiwillig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La edad y el género determinan tu estimación de calorías; puedes cambiarlos luego en Perfil. Tu nombre es opcional."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'âge et le genre servent à estimer vos calories ; vous pourrez les changer plus tard dans Profil. Votre prénom est facultatif."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возраст и пол нужны для оценки калорий; их можно изменить позже в профиле. Имя указывать не обязательно."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amžius ir lytis lemia jūsų kalorijų įvertį; vėliau juos galite pakeisti profilyje. Vardas neprivalomas."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحدد العمر والجنس تقدير السعرات لديك، ويمكنك تغييرهما لاحقًا من الملف الشخصي. الاسم اختياري."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年龄和性别用于估算你的热量，之后可以在“我的”中修改。名字可不填。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢と性別はカロリーの目安に使われます。あとでプロフィールから変更できます。名前は任意です。"
+          }
+        }
+      }
+    },
     "Age and gender set your daily calories. Your name is optional." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24217,6 +24670,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記録したすべての食品"
+          }
+        }
+      }
+    },
+    "All of it: %@ kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles zusammen: %@ kcal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo: %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tout : %@ kcal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё вместе: %@ ккал"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iš viso: %@ kcal"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكل: %@ سعرة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部：%@ 千卡"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部で %@ kcal"
+          }
+        }
+      }
+    },
+    "All on your list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles auf deiner Liste"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo está en tu lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est sur votre liste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё уже в списке"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viskas jau sąraše"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلها في قائمتك"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "都已在清单上"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてリストにあります"
           }
         }
       }
@@ -26602,6 +27161,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日まだ記録していないものはありますか？1分で終わります。"
+          }
+        }
+      }
+    },
+    "App settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Einstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages de l'app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки приложения"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programėlės nustatymai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات التطبيق"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用设置"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの設定"
           }
         }
       }
@@ -49555,6 +50167,59 @@
         }
       }
     },
+    "Calorie and food tracking is off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorien- und Essensprotokoll ist aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El registro de calorías y comidas está desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le suivi des calories et des repas est désactivé"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учёт калорий и еды выключен"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorijų ir maisto sekimas išjungtas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبّع السعرات والطعام متوقف"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热量和饮食记录已关闭"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カロリーと食事の記録はオフです"
+          }
+        }
+      }
+    },
     "Calorie insights" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -54639,6 +55304,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更"
+          }
+        }
+      }
+    },
+    "Change %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить: %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keisti: %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を変更"
           }
         }
       }
@@ -63282,6 +64000,59 @@
         }
       }
     },
+    "Close %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ schließen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть: %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uždaryti: %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を閉じる"
+          }
+        }
+      }
+    },
     "Close grip push ups" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -66568,6 +67339,112 @@
         }
       }
     },
+    "Continue with %lld foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter mit %lld Lebensmitteln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con %lld alimentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec %lld aliments"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить: продуктов — %lld"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tęsti su %lld produktais"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتابعة بـ %lld طعامًا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用这 %lld 种食物继续"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 品で続ける"
+          }
+        }
+      }
+    },
+    "Continue with about %lld foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter mit etwa %lld Lebensmitteln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con unos %lld alimentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec environ %lld aliments"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить: продуктов — около %lld"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tęsti su maždaug %lld produktų"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتابعة بنحو %lld طعامًا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用约 %lld 种食物继续"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 %lld 品で続ける"
+          }
+        }
+      }
+    },
     "Continue workout" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -69801,6 +70678,59 @@
         }
       }
     },
+    "Couldn't change the sync setting. Your data stays on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sync-Einstellung konnte nicht geändert werden. Deine Daten bleiben auf diesem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el ajuste de sincronización. Tus datos se quedan en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de modifier le réglage de synchronisation. Vos données restent sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить настройку синхронизации. Данные остаются на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko pakeisti sinchronizavimo nustatymo. Jūsų duomenys lieka šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تغيير إعداد المزامنة. تبقى بياناتك على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改同步设置。你的数据仍保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期の設定を変更できませんでした。データはこの iPhone に残っています。"
+          }
+        }
+      }
+    },
     "Couldn't find ingredient lines with amounts. Paste just the ingredients, one per line (\"200 g pasta\")." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -70433,6 +71363,271 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appleヘルスケアに保存できませんでした。ヘルスケアApp → 共有 → App → Nourloでアクセスを許可してください。"
+          }
+        }
+      }
+    },
+    "Couldn't sync right now. Your changes are saved on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade keine Synchronisierung möglich. Deine Änderungen sind auf diesem iPhone gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo sincronizar ahora. Tus cambios están guardados en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation impossible pour le moment. Vos modifications sont enregistrées sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас не удалось синхронизировать. Изменения сохранены на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiuo metu nepavyko sinchronizuoti. Pakeitimai išsaugoti šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت المزامنة الآن. تغييراتك محفوظة على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时无法同步。你的更改已保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今は同期できませんでした。変更はこの iPhone に保存されています。"
+          }
+        }
+      }
+    },
+    "Couldn't sync. Your changes are saved on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierung fehlgeschlagen. Deine Änderungen sind auf diesem iPhone gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo sincronizar. Tus cambios están guardados en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de la synchronisation. Vos modifications sont enregistrées sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось синхронизировать. Изменения сохранены на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko sinchronizuoti. Pakeitimai išsaugoti šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت المزامنة. تغييراتك محفوظة على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法同步。你的更改已保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期できませんでした。変更はこの iPhone に保存されています。"
+          }
+        }
+      }
+    },
+    "Couldn't sync: this iPhone isn't signed in to iCloud. Your changes are saved on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Synchronisierung: Dieses iPhone ist nicht bei iCloud angemeldet. Deine Änderungen sind auf diesem iPhone gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo sincronizar: este iPhone no tiene iCloud iniciado. Tus cambios están guardados en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation impossible : cet iPhone n'est pas connecté à iCloud. Vos modifications sont enregistrées sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось синхронизировать: на этом iPhone не выполнен вход в iCloud. Изменения сохранены на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko sinchronizuoti: šiame iPhone neprisijungta prie iCloud. Pakeitimai išsaugoti šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت المزامنة: لم يُسجَّل الدخول إلى iCloud على هذا الـ iPhone. تغييراتك محفوظة على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法同步：这台 iPhone 未登录 iCloud。你的更改已保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期できません：この iPhone は iCloud にサインインしていません。変更はこの iPhone に保存されています。"
+          }
+        }
+      }
+    },
+    "Couldn't sync: this iPhone now uses a different Apple Account. Your changes are saved on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Synchronisierung: Dieses iPhone nutzt jetzt einen anderen Apple Account. Deine Änderungen sind auf diesem iPhone gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo sincronizar: este iPhone usa ahora otra cuenta de Apple. Tus cambios están guardados en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation impossible : cet iPhone utilise maintenant un autre compte Apple. Vos modifications sont enregistrées sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось синхронизировать: на этом iPhone теперь другой Аккаунт Apple. Изменения сохранены на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko sinchronizuoti: šiame iPhone dabar naudojama kita Apple paskyra. Pakeitimai išsaugoti šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت المزامنة: يستخدم هذا الـ iPhone الآن حساب Apple مختلفًا. تغييراتك محفوظة على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法同步：这台 iPhone 现在使用的是另一个 Apple 账户。你的更改已保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期できません：この iPhone は別の Apple アカウントを使っています。変更はこの iPhone に保存されています。"
+          }
+        }
+      }
+    },
+    "Couldn't sync: your shopping data is too large for iCloud. Your changes are saved on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Synchronisierung: Deine Einkaufsdaten sind zu groß für iCloud. Deine Änderungen sind auf diesem iPhone gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo sincronizar: tus datos de compra son demasiado grandes para iCloud. Tus cambios están guardados en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation impossible : vos données de courses sont trop volumineuses pour iCloud. Vos modifications sont enregistrées sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось синхронизировать: данные о покупках слишком велики для iCloud. Изменения сохранены на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko sinchronizuoti: pirkinių duomenys per dideli iCloud. Pakeitimai išsaugoti šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت المزامنة: بيانات التسوق أكبر من أن تُحفظ في iCloud. تغييراتك محفوظة على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法同步：你的购物数据太大，无法存入 iCloud。你的更改已保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期できません：買い物データが iCloud には大きすぎます。変更はこの iPhone に保存されています。"
           }
         }
       }
@@ -75998,6 +77193,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべてのデータを削除"
+          }
+        }
+      }
+    },
+    "Delete data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les données"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить данные"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ištrinti duomenis"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف البيانات"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除数据"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを削除"
           }
         }
       }
@@ -87821,6 +89069,59 @@
         }
       }
     },
+    "Email support" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support per E-Mail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir a soporte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire à l'assistance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать в поддержку"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rašyti pagalbai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مراسلة الدعم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件联系支持"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールでサポートに連絡"
+          }
+        }
+      }
+    },
     "Emmental" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -89566,6 +90867,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推定量"
+          }
+        }
+      }
+    },
+    "Estimated from the food and amount. Tap to type your own." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzt aus Lebensmittel und Menge. Tippe, um selbst einen Wert einzugeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir del alimento y la cantidad. Toca para escribir el tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimé d'après l'aliment et la quantité. Touchez pour saisir votre valeur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка по продукту и количеству. Нажмите, чтобы ввести своё значение."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įvertinta pagal produktą ir kiekį. Palieskite, kad įvestumėte savo."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقدير حسب الطعام والكمية. اضغط لكتابة قيمتك."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据食物和分量估算。轻点可自己输入。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食品と量からの推定値です。タップして自分で入力できます。"
           }
         }
       }
@@ -95502,6 +96856,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このiPhone上で翻訳される食品名"
+          }
+        }
+      }
+    },
+    "Food preferences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essensvorlieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferencias de comida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préférences alimentaires"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пищевые предпочтения"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitybos pageidavimai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفضيلات الطعام"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮食偏好"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食の好み"
           }
         }
       }
@@ -106159,6 +107566,59 @@
         }
       }
     },
+    "Gender only changes your calorie estimate. Other uses the midpoint between the male and female formulas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Geschlecht ändert nur deinen geschätzten Kalorienbedarf. „Divers“ nutzt den Mittelwert der Formeln für Männer und Frauen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El género solo cambia tu estimación de calorías. «Otro» usa el punto medio entre las fórmulas masculina y femenina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le genre ne change que l'estimation de vos calories. « Autre » utilise la moyenne des formules homme et femme."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пол влияет только на оценку калорий. «Другое» использует среднее между мужской и женской формулами."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytis keičia tik kalorijų įvertį. „Kita“ naudoja vidurkį tarp vyrų ir moterų formulių."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يغيّر الجنس إلا تقدير السعرات. يستخدم خيار «آخر» المتوسط بين معادلتي الذكور والإناث."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性别只影响热量估算。“其他”使用男性与女性公式的中间值。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性別はカロリーの目安にだけ使われます。「その他」は男性と女性の計算式の中間値を使います。"
+          }
+        }
+      }
+    },
     "Generate a plan tailored to your goals and favourite foods." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -113522,6 +114982,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "買い物と予算"
+          }
+        }
+      }
+    },
+    "Groceries and budget are off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkauf und Budget sind aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La compra y el presupuesto están desactivados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les courses et le budget sont désactivés"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупки и бюджет выключены"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirkiniai ir biudžetas išjungti"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسوق والميزانية متوقفان"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购物和预算已关闭"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物と予算はオフです"
           }
         }
       }
@@ -156297,6 +157810,59 @@
         }
       }
     },
+    "Log by voice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per Sprache eintragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar por voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noter à la voix"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать голосом"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įrašyti balsu"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل بالصوت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音记录"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声で記録"
+          }
+        }
+      }
+    },
     "Log food" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -165784,6 +167350,59 @@
         }
       }
     },
+    "Meal planning is off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essensplanung ist aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planificación de comidas está desactivada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planification des repas est désactivée"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Планирование еды выключено"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valgių planavimas išjungtas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطيط الوجبات متوقف"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "餐食计划已关闭"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "献立づくりはオフです"
+          }
+        }
+      }
+    },
     "Meal plans, groceries, workouts, recipes and food logging all work on this iPhone. Your food log and body measurements stay on it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -171080,6 +172699,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マイカート"
+          }
+        }
+      }
+    },
+    "My goals" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Ziele"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis objetivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes objectifs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои цели"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mano tikslai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أهدافي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的目标"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標"
           }
         }
       }
@@ -178084,6 +179756,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未評価"
+          }
+        }
+      }
+    },
+    "Not selected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht ausgewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No seleccionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sélectionné"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не выбрано"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepasirinkta"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير محدد"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未選択"
           }
         }
       }
@@ -185190,6 +186915,59 @@
         }
       }
     },
+    "On-device dictation isn't available for this language on this iPhone. Profile › Language says how to add it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktieren auf dem Gerät ist für diese Sprache auf diesem iPhone nicht verfügbar. Unter Profil › Sprache steht, wie du es hinzufügst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dictado en el dispositivo no está disponible para este idioma en este iPhone. En Perfil › Idioma se explica cómo añadirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dictée sur l'appareil n'est pas disponible pour cette langue sur cet iPhone. Profil › Langue explique comment l'ajouter."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка на устройстве недоступна для этого языка на этом iPhone. В разделе Профиль › Язык сказано, как её добавить."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktavimas įrenginyje šia kalba šiame iPhone negalimas. Profilis › Kalba paaiškina, kaip jį pridėti."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإملاء على الجهاز غير متاح لهذه اللغة على هذا الـ iPhone. يشرح الملف الشخصي › اللغة كيفية إضافته."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 iPhone 不支持该语言的设备端听写。可在“我的 › 语言”中查看添加方法。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この iPhone ではこの言語の端末内音声入力を使えません。追加方法はプロフィール › 言語に書かれています。"
+          }
+        }
+      }
+    },
     "On-device dictation isn't available for this language on this iPhone. Profile › Voice says how to add it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -190755,6 +192533,59 @@
         }
       }
     },
+    "Optional. Food near its date shows under Use soon." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Lebensmittel kurz vor dem Datum erscheinen unter „Bald verbrauchen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Lo que esté cerca de su fecha aparece en «Usar pronto»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Les aliments proches de leur date apparaissent dans « À consommer bientôt »."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необязательно. Продукты с близким сроком появятся в разделе «Использовать скоро»."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprivaloma. Produktai, kurių data artėja, rodomi skiltyje „Suvartoti greitai“."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختياري. يظهر الطعام القريب من تاريخه ضمن «يُستخدم قريبًا»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选。临近日期的食物会显示在“尽快食用”中。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意。期限が近い食品は「早めに使う」に表示されます。"
+          }
+        }
+      }
+    },
     "Optional. Saves food and tracked workouts to Apple Health and reads weight, steps and active energy. Health data stays on this iPhone and isn't sent anywhere." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -190804,6 +192635,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任意。食品と計測したワークアウトをAppleヘルスケアに保存し、体重、歩数、アクティブエネルギーを読み取ります。ヘルスケアのデータはこのiPhoneに留まり、どこにも送信されません。"
+          }
+        }
+      }
+    },
+    "Optional. Your shopping list, cart, budget and price corrections, in your private iCloud." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Deine Einkaufsliste, dein Budget und deine Preiskorrekturen in deiner privaten iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Tu lista de la compra, presupuesto y correcciones de precios, en tu iCloud privado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Votre liste de courses, votre budget et vos corrections de prix, dans votre iCloud privé."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необязательно. Ваш список покупок, бюджет и исправления цен — в вашем личном iCloud."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprivaloma. Jūsų pirkinių sąrašas, biudžetas ir kainų pataisos jūsų privačiame iCloud."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختياري. قائمة التسوق والميزانية وتصحيحات الأسعار في iCloud الخاص بك."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选。你的购物清单、预算和价格修正，保存在你的私人 iCloud 中。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意。買い物リスト、予算、価格の修正をあなた専用の iCloud に。"
           }
         }
       }
@@ -204324,6 +206208,112 @@
       }
     },
     "Privacy Policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика конфиденциальности"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privatumo politika"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسة الخصوصية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        }
+      }
+    },
+    "Privacy and help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz und Hilfe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad y ayuda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité et aide"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфиденциальность и помощь"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privatumas ir pagalba"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخصوصية والمساعدة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私与帮助"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーとヘルプ"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -229180,6 +231170,59 @@
         }
       }
     },
+    "Selected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionné"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasirinkta"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محدد"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択済み"
+          }
+        }
+      }
+    },
     "Selection outline" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -237444,6 +239487,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選んだ食品だけを表示します"
+          }
+        }
+      }
+    },
+    "Shows other foods, the amount, the calories and Remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt andere Lebensmittel, die Menge, die Kalorien und Entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra otros alimentos, la cantidad, las calorías y Quitar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche d'autres aliments, la quantité, les calories et Retirer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает другие продукты, количество, калории и «Убрать»"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodo kitus produktus, kiekį, kalorijas ir „Pašalinti“"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض أطعمة أخرى والكمية والسعرات وزر الإزالة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示其他食物、分量、热量和“移除”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの食品、量、カロリー、削除を表示"
           }
         }
       }
@@ -245875,6 +247971,59 @@
         }
       }
     },
+    "Skip and use everyday foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen und Alltagslebensmittel nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar y usar alimentos de siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer et utiliser des aliments courants"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить и взять обычные продукты"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praleisti ir naudoti įprastus produktus"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطَّ واستخدم أطعمة يومية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过，使用日常食物"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップして定番の食品を使う"
+          }
+        }
+      }
+    },
     "Skip to the next day" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -250694,6 +252843,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "音声はこのiPhone上でテキストに変換されます。音声が録音、保存、送信されることはありません。使うには＋をタップして「コマンドを話す」を選んでください。"
+          }
+        }
+      }
+    },
+    "Speech is turned into text on this iPhone. The sound is never recorded, stored or sent anywhere. To use it, tap the microphone on Home, or tap Nourlo and choose Log by voice." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache wird auf diesem iPhone in Text umgewandelt. Der Ton wird nie aufgenommen, gespeichert oder irgendwohin gesendet. Tippe dazu auf Start auf das Mikrofon oder tippe auf Nourlo und wähle „Per Sprache eintragen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voz se convierte en texto en este iPhone. El sonido nunca se graba, guarda ni envía. Para usarlo, toca el micrófono en Inicio o toca Nourlo y elige Registrar por voz."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voix est transformée en texte sur cet iPhone. Le son n'est jamais enregistré, conservé ni envoyé. Pour l'utiliser, touchez le micro sur Accueil, ou touchez Nourlo et choisissez Noter à la voix."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь превращается в текст на этом iPhone. Звук никогда не записывается, не хранится и никуда не отправляется. Чтобы воспользоваться, нажмите микрофон на главной или нажмите Nourlo и выберите «Записать голосом»."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalba paverčiama tekstu šiame iPhone. Garsas niekada neįrašomas, nesaugomas ir niekur nesiunčiamas. Norėdami naudoti, palieskite mikrofoną Pradžioje arba palieskite Nourlo ir pasirinkite „Įrašyti balsu“."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحوَّل الكلام إلى نص على هذا الـ iPhone. لا يُسجَّل الصوت ولا يُحفظ ولا يُرسل إلى أي مكان. لاستخدامه، اضغط على الميكروفون في الرئيسية، أو اضغط على Nourlo واختر «سجّل بالصوت»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音在这台 iPhone 上转为文字。声音从不录制、保存或发送到任何地方。使用方法：轻点首页上的麦克风，或轻点 Nourlo 并选择“语音记录”。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声はこの iPhone 上で文字になります。音声が録音、保存、送信されることはありません。使うには、ホームのマイクをタップするか、Nourlo をタップして「声で記録」を選びます。"
           }
         }
       }
@@ -272799,6 +275001,112 @@
         }
       }
     },
+    "Syncing…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird synchronisiert …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация…"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinchronizuojama…"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ المزامنة…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期中…"
+          }
+        }
+      }
+    },
+    "Syncs by itself when your shopping changes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiert sich selbst, wenn sich dein Einkauf ändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se sincroniza sola cuando cambian tus compras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se synchronise toute seule quand vos courses changent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизируется сама, когда меняются покупки."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinchronizuojama savaime, kai pasikeičia pirkiniai."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم المزامنة تلقائيًا عند تغيّر مشترياتك."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购物内容变化时会自动同步。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物が変わると自動で同期します。"
+          }
+        }
+      }
+    },
     "T-bar row" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -279318,6 +281626,59 @@
         }
       }
     },
+    "The budget bar fills as your shopping list grows and turns red only if the list costs more than the budget. Under it you see how much is left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Budgetbalken füllt sich mit deiner Einkaufsliste und wird nur rot, wenn die Liste mehr kostet als das Budget. Darunter siehst du, wie viel übrig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barra del presupuesto se llena a medida que crece tu lista y solo se pone roja si la lista cuesta más que el presupuesto. Debajo ves cuánto te queda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barre du budget se remplit à mesure que votre liste grandit et ne devient rouge que si la liste coûte plus que le budget. En dessous, vous voyez ce qu'il reste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полоса бюджета заполняется по мере роста списка и краснеет, только если список дороже бюджета. Под ней видно, сколько осталось."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biudžeto juosta pildosi augant sąrašui ir parausta tik tada, kai sąrašas kainuoja daugiau nei biudžetas. Po ja matote, kiek liko."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمتلئ شريط الميزانية كلما كبرت قائمة التسوق، ولا يتحول إلى الأحمر إلا إذا تجاوزت تكلفة القائمة الميزانية. تحته ترى المتبقي."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预算条会随购物清单增加而填满，只有清单花费超过预算时才会变红。下方显示还剩多少。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算バーは買い物リストが増えるにつれて伸び、リストが予算を超えたときだけ赤くなります。その下に残りの金額が表示されます。"
+          }
+        }
+      }
+    },
     "The camera may be in use by another app. Close this and try again, or search for the food instead." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -282600,6 +284961,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "これは%@ kcalを下回っています。Nourloが医師の助言なしに計画する最低ラインです。"
+          }
+        }
+      }
+    },
+    "This language needs the offline speech model. Download it in Profile › Language." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sprache braucht das Offline-Sprachmodell. Lade es unter Profil › Sprache herunter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este idioma necesita el modelo de voz sin conexión. Descárgalo en Perfil › Idioma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette langue nécessite le modèle vocal hors ligne. Téléchargez-le dans Profil › Langue."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого языка нужна офлайн-модель речи. Скачайте её в разделе Профиль › Язык."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiai kalbai reikia neprisijungus veikiančio kalbos modelio. Atsisiųskite jį skiltyje Profilis › Kalba."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج هذه اللغة إلى نموذج الكلام دون اتصال. نزّله من الملف الشخصي › اللغة."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该语言需要离线语音模型。请在“我的 › 语言”中下载。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この言語にはオフライン音声モデルが必要です。プロフィール › 言語からダウンロードしてください。"
           }
         }
       }
@@ -302267,6 +304681,59 @@
         }
       }
     },
+    "What's synced" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was synchronisiert wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué se sincroniza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est synchronisé"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что синхронизируется"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas sinchronizuojama"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما الذي تتم مزامنته"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步哪些内容"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期される内容"
+          }
+        }
+      }
+    },
     "What's your current weight?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -307090,6 +309557,59 @@
         }
       }
     },
+    "Workouts are off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts sind aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los entrenamientos están desactivados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entraînements sont désactivés"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировки выключены"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treniruotės išjungtos"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التمارين متوقفة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练已关闭"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トレーニングはオフです"
+          }
+        }
+      }
+    },
     "Workouts you do in workout mode show up here, with every set." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -311701,6 +314221,59 @@
         }
       }
     },
+    "Your own figure. Tap to change it or use the estimate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein eigener Wert. Tippe, um ihn zu ändern oder die Schätzung zu nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propia cifra. Toca para cambiarla o usar la estimación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre propre valeur. Touchez pour la modifier ou utiliser l'estimation."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше значение. Нажмите, чтобы изменить его или вернуть оценку."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jūsų skaičius. Palieskite, kad pakeistumėte arba naudotumėte įvertį."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رقمك الخاص. اضغط لتغييره أو لاستخدام التقدير."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己填的数值。轻点可修改或改用估算值。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で入力した値です。タップして変更するか、推定値に戻せます。"
+          }
+        }
+      }
+    },
     "Your photo stays on this iPhone. It isn't synced to iCloud or sent anywhere." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -314669,6 +317242,59 @@
         }
       }
     },
+    "iCloud sync isn't available in this version of Nourlo. Your data stays on this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Sync ist in dieser Version von Nourlo nicht verfügbar. Deine Daten bleiben auf diesem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización con iCloud no está disponible en esta versión de Nourlo. Tus datos se quedan en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation iCloud n'est pas disponible dans cette version de Nourlo. Vos données restent sur cet iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация с iCloud недоступна в этой версии Nourlo. Данные остаются на этом iPhone."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sinchronizavimas šioje Nourlo versijoje negalimas. Jūsų duomenys lieka šiame iPhone."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مزامنة iCloud غير متاحة في هذا الإصدار من Nourlo. تبقى بياناتك على هذا الـ iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Nourlo 不支持 iCloud 同步。你的数据仍保存在这台 iPhone 上。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンの Nourlo では iCloud 同期を使えません。データはこの iPhone に残ります。"
+          }
+        }
+      }
+    },
     "kcal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -316308,6 +318934,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "/%lld g · 目標達成"
+          }
+        }
+      }
+    },
+    "of %lld kcal · %lld foods logged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von %lld kcal · %lld Lebensmittel eingetragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %lld kcal · %lld alimentos registrados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur %lld kcal · %lld aliments notés"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "из %lld ккал · записано продуктов: %lld"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iš %lld kcal · įrašyta produktų: %lld"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %lld سعرة · %lld أطعمة مسجلة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共 %lld 千卡 · 已记录 %lld 种食物"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal 中 · %lld 品を記録"
+          }
+        }
+      }
+    },
+    "of %lld kcal · 1 food logged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von %lld kcal · 1 Lebensmittel eingetragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %lld kcal · 1 alimento registrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur %lld kcal · 1 aliment noté"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "из %lld ккал · записан 1 продукт"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iš %lld kcal · įrašytas 1 produktas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %lld سعرة · طعام واحد مسجل"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共 %lld 千卡 · 已记录 1 种食物"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal 中 · 1 品を記録"
           }
         }
       }
