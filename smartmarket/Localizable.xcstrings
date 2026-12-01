@@ -313638,6 +313638,59 @@
         }
       }
     },
+    "Your goals, food, settings and privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Ziele, Essen, Einstellungen und Datenschutz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus objetivos, comida, ajustes y privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos objectifs, repas, réglages et confidentialité"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши цели, питание, настройки и конфиденциальность"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jūsų tikslai, maistas, nustatymai ir privatumas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أهدافك وطعامك وإعداداتك وخصوصيتك"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目标、饮食、设置和隐私"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標、食事、設定、プライバシー"
+          }
+        }
+      }
+    },
     "Your height" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -39,6 +39,8 @@ struct QuickActionsMenu: View {
         // is in Profile › Help & legal).
         Item(id: "pageHelp", title: "Help with this page", detail: "Nourlo shows you how this page works",
              symbol: "questionmark.circle.fill", choice: .pageHelp),
+        Item(id: MealioQuickAction.profile.rawValue, title: "Profile", detail: "Your goals, food, settings and privacy",
+             symbol: "person.crop.circle.fill", choice: .action(.profile)),
         // Behind "More": shortcuts to sheets that also open from Home and Shop.
         Item(id: MealioQuickAction.logFood.rawValue, title: "Log food", detail: "Add what you ate, snap a meal or add a recipe",
              symbol: "fork.knife", choice: .action(.logFood)),
@@ -60,7 +62,7 @@ struct QuickActionsMenu: View {
         }.filter { $0.choice != .chat || offersChat }
     }
 
-    /// The first pills (Log by voice, Ask Nourlo, Help with this page) and the ones behind "More".
+    /// The first pills (Log by voice, Ask Nourlo, Help with this page, Profile) and the ones behind "More".
     static func split(_ items: [Item]) -> (head: [Item], rest: [Item]) {
         let first = Set(FeatureLayout.nourloMenuFirst)
         return (items.filter { first.contains($0.id) }, items.filter { !first.contains($0.id) })
@@ -265,6 +267,7 @@ struct QuickActionsMenu: View {
         case "stock": return Color(.systemBrown)
         case MealioQuickAction.groceries.rawValue: return Color(.systemGreen)
         case "pageHelp": return Color(.systemYellow)
+        case MealioQuickAction.profile.rawValue: return Color(.systemTeal)
         default: return Color(.systemGray)
         }
     }

@@ -522,12 +522,23 @@ final class ReleaseSmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["quickActions.pageHelp"].exists)
         XCTAssertTrue(app.buttons["quickActions.done"].exists, "a close badge on Nourlo")
         XCTAssertFalse(app.buttons["quickActions.logFood"].exists, "shortcuts wait behind More")
-        XCTAssertFalse(app.buttons["quickActions.profile"].exists, "Profile opens from the avatar")
+        XCTAssertTrue(app.buttons["quickActions.profile"].exists, "Profile opens from Nourlo as well as the avatar")
         XCTAssertFalse(app.buttons["quickActions.meals"].exists, "Meals is a tab")
         capture("nourlo-pills")
         chooseQuickAction("logFood", in: app)
         XCTAssertTrue(app.textFields["Search foods"].waitForExistence(timeout: 8))
         capture("nourlo-log-shortcut")
+    }
+
+    /// Profile opens from Nourlo's menu on any tab (owner, 1 Dec 2026), not only from Home's avatar.
+    func testNourloMenuOpensProfileFromAnotherTab() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO"]
+        launchForTesting(app)
+        XCTAssertTrue(app.tabBars.buttons["Train"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Train"].tap()
+        chooseQuickAction("profile", in: app)
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 8), "Profile opens from Nourlo")
     }
 
     /// Steps through the open tour with Next until `last` is shown (or it ends),

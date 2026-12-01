@@ -140,19 +140,22 @@ enum FeatureLayout {
     }
 
     /// The Nourlo menu's first pills (UX review N09: one Nourlo menu with "Log by voice",
-    /// "Ask Nourlo" and "Help with this page"). Everything else waits behind "More".
-    static let nourloMenuFirst: [String] = ["voice", "chat", "pageHelp"]
+    /// "Ask Nourlo" and "Help with this page"), plus Profile (owner, 1 Dec 2026: "add ability
+    /// to access profile from nourlo bowl button"). Everything else waits behind "More".
+    static let nourloMenuFirst: [String] = ["voice", "chat", "pageHelp", MealioQuickAction.profile.rawValue]
 
     /// Pill ids in Nourlo's menu (matching `quickActions.<id>` identifiers), in order:
     /// the three first pills, then the shortcuts behind "More". Only actions for the
     /// features that are on; chat is filtered again by the menu (online AI offered).
-    /// Nothing that is only a tab or the avatar (Explore meals, Start workout, Profile)
-    /// and nothing reached from another pill (Snap a meal and Add a recipe are in Log food).
+    /// Nothing that is only a tab (Explore meals, Start workout) and nothing reached from
+    /// another pill (Snap a meal and Add a recipe are in Log food). Profile is the one
+    /// exception: the owner wants it from Nourlo as well as the avatar on Home.
     static func quickActionIDs(for features: Set<AppFeature>) -> [String] {
         var ids: [String] = []
         if showsVoice(features) { ids.append("voice") }
         ids.append("chat")
         ids.append("pageHelp")
+        ids.append(MealioQuickAction.profile.rawValue)
         if features.contains(.tracking) { ids.append(MealioQuickAction.logFood.rawValue) }
         // One Shopping list (the cart and the checklist were two pills).
         if features.contains(.groceries) { ids.append(MealioQuickAction.groceries.rawValue) }
