@@ -19,8 +19,10 @@ cd "$ROOT"
 # The connected phone, as devicectl and xcodebuild each know it.
 # "connected" is a cabled phone; "available (paired)" is one reachable over Wi-Fi.
 # (|| true: with pipefail a non-matching grep would end the script before the message below.)
-DEVICE=$(xcrun devicectl list devices 2>/dev/null | grep -E ' (connected|available \(paired\)) ' | grep -i iphone \
-  | grep -Eo '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1 || true)
+# Xcode 27 lists booted simulators here too ("simulated") and shows a phone by its UDID
+# (00008130-…) instead of a CoreDevice UUID: leave simulators out and take either form.
+DEVICE=$(xcrun devicectl list devices 2>/dev/null | grep -E ' (connected|available \(paired\)) ' | grep -i iphone | grep -v simulated \
+  | grep -Eo '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}|[0-9A-F]{8}-[0-9A-F]{16}' | head -1 || true)
 [ -n "$DEVICE" ] || { echo "No connected iPhone (unlock it and check the cable)."; exit 1; }
 UDID=$(xcodebuild -project smartmarket.xcodeproj -scheme smartmarket -showdestinations 2>/dev/null | sed -n 's/.*platform:iOS, arch:arm64, id:\([^,]*\),.*/\1/p' | head -1 || true)
 [ -n "$UDID" ] || { echo "xcodebuild does not see the phone."; exit 1; }
