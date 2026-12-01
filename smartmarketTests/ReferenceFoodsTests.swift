@@ -8,7 +8,7 @@ final class ReferenceFoodsTests: XCTestCase {
         let foods = NutritionDatabase.loadReference()
         XCTAssertGreaterThan(foods.count, 6000)
         XCTAssertEqual(Set(foods.map(\.id)).count, foods.count, "ids are unique")
-        for dataset in ["ciqual", "cofid", "mext", "bls", "frida", "matvaretabellen"] {
+        for dataset in ["ciqual", "cofid", "mext", "bls", "frida", "matvaretabellen", "livsmedelsverket"] {
             let some = foods.filter { $0.dataset == dataset }
             XCTAssertGreaterThan(some.count, 1000, dataset)
             XCTAssertNotEqual(some[0].referenceCountry, "food table", dataset)

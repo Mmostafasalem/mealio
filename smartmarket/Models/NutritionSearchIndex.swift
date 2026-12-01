@@ -14,6 +14,8 @@ nonisolated struct NutritionSearchIndex: Sendable {
         let words: [String]
         let lead: [String]
         let plain: Bool
+        /// The names a dish is listed under ("koshari", "كشري"), whole, for a query that is exactly one of them.
+        let listed: Set<String>
         /// Everyday forms come first (a chicken breast before chicken giblets).
         let rarity: Int
     }
@@ -59,7 +61,8 @@ nonisolated struct NutritionSearchIndex: Sendable {
             let plain = lowered.contains(" raw") || lowered.contains(" nfs") || lowered.contains(" cooked")
             let words = Self.tokens(text)
             let rarity = (words.contains(where: Self.uncommon.contains) ? 25 : 0) - (words.contains(where: Self.everyday.contains) ? 10 : 0)
-            return Row(food: food, text: text, words: words, lead: Self.tokens(lead), plain: plain, rarity: rarity)
+            let listed = Set((food.searchNames ?? []).map { Self.tokens(Self.normalize($0)).joined(separator: " ") })
+            return Row(food: food, text: text, words: words, lead: Self.tokens(lead), plain: plain, listed: listed, rarity: rarity)
         }
     }
     private static func tokens(_ text: String) -> [String] {
@@ -81,6 +84,8 @@ nonisolated struct NutritionSearchIndex: Sendable {
         // Words in the app's language find the English names too ("vistiena" -> chicken).
         let language = AppLocalization.current
         let groups = words.map { word in [word] + (Self.aliases[word] ?? []) + FoodNameParts.englishOptions(for: word, language: language) }
+        // A dish listed under exactly what was typed ("كشري") comes before its variants ("كشري اصفر").
+        let whole = Self.tokens(words.joined(separator: " ")).joined(separator: " ")
         var scored: [(score: Int, food: NutritionFood)] = []
         for row in rows {
             var score = 0
@@ -106,6 +111,7 @@ nonisolated struct NutritionSearchIndex: Sendable {
             guard matched else { continue }
             // Then the plain, common form (raw, cooked, "NFS"), then the shorter name.
             score += (row.plain ? 0 : 30) + row.rarity + min(row.food.name.count, 60) / 2
+            if row.listed.contains(whole) { score -= 40 }
             scored.append((score, row.food))
         }
         scored.sort { a, b in a.score != b.score ? a.score < b.score : a.food.id < b.food.id }

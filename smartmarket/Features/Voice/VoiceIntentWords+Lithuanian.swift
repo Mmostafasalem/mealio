@@ -194,7 +194,7 @@ extension VoiceIntentWords {
             VoiceTranslation("ice cream", "ledai", "ledu", "ledus", "ledais"), VoiceTranslation("apple", "obuol*"), VoiceTranslation("banana", "banan*"), VoiceTranslation("orange", "apelsin*"),
             VoiceTranslation("strawberries", "brask*"), VoiceTranslation("grapes", "vynuog*"), VoiceTranslation("tomato", "pomidor*"), VoiceTranslation("cucumber", "agurk*"), VoiceTranslation("carrot", "mork*"),
             VoiceTranslation("nuts", "riesut*"), VoiceTranslation("almonds", "migdol*"), VoiceTranslation("cereal ready-to-eat", "javain*"), VoiceTranslation("granola", "musli*", "granol*"),
-            VoiceTranslation("pizza", "pic*"), VoiceTranslation("burger", "mesain*", "burger*"), VoiceTranslation("kofta", "kebab*"), VoiceTranslation("fries", "bulvyt* fri", "fri bulvyt*", "gruzdint* bulvyt*"),
+            VoiceTranslation("pizza", "pic*"), VoiceTranslation("burger", "mesain*", "burger*"), VoiceTranslation("kebab", "kebab*"), VoiceTranslation("fries", "bulvyt* fri", "fri bulvyt*", "gruzdint* bulvyt*"),
             VoiceTranslation("protein shake", "baltymin* kokteil*", "protein* kokteil*", "proteino"), VoiceTranslation("protein bar", "baltymin* batonel*", "protein* batonel*"), VoiceTranslation("ham", "kump*"),
             VoiceTranslation("bacon", "sonin*", "bekon*", "lasin*"), VoiceTranslation("lentils", "lesi*"), VoiceTranslation("beans", "pupel*"), VoiceTranslation("avocado", "avokad*"), VoiceTranslation("olive oil", "alyvuogiu aliej*"),
             VoiceTranslation("bun", "bandel*", "bandut*", "spurg*"), VoiceTranslation("curd cake", "varskes pyrag*", "varskes apkep*", "apkep*"), VoiceTranslation("tomato sauce", "pomidoru padaz*"), VoiceTranslation("sauce", "padaz*"),

@@ -58,6 +58,7 @@ FILES = {
     'bls4.xlsx': (None, '524bbefe25b691f5cb3de7a9f3e27fa2967aebfeabf217d99414ba7806e78c60'),
     'frida55.xlsx': ('https://ndownloader.figshare.com/files/60901603', '6b1952a35df3c0d4d7b2699ae0a3e377add42b231108309329b40256ef600e5e'),
     'matvaretabellen-en.json': ('https://www.matvaretabellen.no/api/en/foods.json', '89b8f5f494a79731bf7d8d98065ee66c55263ccdbb519e7c87941218be6c948d'),
+    'livsmedelsverket.json': ('https://dataportal.livsmedelsverket.se/livsmedel/api/v1/', '76b50f94ac33f4dc1664eaff64ace7e2ca1d647e25ea3a479f21b80d54ffc0c4'),
     'mext2015-en.xlsx': ('https://www.mext.go.jp/component/english/__icsFiles/afieldfile/2017/12/25/1374049_1r12_1.xlsx',
                          '5c968f1801f706b2970d51599ab2dce6f9e09ff3901fcf1990922960761885fb'),
 }
@@ -293,7 +294,7 @@ def build():
     seen = {key(f['name']) for f in json.loads(CATALOG.read_text())['foods']}
     foods, counts = [], {}
     for dataset, read in (('cofid', cofid), ('ciqual', ciqual), ('mext', mext), ('frida', frida),
-                          ('matvaretabellen', matvaretabellen), ('bls', bls)):
+                          ('matvaretabellen', matvaretabellen), ('livsmedelsverket', livsmedelsverket), ('bls', bls)):
         read_count = kept = 0
         for _, code, name, other, kcal, protein, carbs, fat in read():
             read_count += 1

@@ -41,7 +41,7 @@ class NutritionImportTests(unittest.TestCase):
         # The committed file is exactly what the script builds from the recipes and the USDA catalogue.
         self.assertEqual(regional.build(), committed['foods'])
         catalog = {f['sourceID']: f for f in json.loads((ROOT / 'smartmarket/Resources/NutritionCatalog.json').read_text())['foods']}
-        self.assertGreaterEqual(len(committed['foods']), 40)
+        self.assertGreaterEqual(len(committed['foods']), 1000)
         self.assertEqual(len({f['id'] for f in committed['foods']}), len(committed['foods']))
         for f in committed['foods']:
             self.assertEqual(f['source'], 'regional')
@@ -54,7 +54,8 @@ class NutritionImportTests(unittest.TestCase):
                 total = sum(catalog[i['usda']][nutrient] * i['grams'] / 100 for i in f['recipe'])
                 self.assertAlmostEqual(f[nutrient], total * 100 / f['finishedWeightG'], delta=0.06)
         names = ' '.join(f['name'].lower() for f in committed['foods'])
-        for dish in ['cepelinai', 'šaltibarščiai', 'kugelis', 'shawarma', 'koshari', 'ful medames', 'kunafa']:
+        for dish in ['cepelinai', 'šaltibarščiai', 'kugelis', 'shawarma', 'koshari', 'ful medames', 'kunafa',
+                     'mandi', 'tagine', 'masgouf', 'bazin', 'kisra', 'šakotis']:
             self.assertIn(dish, names)
 
     def test_reference_foods_come_unchanged_from_the_official_tables(self):
