@@ -25575,6 +25575,59 @@
         }
       }
     },
+    "Also the official food tables of France, the UK, Germany, Denmark, Norway, Sweden and Japan. Each food names its table; all are credited in Profile › Acknowledgements." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dazu die offiziellen Nährwerttabellen von Frankreich, Großbritannien, Deutschland, Dänemark, Norwegen, Schweden und Japan. Jedes Lebensmittel nennt seine Tabelle; alle Quellen stehen unter Profil › Danksagungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También las tablas oficiales de alimentos de Francia, Reino Unido, Alemania, Dinamarca, Noruega, Suecia y Japón. Cada alimento indica su tabla; todas se citan en Perfil › Agradecimientos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Également les tables alimentaires officielles de France, du Royaume-Uni, d'Allemagne, du Danemark, de Norvège, de Suède et du Japon. Chaque aliment indique sa table ; toutes sont citées dans Profil › Remerciements."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также официальные таблицы продуктов Франции, Великобритании, Германии, Дании, Норвегии, Швеции и Японии. У каждого продукта указана его таблица; все источники перечислены в разделе «Профиль › Благодарности»."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taip pat oficialios Prancūzijos, JK, Vokietijos, Danijos, Norvegijos, Švedijos ir Japonijos maisto lentelės. Prie kiekvieno maisto nurodyta jo lentelė; visi šaltiniai išvardyti Profilis › Padėkos."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وكذلك جداول الأغذية الرسمية في فرنسا والمملكة المتحدة وألمانيا والدنمارك والنرويج والسويد واليابان. يذكر كل طعام جدوله؛ وجميعها مذكورة في الملف الشخصي › شكر وتقدير."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还包括法国、英国、德国、丹麦、挪威、瑞典和日本的官方食物成分表。每种食物都会注明其成分表；所有来源均列在“我的 › 致谢”中。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フランス、英国、ドイツ、デンマーク、ノルウェー、スウェーデン、日本の公的な食品成分表も収録しています。各食品に成分表名を表示し、出典はすべて「プロフィール › 謝辞」に記載しています。"
+          }
+        }
+      }
+    },
     "Alternate easy lengths with short rests. Breathe out fully under water." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30871,6 +30924,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バーベキューソース"
+          }
+        }
+      }
+    },
+    "BLS 4.0 · Max Rubner-Institut, Germany" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut, Deutschland"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut, Alemania"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut, Allemagne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut, Германия"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut, Vokietija"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut، ألمانيا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut，德国"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLS 4.0 · Max Rubner-Institut（ドイツ）"
           }
         }
       }
@@ -74918,6 +75024,59 @@
         }
       }
     },
+    "Danish table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dänische Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla danesa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table danoise"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "датская таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danijos lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول الدنماركي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丹麦成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デンマークの成分表"
+          }
+        }
+      }
+    },
     "Dark" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -99510,6 +99669,59 @@
         }
       }
     },
+    "Frida 5.5 · DTU, Denmark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU, Dänemark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU, Dinamarca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU, Danemark"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU, Дания"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU, Danija"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU، الدنمارك"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU，丹麦"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frida 5.5 · DTU（デンマーク）"
+          }
+        }
+      }
+    },
     "Friday" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -99877,6 +100089,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appleヘルスケアから"
+          }
+        }
+      }
+    },
+    "From Frida, version 5.5, National Food Institute, Technical University of Denmark, licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Denmark; check the package label for the product you eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Frida, Version 5.5, National Food Institute, Technical University of Denmark (Dänemark), lizenziert unter CC BY 4.0, unverändert. Kohlenhydrate sind hier ohne Ballaststoffe angegeben, wie auf einem europäischen Etikett. Es sind Durchschnittswerte für in Dänemark gegessene Lebensmittel; prüfe das Etikett des Produkts, das du isst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Frida, Version 5.5, National Food Institute, Technical University of Denmark (Dinamarca), con licencia CC BY 4.0, sin cambios. Aquí los hidratos de carbono no incluyen la fibra, como en una etiqueta europea. Son promedios de alimentos consumidos en Dinamarca; consulta la etiqueta del producto que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : Frida, Version 5.5, National Food Institute, Technical University of Denmark (Danemark), sous licence CC BY 4.0, sans modification. Les glucides sont donnés ici sans les fibres, comme sur une étiquette européenne. Ce sont des moyennes pour des aliments consommés au Danemark ; vérifie l'étiquette du produit que tu manges."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Frida, Version 5.5, National Food Institute, Technical University of Denmark (Дания), лицензия CC BY 4.0, без изменений. Углеводы здесь указаны без клетчатки, как на европейской этикетке. Это средние значения для продуктов, которые едят в Дании; сверяйтесь с этикеткой продукта, который вы едите."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šaltinis: Frida, Version 5.5, National Food Institute, Technical University of Denmark (Danija), CC BY 4.0 licencija, nepakeista. Angliavandeniai čia nurodyti be skaidulų, kaip europinėje etiketėje. Tai Danijoje valgomų maisto produktų vidurkiai; pasitikrink valgomo produkto etiketę."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من Frida, Version 5.5, National Food Institute, Technical University of Denmark (الدنمارك)، بترخيص CC BY 4.0، دون تغيير. الكربوهيدرات هنا لا تشمل الألياف، كما في الملصق الأوروبي. هذه متوسطات لأطعمة تؤكل في الدنمارك؛ تحقق من ملصق المنتج الذي تأكله."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Frida, Version 5.5, National Food Institute, Technical University of Denmark（丹麦），采用 CC BY 4.0 许可，未作改动。这里的碳水化合物不含膳食纤维，与欧洲标签一致。这些是丹麦常见食品的平均值；请查看你所吃产品的包装标签。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：Frida, Version 5.5, National Food Institute, Technical University of Denmark（デンマーク）、CC BY 4.0 ライセンス、変更なし。ここでの炭水化物は、欧州の表示と同じく食物繊維を含みません。デンマークで食べられている食品の平均値です。食べる製品のパッケージ表示を確認してください。"
+          }
+        }
+      }
+    },
+    "From Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Norway), licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Norway; check the package label for the product you eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Norwegen), lizenziert unter CC BY 4.0, unverändert. Kohlenhydrate sind hier ohne Ballaststoffe angegeben, wie auf einem europäischen Etikett. Es sind Durchschnittswerte für in Norwegen gegessene Lebensmittel; prüfe das Etikett des Produkts, das du isst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Noruega), con licencia CC BY 4.0, sin cambios. Aquí los hidratos de carbono no incluyen la fibra, como en una etiqueta europea. Son promedios de alimentos consumidos en Noruega; consulta la etiqueta del producto que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Norvège), sous licence CC BY 4.0, sans modification. Les glucides sont donnés ici sans les fibres, comme sur une étiquette européenne. Ce sont des moyennes pour des aliments consommés en Norvège ; vérifie l'étiquette du produit que tu manges."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Норвегия), лицензия CC BY 4.0, без изменений. Углеводы здесь указаны без клетчатки, как на европейской этикетке. Это средние значения для продуктов, которые едят в Норвегии; сверяйтесь с этикеткой продукта, который вы едите."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šaltinis: Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Norvegija), CC BY 4.0 licencija, nepakeista. Angliavandeniai čia nurodyti be skaidulų, kaip europinėje etiketėje. Tai Norvegijoje valgomų maisto produktų vidurkiai; pasitikrink valgomo produkto etiketę."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (النرويج)، بترخيص CC BY 4.0، دون تغيير. الكربوهيدرات هنا لا تشمل الألياف، كما في الملصق الأوروبي. هذه متوسطات لأطعمة تؤكل في النرويج؛ تحقق من ملصق المنتج الذي تأكله."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no（挪威），采用 CC BY 4.0 许可，未作改动。这里的碳水化合物不含膳食纤维，与欧洲标签一致。这些是挪威常见食品的平均值；请查看你所吃产品的包装标签。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no（ノルウェー）、CC BY 4.0 ライセンス、変更なし。ここでの炭水化物は、欧州の表示と同じく食物繊維を含みません。ノルウェーで食べられている食品の平均値です。食べる製品のパッケージ表示を確認してください。"
           }
         }
       }
@@ -100729,6 +101047,59 @@
         }
       }
     },
+    "From the Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Germany), licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Germany; check the package label for the product you eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Deutschland), lizenziert unter CC BY 4.0, unverändert. Kohlenhydrate sind hier ohne Ballaststoffe angegeben, wie auf einem europäischen Etikett. Es sind Durchschnittswerte für in Deutschland gegessene Lebensmittel; prüfe das Etikett des Produkts, das du isst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Alemania), con licencia CC BY 4.0, sin cambios. Aquí los hidratos de carbono no incluyen la fibra, como en una etiqueta europea. Son promedios de alimentos consumidos en Alemania; consulta la etiqueta del producto que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Allemagne), sous licence CC BY 4.0, sans modification. Les glucides sont donnés ici sans les fibres, comme sur une étiquette européenne. Ce sont des moyennes pour des aliments consommés en Allemagne ; vérifie l'étiquette du produit que tu manges."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Германия), лицензия CC BY 4.0, без изменений. Углеводы здесь указаны без клетчатки, как на европейской этикетке. Это средние значения для продуктов, которые едят в Германии; сверяйтесь с этикеткой продукта, который вы едите."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šaltinis: Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Vokietija), CC BY 4.0 licencija, nepakeista. Angliavandeniai čia nurodyti be skaidulų, kaip europinėje etiketėje. Tai Vokietijoje valgomų maisto produktų vidurkiai; pasitikrink valgomo produkto etiketę."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (ألمانيا)، بترخيص CC BY 4.0، دون تغيير. الكربوهيدرات هنا لا تشمل الألياف، كما في الملصق الأوروبي. هذه متوسطات لأطعمة تؤكل في ألمانيا؛ تحقق من ملصق المنتج الذي تأكله."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025（德国），采用 CC BY 4.0 许可，未作改动。这里的碳水化合物不含膳食纤维，与欧洲标签一致。这些是德国常见食品的平均值；请查看你所吃产品的包装标签。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025（ドイツ）、CC BY 4.0 ライセンス、変更なし。ここでの炭水化物は、欧州の表示と同じく食物繊維を含みません。ドイツで食べられている食品の平均値です。食べる製品のパッケージ表示を確認してください。"
+          }
+        }
+      }
+    },
     "From the Standard Tables of Food Composition in Japan, eighth revised edition, 2023 supplement (MEXT), with the English names of the 2015 edition. Selected by Nourlo, not made by the Japanese government. Carbohydrate includes fibre, like the USDA foods." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -100778,6 +101149,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日本食品標準成分表（八訂）増補2023年（MEXT）から引用し、2015年版の英語名を使用しています。Nourlo が選んだもので、日本政府が作成したものではありません。炭水化物は USDA の食品と同じく食物繊維を含みます。"
+          }
+        }
+      }
+    },
+    "From the Swedish Food Agency's food database (Livsmedelsverket, Sweden), licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Sweden; check the package label for the product you eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Lebensmitteldatenbank der schwedischen Lebensmittelbehörde (Livsmedelsverket) (Schweden), lizenziert unter CC BY 4.0, unverändert. Kohlenhydrate sind hier ohne Ballaststoffe angegeben, wie auf einem europäischen Etikett. Es sind Durchschnittswerte für in Schweden gegessene Lebensmittel; prüfe das Etikett des Produkts, das du isst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la base de datos de alimentos de la Agencia Sueca de Alimentación (Livsmedelsverket) (Suecia), con licencia CC BY 4.0, sin cambios. Aquí los hidratos de carbono no incluyen la fibra, como en una etiqueta europea. Son promedios de alimentos consumidos en Suecia; consulta la etiqueta del producto que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : base de données alimentaires de l'Agence suédoise de l'alimentation (Livsmedelsverket) (Suède), sous licence CC BY 4.0, sans modification. Les glucides sont donnés ici sans les fibres, comme sur une étiquette européenne. Ce sont des moyennes pour des aliments consommés en Suède ; vérifie l'étiquette du produit que tu manges."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: база данных продуктов Шведского продовольственного агентства (Livsmedelsverket) (Швеция), лицензия CC BY 4.0, без изменений. Углеводы здесь указаны без клетчатки, как на европейской этикетке. Это средние значения для продуктов, которые едят в Швеции; сверяйтесь с этикеткой продукта, который вы едите."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šaltinis: Švedijos maisto agentūros (Livsmedelsverket) maisto duomenų bazė (Švedija), CC BY 4.0 licencija, nepakeista. Angliavandeniai čia nurodyti be skaidulų, kaip europinėje etiketėje. Tai Švedijoje valgomų maisto produktų vidurkiai; pasitikrink valgomo produkto etiketę."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من قاعدة بيانات الأغذية لهيئة الغذاء السويدية (Livsmedelsverket) (السويد)، بترخيص CC BY 4.0، دون تغيير. الكربوهيدرات هنا لا تشمل الألياف، كما في الملصق الأوروبي. هذه متوسطات لأطعمة تؤكل في السويد؛ تحقق من ملصق المنتج الذي تأكله."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 瑞典食品局（Livsmedelsverket）食物数据库（瑞典），采用 CC BY 4.0 许可，未作改动。这里的碳水化合物不含膳食纤维，与欧洲标签一致。这些是瑞典常见食品的平均值；请查看你所吃产品的包装标签。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：スウェーデン食品庁（Livsmedelsverket）の食品データベース（スウェーデン）、CC BY 4.0 ライセンス、変更なし。ここでの炭水化物は、欧州の表示と同じく食物繊維を含みません。スウェーデンで食べられている食品の平均値です。食べる製品のパッケージ表示を確認してください。"
           }
         }
       }
@@ -108198,6 +108622,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "食事、トレーニング、記録をそっと促します。通知はこのiPhone上でのみ予約され、サーバーには何も送られません。"
+          }
+        }
+      }
+    },
+    "German table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deutsche Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla alemana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table allemande"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "немецкая таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vokietijos lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول الألماني"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "德国成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドイツの成分表"
           }
         }
       }
@@ -167138,6 +167615,59 @@
         }
       }
     },
+    "Matvaretabellen 2026 · Mattilsynet, Norway" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet, Norwegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet, Noruega"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet, Norvège"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet, Норвегия"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet, Norvegija"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet، النرويج"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet，挪威"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matvaretabellen 2026 · Mattilsynet（ノルウェー）"
+          }
+        }
+      }
+    },
     "Maxima" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -179059,6 +179589,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "海苔"
+          }
+        }
+      }
+    },
+    "Norwegian table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "norwegische Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla noruega"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table norvégienne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "норвежская таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norvegijos lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول النرويجي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "挪威成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノルウェーの成分表"
           }
         }
       }
@@ -274308,6 +274891,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ルタバガ"
+          }
+        }
+      }
+    },
+    "Swedish Food Agency food database" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensmitteldatenbank der schwedischen Lebensmittelbehörde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base de datos de alimentos de la Agencia Sueca de Alimentación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base de données alimentaires de l'Agence suédoise de l'alimentation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "База данных продуктов Шведского продовольственного агентства"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Švedijos maisto agentūros maisto duomenų bazė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قاعدة بيانات الأغذية لهيئة الغذاء السويدية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瑞典食品局食物数据库"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スウェーデン食品庁の食品データベース"
+          }
+        }
+      }
+    },
+    "Swedish table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "schwedische Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla sueca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table suédoise"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "шведская таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Švedijos lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول السويدي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瑞典成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スウェーデンの成分表"
           }
         }
       }

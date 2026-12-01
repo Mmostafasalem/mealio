@@ -64,7 +64,8 @@ class NutritionImportTests(unittest.TestCase):
         foods = committed['foods']
         self.assertGreater(len(foods), 6000)
         self.assertEqual(len({f['id'] for f in foods}), len(foods))
-        self.assertEqual({f['dataset'] for f in foods}, {'ciqual', 'cofid', 'mext'})
+        tables = {'ciqual', 'cofid', 'mext', 'bls', 'frida', 'matvaretabellen', 'livsmedelsverket'}
+        self.assertTrue({'ciqual', 'cofid', 'mext', 'bls', 'frida', 'matvaretabellen'} <= {f['dataset'] for f in foods} <= tables)
         usda = {f['name'].lower() for f in json.loads((ROOT / 'smartmarket/Resources/NutritionCatalog.json').read_text())['foods']}
         for f in foods:
             self.assertEqual(f['source'], 'reference')

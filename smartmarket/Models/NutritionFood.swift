@@ -81,6 +81,10 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
             case "ciqual": return "Ciqual 2025 · Anses, France"
             case "cofid": return "CoFID 2021 · UK food tables"
             case "mext": return "Japan food tables 2023 · MEXT"
+            case "bls": return "BLS 4.0 · Max Rubner-Institut, Germany"
+            case "frida": return "Frida 5.5 · DTU, Denmark"
+            case "matvaretabellen": return "Matvaretabellen 2026 · Mattilsynet, Norway"
+            case "livsmedelsverket": return "Swedish Food Agency food database"
             default: return "National food table"
             }
         }
@@ -102,6 +106,10 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
             case "ciqual": return "From Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (France, Licence Ouverte 2.0), unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods sold in France; check the package label for the product you eat."
             case "cofid": return "From McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Contains public sector information licensed under the Open Government Licence v3.0. Carbohydrate is given the UK tables' way and reads about 5–10% above label values for starchy foods. These are averages for foods sold in the UK."
             case "mext": return "From the Standard Tables of Food Composition in Japan, eighth revised edition, 2023 supplement (MEXT), with the English names of the 2015 edition. Selected by Nourlo, not made by the Japanese government. Carbohydrate includes fibre, like the USDA foods."
+            case "bls": return "From the Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Germany), licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Germany; check the package label for the product you eat."
+            case "frida": return "From Frida, version 5.5, National Food Institute, Technical University of Denmark, licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Denmark; check the package label for the product you eat."
+            case "matvaretabellen": return "From Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Norway), licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Norway; check the package label for the product you eat."
+            case "livsmedelsverket": return "From the Swedish Food Agency's food database (Livsmedelsverket, Sweden), licensed CC BY 4.0, unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods eaten in Sweden; check the package label for the product you eat."
             default: return "From an official national food composition table. These are averages; check the package label for the product you eat."
             }
         }
@@ -119,6 +127,10 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
             case "ciqual": return URL(string: "https://ciqual.anses.fr/")
             case "cofid": return URL(string: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid")
             case "mext": return URL(string: "https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm")
+            case "bls": return URL(string: "https://www.blsdb.de/")
+            case "frida": return URL(string: "https://frida.fooddata.dk/")
+            case "matvaretabellen": return URL(string: "https://www.matvaretabellen.no/en/")
+            case "livsmedelsverket": return URL(string: "https://www.livsmedelsverket.se/en/about-us/open-data/food-composition-data/")
             default: return nil
             }
         }
@@ -130,6 +142,10 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
         case "ciqual": return String(localized: "French table", bundle: .app)
         case "cofid": return String(localized: "UK table", bundle: .app)
         case "mext": return String(localized: "Japanese table", bundle: .app)
+        case "bls": return String(localized: "German table", bundle: .app)
+        case "frida": return String(localized: "Danish table", bundle: .app)
+        case "matvaretabellen": return String(localized: "Norwegian table", bundle: .app)
+        case "livsmedelsverket": return String(localized: "Swedish table", bundle: .app)
         default: return String(localized: "food table", bundle: .app)
         }
     }

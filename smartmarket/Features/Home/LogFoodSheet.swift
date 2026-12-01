@@ -192,9 +192,8 @@ struct LogFoodSheet: View {
                     Section {
                         Link("USDA FoodData Central", destination: URL(string: "https://fdc.nal.usda.gov/")!)
                         Link("Open Food Facts · ODbL database", destination: URL(string: "https://world.openfoodfacts.org/terms-of-use")!)
-                        Link("Ciqual 2025 · Anses, France", destination: URL(string: "https://ciqual.anses.fr/")!)
-                        Link("CoFID 2021 · UK food tables", destination: URL(string: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid")!)
-                        Link("Japan food tables 2023 · MEXT", destination: URL(string: "https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm")!)
+                        Text("Also the official food tables of France, the UK, Germany, Denmark, Norway, Sweden and Japan. Each food names its table; all are credited in Profile › Acknowledgements.")
+                            .font(.footnote).foregroundStyle(Color.labelSecondary)
                         Text("Nutrition varies by product and preparation. Check the package label for the food you eat.")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }

@@ -12,6 +12,14 @@ Nourlo is built on open data and open work. Thank you to everyone below.
 
 **Standard Tables of Food Composition in Japan**, eighth revised edition, 2023 supplement (Ministry of Education, Culture, Sports, Science and Technology, Japan). 日本食品標準成分表（八訂）増補2023年から引用. Foods in the food logger marked "Japanese table", with the English names of the 2015 edition; selected by Nourlo, not made by the Japanese government. https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm
 
+**Bundeslebensmittelschlüssel (BLS) 4.0** (Germany). Max Rubner-Institut, 2025. DOI 10.25826/Data20251217-134202-0. Foods in the food logger marked "German table", unchanged. CC BY 4.0. https://www.blsdb.de/
+
+**Frida**, version 5.5 (Denmark). National Food Institute, Technical University of Denmark. DOI 10.11583/DTU.29500682. Foods in the food logger marked "Danish table", unchanged. CC BY 4.0. https://frida.fooddata.dk/
+
+**Matvaretabellen 2026**. Mattilsynet. www.matvaretabellen.no (Norway). Foods in the food logger marked "Norwegian table", unchanged. CC BY 4.0. https://www.matvaretabellen.no/
+
+**The Swedish Food Agency food database** (Livsmedelsverket, Sweden). Foods in the food logger marked "Swedish table", unchanged. CC BY 4.0. https://www.livsmedelsverket.se/en/about-us/open-data/food-composition-data/
+
 **Open Food Facts** (packaged products, looked up online). Database under the Open Database License (ODbL); product content under the Database Contents License. https://world.openfoodfacts.org/
 
 **Open Food Facts taxonomies** (ingredients and categories, by Open Food Facts contributors). The names of foods in German, Spanish, French, Russian, Lithuanian, Arabic, Chinese and Japanese that voice commands understand, each matched to its English name. Open Database License (ODbL) 1.0. https://world.openfoodfacts.org/data

@@ -10,13 +10,22 @@ Sources (each is credited in the app, Profile > Acknowledgements, and on every f
   cofid   McCance and Widdowson's Composition of Foods Integrated Dataset 2021 (UK). Open Government Licence v3.0.
   mext    Standard Tables of Food Composition in Japan, 8th revised edition, 2023 supplement (MEXT).
           English names from the 2015 (7th) edition's English table, joined by item number.
+  bls     Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, 2025 (Germany). CC BY 4.0.
+          DOI 10.25826/Data20251217-134202-0. The download link on blsdb.de carries a token, so
+          --download can't fetch it: save BLS_4_0_Daten_2025_DE.xlsx from https://www.blsdb.de/download
+          into the cache as bls4.xlsx.
+  frida   Frida, version 5.5, DTU National Food Institute (Denmark). CC BY 4.0. DOI 10.11583/DTU.29500682.
+  matvaretabellen  Matvaretabellen 2026. Mattilsynet. www.matvaretabellen.no (Norway). CC BY 4.0.
+  livsmedelsverket The Swedish Food Agency food database (Sweden). CC BY 4.0. Its API gives one food
+          per request; --download collects them into livsmedelsverket.json.
 
 No value is typed in, estimated or converted. A food is kept only when the table states energy,
 protein, carbohydrate and fat. "Traces" is read as 0, and so is "< x" for x up to 0.5 g (what a
 label rounds to nothing); a value the table marks as missing or not measured drops the food.
 Carbohydrate is whatever the table reports: available carbohydrate in Ciqual, available
 carbohydrate as monosaccharide equivalents in CoFID (about 5-10% above label values for starchy
-foods), carbohydrate by difference in the Japanese tables (like USDA). The app says so per source.
+foods), carbohydrate by difference in the Japanese tables (like USDA), available carbohydrate in the German,
+Danish, Norwegian and Swedish tables. The app says so per source.
 
 A food is left out when the USDA catalogue, or a table read earlier, already has a food made of
 the same words (see `key`), so search doesn't fill with five versions of one food.
@@ -46,6 +55,9 @@ FILES = {
                        '436e9445ef2adb2a75f3d7edd51302de3adad25385f9795fc94ba58bd030e97d'),
     'mext2023.xlsx': ('https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_02.xlsx',
                       '0d5a77077dd6cd91cbc2e6e317b8b218a38728c409eed452f1c10635a0d3099c'),
+    'bls4.xlsx': (None, '524bbefe25b691f5cb3de7a9f3e27fa2967aebfeabf217d99414ba7806e78c60'),
+    'frida55.xlsx': ('https://ndownloader.figshare.com/files/60901603', '6b1952a35df3c0d4d7b2699ae0a3e377add42b231108309329b40256ef600e5e'),
+    'matvaretabellen-en.json': ('https://www.matvaretabellen.no/api/en/foods.json', '89b8f5f494a79731bf7d8d98065ee66c55263ccdbb519e7c87941218be6c948d'),
     'mext2015-en.xlsx': ('https://www.mext.go.jp/component/english/__icsFiles/afieldfile/2017/12/25/1374049_1r12_1.xlsx',
                          '5c968f1801f706b2970d51599ab2dce6f9e09ff3901fcf1990922960761885fb'),
 }
@@ -203,7 +215,72 @@ def mext():
                number(row[tags['CHOCDF-']]), number(row[tags['FAT-']]))
 
 
-DATES = {'ciqual': '2025', 'cofid': '2021', 'mext': '2023'}
+def bls():
+    rows = sheet_rows(CACHE / 'bls4.xlsx', 'BLS_4_0_Daten_2025_DE')
+    header = next(rows)
+
+    def column(code):
+        found = [i for i, h in enumerate(header) if h and h.startswith(code + ' ')
+                 and not h.endswith(('Datenherkunft', 'Referenz'))]
+        if len(found) != 1:
+            raise SystemExit(f'BLS: column {code} not found once')
+        return found[0]
+    kcal_at, protein_at, fat_at, carbs_at = column('ENERCC'), column('PROT625'), column('FAT'), column('CHO')
+    if header[:3] != ['BLS Code', 'Lebensmittelbezeichnung', 'Food name']:
+        raise SystemExit('BLS: the first columns have changed')
+    for row in rows:
+        row = row + [None] * (len(header) - len(row))
+        code, german, name = (row[0] or '').strip(), clean(row[1] or ''), clean(row[2] or '')
+        if not re.fullmatch(r'[A-Z][0-9A-Z]{6}', code) or not name:
+            continue
+        yield ('bls', code, name, [german] if german and german.lower() != name.lower() else [],
+               number(row[kcal_at]), number(row[protein_at]), number(row[carbs_at]), number(row[fat_at]))
+
+
+def frida():
+    rows = sheet_rows(CACHE / 'frida55.xlsx', 'Data_Table')
+    next(rows)
+    english = next(rows)
+    at = {name: english.index(name) for name in ('Energy (kcal)', 'Protein', 'Available carbohydrates', 'Fat')}
+    for row in rows:
+        row = row + [None] * (len(english) - len(row))
+        code, danish, name = (row[2] or '').strip(), clean(row[0] or ''), clean(row[1] or '')
+        if not code.isdigit() or not name:
+            continue
+        values = [None if (row[at[k]] or '').strip().upper() == 'NULL' else number(row[at[k]])
+                  for k in ('Energy (kcal)', 'Protein', 'Available carbohydrates', 'Fat')]
+        yield ('frida', code, name, [danish] if danish and danish.lower() != name.lower() else [], *values)
+
+
+def matvaretabellen():
+    for food in json.loads((CACHE / 'matvaretabellen-en.json').read_text(encoding='utf-8'))['foods']:
+        code, name = food.get('foodId', ''), clean(food.get('foodName', ''))
+        if not re.fullmatch(r'\d+\.\d+', code) or not name:
+            continue
+        energy = food.get('calories', {})
+        grams = {c['nutrientId']: c.get('quantity') for c in food.get('constituents', []) if c.get('unit') == 'g'}
+        yield ('matvaretabellen', code.replace('.', '-'), name, [],
+               number(energy.get('quantity')) if energy.get('unit') == 'kcal' else None,
+               number(grams.get('Protein')), number(grams.get('Karbo')), number(grams.get('Fett')))
+
+
+def livsmedelsverket():
+    for food in json.loads((CACHE / 'livsmedelsverket.json').read_text(encoding='utf-8')):
+        values = {}
+        for entry in food['raw']:
+            if entry.get('viktGram') != 100:
+                continue
+            code, unit = entry.get('euroFIRkod'), entry.get('enhet')
+            if code == 'ENERC' and unit == 'kcal':
+                values['kcal'] = entry.get('varde')
+            elif code in ('PROT', 'CHO', 'FAT') and unit == 'g':
+                values[code] = entry.get('varde')
+        yield ('livsmedelsverket', str(food['nummer']), clean(food['namn']), [],
+               number(values.get('kcal')), number(values.get('PROT')), number(values.get('CHO')), number(values.get('FAT')))
+
+
+DATES = {'ciqual': '2025', 'cofid': '2021', 'mext': '2023', 'bls': '2025', 'frida': '2026',
+         'matvaretabellen': '2026', 'livsmedelsverket': '2026'}
 
 
 def build():
@@ -215,7 +292,8 @@ def build():
             raise SystemExit(f'{name} is not the file this script was written against; review the new release before changing its checksum')
     seen = {key(f['name']) for f in json.loads(CATALOG.read_text())['foods']}
     foods, counts = [], {}
-    for dataset, read in (('cofid', cofid), ('ciqual', ciqual), ('mext', mext)):
+    for dataset, read in (('cofid', cofid), ('ciqual', ciqual), ('mext', mext), ('frida', frida),
+                          ('matvaretabellen', matvaretabellen), ('bls', bls)):
         read_count = kept = 0
         for _, code, name, other, kcal, protein, carbs, fat in read():
             read_count += 1
@@ -238,11 +316,36 @@ def build():
         counts[dataset] = (read_count, kept)
     foods.sort(key=lambda f: (f['name'].lower(), f['id']))
     OUTPUT.write_text(json.dumps({
-        'release': 'Ciqual 2025 (Anses), CoFID 2021 (UK), Standard Tables of Food Composition in Japan 2023 (MEXT)',
+        'release': 'Ciqual 2025 (Anses), CoFID 2021 (UK), Standard Tables of Food Composition in Japan 2023 (MEXT), '
+                   'Frida 5.5 (DTU), Matvaretabellen 2026 (Mattilsynet), Swedish Food Agency food database 2026, BLS 4.0 (MRI)',
         'sources': {name: {'url': url, 'sha256': checksum} for name, (url, checksum) in FILES.items()},
         'foods': foods,
     }, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     return foods, counts
+
+
+def swedish_foods():
+    """Every food of the Swedish Food Agency's API with its energy, protein, carbohydrate and fat entries."""
+    import time
+    base = 'https://dataportal.livsmedelsverket.se/livsmedel/api/v1/'
+
+    def get(path):
+        request = urllib.request.Request(base + path, headers={'User-Agent': 'food-table-build/1.0'})
+        return json.load(urllib.request.urlopen(request, timeout=60))
+    foods, offset = [], 0
+    while True:
+        page = get(f'livsmedel?offset={offset}&limit=500&sprak=2')
+        foods += page['livsmedel']
+        offset += 500
+        if offset >= page['_meta']['totalRecords']:
+            break
+    out = []
+    for food in foods:
+        entries = get(f"livsmedel/{food['nummer']}/naringsvarden?sprak=2")
+        out.append({'nummer': food['nummer'], 'namn': food['namn'], 'typ': food.get('livsmedelsTyp'), 'version': food.get('version'),
+                    'raw': [e for e in entries if e.get('euroFIRkod') in ('ENERC', 'PROT', 'CHO', 'FAT')]})
+        time.sleep(0.12)  # about eight requests a second at most
+    return out
 
 
 def download():
@@ -251,6 +354,11 @@ def download():
         path = CACHE / name
         if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == checksum:
             continue
+        if name == 'livsmedelsverket.json':
+            path.write_text(json.dumps(swedish_foods(), ensure_ascii=False), encoding='utf-8')
+            continue
+        if url is None:
+            raise SystemExit(f'{name} has no direct link: see the note at the top of this script')
         print('Downloading', url)
         request = urllib.request.Request(url, headers={'User-Agent': 'food-table-build/1.0'})
         path.write_bytes(urllib.request.urlopen(request, timeout=120).read())
