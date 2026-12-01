@@ -9,9 +9,16 @@ final class PrivateSyncService {
     private(set) var status = "Stored on this iPhone"
     private(set) var isSyncing = false
     private(set) var lastSync: Date?
+    /// Why the last attempt didn't sync, or nil when it did (or none has failed).
+    /// Profile › Data & iCloud shows one status from this, with one Try again.
+    private(set) var problem: Problem?
     var isAvailable: Bool { BuildCapabilities.supportsAppleServices }
     var isEnabled: Bool { isAvailable && journal.enabled }
     var deletionPending: Bool { journal.pendingReset }
+
+    enum Problem: Equatable {
+        case failed, signedOut, accountChanged, tooLarge, busy, settingNotSaved
+    }
 
     private struct Journal: Codable {
         var document = SyncDocument(generation: "initial")
@@ -89,8 +96,10 @@ final class PrivateSyncService {
             journal.account = previousAccount
             journal.hasSynced = previousSynced
             status = "Could not save sync settings. Your data remains on this iPhone."
+            problem = .settingNotSaved
             return
         }
+        problem = nil
         if enabled { await sync() }
         else { status = journal.pendingReset ? "iCloud deletion waiting for connection" : "Sync off. Existing iCloud data is retained." }
     }
@@ -106,7 +115,10 @@ final class PrivateSyncService {
                 guard !Task.isCancelled else { return }
                 await self?.sync()
             }
-        } catch { status = "Could not prepare sync. Your data remains on this iPhone." }
+        } catch {
+            status = "Could not prepare sync. Your data remains on this iPhone."
+            problem = .failed
+        }
     }
 
     /// Persist the erasure intent before touching local stores. A failed/offline
@@ -173,12 +185,14 @@ final class PrivateSyncService {
         do {
             guard try await container.accountStatus() == .available else {
                 status = journal.pendingReset ? "iCloud deletion pending. Sign in to iCloud." : "iCloud unavailable. Data stays on this iPhone."
+                problem = .signedOut
                 return
             }
             let account = try await container.userRecordID().recordName
             guard currentSession == session else { return }
             if let bound = journal.account, bound != account {
                 status = "Apple Account changed. Return to the original account to sync or delete its data."
+                problem = .accountChanged
                 return
             }
             // Journals from before `hasSynced`: a bound account means it has synced.
@@ -221,6 +235,7 @@ final class PrivateSyncService {
                 let payload = try JSONEncoder().encode(uploaded)
                 guard payload.count < 750_000 else {
                     status = "Sync storage limit reached. Your data remains on this iPhone."
+                    problem = .tooLarge
                     return
                 }
                 record.encryptedValues["payload"] = payload as CKRecordValue
@@ -262,6 +277,7 @@ final class PrivateSyncService {
                 }
                 try persist()
                 lastSync = Date()
+                problem = nil
                 status = journal.enabled ? "Synced with your private iCloud" : "iCloud data deleted"
                 if needsAnotherPass {
                     scheduled = Task { [weak self] in
@@ -272,8 +288,10 @@ final class PrivateSyncService {
                 return
             }
             status = "Sync busy. Try again shortly."
+            problem = .busy
         } catch {
             status = journal.pendingReset ? "Deleted here. iCloud deletion waiting for connection." : "Sync unavailable. Changes are kept on this iPhone. Try again."
+            problem = .failed
         }
     }
 
