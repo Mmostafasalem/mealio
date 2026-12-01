@@ -10,7 +10,7 @@ final class CookbookUITests: XCTestCase {
     func testCookWithWhatIHave() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
                                "-NourloUITesting", "YES", "-NourloEmptyKitchen",
                                // Food At home (the Shopping list only fills it once food is bought).
                                "-NourloSeedStock", "Egg, whole, raw, fresh=600|Milk, reduced fat (2%)=1000|Bananas, raw=500|Rice, white, long-grain, regular, raw, enriched=1000|Potatoes, flesh and skin, raw=1000"]
@@ -48,7 +48,7 @@ final class CookbookUITests: XCTestCase {
     func testAddFoodOffersWikibooksRecipes() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
                                "-NourloUITesting", "YES"]
         app.launch()
         let plus = app.buttons["navigation.quickActions"]

@@ -24,7 +24,7 @@ final class MealsReviewUITests: XCTestCase {
     func testOneButtonOpensTheRecipeAndTheReview() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
                                "-NourloUITesting", "YES"]
         app.launch()
         app.tab("Meals").tap()
@@ -78,7 +78,7 @@ final class MealsReviewUITests: XCTestCase {
     func testTheVoiceCardTakesATypedAmountAndOwnCalories() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
                                "-NourloUITesting", "YES", "-voiceLanguage_v1", "en", "-NourloVoiceTestPhrase", "log two eggs for breakfast"]
         app.launch()
         let mic = app.buttons["home.voice"]

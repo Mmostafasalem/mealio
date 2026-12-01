@@ -6,7 +6,7 @@ final class MealPlanStockUITests: XCTestCase {
     func testMissingFoodsCanBeAddedFromTheMealPlan() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
+        app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
                                "-NourloUITesting", "YES", "-NourloEmptyKitchen"]
         app.launch()
         app.tab("Meals").tap()

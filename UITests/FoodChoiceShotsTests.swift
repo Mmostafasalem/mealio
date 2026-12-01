@@ -75,7 +75,7 @@ final class FoodChoiceShotsTests: XCTestCase {
         settle()
         shot("likes-2-cuisines")
         let next = app.buttons["onboarding.likes.continue"]
-        XCTAssertTrue(next.label.hasPrefix("Next"), next.label)
+        XCTAssertTrue(next.label.hasPrefix("Continue with"), next.label)
         next.tap()
         XCTAssertTrue(app.buttons["onboarding.favorites.finish"].waitForExistence(timeout: 30), "Your foods follows")
         settle()
