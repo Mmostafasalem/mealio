@@ -52,7 +52,8 @@ final class ProgramUITests: XCTestCase {
                                "-NourloUITesting", "YES", "-workoutModeDraft_v1", "", "-trainExercisesByMuscle_v1", "YES"]
         app.launch()
         app.tab("Train").tap()
-        XCTAssertTrue(app.buttons["program.ppl-3"].waitForExistence(timeout: 40))
+        // The programmes row (a programme being followed has its own card, not a row card).
+        XCTAssertTrue(app.buttons["train.programmes.all"].waitForExistence(timeout: 40))
         let chest = app.buttons["stackPanel.row.muscle.chest"]
         for _ in 0..<10 where !chest.isHittable { app.swipeUp() }
         XCTAssertTrue(chest.isHittable)

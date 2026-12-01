@@ -164,14 +164,12 @@ private struct ProgramCard: View {
 // MARK: - All programmes
 
 extension WorkoutProgram {
-    /// The first programme of each kind, for the Train page's row of cards.
+    /// One programme of each kind for the Train page's row of cards. The one being followed has
+    /// its own card above the row, so the row shows the next of its kind instead.
     static var featured: [WorkoutProgram] {
         var seen = Set<ProgramCategory>()
         let current = ProgramStore.shared.program
-        let firsts = all.filter { seen.insert($0.category).inserted }
-        // The one being followed stays in the row.
-        if let current, !firsts.contains(current) { return [current] + firsts }
-        return firsts
+        return all.filter { $0 != current && seen.insert($0.category).inserted }
     }
 }
 
