@@ -174,16 +174,24 @@ final class LoggingStockUITests: XCTestCase {
         XCTAssertTrue(wait(search, "search"))
         // A typed barcode takes the scanner's path (Président Emmental 250 g, Open Food Facts).
         type("3228021170022\n", into: search)
-        let facts = app.descendants(matching: .any)["logFood.packageFacts"].firstMatch
-        guard facts.waitForExistence(timeout: 25) else {
+        // The package size from the barcode is the sign the lookup came back.
+        guard app.buttons["logFood.preset.package"].waitForExistence(timeout: 25) else {
             shot("G5-barcode-lookup-offline")
             throw XCTSkip("Open Food Facts could not be reached from the simulator")
         }
-        XCTAssertTrue(app.staticTexts["Amount in package"].exists)
+        // Adding to At home asks what you have (UX review N04), never "Serving".
+        XCTAssertTrue(app.staticTexts["How much do you have?"].exists)
+        XCTAssertTrue(app.staticTexts["In the package"].exists)
         XCTAssertFalse(app.staticTexts["Serving"].exists, "never \"Serving\" for the package")
-        XCTAssertTrue(app.buttons["logFood.preset.package"].exists, "the package size from the barcode")
         XCTAssertTrue(app.buttons["logFood.preset.serving"].exists, "the serving size from the barcode")
         shot("G5-add-to-stock-amount-in-package-from-barcode")
+        // Nutrition and the package facts are folded away under the amount.
+        let facts = app.descendants(matching: .any)["logFood.packageFacts"].firstMatch
+        XCTAssertFalse(facts.exists, "nutrition starts folded")
+        let nutrition = app.buttons["Nutrition"].firstMatch
+        scrollTo(nutrition, in: app, up: false)
+        nutrition.tap()
+        XCTAssertTrue(facts.waitForExistence(timeout: 5), "the package facts are under Nutrition")
         app.swipeUp(); app.swipeUp()
         shot("G5-package-facts-and-rounded-nutrition")
         // Pieces in package: typed, 10 slices.

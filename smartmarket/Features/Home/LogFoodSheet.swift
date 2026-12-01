@@ -986,11 +986,11 @@ struct ServingDetailView: View {
                         .padding(.top, Spacing.sm)
                     } label: {
                         Text("Nutrition").font(.headline).foregroundStyle(Color.labelPrimary)
+                            .accessibilityIdentifier("logFood.nutrition")
                     }
                     .tint(Color.labelPrimary)
                     .padding(Spacing.lg)
                     .premiumCard()
-                    .accessibilityIdentifier("logFood.nutrition")
                 } else {
                     if food.packageAmount != nil || food.servingLabel != nil || food.servingAmount != nil {
                         packageFacts

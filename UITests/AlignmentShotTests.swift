@@ -314,7 +314,8 @@ final class AlignmentShotTests: XCTestCase {
         shot("stock-1", expect: stock, in: app)
         app.swipeUp(velocity: .slow)
         shot("stock-2", expect: stock + [.text("Cook with what I have")], in: app)
-        toTop(app)
+        // No fast swipes down here: At home is a sheet, and they closed it before the tap
+        // (the page never opened, so cookbook.list was never found).
         let cook: [Mark] = [.title("Cook with what I have"), .id("cookbook.list")]
         if go(app.buttons["Cook with what I have"].firstMatch, until: [.id("cookbook.list")], in: app) {
             shot("stock-cookbook", expect: cook, in: app)

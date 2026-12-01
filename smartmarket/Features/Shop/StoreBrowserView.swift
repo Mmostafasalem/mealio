@@ -93,11 +93,13 @@ struct StoreBrowserView: View {
                 .padding(.top, Spacing.sm)
                 .padding(.bottom, Spacing.xxl)
             }
+            // On the scroll view itself: on the wrapped page it wasn't always exposed after
+            // switching back from At home or the catalogue, and UI tests lost the page.
+            .accessibilityIdentifier("shop.toBuy")
             .tourScrolling([.shop], proxy: proxy)
         }
         .background { GrainyGradient().ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, spacing: 0) { ShoppingListBottomBar(model: list) }
-        .accessibilityIdentifier("shop.toBuy")
     }
     // MARK: - Budget card
 

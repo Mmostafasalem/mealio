@@ -90,13 +90,15 @@ struct CookWithWhatIHaveView: View {
             }
             .listRowBackground(Color.clear)
         }
+        // On the list itself: put after `.searchable`, the identifier didn't reach it and
+        // UI tests waiting for the page never found it.
+        .accessibilityIdentifier("cookbook.list")
         .scrollContentBackground(.hidden)
         .background { GrainyGradient().ignoresSafeArea() }
         .navigationTitle("Cook with what I have")
         .translatesRecipeTexts(suggestions.prefix(60).map(\.recipe.title))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: all.isEmpty ? "Search recipes" : "Search \(all.count) recipes")
-        .accessibilityIdentifier("cookbook.list")
         .task(id: stock.items.map(\.id)) { await refresh() }
     }
 
