@@ -16,6 +16,7 @@ struct StoreBrowserView: View {
     @State private var segment: ShopSegment = .toBuy
     @State private var showBudgetEditor = false
     @State private var budgetInput = ""
+    @FocusState private var budgetFocused: Bool
     @State private var budgetError: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let budgetTip = WeeklyBudgetTip()
@@ -216,55 +217,25 @@ struct StoreBrowserView: View {
 
     // MARK: - Budget sheet
 
-    /// The ruler and the text field share `budgetInput`: dragging rewrites the text,
-    /// a valid typed amount glides the ruler there. The ruler covers the whole
-    /// allowed budget range, and only a drag to another tick writes, so opening
-    /// or touching it never changes a typed amount like €7 or €500.
-    /// The ruler works in the chosen currency (in steps of 5, or 500 for yen);
-    /// the budget is kept in euros like every price.
-    private var budgetRulerStep: Double { Money.niceStep() }
-
-    private var budgetRulerRange: ClosedRange<Double> {
-        let local = Money.localRange(ShoppingCartService.budgetRange)
-        let step = budgetRulerStep
-        let lo = max((local.lowerBound / step).rounded(.up) * step, step)
-        let hi = max((local.upperBound / step).rounded(.down) * step, lo + step)
-        return lo...hi
-    }
-
-    private var budgetSliderValue: Binding<Double> {
-        Binding(
-            get: {
-                let range = budgetRulerRange
-                let typed = Money.parseLocal(budgetInput)
-                return min(max(typed ?? Money.local(fromEUR: cart.weeklyBudget), range.lowerBound), range.upperBound)
-            },
-            set: { budgetInput = String(format: "%.0f", $0) }
-        )
-    }
-
     private var budgetSheet: some View {
         NavigationStack {
             Form {
                 Section(String(localized: "Weekly grocery budget in \(Money.current.code)", bundle: .app)) {
-                    RulerPicker(value: budgetSliderValue, range: budgetRulerRange, step: budgetRulerStep,
-                                majorEvery: 10, midEvery: 2, spacing: 12,
-                                tickLabel: { Money.formatLocalWhole($0) },
-                                accessibilityName: "Weekly budget",
-                                spokenValue: { "\(Int($0)) \(Money.current.code)" })
-                        .frame(height: 96)
-                        .padding(.vertical, Spacing.xs)
-                    HStack(spacing: Spacing.sm) {
+                    // Typed, not a ruler (owner, 2 Dec 2026): a budget is a number people know.
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text(Money.symbol())
+                            .font(.title2.weight(.semibold))
                             .foregroundStyle(Color.labelSecondary)
                             .accessibilityHidden(true)
                         TextField(Money.inputText(eur: 60), text: $budgetInput)
-                            .font(.body.monospacedDigit())
+                            .font(.largeTitle.weight(.bold).monospacedDigit())
                             .keyboardType(.decimalPad)
+                            .focused($budgetFocused)
                             .accessibilityLabel("Weekly budget in \(Money.current.name)")
                             .accessibilityIdentifier("shop.budgetInput")
                             .onChange(of: budgetInput) { _, _ in budgetError = nil }
                     }
+                    .padding(.vertical, Spacing.xs)
                     if let budgetError {
                         Label(budgetError, systemImage: "exclamationmark.circle.fill")
                             .font(.footnote).foregroundStyle(Color.brandDanger)
@@ -279,6 +250,7 @@ struct StoreBrowserView: View {
                 }
             }
             .navigationTitle("Set budget")
+            .onAppear { budgetFocused = true }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

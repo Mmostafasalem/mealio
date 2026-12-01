@@ -75,6 +75,8 @@ struct MealPlanView: View {
             .padding(.bottom, Spacing.xl)
             .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.isGenerating)
         }
+        // Up and down only: nothing on this page scrolls or bounces sideways.
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .tourScrolling([.meals], proxy: proxy)
         }
         .background { GrainyGradient().ignoresSafeArea() }
@@ -133,14 +135,9 @@ struct MealPlanView: View {
         withAnimation(reduceMotion ? .reducedFade : .smoothCard) { vm.selectedDay = day }
     }
 
-    /// A short slide toward the new day with a cross-fade; Reduce Motion: a fade.
-    private var dayTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        let shift: CGFloat = 36
-        return .asymmetric(
-            insertion: .offset(x: movingForward ? shift : -shift).combined(with: .opacity),
-            removal: .offset(x: movingForward ? -shift : shift).combined(with: .opacity))
-    }
+    /// A cross-fade in place. The meals never slide sideways (owner, 2 Dec 2026: the page
+    /// "moves around weirdly"); a swipe that was interrupted could leave them part-way off screen.
+    private var dayTransition: AnyTransition { .opacity }
 
     /// A clearly sideways swipe on the meals moves to the next or previous day.
     private var daySwipe: some Gesture {
