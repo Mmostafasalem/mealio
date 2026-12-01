@@ -466,7 +466,7 @@ final class AlignmentShotTests: XCTestCase {
             ("profile.card", "Edit profile"), ("profile.category.goals", "Goals & targets"),
             ("profile.category.food", "Food & diet"), ("profile.category.currency", "Currency & prices"),
             ("profile.category.features", "Features"), ("profile.category.appearance", "Appearance"),
-            ("profile.voice", "Voice"), ("profile.reminders", "Reminders"), ("profile.category.ai", "AI & account"),
+            ("profile.category.language", "Language"), ("profile.reminders", "Reminders"), ("profile.category.ai", "AI & account"),
             ("profile.category.data", "Data & iCloud"), ("profile.category.help", "Help & legal"),
         ]
         // Pages one level further in, by the page they're on.

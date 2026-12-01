@@ -1,7 +1,10 @@
 import SwiftUI
 
-/// Profile › Voice: which language voice commands listen in, the optional
-/// offline speech model, and what helps when the built-in rules can't place a phrase.
+/// Profile › Language: the app's language (also the one voice commands listen in) at the
+/// top, then the voice settings: what listens, answers read aloud, the optional offline
+/// speech model, and what helps when the built-in rules can't place a phrase.
+/// (Language and Voice were two Profile rows until 1 Dec 2026; voice commands that open
+/// voice settings land here too.)
 struct VoiceSettingsView: View {
 
     @AppStorage(VoiceLanguage.storageKey) private var languageCode = VoiceLanguage.deviceDefault.rawValue
@@ -25,6 +28,7 @@ struct VoiceSettingsView: View {
     var body: some View {
         List {
             languageSection
+            listeningSection
             answersSection
             offlineSection
             understandingSection
@@ -32,7 +36,7 @@ struct VoiceSettingsView: View {
         }
         .listStyle(.insetGrouped)
         .profileCanvas()
-        .navigationTitle("Voice")
+        .navigationTitle("Language")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: languageCode + String(describing: offline.state)) {
             route = await SpeechCapture.route(for: language)
@@ -57,9 +61,15 @@ struct VoiceSettingsView: View {
             FlapSelect(title: "Language", selection: $languageCode, options: VoiceLanguage.allCases.map(\.rawValue),
                        label: { VoiceLanguage(rawValue: $0)?.name ?? $0 }, accessibilityIdentifier: "voice.language",
                        translatesLabels: false)
-            Text("Nourlo's screens use this language too.")
-                .font(.footnote)
-                .foregroundStyle(Color.labelSecondary)
+        } footer: {
+            Text("Nourlo's screens and voice commands use the same language. Numbers and dates switch fully the next time you open Nourlo. Recipes and foods from the full food list stay in English.")
+        }
+    }
+
+    // MARK: Listening
+
+    @ViewBuilder private var listeningSection: some View {
+        Section {
             if let route {
                 // Large text: the engine's name goes under the label instead of a narrow right column.
                 let layout = dynamicTypeSize.isAccessibilitySize
@@ -81,9 +91,12 @@ struct VoiceSettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("voice.route.help")
                 }
+            } else {
+                // Until the engine is known, so the section never shows empty.
+                Text("Listens with").font(.subheadline)
             }
         } header: {
-            Text("Language")
+            Text("Voice")
         } footer: {
             Text("Speech is turned into text on this iPhone. The sound is never recorded, stored or sent anywhere. To use it, tap the microphone on Home, or tap Nourlo and choose Log by voice.")
         }

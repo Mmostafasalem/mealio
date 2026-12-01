@@ -25,8 +25,8 @@ nonisolated enum SpeechCaptureError: LocalizedError {
         switch self {
         case .microphoneDenied: return "Nourlo can't use the microphone. Turn it on in Settings › Nourlo."
         case .speechDenied: return "Speech recognition is off for Nourlo. Turn it on in Settings › Nourlo."
-        case .unsupportedLanguage: return "On-device dictation isn't available for this language on this iPhone. Profile › Voice says how to add it."
-        case .needsOfflineModel: return "This language needs the offline speech model. Download it in Profile › Voice."
+        case .unsupportedLanguage: return "On-device dictation isn't available for this language on this iPhone. Profile › Language says how to add it."
+        case .needsOfflineModel: return "This language needs the offline speech model. Download it in Profile › Language."
         case .unavailable: return "On-device dictation isn't available right now."
         case .transcriptionFailed: return "The offline speech model couldn't read that. Please try again."
         case .audio(let detail): return "The microphone couldn't start. \(detail)"

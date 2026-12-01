@@ -281,34 +281,33 @@ struct DataICloudPage: View {
         }
     }
 
+    /// One switch and one status (UX review N18): the switch only where sync can work, and
+    /// under it whichever single line is true now, with one Try again when it isn't synced.
     private var syncSection: some View {
         Section {
-            Toggle("Sync with iCloud", isOn: Binding(
-                get: { sync.isEnabled },
-                set: { enabled in Task { await sync.setEnabled(enabled) } }
-            ))
-            .toggleStyle(.spring)
-            .disabled(sync.isSyncing || !sync.isAvailable)
-            .accessibilityIdentifier("profile.icloudSync")
-            Text(sync.status).font(.footnote).foregroundStyle(Color.labelSecondary)
-            if let date = sync.lastSync {
-                Text(String(localized: "Last synced \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app))
-                    .font(.caption).foregroundStyle(Color.labelSecondary)
-            }
-            if sync.isEnabled || sync.deletionPending {
-                Button { Task { await sync.sync() } } label: {
-                    HStack {
-                        Text(sync.deletionPending ? "Retry iCloud deletion" : "Sync now")
-                        if sync.isSyncing { Spacer(); ProgressView().accessibilityLabel("Syncing") }
-                    }
-                }
+            if sync.isAvailable {
+                Toggle("Sync with iCloud", isOn: Binding(
+                    get: { sync.isEnabled },
+                    set: { enabled in Task { await sync.setEnabled(enabled) } }
+                ))
+                .toggleStyle(.spring)
                 .disabled(sync.isSyncing)
-                .accessibilityIdentifier("profile.syncNow")
+                .accessibilityIdentifier("profile.icloudSync")
+                if sync.isEnabled || sync.deletionPending { SyncStatusRow(sync: sync) }
+            } else {
+                // No switch that can't be turned on: this build has no iCloud.
+                statusLabel(Text("iCloud sync isn't available in this version of Nourlo. Your data stays on this iPhone."),
+                            systemImage: "icloud.slash")
+                    .accessibilityIdentifier("profile.icloudSync")
             }
+            NavigationLink { SyncDetailsPage() } label: {
+                Label("What's synced", systemImage: "info.circle")
+            }
+            .accessibilityIdentifier("profile.syncDetails")
         } header: {
             Text("iCloud")
         } footer: {
-            Text("Optional sync uses your private iCloud storage for shopping lists, cart, budget and price corrections. Body measurements, food logs, dietary preferences, your photo and nutrition plans stay on this iPhone. No Nourlo account is needed for shopping sync. Turning sync off keeps existing iCloud data; use Delete All Data to erase it. AI requests still use our backend and Groq.")
+            Text("Optional. Your shopping list, cart, budget and price corrections, in your private iCloud.")
         }
     }
 
@@ -334,6 +333,88 @@ struct DataICloudPage: View {
         } footer: {
             Text("Deletes your online AI account, clears local data and requests deletion of your Nourlo iCloud data, then restarts setup. Data already saved to Apple Health stays there; manage it in the Health app.")
         }
+    }
+}
+
+/// A status line on the iCloud section: icon and wrapping footnote text, read as one.
+private func statusLabel(_ text: Text, systemImage: String, tint: Color = .labelSecondary) -> some View {
+    Label {
+        text
+            .foregroundStyle(Color.labelSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    } icon: {
+        Image(systemName: systemImage).foregroundStyle(tint)
+    }
+    .font(.subheadline)
+    .accessibilityElement(children: .combine)
+}
+
+/// The one sync status under the switch: syncing, deletion waiting, couldn't sync
+/// (with the one Try again), or when it last synced.
+private struct SyncStatusRow: View {
+    let sync: PrivateSyncService
+
+    var body: some View {
+        if sync.isSyncing {
+            HStack(spacing: Spacing.sm) {
+                ProgressView()
+                Text("Syncing…").font(.subheadline).foregroundStyle(Color.labelSecondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("profile.syncStatus")
+        } else if sync.deletionPending {
+            statusLabel(Text(sync.status.localizedForApp), systemImage: "exclamationmark.icloud", tint: .brandDanger)
+                .accessibilityIdentifier("profile.syncStatus")
+            retry("Retry iCloud deletion")
+        } else if let problem = sync.problem {
+            statusLabel(Text(Self.message(problem)), systemImage: "exclamationmark.icloud", tint: .brandDanger)
+                .accessibilityIdentifier("profile.syncStatus")
+            retry("Try again")
+        } else if let date = sync.lastSync {
+            statusLabel(Text(String(localized: "Last synced \(date.formatted(date: .abbreviated, time: .shortened))", bundle: .app)),
+                        systemImage: "checkmark.icloud")
+                .accessibilityIdentifier("profile.syncStatus")
+        } else {
+            statusLabel(Text("Syncs by itself when your shopping changes."), systemImage: "icloud")
+                .accessibilityIdentifier("profile.syncStatus")
+        }
+    }
+
+    private func retry(_ title: LocalizedStringKey) -> some View {
+        Button(title) { Task { await sync.sync() } }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("profile.syncNow")
+    }
+
+    /// Each says what went wrong and that nothing was lost.
+    static func message(_ problem: PrivateSyncService.Problem) -> String {
+        switch problem {
+        case .failed: return String(localized: "Couldn't sync. Your changes are saved on this iPhone.", bundle: .app)
+        case .busy: return String(localized: "Couldn't sync right now. Your changes are saved on this iPhone.", bundle: .app)
+        case .signedOut: return String(localized: "Couldn't sync: this iPhone isn't signed in to iCloud. Your changes are saved on this iPhone.", bundle: .app)
+        case .accountChanged: return String(localized: "Couldn't sync: this iPhone now uses a different Apple Account. Your changes are saved on this iPhone.", bundle: .app)
+        case .tooLarge: return String(localized: "Couldn't sync: your shopping data is too large for iCloud. Your changes are saved on this iPhone.", bundle: .app)
+        case .settingNotSaved: return String(localized: "Couldn't change the sync setting. Your data stays on this iPhone.", bundle: .app)
+        }
+    }
+}
+
+/// Data & iCloud › What's synced: the long explanation, one level down.
+private struct SyncDetailsPage: View {
+    var body: some View {
+        List {
+            Section {
+                Text("Optional sync uses your private iCloud storage for shopping lists, cart, budget and price corrections. Body measurements, food logs, dietary preferences, your photo and nutrition plans stay on this iPhone. No Nourlo account is needed for shopping sync. Turning sync off keeps existing iCloud data; use Delete All Data to erase it. AI requests still use our backend and Groq.")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.labelPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, Spacing.xs)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .profileCanvas()
+        .navigationTitle("What's synced")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
