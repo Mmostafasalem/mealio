@@ -286,7 +286,7 @@ final class FeatureChoiceTests: XCTestCase {
         let all = QuickActionsMenu.items(for: AppFeature.all, offersChat: true)
         XCTAssertEqual(all.map(\.id), ["voice", "chat", "pageHelp", "profile", "logFood", "groceries", "stock"])
         let split = QuickActionsMenu.split(all)
-        XCTAssertEqual(split.head.map(\.title), ["Log by voice", "Ask Nourlo", "Help with this page"])
+        XCTAssertEqual(split.head.map(\.title), ["Log by voice", "Ask Nourlo", "Help with this page", "Profile"])
         XCTAssertEqual(split.rest.map(\.id), ["logFood", "groceries", "stock"], "behind More")
         XCTAssertEqual(QuickActionsMenu.items(for: AppFeature.all, offersChat: false).map(\.id),
                        ["voice", "pageHelp", "profile", "logFood", "groceries", "stock"], "no chat pill while online AI isn't offered")

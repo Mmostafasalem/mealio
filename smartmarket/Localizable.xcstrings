@@ -62304,6 +62304,59 @@
         }
       }
     },
+    "Ciqual 2025 · Anses, France" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses, Frankreich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses, Francia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses, France"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses, Франция"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses, Prancūzija"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses، فرنسا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses，法国"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciqual 2025 · Anses（フランス）"
+          }
+        }
+      }
+    },
     "Citrus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65003,6 +65056,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cm"
+          }
+        }
+      }
+    },
+    "CoFID 2021 · UK food tables" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · britische Nährwerttabellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · tablas de alimentos del Reino Unido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · tables alimentaires du Royaume-Uni"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · таблицы продуктов Великобритании"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · JK maisto lentelės"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · جداول الأغذية البريطانية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · 英国食物成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoFID 2021 · 英国食品成分表"
           }
         }
       }
@@ -98556,6 +98662,59 @@
         }
       }
     },
+    "French table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "französische Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla francesa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table française"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "французская таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prancūzijos lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول الفرنسي"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法国成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フランスの成分表"
+          }
+        }
+      }
+    },
     "Fresh Basil" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -99616,6 +99775,59 @@
         }
       }
     },
+    "From Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (France, Licence Ouverte 2.0), unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods sold in France; check the package label for the product you eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (Frankreich, Licence Ouverte 2.0), unverändert. Kohlenhydrate sind hier ohne Ballaststoffe angegeben, wie auf einem europäischen Etikett. Es sind Durchschnittswerte für in Frankreich verkaufte Lebensmittel; prüfe das Etikett des Produkts, das du isst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (Francia, Licence Ouverte 2.0), sin cambios. Aquí los hidratos de carbono no incluyen la fibra, como en una etiqueta europea. Son promedios de alimentos vendidos en Francia; consulta la etiqueta del producto que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (France, Licence Ouverte 2.0), sans modification. Les glucides sont donnés ici sans les fibres, comme sur une étiquette européenne. Ce sont des moyennes pour des aliments vendus en France ; vérifie l'étiquette du produit que tu manges."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (Франция, Licence Ouverte 2.0), без изменений. Углеводы здесь указаны без клетчатки, как на европейской этикетке. Это средние значения для продуктов, продаваемых во Франции; сверяйтесь с этикеткой продукта, который вы едите."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iš Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (Prancūzija, Licence Ouverte 2.0), nepakeista. Angliavandeniai čia nurodyti be skaidulų, kaip europinėje etiketėje. Tai Prancūzijoje parduodamų maisto produktų vidurkiai; pasitikrink valgomo produkto etiketę."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (فرنسا، Licence Ouverte 2.0)، دون تغيير. الكربوهيدرات هنا لا تشمل الألياف، كما في الملصق الأوروبي. هذه متوسطات لأطعمة تُباع في فرنسا؛ تحقق من ملصق المنتج الذي تأكله."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Anses. 2025. Table de composition nutritionnelle des aliments Ciqual（法国，Licence Ouverte 2.0），未作改动。这里的碳水化合物不含膳食纤维，与欧洲标签一致。这些是法国在售食品的平均值；请查看你所吃产品的包装标签。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：Anses. 2025. Table de composition nutritionnelle des aliments Ciqual（フランス、Licence Ouverte 2.0）、変更なし。ここでの炭水化物は、欧州の表示と同じく食物繊維を含みません。フランスで販売されている食品の平均値です。食べる製品のパッケージ表示を確認してください。"
+          }
+        }
+      }
+    },
     "From Apple Health" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -99665,6 +99877,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appleヘルスケアから"
+          }
+        }
+      }
+    },
+    "From McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Contains public sector information licensed under the Open Government Licence v3.0. Carbohydrate is given the UK tables' way and reads about 5–10% above label values for starchy foods. These are averages for foods sold in the UK." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Enthält Informationen des öffentlichen Sektors, lizenziert unter der Open Government Licence v3.0. Kohlenhydrate sind nach Art der britischen Tabellen angegeben und liegen bei stärkehaltigen Lebensmitteln etwa 5–10 % über den Etikettwerten. Es sind Durchschnittswerte für im Vereinigten Königreich verkaufte Lebensmittel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Contiene información del sector público con licencia Open Government Licence v3.0. Los hidratos de carbono se dan al modo de las tablas británicas y resultan un 5–10 % superiores a los valores de la etiqueta en alimentos ricos en almidón. Son promedios de alimentos vendidos en el Reino Unido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Contient des informations du secteur public sous licence Open Government Licence v3.0. Les glucides sont donnés à la manière des tables britanniques et dépassent d'environ 5–10 % les valeurs des étiquettes pour les féculents. Ce sont des moyennes pour des aliments vendus au Royaume-Uni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Содержит информацию государственного сектора по лицензии Open Government Licence v3.0. Углеводы указаны так, как принято в британских таблицах, и для крахмалистых продуктов примерно на 5–10 % выше значений на этикетке. Это средние значения для продуктов, продаваемых в Великобритании."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iš McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Naudojama viešojo sektoriaus informacija pagal Open Government Licence v3.0 licenciją. Angliavandeniai nurodyti taip, kaip JK lentelėse, ir krakmolingiems produktams yra apie 5–10 % didesni nei etiketėse. Tai Jungtinėje Karalystėje parduodamų maisto produktų vidurkiai."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من McCance and Widdowson's Composition of Foods Integrated Dataset 2021. يحتوي على معلومات من القطاع العام مرخّصة بموجب Open Government Licence v3.0. الكربوهيدرات معطاة بطريقة الجداول البريطانية وتزيد بنحو 5–10% عن قيم الملصق في الأطعمة النشوية. هذه متوسطات لأطعمة تُباع في المملكة المتحدة."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 McCance and Widdowson's Composition of Foods Integrated Dataset 2021。包含依据 Open Government Licence v3.0 授权的公共部门信息。碳水化合物按英国成分表的方式给出，淀粉类食物的数值比标签高约 5–10%。这些是英国在售食品的平均值。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：McCance and Widdowson's Composition of Foods Integrated Dataset 2021。Open Government Licence v3.0 でライセンスされた公共部門の情報を含みます。炭水化物は英国の成分表の方式で示され、でんぷん質の食品では表示値より約 5–10% 高くなります。英国で販売されている食品の平均値です。"
           }
         }
       }
@@ -100199,6 +100464,59 @@
         }
       }
     },
+    "From an official national food composition table. These are averages; check the package label for the product you eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus einer offiziellen nationalen Nährwerttabelle. Es sind Durchschnittswerte; prüfe das Etikett des Produkts, das du isst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una tabla nacional oficial de composición de alimentos. Son promedios; consulta la etiqueta del producto que comes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : une table nationale officielle de composition des aliments. Ce sont des moyennes ; vérifie l'étiquette du produit que tu manges."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из официальной национальной таблицы состава продуктов. Это средние значения; сверяйтесь с этикеткой продукта, который вы едите."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iš oficialios nacionalinės maisto sudėties lentelės. Tai vidurkiai; pasitikrink valgomo produkto etiketę."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من جدول وطني رسمي لتركيب الأغذية. هذه متوسطات؛ تحقق من ملصق المنتج الذي تأكله."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自官方的国家食物成分表。这些是平均值；请查看你所吃产品的包装标签。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公的な国の食品成分表からの値です。平均値のため、食べる製品のパッケージ表示を確認してください。"
+          }
+        }
+      }
+    },
     "From kneeling, step one foot forward so the knee stacks over the ankle. Lower the back knee to the floor and untuck that foot. Tuck the tailbone slightly and press the hips forward until you feel the front of the back thigh lengthen. Lift the chest, raise the arms if it feels good, and hold for the prescribed time. Step back and repeat on the other side." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -100407,6 +100725,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立った姿勢から前屈し、手を前に歩かせてプランクになり、足を手まで歩かせてから立ち上がります。"
+          }
+        }
+      }
+    },
+    "From the Standard Tables of Food Composition in Japan, eighth revised edition, 2023 supplement (MEXT), with the English names of the 2015 edition. Selected by Nourlo, not made by the Japanese government. Carbohydrate includes fibre, like the USDA foods." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus den Standard Tables of Food Composition in Japan, achte überarbeitete Ausgabe, Ergänzung 2023 (MEXT), mit den englischen Namen der Ausgabe 2015. Von Nourlo ausgewählt, nicht von der japanischen Regierung erstellt. Kohlenhydrate enthalten Ballaststoffe, wie bei den USDA-Lebensmitteln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De las Standard Tables of Food Composition in Japan, octava edición revisada, suplemento de 2023 (MEXT), con los nombres en inglés de la edición de 2015. Seleccionado por Nourlo, no elaborado por el gobierno japonés. Los hidratos de carbono incluyen la fibra, como en los alimentos del USDA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : Standard Tables of Food Composition in Japan, huitième édition révisée, supplément 2023 (MEXT), avec les noms anglais de l'édition 2015. Sélection faite par Nourlo, non réalisée par le gouvernement japonais. Les glucides incluent les fibres, comme pour les aliments de l'USDA."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Standard Tables of Food Composition in Japan, восьмое пересмотренное издание, дополнение 2023 года (MEXT), с английскими названиями из издания 2015 года. Отобрано Nourlo, не составлено правительством Японии. Углеводы включают клетчатку, как у продуктов USDA."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iš Standard Tables of Food Composition in Japan, aštuntojo pataisyto leidimo, 2023 m. papildymo (MEXT), su 2015 m. leidimo angliškais pavadinimais. Atrinko Nourlo, ne Japonijos vyriausybė. Angliavandeniai apima skaidulas, kaip ir USDA produktų."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من Standard Tables of Food Composition in Japan، الطبعة المنقحة الثامنة، ملحق 2023 (MEXT)، مع الأسماء الإنجليزية من طبعة 2015. اختارها Nourlo ولم تُعدّها الحكومة اليابانية. الكربوهيدرات تشمل الألياف، كما في أطعمة USDA."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Standard Tables of Food Composition in Japan 第八次修订版 2023 年增补（MEXT），并采用 2015 年版的英文名称。由 Nourlo 选取，并非日本政府制作。碳水化合物包含膳食纤维，与 USDA 食物一致。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本食品標準成分表（八訂）増補2023年（MEXT）から引用し、2015年版の英語名を使用しています。Nourlo が選んだもので、日本政府が作成したものではありません。炭水化物は USDA の食品と同じく食物繊維を含みます。"
           }
         }
       }
@@ -135599,6 +135970,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ジャム"
+          }
+        }
+      }
+    },
+    "Japan food tables 2023 · MEXT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japanische Nährwerttabellen 2023 · MEXT"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablas de alimentos de Japón 2023 · MEXT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tables alimentaires du Japon 2023 · MEXT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблицы продуктов Японии 2023 · MEXT"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japonijos maisto lentelės 2023 · MEXT"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جداول الأغذية اليابانية 2023 · MEXT"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本食品成分表 2023 · MEXT"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本食品標準成分表 2023 · MEXT"
+          }
+        }
+      }
+    },
+    "Japanese table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "japanische Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla japonesa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table japonaise"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "японская таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japonijos lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول الياباني"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本の成分表"
           }
         }
       }
@@ -173123,6 +173600,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "白菜"
+          }
+        }
+      }
+    },
+    "National food table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nationale Nährwerttabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabla nacional de alimentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table alimentaire nationale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Национальная таблица продуктов"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacionalinė maisto lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جدول أغذية وطني"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国家食物成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各国の食品成分表"
           }
         }
       }
@@ -294346,6 +294876,59 @@
         }
       }
     },
+    "UK table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "britische Tabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla británica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table britannique"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "британская таблица"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JK lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول البريطاني"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英国成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英国の成分表"
+          }
+        }
+      }
+    },
     "USDA FNDDS · 2021–2023 reference" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -317026,6 +317609,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推定価格"
+          }
+        }
+      }
+    },
+    "food table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nährwerttabelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tabla de alimentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "table alimentaire"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "таблица продуктов"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maisto lentelė"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جدول أغذية"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食物成分表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食品成分表"
           }
         }
       }
