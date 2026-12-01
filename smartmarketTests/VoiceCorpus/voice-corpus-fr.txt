@@ -1,0 +1,122 @@
+# French voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | j'ai mangé une banane | log: banana
+log1 | ajoute une pomme | log: apple
+log1 | euh j'ai pris un yaourt nature | log: plain yogurt
+log1 | note un croissant s'il te plaît | log: croissant
+log1 | dis nourlo enregistre un sandwich au jambon | log: ham sandwich
+log1 | je viens de manger une omelette | log: omelette
+log1 | là je prends un café | log: coffee
+log1 | j'ai mangé une part de pizza | log: pizza*1slice
+log1 | mets une compote de pommes | log: applesauce
+logN | j'ai mangé deux tranches de pain avec du beurre et de la confiture et un café au lait au petit déjeuner | log: bread*2slice, butter, jam, coffee, milk @breakfast
+logN | à midi j'ai mangé du poulet du riz et des haricots verts | log: chicken, rice, green beans @lunch
+logN | ce soir c'était poisson pané purée et petits pois | log: breaded fish, mashed potatoes, peas @dinner
+logN | j'ai pris un café avec deux sucres et un pain au chocolat | log: coffee, sugar*2, chocolate croissant
+logN | ajoute des pâtes au beurre avec du fromage râpé et un verre de jus de pomme | log: pasta, butter, grated cheese, apple juice*1glass
+logN | j'ai mangé une pomme une clémentine et une poignée de noix | log: apple, clementine, walnuts*1handful
+logN | note des tomates avec de la mozzarella et de l'huile d'olive | log: tomatoes, mozzarella, olive oil
+logN | alors j'ai mangé un steak avec des frites et des carottes râpées | log: steak, fries, grated carrots
+logN | j'ai eu du jambon 2 œufs durs et un morceau de pain | log: ham, hard boiled egg*2, bread*1piece
+amount | ajoute 150 grammes de blanc de poulet | log: chicken breast*150g
+amount | j'ai mangé deux cents grammes de pâtes | log: pasta*200g
+amount | j'ai bu 25 centilitres de lait | log: milk*250ml
+amount | une cuillère à soupe d'huile d'olive | log: olive oil*1tbsp
+amount | note deux cuillères à café de miel | log: honey*2tsp
+amount | j'ai mangé la moitié d'un avocat | log: avocado*0.5
+amount | trois tranches de pain complet | log: whole wheat bread*3slice
+amount | j'ai pris un bol de soupe de légumes | log: vegetable soup*1bowl
+amount | ajoute une poignée d'amandes et 2 carrés de chocolat noir | log: almonds*1handful, dark chocolate*2piece
+amount | j'ai bu un verre et demi de jus d'orange | log: orange juice*1.5glass
+amount | trois cent cinquante grammes de lentilles | log: lentils*350g
+amount | ajoute une canette de coca | log: cola*1can
+amount | j'ai mangé une demi baguette | log: baguette*0.5
+amount | note un demi-litre de lait | log: milk*0.5l
+regional | j'ai mangé une part de quiche lorraine | log: quiche lorraine*1slice
+regional | ce midi j'ai pris un croque-monsieur | log: croque monsieur @lunch | rare
+regional | note un bol de ratatouille | log: ratatouille*1bowl
+regional | j'ai mangé un jambon-beurre | log: ham sandwich
+regional | on a mangé de la blanquette de veau avec du riz ce soir | log: blanquette de veau, rice @dinner | rare
+regional | j'ai pris 2 crêpes au sucre | log: crepe*2, sugar
+regional | j'ai mangé une tranche de pain avec du camembert | log: bread*1slice, camembert
+regional | ajoute un gratin dauphinois | log: potato gratin | rare
+regional | j'ai mangé du bœuf bourguignon | log: beef bourguignon | rare
+regional | une soupe à l'oignon | log: onion soup
+regional | j'ai pris une salade niçoise à midi | log: nicoise salad @lunch | rare
+colloquial | je viens de m'enfiler un burger et des frites | log: burger, fries
+colloquial | j'ai grignoté des chips | log: potato chips
+colloquial | j'ai bouffé trois parts de pizza | log: pizza*3slice
+colloquial | j'ai bu deux bières | log: beer*2
+colloquial | je me suis fait un bol de céréales avec du lait | log: cereal*1bowl, milk
+colloquial | j'ai pris un kebab en vitesse | log: kebab
+colloquial | je me suis tapé un sandwich au thon | log: tuna sandwich
+slot | ce matin j'ai mangé des œufs brouillés | log: scrambled eggs @breakfast
+slot | au déjeuner j'ai pris du poisson avec des épinards | log: fish, spinach @lunch
+slot | pour le goûter j'ai mangé un pain aux raisins | log: raisin bread @snack
+slot | ce soir j'ai mangé du poulet rôti avec des courgettes | log: roast chicken, zucchini @dinner
+slot | hier j'ai mangé un couscous | log: couscous
+slot | mets une banane dans mon petit déj | log: banana @breakfast
+slot | au petit déjeuner j'ai bu un chocolat chaud | log: hot chocolate @breakfast
+correct | non mets-en trois | amend: 3
+correct | en fait c'était 200 grammes | amend: 200g
+correct | supprime le dernier truc que j'ai noté | undo
+correct | annule ça | undo
+correct | non plutôt deux tranches | amend: 2slice
+cart | ajoute du lait à mon panier | cart: milk
+cart | mets des œufs du pain et du beurre dans le panier | cart: eggs, bread, butter
+cart | il faut que j'achète des tomates et des oignons | list: tomatoes, onions
+cart | on n'a plus de café | list: coffee
+cart | rajoute de la farine sur la liste de courses | list: flour
+cart | j'ai acheté un kilo de riz mets-le dans mon stock | stock: rice*1kg
+cart | ajoute 6 œufs et deux litres de lait à mon stock | stock: egg*6, milk*2l
+cart | faut racheter du fromage et des yaourts | list: cheese, yogurt
+remove | enlève le lait de mon panier | uncart: milk
+remove | retire le pain de la liste de courses | unlist: bread
+remove | supprime les œufs de mon stock | unstock: eggs
+remove | finalement j'ai plus besoin des bananes dans le panier | uncart: bananas
+remove | raye le beurre de la liste | unlist: butter
+question | il me reste combien de calories | ask: caloriesLeft
+question | j'ai mangé combien de protéines aujourd'hui | ask: protein
+question | qu'est-ce qu'on mange ce soir | ask: planned@dinner
+question | combien de calories j'ai mangées aujourd'hui | ask: caloriesEaten
+question | ça fait combien mon panier | ask: cartTotal
+question | il me reste combien de budget | ask: budgetLeft
+question | j'en suis à combien de jours d'affilée | ask: streak
+question | j'ai bu combien d'eau aujourd'hui | ask: water
+question | qu'est-ce qu'il me reste dans mon stock | ask: stock
+question | qu'est-ce qui est prévu pour le déjeuner | ask: planned@lunch
+question | j'en suis où en glucides | ask: carbs
+workout | lance une course de 20 minutes | workout: cardio 20
+workout | séance jambes aujourd'hui | workout: legs
+workout | note trente minutes de vélo | workout: cardio 30
+workout | je veux une séance de muscu de 45 minutes à la salle | workout: gym 45
+workout | fais-moi une petite séance d'étirements | workout: mobility
+workout | lance un entraînement à la maison d'un quart d'heure | workout: home 15
+workout | démarre une séance d'abdos de dix minutes | workout: core 10
+workout | lance un entraînement | workout:
+nav | ouvre mon stock | open: stock
+nav | montre-moi le menu de la semaine | open: meals
+nav | ouvre la boutique | open: shop
+nav | qu'est-ce que je peux cuisiner | open: cook
+nav | ouvre les réglages | open: profile
+nav | montre mon historique d'entraînements | open: history
+nav | je veux scanner un code-barres | open: scan
+nav | affiche mes rappels | open: reminders
+body | j'ai bu deux verres d'eau | water: 500
+body | j'ai bu un litre et demi d'eau | water: 1500
+body | ajoute 33 centilitres d'eau | water: 330
+body | je pèse 74 kilos | weight: 74
+body | ce matin je faisais soixante-huit kilos cinq | weight: 68.5
+exercise | comment on fait une pompe | exercise: push up
+exercise | montre-moi comment faire un soulevé de terre | exercise: deadlift
+exercise | c'est quoi la bonne position pour le gainage | exercise: plank
+exercise | explique-moi les fentes | exercise: lunge
+chat | est-ce que le riz fait grossir | chat
+chat | raconte-moi une blague | chat
+chat | pourquoi j'ai toujours faim le soir | chat
+multi | note une banane et ajoute du lait au panier | multi: log: banana ;; cart: milk
+multi | j'ai mangé deux œufs au petit déjeuner et j'ai bu un verre d'eau | multi: log: egg*2 @breakfast ;; water: 250
+multi | enlève le beurre du panier et montre-moi la liste de courses | multi: uncart: butter ;; open: checklist
+multi | je pèse 80 kilos et il me reste combien de calories | multi: weight: 80 ;; ask: caloriesLeft
+other | rappelle-moi de noter mon dîner à 19 heures 30 | remind: 19:30
+other | refais-moi un menu pour la semaine | regen
+other | trouve-moi une recette avec des poireaux | recipe: leeks

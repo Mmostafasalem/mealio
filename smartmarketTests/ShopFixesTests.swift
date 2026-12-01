@@ -60,71 +60,50 @@ final class ShopFixesTests: XCTestCase {
         XCTAssertNil(ShoppingCartService.previousCartRows([row("manual", quantity: 1, bought: true)])[id])
     }
 
-    func testBoughtTickResetsOnlyAboveTheTickedQuantity() throws {
+    func testAddingMoreThanWasBoughtPutsTheLineBackToBuy() throws {
         try withCleanDefaults {
             let cart = ShoppingCartService.shared
             let item = try XCTUnwrap(CatalogItem.all.first)
             cart.add(item, store: .catalog); cart.add(item, store: .catalog)
-            let groceries = GroceryListViewModel()
-            groceries.toggleBought(try XCTUnwrap(groceries.items.first))
-            XCTAssertTrue(try XCTUnwrap(GroceryStorage.load().first).isBought)
+            let line = try XCTUnwrap(cart.cartItems.first)
+            cart.setBought(line.id, true)
+            XCTAssertTrue(try XCTUnwrap(GroceryStorage.load().first).isBought, "The old checklist key mirrors the tick")
             cart.remove(item.id, store: ShopStore.catalog.name)
-            XCTAssertTrue(try XCTUnwrap(GroceryStorage.load().first).isBought, "Fewer units are still all bought")
+            XCTAssertTrue(try XCTUnwrap(cart.cartItems.first).isBought, "Fewer units are still all bought")
             cart.add(item, store: .catalog)
-            XCTAssertTrue(try XCTUnwrap(GroceryStorage.load().first).isBought,
-                          "Back to the ticked amount (net zero): still bought")
-            cart.add(item, store: .catalog)
-            XCTAssertFalse(try XCTUnwrap(GroceryStorage.load().first).isBought, "An extra unit is not bought yet")
-            cart.remove(item.id, store: ShopStore.catalog.name)
-            XCTAssertFalse(try XCTUnwrap(GroceryStorage.load().first).isBought, "Once un-ticked it stays un-ticked")
+            XCTAssertFalse(try XCTUnwrap(cart.cartItems.first).isBought, "An extra unit is not bought yet")
         }
     }
 
-    func testUntickingForgetsTheTickedQuantity() throws {
-        try withCleanDefaults {
-            let cart = ShoppingCartService.shared
-            let item = try XCTUnwrap(CatalogItem.all.first)
-            cart.add(item, store: .catalog); cart.add(item, store: .catalog)
-            let groceries = GroceryListViewModel()
-            groceries.toggleBought(try XCTUnwrap(groceries.items.first))
-            groceries.toggleBought(try XCTUnwrap(groceries.items.first))
-            XCTAssertNil(UserDefaults.standard.dictionary(forKey: ShoppingCartService.tickedQuantitiesKey))
-            cart.remove(item.id, store: ShopStore.catalog.name)
-            groceries.loadItems()
-            groceries.toggleBought(try XCTUnwrap(groceries.items.first))   // ticked at 1 unit
-            cart.add(item, store: .catalog)
-            XCTAssertFalse(try XCTUnwrap(GroceryStorage.load().first).isBought, "Above the 1 unit ticked")
-        }
-    }
-
-    func testToggleBoughtDoesNotOverwriteRowsSyncedSinceLoad() throws {
+    func testListModelTicksAndUnticksALine() throws {
         try withCleanDefaults {
             let cart = ShoppingCartService.shared
             let item = try XCTUnwrap(CatalogItem.all.first)
             cart.add(item, store: .catalog)
-            let groceries = GroceryListViewModel()
-            let stale = try XCTUnwrap(groceries.items.first)
-            // Storage changes behind the view model's back (e.g. a sync pull).
-            var stored = GroceryStorage.load()
-            stored.append(row("synced", quantity: 1, bought: false))
-            GroceryStorage.save(stored)
-            groceries.toggleBought(stale)
-            let after = GroceryStorage.load()
-            XCTAssertTrue(after.contains { $0.id == "synced" })
-            XCTAssertTrue(try XCTUnwrap(after.first { $0.id == stale.id }).isBought)
+            let model = ShoppingListModel(cart: cart)
+            model.toggleBought(try XCTUnwrap(cart.cartItems.first), asksToPutAtHome: false)
+            XCTAssertTrue(try XCTUnwrap(cart.cartItems.first).isBought)
+            XCTAssertNil(model.offer, "No offer when the person turned it off")
+            model.toggleBought(try XCTUnwrap(cart.cartItems.first), asksToPutAtHome: false)
+            XCTAssertFalse(try XCTUnwrap(cart.cartItems.first).isBought)
         }
     }
 
-    func testBoughtCartCountForClearBoughtConfirmation() throws {
+    func testClearBoughtRemovesOnlyBoughtLinesAndUndoBringsThemBack() throws {
         try withCleanDefaults {
             let cart = ShoppingCartService.shared
-            let item = try XCTUnwrap(CatalogItem.all.first)
-            cart.add(item, store: .catalog)
-            let groceries = GroceryListViewModel()
-            groceries.toggleBought(try XCTUnwrap(groceries.items.first))
-            groceries.addItem(row("manual", quantity: 1, bought: true))
-            XCTAssertEqual(groceries.boughtItems.count, 2)
-            XCTAssertEqual(groceries.boughtCartCount, 1)
+            let a = try XCTUnwrap(CatalogItem.all.first)
+            let b = try XCTUnwrap(CatalogItem.all.dropFirst().first)
+            cart.add(a, store: .catalog); cart.add(b, store: .catalog)
+            cart.addCustom(name: "Birthday candles", amountText: "1 pack", key: "manual")
+            cart.setBought(try XCTUnwrap(cart.cartItems.first { $0.catalogId == a.id }).id, true)
+            let model = ShoppingListModel(cart: cart)
+            model.clearBought()
+            XCTAssertEqual(Set(cart.cartItems.map(\.catalogId)), [b.id, "custom-manual"])
+            XCTAssertNotNil(model.undoMessage)
+            model.undo()
+            XCTAssertTrue(try XCTUnwrap(cart.cartItems.first { $0.catalogId == a.id }).isBought, "Undo keeps the tick")
+            XCTAssertEqual(cart.cartItems.count, 3)
         }
     }
 
@@ -365,5 +344,34 @@ final class ShopFixesTests: XCTestCase {
         // The next save builds on the reloaded stock instead of overwriting it.
         try store.add(food: food, amount: 5)
         XCTAssertEqual(StockStore(defaults: defaults).items.map(\.amount), [250, 5])
+    }
+
+    // MARK: Weekly suggestions, Add all
+
+    func testAddAllSuggestionsNeverDoublesOrRaisesFoodsAlreadyOnTheList() throws {
+        try withCleanDefaults {
+            let cart = ShoppingCartService.shared
+            let items = Array(CatalogItem.all.prefix(3))
+            XCTAssertEqual(items.count, 3)
+            // The first food is on the list already, two packs.
+            cart.ensure(items[0], quantity: 2, reason: nil)
+            let lines = [
+                GroceryPlanLine(item: items[0], price: 1, reason: .another),
+                GroceryPlanLine(item: items[1], price: 1, reason: .staple, quantity: 2),
+                GroceryPlanLine(item: items[2], price: 1, reason: .favourite),
+            ]
+            XCTAssertEqual(WeeklyGroceryCard.addableCount(lines, cart: cart), 3)
+            XCTAssertEqual(WeeklyGroceryCard.addAll(lines, to: cart), 3)
+            XCTAssertEqual(cart.cartItems.count, 3, "One line per food")
+            XCTAssertEqual(cart.quantity(of: items[0].id, store: ShopStore.catalog.name), 2, "A food already on the list keeps its amount")
+            XCTAssertEqual(cart.quantity(of: items[1].id, store: ShopStore.catalog.name), 2)
+            XCTAssertEqual(cart.quantity(of: items[2].id, store: ShopStore.catalog.name), 1)
+
+            // Tapping Add all again changes nothing.
+            XCTAssertEqual(WeeklyGroceryCard.addableCount(lines, cart: cart), 0)
+            XCTAssertEqual(WeeklyGroceryCard.addAll(lines, to: cart), 0)
+            XCTAssertEqual(cart.cartItems.count, 3)
+            XCTAssertEqual(cart.cartItems.map(\.quantity).reduce(0, +), 5)
+        }
     }
 }

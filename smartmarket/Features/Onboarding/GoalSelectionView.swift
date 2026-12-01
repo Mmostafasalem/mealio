@@ -8,13 +8,13 @@ struct GoalSelectionView: View {
 
     var body: some View {
         OnboardingScaffold(vm: vm, step: .goal, title: "What's your goal?",
-                           subtitle: "Your body burns about \(vm.liveTDEE.formatted()) kcal a day.") {
+                           subtitle: String(localized: "Your body burns about \(vm.liveTDEE.formatted()) kcal a day.", bundle: .app)) {
             VStack(spacing: Spacing.md) {
                 OnboardingOptionList {
                     ForEach(vm.availableGoals) { goal in
                         OnboardingOptionRow(symbol: goal.sfSymbol, title: goal.displayName,
                                             subtitle: goal.description,
-                                            trailing: "\(calorieTarget(for: goal).formatted()) kcal",
+                                            trailing: String(localized: "\(calorieTarget(for: goal).formatted()) kcal", bundle: .app),
                                             isSelected: vm.weightGoal == goal) { vm.weightGoal = goal }
                     }
                 }
@@ -24,7 +24,7 @@ struct GoalSelectionView: View {
             }
             .onAppear { vm.normalizeGoalForAge() }
         } footer: {
-            OnboardingNextButton(vm: vm, next: vm.weightGoal == .lose ? .pace : .diet,
+            OnboardingNextButton(vm: vm, from: .goal,
                                  identifier: "onboarding.goal.continue")
         }
     }
@@ -39,6 +39,7 @@ struct GoalSelectionView: View {
 struct PaceSelectionView: View {
 
     @Bindable var vm: OnboardingViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         OnboardingScaffold(vm: vm, step: .pace, title: "How fast do you want to lose?") {
@@ -46,7 +47,7 @@ struct PaceSelectionView: View {
                 OnboardingOptionList {
                     ForEach(LossPace.allCases) { pace in
                         OnboardingOptionRow(symbol: PaceStyle.symbol(for: pace), title: pace.displayName,
-                                            subtitle: vm.isCappedBySafetyFloor(pace) ? "Capped at your safe minimum" : nil,
+                                            subtitle: vm.isCappedBySafetyFloor(pace) ? "Kept from going too low" : nil,
                                             trailing: PaceStyle.deficitText(vm.effectiveDeficit(for: pace)),
                                             isSelected: vm.lossPace == pace) { vm.lossPace = pace }
                     }
@@ -58,9 +59,9 @@ struct PaceSelectionView: View {
                 Spacer(minLength: 0)
                 DailyTargetCard(calories: vm.liveDailyGoal)
             }
-            .animation(.snappyValue, value: vm.isBelowSafeFloor)
+            .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.isBelowSafeFloor)
         } footer: {
-            OnboardingNextButton(vm: vm, next: .diet, identifier: "onboarding.pace.continue")
+            OnboardingNextButton(vm: vm, from: .pace, identifier: "onboarding.pace.continue")
         }
     }
 }
@@ -78,7 +79,7 @@ enum PaceStyle {
 
     /// "−550 kcal", or "No deficit" when the floor leaves none.
     static func deficitText(_ deficit: Int) -> String {
-        deficit > 0 ? "−\(deficit) kcal" : "No deficit"
+        deficit > 0 ? String(localized: "−\((deficit).formatted()) kcal", bundle: .app) : "No deficit"
     }
 }
 
@@ -110,7 +111,7 @@ private struct NoteCard: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(.footnote)
-                .foregroundStyle(Color.labelSecondary)
+                .foregroundStyle(Color.labelPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Spacing.md)
@@ -124,19 +125,20 @@ private struct NoteCard: View {
 
 private struct DailyTargetCard: View {
     let calories: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack {
             Text("Your daily target")
                 .font(.subheadline)
-                .foregroundStyle(Color.labelSecondary)
-            Spacer()
-            Text("\(calories.formatted()) kcal")
+                .foregroundStyle(Color.labelPrimary)
+            Spacer(minLength: Spacing.sm)
+            Text(String(localized: "\(calories.formatted()) kcal", bundle: .app))
                 .font(.title3.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(Color.labelPrimary)
                 .contentTransition(.numericText())
-                .animation(.snappyValue, value: calories)
+                .animation(reduceMotion ? nil : .snappyValue, value: calories)
         }
         .padding(Spacing.lg)
         .background(Color.brandLight, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))

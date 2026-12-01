@@ -112,7 +112,7 @@ struct SwipeDeck<Item: Identifiable, Card: View, Empty: View>: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Color.progress, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                    .background(Color.dullPink, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
                     .contentShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
             }
             .accessibilityIdentifier("swipeDeck.accept")
@@ -156,7 +156,7 @@ struct SwipeDeck<Item: Identifiable, Card: View, Empty: View>: View {
             .simultaneousGesture(dragGesture(item, key: key), including: isTop ? .all : .subviews)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(label(item))
-            .accessibilityHint("Swipe right or use actions to \(acceptLabel.lowercased()), left to \(skipLabel.lowercased())")
+            .accessibilityHint(String(localized: "Swipe right or use actions to \(acceptLabel.lowercased()), left to \(skipLabel.lowercased())", bundle: .app))
             .accessibilityAction(named: acceptLabel) { decide(item, accepted: true) }
             .accessibilityAction(named: skipLabel) { decide(item, accepted: false) }
             .accessibilityHidden(!isTop)

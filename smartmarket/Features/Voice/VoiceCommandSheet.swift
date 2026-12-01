@@ -1,12 +1,33 @@
 import SwiftUI
+import PhotosUI
 
 /// Tap once, speak, done: the sheet that listens, shows what it understood and
-/// saves it. Opened from the "+" quick actions.
+/// saves it. Opened from the "+" quick actions. In photo mode ("Snap a meal")
+/// a photo read by online AI takes the place of speech and ends in the same review card.
 struct VoiceCommandSheet: View {
     let close: () -> Void
     let navigate: (VoiceNavigation) -> Void
 
-    @State private var model = VoiceCommandModel()
+    @State private var model: VoiceCommandModel
+    @State private var showCamera = false
+    @State private var photoItem: PhotosPickerItem?
+    /// The food whose amount, or whose calories, are being typed (kept after the dialog closes).
+    @State private var typingID: UUID?
+    @State private var typingField = PortionField.amount
+    /// The food whose details are open on the review card (one at a time).
+    @State private var openFoodID: UUID?
+    @State private var showEntry = false
+    @State private var showHelp = false
+    /// The word that wasn't found, being typed again.
+    @State private var retyping: String?
+    @State private var retypedText = ""
+
+    /// `pending`: a saved meal photo to finish (photo mode reads it straight away).
+    init(photoMode: Bool = false, pending: PendingMeal? = nil, close: @escaping () -> Void, navigate: @escaping (VoiceNavigation) -> Void) {
+        self.close = close
+        self.navigate = navigate
+        _model = State(initialValue: VoiceCommandModel(photoMode: photoMode, pending: pending))
+    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
 
@@ -19,7 +40,7 @@ struct VoiceCommandSheet: View {
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.bottom, Spacing.lg)
-            .navigationTitle("Voice")
+            .navigationTitle(model.photoMode ? "Snap a meal" : "Voice")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -27,7 +48,8 @@ struct VoiceCommandSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // On iPad a medium detent makes a short card that hides the review list; use the full form sheet there.
+        .presentationDetents(UIDevice.current.userInterfaceIdiom == .pad ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
         // Solid, so the screen behind doesn't show through the review card.
         .presentationBackground(Color.surfaceGrouped)
@@ -37,6 +59,36 @@ struct VoiceCommandSheet: View {
             model.start()
         }
         .onDisappear { model.cancel() }
+        .fullScreenCover(isPresented: $showCamera) {
+            MealCameraPicker { image in
+                showCamera = false
+                if let image { model.readPhoto(image) }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            photoItem = nil
+            Task {
+                guard let data = try? await item.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else { return }
+                model.readPhoto(image)
+            }
+        }
+        .sheet(isPresented: $showHelp) { VoiceHelpSheet(language: model.language) }
+        .modifier(VoiceTranslationHost())
+        .alert("Say it another way", isPresented: Binding(get: { retyping != nil }, set: { if !$0 { retyping = nil } })) {
+            TextField("Food name", text: $retypedText)
+                .textInputAutocapitalization(.never)
+                .accessibilityIdentifier("voice.missing.field")
+            Button("Search") {
+                if let word = retyping { model.retypeMissing(word, as: retypedText) }
+                retyping = nil
+            }
+            Button("Cancel", role: .cancel) { retyping = nil }
+        } message: {
+            Text("Type the food the way you'd search for it.")
+        }
         .sensoryFeedback(.success, trigger: model.phase == .done)
         .sensoryFeedback(.selection, trigger: model.phase == .listening)
     }
@@ -51,7 +103,101 @@ struct VoiceCommandSheet: View {
             done
         case .failed(let message):
             failed(message)
+        case .choosingPhoto:
+            photoChooser
+        case .readingPhoto:
+            readingPhoto
+        case .savedForLater(let message):
+            savedForLater(message)
         }
+    }
+
+    /// The photo waits under "To clarify".
+    private func savedForLater(_ message: String) -> some View {
+        VStack(spacing: Spacing.lg) {
+            Spacer(minLength: 0)
+            if let pending = model.pending, let image = PendingMealStore.shared.image(for: pending) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 132, height: 132)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                    .accessibilityLabel("Your meal photo")
+            } else {
+                Image(systemName: "camera.viewfinder")
+                    .font(.largeTitle.weight(.medium))
+                    .foregroundStyle(Color.progress)
+                    .accessibilityHidden(true)
+            }
+            Label("Saved to clarify later", systemImage: "clock.badge.checkmark")
+                .font(.headline)
+                .foregroundStyle(Color.labelPrimary)
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(Color.labelSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("photo.saved")
+            PrimaryButton(title: "Done", systemImage: "checkmark") { close() }
+                .frame(maxWidth: 260)
+                .accessibilityIdentifier("photo.savedDone")
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: Photo
+
+    private var photoChooser: some View {
+        VStack(spacing: Spacing.lg) {
+            Spacer(minLength: 0)
+            Image(systemName: "camera.fill")
+                .font(.largeTitle.weight(.medium))
+                .foregroundStyle(Color.progress)
+                .accessibilityHidden(true)
+            Text(MealPhotoAccess.isUsable
+                 ? "Take or choose a photo of your meal. Online AI names the foods, and Nourlo's own food data gives the calories. Nothing is logged until you check it. If you don't finish now, the photo waits under To clarify."
+                 : "Take or choose a photo of your meal. It's saved under To clarify, with the time, and you pick the foods and amounts when you have a moment.")
+                .font(.subheadline)
+                .foregroundStyle(Color.labelPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: Spacing.sm) {
+                if MealCameraPicker.isAvailable {
+                    PrimaryButton(title: "Take photo", systemImage: "camera.fill") { showCamera = true }
+                        .accessibilityIdentifier("photo.take")
+                }
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Label("Choose photo", systemImage: "photo.on.rectangle")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("photo.choose")
+            }
+            .frame(maxWidth: 300)
+            if MealPhotoAccess.isUsable {
+                Text("Each photo uses \(MealPhotoAccess.costText).")
+                    .font(.caption)
+                    .foregroundStyle(Color.labelSecondary)
+                    .accessibilityIdentifier("photo.cost")
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var readingPhoto: some View {
+        VStack(spacing: Spacing.lg) {
+            Spacer(minLength: 0)
+            ProgressView()
+                .controlSize(.large)
+            Text("Reading your photo…")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Color.labelSecondary)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("photo.reading")
     }
 
     // MARK: Listening
@@ -80,7 +226,7 @@ struct VoiceCommandSheet: View {
                         .fill(Color.progress)
                         .frame(width: 84, height: 84)
                     if model.phase == .thinking || model.phase == .starting || model.phase == .preparing {
-                        ProgressView().tint(Color.onAccent)
+                        FruitLoader(color: Color.onAccent, size: 24)
                     } else {
                         Image(systemName: "mic.fill")
                             .font(.system(size: 30, weight: .semibold))
@@ -104,12 +250,18 @@ struct VoiceCommandSheet: View {
                 VStack(spacing: Spacing.xs) {
                     Text("Try saying")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.labelTertiary)
-                    ForEach(["\u{201C}Two eggs and toast for breakfast\u{201D}", "\u{201C}Add milk to my cart\u{201D}", "\u{201C}Start a 30 minute leg workout\u{201D}"], id: \.self) { example in
-                        Text(example)
+                        .foregroundStyle(Color.labelSecondary)
+                    ForEach(VoiceExamples.short(for: model.language), id: \.self) { example in
+                        Text("\u{201C}\(example)\u{201D}" as String)
                             .font(.subheadline)
                             .foregroundStyle(Color.labelSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    Button("What can I say?") { showHelp = true }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("voice.help")
                 }
                 .multilineTextAlignment(.center)
             } else {
@@ -132,28 +284,42 @@ struct VoiceCommandSheet: View {
             helperNote
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    switch model.plan {
-                    case .food(let matches, let missing, let slot):
-                        foodReview(matches, missing: missing, slot: slot)
-                    case .cart(let items, let missing):
-                        listReview(title: "Add to your cart", symbol: "cart", names: items.map(\.name), missing: missing)
-                    case .checklist(let names):
-                        listReview(title: "Add to your checklist", symbol: "checklist", names: names, missing: [])
-                    default:
-                        EmptyView()
+                    if case .several(let plans)? = model.plan {
+                        ForEach(Array(plans.enumerated()), id: \.offset) { index, step in
+                            stepReview(step)
+                            if index < plans.count - 1 { Divider() }
+                        }
+                    } else if let plan = model.plan {
+                        stepReview(plan)
+                    }
+                }
+                // One dialog for both fields (two alerts on one card show only one).
+                .numberEntry(isPresented: $showEntry, title: entryTitle, current: entryCurrent, message: entryMessage,
+                             keyboard: typingField == .kcal ? .numberPad : .decimalPad,
+                             identifier: typingField == .kcal ? "voice.food.kcal" : typingField == .count ? "voice.food.count" : "voice.food.amount",
+                             resetTitle: typingField == .kcal && typingMatch?.kcalOverride != nil ? "Use the estimate" : nil,
+                             onReset: { if let match = typingMatch { model.typeKcal(nil, for: match) } }) { text in
+                    guard let match = typingMatch else { return }
+                    switch typingField {
+                    case .amount: model.typeAmount(text, for: match)
+                    case .kcal: model.typeKcal(text, for: match)
+                    case .count: model.typeCount(text, for: match)
                     }
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // In the half-height sheet the card runs under the buttons: fade it, don't slice it.
+            .bottomScrollFade(Spacing.lg)
             // Touching the card means the person is deciding: stop the countdown.
             .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in model.holdCountdown() })
 
             VStack(spacing: Spacing.sm) {
+                nourloAIButton
                 PrimaryButton(title: confirmTitle, systemImage: "checkmark") { model.confirm() }
+                    // PrimaryButton dims itself to 45 % when disabled; a second opacity made it 22 %.
                     .disabled(!model.canConfirm)
-                    .opacity(model.canConfirm ? 1 : 0.5)
                     .accessibilityIdentifier("voice.confirm")
-                Button("Try again") { model.start() }
+                Button(model.photoMode ? "Try another photo" : "Try again") { model.start() }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.labelPrimary)
                     .frame(minHeight: 44)
@@ -163,24 +329,49 @@ struct VoiceCommandSheet: View {
         .padding(.top, Spacing.sm)
     }
 
-    /// What was heard, small, above what it was taken to mean.
-    private var heard: some View {
+    /// What was heard (or that it came from a photo), small, above what it was taken to mean.
+    @ViewBuilder private var heard: some View {
+        if model.fromPhoto {
+            Label("From your photo: check the foods and amounts", systemImage: "photo")
+                .font(.footnote)
+                .foregroundStyle(Color.labelSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("photo.source")
+        } else {
+            spoken
+        }
+    }
+
+    private var spoken: some View {
         Label {
-            Text("\u{201C}\(model.transcript)\u{201D}")
+            Text("\u{201C}\(model.transcript)\u{201D}" as String)
                 .font(.footnote)
                 .foregroundStyle(Color.labelSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "waveform").foregroundStyle(Color.labelSecondary)
         }
-        .accessibilityLabel("You said: \(model.transcript)")
+        .accessibilityLabel(String(localized: "You said: \(model.transcript)", bundle: .app))
+    }
+
+    /// Offered when something was left unplaced and the person is signed in to Nourlo's online AI.
+    @ViewBuilder private var nourloAIButton: some View {
+        if model.canAskNourloAI {
+            Button { model.askNourloAI() } label: {
+                Label("Ask Nourlo AI · 1 credit", systemImage: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.labelPrimary)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityHint("Sends only this sentence to Nourlo's online AI")
+            .accessibilityIdentifier("voice.askNourloAI")
+        }
     }
 
     /// Says so when a model, not the rules, worked the phrase out.
     @ViewBuilder private var helperNote: some View {
         if let helper = model.helper {
-            Label(helper == .appleIntelligence ? "Understood with Apple Intelligence, on this iPhone" : "Understood with your AI key",
-                  systemImage: "sparkles")
+            Label(helper.note, systemImage: "sparkles")
                 .font(.caption)
                 .foregroundStyle(Color.labelSecondary)
                 .accessibilityIdentifier("voice.helper")
@@ -188,117 +379,330 @@ struct VoiceCommandSheet: View {
     }
 
     private var confirmTitle: String {
-        let action: String
-        switch model.plan {
-        case .food(let matches, _, _):
-            let kcal = matches.reduce(0) { $0 + $1.kcal }
-            action = matches.count == 1 ? "Log · \(kcal) kcal" : "Log \(matches.count) foods · \(kcal) kcal"
-        case .cart(let items, _): action = items.count == 1 ? "Add to cart" : "Add \(items.count) to cart"
-        case .checklist(let names): action = names.count == 1 ? "Add to checklist" : "Add \(names.count) to checklist"
-        default: action = "Confirm"
-        }
+        let action = model.plan.map { Self.confirmTitle(for: $0) } ?? "Confirm"
         if let seconds = model.countdown { return "\(action) (\(seconds))" }
         return action
     }
 
-    private func foodReview(_ matches: [VoiceFoodMatch], missing: [String], slot: MealSlot) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack {
-                Text("Log to")
-                    .font(.headline)
-                Menu {
-                    Picker("Meal", selection: Binding(get: { slot }, set: { model.setSlot($0) })) {
-                        ForEach(MealSlot.allCases) { Text($0.title).tag($0) }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(slot.title.lowercased()).font(.headline)
-                        Image(systemName: "chevron.down").font(.caption.weight(.bold))
-                    }
-                    .foregroundStyle(Color.labelPrimary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Meal")
-                .accessibilityValue(slot.title)
-                .accessibilityIdentifier("voice.slot")
-                Spacer(minLength: 0)
-            }
-            ForEach(matches) { match in
-                foodRow(match)
-            }
-            missingNote(missing)
+    static func confirmTitle(for plan: VoicePlan) -> String {
+        switch plan {
+        case .food(let matches, _, _):
+            let kcal = matches.reduce(0) { $0 + $1.kcal }
+            return matches.count == 1 ? String(localized: "Log · \((kcal).formatted()) kcal", bundle: .app) : String(localized: "Log \(matches.count) foods · \((kcal).formatted()) kcal", bundle: .app)
+        case .cart(let items, _): return items.count == 1 ? "Add to list" : "Add \(items.count) to list"
+        case .checklist(let names): return names.count == 1 ? "Add to list" : "Add \(names.count) to list"
+        case .stock(let matches, _): return matches.count == 1 ? "Add to At home" : "Add \(matches.count) to At home"
+        case .removeCart(let lines, _): return lines.count == 1 ? "Remove from list" : "Remove \(lines.count) from list"
+        case .removeChecklist(let rows, _): return rows.count == 1 ? "Remove from list" : "Remove \(rows.count) from list"
+        case .removeStock(let items, _): return items.count == 1 ? "Remove from At home" : "Remove \(items.count) from At home"
+        case .several(let plans): return "Do all \(plans.filter(\.hasSomethingToDo).count)"
+        default: return "Confirm"
         }
     }
 
-    private func foodRow(_ match: VoiceFoodMatch) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .top, spacing: Spacing.sm) {
-                // Tap the name to pick another food the words could mean.
-                Menu {
-                    Picker("Food", selection: Binding(get: { match.food.id }, set: { id in
-                        if let food = match.alternatives.first(where: { $0.id == id }) { model.choose(food, for: match) }
-                    })) {
-                        ForEach(match.alternatives) { Text($0.name).tag($0.id) }
-                    }
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(match.food.name)
-                            .font(.subheadline.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if match.alternatives.count > 1 {
-                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
-                        }
-                    }
+    /// One command on the review card. A sentence with several shows one of these each.
+    @ViewBuilder private func stepReview(_ plan: VoicePlan) -> some View {
+        switch plan {
+        case .food(let matches, let missing, let slot):
+            foodReview(matches, missing: missing, slot: slot)
+        case .stock(let matches, let missing):
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                Label("Add to At home", systemImage: "refrigerator")
+                    .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                    .contentShape(Rectangle())
+                ForEach(matches) { foodRow($0, showsStock: false) }
+                missingChips(missing)
+            }
+        case .cart(let items, let missing):
+            listReview(title: "Add to your shopping list", symbol: "cart", names: items.map(\.name), missing: missing)
+        case .checklist(let names):
+            listReview(title: "Add to your shopping list", symbol: "checklist", names: names, missing: [])
+        case .removeCart(let lines, let missing):
+            listReview(title: "Remove from your shopping list", symbol: "cart.badge.minus", names: lines.map(\.name), missing: missing, notFound: "Not on your shopping list: ")
+        case .removeChecklist(let rows, let missing):
+            listReview(title: "Remove from your shopping list", symbol: "checklist", names: rows.map(\.foodName), missing: missing, notFound: "Not on your shopping list: ")
+        case .removeStock(let items, let missing):
+            listReview(title: "Remove from At home", symbol: "refrigerator",
+                       names: items.map { VoiceAnswers.displayName($0.food.name) + " · " + LogFoodSheet.amountText($0.amount, basis: $0.food.basis) },
+                       missing: missing, notFound: "Not At home: ")
+        default:
+            // Things that need no checking (a question, water, a screen) run with the rest.
+            Label(Self.stepTitle(plan), systemImage: Self.stepSymbol(plan))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.labelPrimary)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(.horizontal, Spacing.md)
+                .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                .accessibilityIdentifier("voice.step")
+        }
+    }
+
+    static func stepTitle(_ plan: VoicePlan) -> String {
+        switch plan {
+        case .workout(let kind, let minutes):
+            return "Start a \(minutes.map { String(localized: "\($0)-minute ", bundle: .app) } ?? "")\(kind.map { $0.title.lowercased() + " " } ?? "")workout"
+        case .focus(let focus, let minutes): return "Start a \(minutes.map { "\($0)-minute " } ?? "")\(focus.title.lowercased()) workout"
+        case .open(let screen): return "Open \(screen.spokenName)"
+        case .exercise(let exercise): return "Show \(exercise.name.localizedForApp)"
+        case .reply(let answer): return answer.title
+        case .undoLog(let entry): return "Take \(VoiceAnswers.displayName(entry.name)) off today's log"
+        case .amendLog(let entry, let amount):
+            return String(localized: "Change \(VoiceAnswers.displayName(entry.name)) to \(LogFoodSheet.amountText(amount, basis: entry.nutritionFood?.basis ?? .grams))", bundle: .app)
+        case .water(let millilitres): return "Add \(Int(millilitres.rounded())) ml of water"
+        case .weight(let kilograms): return "Set your weight to \(kilograms.formatted(.number.precision(.fractionLength(0...1)))) kg"
+        case .reminder(let kind, let hour, let minute):
+            return String(localized: "\(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).title) reminder at \(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).timeText)", bundle: .app)
+        case .regenerate: return "Build a new meal plan"
+        case .recipes(let words): return "Find recipes with \(words)"
+        case .chat: return "Ask Nourlo"
+        case .notUnderstood(let text): return text
+        default: return ""
+        }
+    }
+
+    static func stepSymbol(_ plan: VoicePlan) -> String {
+        switch plan {
+        case .workout, .focus: return "figure.run"
+        case .open: return "arrow.up.forward.app"
+        case .exercise: return "figure.strengthtraining.traditional"
+        case .reply(let answer): return answer.symbol
+        case .undoLog: return "arrow.uturn.backward"
+        case .amendLog: return "pencil"
+        case .water: return "drop.fill"
+        case .weight: return "scalemass.fill"
+        case .reminder: return "bell.fill"
+        case .regenerate: return "arrow.triangle.2.circlepath"
+        case .recipes: return "book"
+        case .chat: return "bubble.left.and.bubble.right"
+        case .notUnderstood: return "questionmark.circle"
+        default: return "checkmark"
+        }
+    }
+
+    private func foodReview(_ matches: [VoiceFoodMatch], missing: [String], slot: MealSlot) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            FlapSelect(title: "Log to", selection: Binding(get: { slot }, set: { model.setSlot($0) }),
+                       options: MealSlot.allCases, label: \.title, accessibilityIdentifier: "voice.slot")
+            ForEach(matches) { match in
+                foodRow(match)
+            }
+            missingChips(missing)
+        }
+    }
+
+    /// The food being typed for, as it is on the card now.
+    private var typingMatch: VoiceFoodMatch? {
+        guard let id = typingID else { return nil }
+        return model.allMatches.first { $0.id == id }
+    }
+
+    private func type(_ field: PortionField, for match: VoiceFoodMatch) {
+        model.holdCountdown()
+        typingID = match.id
+        typingField = field
+        showEntry = true
+    }
+
+    private var entryTitle: String {
+        guard let match = typingMatch else { return "" }
+        switch typingField {
+        case .kcal: return "Your calories"
+        case .count: return "How many \(PieceWords.plural(match.pieceName ?? "piece"))"
+        case .amount: return "Amount of \(match.food.name.localizedForApp)"
+        }
+    }
+
+    private var entryCurrent: String {
+        guard let match = typingMatch else { return "" }
+        switch typingField {
+        case .kcal: return "\(match.kcal)"
+        case .count: return (match.count ?? 1).formatted(.number.precision(.fractionLength(0...2)))
+        case .amount: return LogFoodSheet.amountText(match.amount, basis: match.food.basis)
+        }
+    }
+
+    private var entryMessage: String {
+        guard let match = typingMatch else { return "" }
+        switch typingField {
+        case .amount: return Self.amountHint(match.food)
+        case .count:
+            let piece = LogFoodSheet.amountText(match.pieceAmount ?? 0, basis: match.food.basis)
+            return "One \(match.pieceName ?? "piece") is about \(piece). The grams and calories follow the number."
+        case .kcal: return Self.kcalHint(estimate: match.estimatedKcal, amount: LogFoodSheet.amountText(match.amount, basis: match.food.basis))
+        }
+    }
+
+    static func kcalHint(estimate: Int, amount: String) -> String {
+        String(localized: "The estimate is \((estimate).formatted()) kcal for \(amount). Type your own figure if you know it better; protein, carbs and fat follow it.", bundle: .app)
+    }
+
+    /// "Type an amount in g, from 1 to 5000."
+    static func amountHint(_ food: NutritionFood) -> String {
+        let unit = food.basis == .serving ? "servings" : food.basis.rawValue
+        let low = food.minimumAmount.formatted(.number.precision(.fractionLength(0...2)))
+        let high = food.maximumAmount.formatted(.number.grouping(.never))
+        return String(localized: "Type an amount in \(unit), from \(low) to \(high).", bundle: .app)
+    }
+
+    /// One food on the card (UX review N17): its name and one plain line ("2 × veggie
+    /// burger · 220 g · 493 kcal", "2 tbsp · about 30 g · …"), so a meal can be checked
+    /// at a glance. A tap opens the details: other foods the words could mean, − / +,
+    /// the amount, the calories (each a box to type into) and Remove.
+    private func foodRow(_ match: VoiceFoodMatch, showsStock: Bool = true) -> some View {
+        let open = openFoodID == match.id
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(alignment: .center, spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(match.food.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(match.summary)
+                        .font(.footnote.weight(.medium).monospacedDigit())
+                        .foregroundStyle(Color.labelPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.numericText())
+                        .accessibilityIdentifier("voice.food.summary")
+                    if match.estimated {
+                        // The amount came from a typical size: worth a look before logging.
+                        Text("Estimated amount")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.labelPrimary)
+                            .accessibilityIdentifier("voice.food.estimated")
+                    }
                 }
-                .disabled(match.alternatives.count <= 1)
-                .accessibilityLabel(match.food.name)
-                .accessibilityHint(match.alternatives.count > 1 ? "Choose a different food" : "")
-                Button { model.remove(match) } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.labelSecondary)
-                        .frame(width: 32, height: 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button { toggleDetails(match) } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Remove \(match.food.name)")
+                .accessibilityLabel(open ? String(localized: "Close \(match.food.name.localizedForApp)", bundle: .app)
+                                         : String(localized: "Change \(match.food.name.localizedForApp)", bundle: .app))
+                .accessibilityHint(open ? "" : "Shows other foods, the amount, the calories and Remove")
+                .accessibilityIdentifier("voice.food.row")
             }
-            HStack(spacing: Spacing.sm) {
-                stepButton("minus", name: "Less", disabled: match.amount <= match.food.minimumAmount) { model.nudge(match, up: false) }
-                Text(LogFoodSheet.amountText(match.amount, basis: match.food.basis))
-                    .font(.subheadline.weight(.medium).monospacedDigit())
-                    .frame(minWidth: 76)
-                    .contentTransition(.numericText())
-                stepButton("plus", name: "More", disabled: match.amount >= match.food.maximumAmount) { model.nudge(match, up: true) }
-                if match.estimated {
-                    // Short and on one line: the full word broke in two beside a long amount.
-                    Text("est.")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.labelSecondary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Color.surfaceSecondary, in: Capsule())
-                        .accessibilityLabel("Estimated amount")
-                }
-                Spacer(minLength: 0)
-                Text("\(match.kcal) kcal")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.labelSecondary)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .contentTransition(.numericText())
+            // The whole line opens the details too.
+            .contentShape(Rectangle())
+            .onTapGesture { toggleDetails(match) }
+            if open {
+                foodDetails(match)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
+            // Which item At home this comes out of (logging takes it out; undo puts it back).
+            if showsStock { StockSummaryLine(summary: StockStore.shared.summary(for: match.food, amount: match.amount)) }
         }
         .padding(Spacing.md)
-        .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voice.food")
+    }
+
+    /// Opens one food's details (closing any other); touching the card stops the countdown.
+    private func toggleDetails(_ match: VoiceFoodMatch) {
+        model.holdCountdown()
+        withAnimation(reduceMotion ? .reducedFade : .snappyValue) {
+            openFoodID = openFoodID == match.id ? nil : match.id
+        }
+    }
+
+    /// What a tap on a food opens.
+    private func foodDetails(_ match: VoiceFoodMatch) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Divider()
+            // Another food the words could mean.
+            if match.alternatives.count > 1 {
+                FlapSelect(title: "Food", selection: Binding(get: { match.food.id }, set: { id in
+                    if let food = match.alternatives.first(where: { $0.id == id }) { model.choose(food, for: match) }
+                }), options: match.alternatives.map(\.id),
+                label: { id in match.alternatives.first { $0.id == id }?.name ?? match.food.name },
+                accessibilityIdentifier: "voice.food.choice")
+            }
+            // How many (when counted) and how much; each box can be typed into.
+            HStack(spacing: Spacing.sm) {
+                if let count = match.count, let pieceName = match.pieceName {
+                    stepButton("minus", name: "One fewer", disabled: count <= 0.5) { model.nudge(match, up: false) }
+                    Button { type(.count, for: match) } label: {
+                        valueBox(String(localized: "\(count.formatted(.number.precision(.fractionLength(0...2)))) ×", bundle: .app),
+                                 minWidth: 52)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Number of \(PieceWords.plural(pieceName))", bundle: .app))
+                    .accessibilityValue(PieceWords.count(count, pieceName))
+                    .accessibilityHint("Type how many")
+                    .accessibilityIdentifier("voice.food.count")
+                    stepButton("plus", name: "One more", disabled: match.amount >= match.food.maximumAmount) { model.nudge(match, up: true) }
+                } else {
+                    stepButton("minus", name: "Less", disabled: match.amount <= match.food.minimumAmount) { model.nudge(match, up: false) }
+                }
+                Button { type(.amount, for: match) } label: {
+                    valueBox(LogFoodSheet.amountText(match.amount, basis: match.food.basis), minWidth: 76)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Amount")
+                .accessibilityValue(LogFoodSheet.amountText(match.amount, basis: match.food.basis))
+                .accessibilityHint("Type the amount")
+                .accessibilityIdentifier("voice.food.amount")
+                if match.count == nil {
+                    stepButton("plus", name: "More", disabled: match.amount >= match.food.maximumAmount) { model.nudge(match, up: true) }
+                }
+                Spacer(minLength: 0)
+            }
+            // Calories: a box like the amount, said in words whether it's the estimate or theirs.
+            HStack(alignment: .center, spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Calories")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                    Text(match.kcalOverride == nil ? "Estimated from the food and amount. Tap to type your own."
+                                                   : "Your own figure. Tap to change it or use the estimate.")
+                        .font(.caption)
+                        .foregroundStyle(Color.labelPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button { type(.kcal, for: match) } label: {
+                    HStack(spacing: 3) {
+                        if match.kcalOverride != nil {
+                            Image(systemName: "pencil").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                        }
+                        Text(String(localized: "\((match.kcal).formatted()) kcal", bundle: .app))
+                            .contentTransition(.numericText())
+                    }
+                    .modifier(ValueBoxStyle(minWidth: 76))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Calories")
+                .accessibilityValue(match.kcalOverride == nil ? String(localized: "\((match.kcal).formatted()) kcal, estimated", bundle: .app) : String(localized: "\((match.kcal).formatted()) kcal, your value", bundle: .app))
+                .accessibilityHint("Type your own calories")
+                .accessibilityIdentifier("voice.food.kcal")
+            }
+            Button(role: .destructive) {
+                if openFoodID == match.id { openFoodID = nil }
+                model.remove(match)
+            } label: {
+                Label("Remove", systemImage: "trash")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.brandDanger)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Remove \(match.food.name.localizedForApp)", bundle: .app))
+            .accessibilityIdentifier("voice.food.remove")
+        }
+    }
+
+    /// A number in a box that opens a dialog to type it (count, amount).
+    private func valueBox(_ text: String, minWidth: CGFloat) -> some View {
+        Text(text)
+            .contentTransition(.numericText())
+            .modifier(ValueBoxStyle(minWidth: minWidth))
     }
 
     private func stepButton(_ symbol: String, name: String, disabled: Bool, action: @escaping () -> Void) -> some View {
@@ -318,7 +722,7 @@ struct VoiceCommandSheet: View {
         .accessibilityLabel(name)
     }
 
-    private func listReview(title: String, symbol: String, names: [String], missing: [String]) -> some View {
+    private func listReview(title: String, symbol: String, names: [String], missing: [String], notFound: String = "Couldn't find: ") -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Label(title, systemImage: symbol)
                 .font(.headline)
@@ -328,15 +732,93 @@ struct VoiceCommandSheet: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .padding(.horizontal, Spacing.md)
-                    .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             }
-            missingNote(missing)
+            missingNote(missing, lead: notFound)
         }
     }
 
-    @ViewBuilder private func missingNote(_ missing: [String]) -> some View {
+    /// Words that found no food: each one a chip to type again, with the nearest foods to tap instead.
+    @ViewBuilder private func missingChips(_ missing: [String]) -> some View {
+        ForEach(missing, id: \.self) { word in
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(spacing: Spacing.sm) {
+                    Button {
+                        model.holdCountdown()
+                        retypedText = word
+                        retyping = word
+                    } label: {
+                        HStack(spacing: Spacing.xs + 2) {
+                            Image(systemName: "questionmark.circle.fill").foregroundStyle(Color.brandAmber)
+                            Text("\u{201C}\(word)\u{201D}" as String)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.labelPrimary)
+                                .lineLimit(2)
+                            Image(systemName: "pencil").font(.caption.weight(.bold)).foregroundStyle(Color.labelSecondary)
+                        }
+                        .padding(.horizontal, Spacing.md)
+                        .frame(minHeight: 44)
+                        .background(Color.brandAmberLight.opacity(0.6), in: Capsule())
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Not found: \(word)", bundle: .app))
+                    .accessibilityHint("Type it another way")
+                    .accessibilityIdentifier("voice.missing.chip")
+                    Spacer(minLength: 0)
+                    Button { model.dismissMissing(word) } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.labelSecondary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Leave out \(word)", bundle: .app))
+                }
+                let options = model.suggestions[word] ?? []
+                if options.isEmpty {
+                    Text("Nothing close in the food list. Tap the word to type it another way.")
+                        .font(.caption)
+                        .foregroundStyle(Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Did you mean")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.labelSecondary)
+                    ForEach(options.prefix(3)) { food in
+                        Button { model.resolveMissing(word, with: food) } label: {
+                            HStack {
+                                Text(food.name)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Color.labelPrimary)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                                Image(systemName: "plus.circle.fill").foregroundStyle(Color.progress)
+                            }
+                            .padding(.horizontal, Spacing.md)
+                            .frame(minHeight: 44)
+                            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Use \(food.name.localizedForApp)", bundle: .app))
+                        .accessibilityIdentifier("voice.missing.suggestion")
+                    }
+                }
+            }
+            .padding(Spacing.md)
+            .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("voice.missing")
+        }
+    }
+
+    @ViewBuilder private func missingNote(_ missing: [String], lead: String = "Couldn't find: ") -> some View {
         if !missing.isEmpty {
-            Label("Couldn't find: " + missing.joined(separator: ", "), systemImage: "questionmark.circle")
+            Label(lead + missing.joined(separator: ", "), systemImage: "questionmark.circle")
                 .font(.footnote)
                 .foregroundStyle(Color.brandDanger)
                 .fixedSize(horizontal: false, vertical: true)
@@ -349,16 +831,28 @@ struct VoiceCommandSheet: View {
     private var done: some View {
         VStack(spacing: Spacing.lg) {
             Spacer(minLength: 0)
-            Image(systemName: model.canUndo ? "checkmark.circle.fill" : "text.bubble.fill")
-                .font(.system(size: 44, weight: .medium))
-                .foregroundStyle(Color.progress)
-                .accessibilityHidden(true)
-            Text(model.message)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.labelPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("voice.result")
+            if let answer = model.answer {
+                answerCard(answer)
+                if model.canUndo {
+                    Text(model.message)
+                        .font(.footnote)
+                        .foregroundStyle(Color.labelSecondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("voice.result")
+                }
+            } else {
+                Image(systemName: model.canUndo ? "checkmark.circle.fill" : "text.bubble.fill")
+                    .font(.system(.largeTitle).weight(.medium)).imageScale(.large)
+                    .foregroundStyle(Color.progress)
+                    .accessibilityHidden(true)
+                Text(model.message)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Color.labelPrimary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("voice.result")
+            }
             if model.canUndo {
                 Button("Undo") { model.undoLast() }
                     .font(.subheadline.weight(.semibold))
@@ -367,7 +861,7 @@ struct VoiceCommandSheet: View {
                     .accessibilityIdentifier("voice.undo")
             }
             Button { model.start() } label: {
-                Label("Say another", systemImage: "mic.fill")
+                Label(model.photoMode ? "Snap another" : "Say another", systemImage: model.photoMode ? "camera.fill" : "mic.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.labelPrimary)
                     .frame(minHeight: 44)
@@ -377,15 +871,65 @@ struct VoiceCommandSheet: View {
         }
     }
 
+    /// A question's answer: what was asked about, the number, one line of context.
+    private func answerCard(_ answer: VoiceAnswer) -> some View {
+        VStack(spacing: Spacing.sm) {
+            if !model.transcript.isEmpty {
+                Text("\u{201C}\(model.transcript)\u{201D}" as String)
+                    .font(.footnote)
+                    .foregroundStyle(Color.labelSecondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            }
+            Image(systemName: answer.symbol)
+                .font(.title.weight(.semibold))
+                .foregroundStyle(Color.progress)
+                .frame(height: 34)
+                .accessibilityHidden(true)
+            Text(answer.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.labelSecondary)
+            Text(answer.value)
+                .font(.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit())
+                .foregroundStyle(Color.labelPrimary)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .lineLimit(3)
+                .accessibilityIdentifier("voice.answer.value")
+            if !answer.detail.isEmpty {
+                Text(answer.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.labelSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if VoiceSpeaker.shouldSpeak {
+                Button { VoiceSpeaker.shared.speak(answer.spoken, language: model.language) } label: {
+                    Label("Say it again", systemImage: "speaker.wave.2.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("voice.answer.speak")
+            }
+        }
+        .padding(Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("voice.answer")
+    }
+
     private func failed(_ message: String) -> some View {
         VStack(spacing: Spacing.lg) {
             Spacer(minLength: 0)
-            Image(systemName: "mic.slash.fill")
-                .font(.system(size: 40, weight: .medium))
+            Image(systemName: model.photoMode ? "photo" : "mic.slash.fill")
+                .font(.largeTitle.weight(.medium))
                 .foregroundStyle(Color.labelSecondary)
                 .accessibilityHidden(true)
             if !model.transcript.isEmpty {
-                Text("\u{201C}\(model.transcript)\u{201D}")
+                Text("\u{201C}\(model.transcript)\u{201D}" as String)
                     .font(.footnote)
                     .foregroundStyle(Color.labelSecondary)
                     .multilineTextAlignment(.center)
@@ -396,17 +940,36 @@ struct VoiceCommandSheet: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("voice.error")
+            nourloAIButton
             if model.permissionDenied {
                 PrimaryButton(title: "Open Settings", systemImage: "gear") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
                 .frame(maxWidth: 260)
             } else {
-                PrimaryButton(title: "Try again", systemImage: "mic.fill") { model.start() }
+                PrimaryButton(title: "Try again", systemImage: model.photoMode ? "camera.fill" : "mic.fill") { model.start() }
                     .frame(maxWidth: 260)
                     .accessibilityIdentifier("voice.retry")
             }
             Spacer(minLength: 0)
         }
+    }
+}
+
+/// The bordered box for a number that a tap lets you type (count, amount, calories).
+private struct ValueBoxStyle: ViewModifier {
+    let minWidth: CGFloat
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .foregroundStyle(Color.labelPrimary)
+            .lineLimit(1)
+            .fixedSize() // "1,700 g" whole, never "1,700…"
+            .padding(.horizontal, Spacing.sm)
+            .frame(minWidth: minWidth, minHeight: 32)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).strokeBorder(Color.hairline, lineWidth: 1))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 }

@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Today's three quests, the streak and this week's days. Quests tick
-/// themselves as the person logs food, trains or shops; a row takes them to
-/// where it gets done.
+/// Today's quests and this week's days. Quests tick themselves as the person
+/// logs food or trains; a row takes them to where it gets done. Optional and off
+/// for new people (Profile › Features › Daily quests). No streak: the card counts
+/// the days this week, and a missed day says nothing at all (UX review N15).
 struct DailyQuestCard: View {
     let state: LoopState
     var onOpen: (QuestDestination) -> Void = { _ in }
@@ -11,9 +12,9 @@ struct DailyQuestCard: View {
     private var doneCount: Int { state.quests.filter(\.isDone).count }
 
     private var subtitle: String {
-        if state.perfectToday { return "3 for 3. Nourlo is thrilled." }
-        if state.todayKept { return "Today counts. Go for a perfect day?" }
-        return "One quest and today counts."
+        if state.perfectToday { return "All done. Nourlo is thrilled." }
+        if state.todayKept { return "Today counts. Nice work." }
+        return "Any one quest makes today count."
     }
 
     var body: some View {
@@ -28,7 +29,7 @@ struct DailyQuestCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: Spacing.sm)
-                streakBadge
+                weekBadge
             }
 
             VStack(spacing: Spacing.sm) {
@@ -39,8 +40,9 @@ struct DailyQuestCard: View {
                 }
             }
 
+            // Across the whole card, so the week sits centred under the quests.
             WeekDots(days: state.week)
-                .padding(.leading, HomeGrid.textInset)
+                .padding(.top, Spacing.xs)
         }
         .padding(Spacing.lg)
         .premiumCard()
@@ -49,36 +51,24 @@ struct DailyQuestCard: View {
         .accessibilityIdentifier("home.quests")
     }
 
-    private var streakBadge: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            if state.streak == 0 {
-                Text("Start a streak")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.labelSecondary)
-            } else {
-                HStack(spacing: 4) {
-                    Text("\(state.streak)")
-                        .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
-                        .contentTransition(.numericText())
-                    Text(state.streak == 1 ? "day" : "days")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.labelSecondary)
-                }
-            }
-            if state.saversHeld > 0 {
-                HStack(spacing: 2) {
-                    ForEach(0..<state.saversHeld, id: \.self) { _ in
-                        Image(systemName: "shield.fill").font(.caption2)
-                    }
-                    Text("saver\(state.saversHeld == 1 ? "" : "s")").font(.caption2.weight(.medium))
-                }
-                .foregroundStyle(Color.brandPrimary)
-            }
+    /// "2 days this week", only once a day has counted: nothing to start, nothing to lose.
+    @ViewBuilder private var weekBadge: some View {
+        let days = state.daysThisWeek
+        if days > 0 {
+            Text(Self.daysThisWeekText(days))
+                .font(.footnote.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Color.labelPrimary)
+                .multilineTextAlignment(.trailing)
+                .contentTransition(.numericText())
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("quests.daysThisWeek")
         }
-        .foregroundStyle(Color.labelPrimary)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel((state.streak == 0 ? "No streak yet" : "\(state.streak)-day streak") + (state.saversHeld > 0 ? ", \(state.saversHeld) streak saver\(state.saversHeld == 1 ? "" : "s")" : ""))
-        .accessibilityIdentifier("quests.streak")
+    }
+
+    /// One sentence for one day and one for many, so each language can say it its own way.
+    static func daysThisWeekText(_ days: Int) -> String {
+        days == 1 ? "1 day this week".localizedForApp
+            : String(localized: "\(days) days this week", bundle: .app)
     }
 }
 
@@ -88,8 +78,8 @@ private struct QuestRow: View {
     private var progressText: String {
         if quest.isDone { return "Done" }
         if quest.goal <= 1 { return "To do" }
-        let unit = quest.unit.isEmpty ? "" : " \(quest.unit)"
-        return "\(Int(quest.current)) / \(Int(quest.goal))\(unit)"
+        let unit = quest.unit.isEmpty ? "" : " \(quest.unit.localizedForApp)"
+        return "\(Int(quest.current).formatted()) / \(Int(quest.goal).formatted())\(unit)"
     }
 
     var body: some View {
@@ -104,7 +94,7 @@ private struct QuestRow: View {
             }
             .frame(width: HomeGrid.icon, height: HomeGrid.icon)
 
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack {
                     Text(quest.title)
                         .font(.subheadline.weight(.semibold))
@@ -115,6 +105,11 @@ private struct QuestRow: View {
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(quest.isDone ? Color.labelPrimary : Color.labelSecondary)
                         .contentTransition(.numericText())
+                    // On the title's line in every row, with or without a progress bar under it.
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.labelTertiary)
+                        .accessibilityHidden(true)
                 }
                 if quest.goal > 1 {
                     GeometryReader { geo in
@@ -126,28 +121,34 @@ private struct QuestRow: View {
                     .frame(height: 5)
                 }
             }
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.labelSecondary.opacity(0.6))
         }
-        .padding(.vertical, 4)
+        // Each row is a button: at least 44 pt tall (HIG Accessibility › Mobility).
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Quest, \(quest.title), " + (quest.goal > 1 ? "\(Int(quest.current)) of \(Int(quest.goal)) \(quest.unit), " : "") + (quest.isDone ? "done" : "not done"))
+        .accessibilityLabel(String(localized: "Quest, \(quest.title.localizedForApp), ", bundle: .app) + (quest.goal > 1 ? progressText + ", " : "") + (quest.isDone ? "done" : "not done").localizedForApp)
         .accessibilityAddTraits(.isButton)
     }
 }
 
 private struct WeekDots: View {
     let days: [WeekDot]
-    private static let letters = ["M", "T", "W", "T", "F", "S", "S"]
+    @Environment(\.locale) private var locale
+
+    /// Monday to Sunday, one letter each, in the app's language.
+    private var letters: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let sundayFirst = calendar.veryShortStandaloneWeekdaySymbols
+        return Array(sundayFirst.dropFirst()) + [sundayFirst[0]]
+    }
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { index, dot in
-                VStack(spacing: 4) {
+                VStack(spacing: Spacing.xs) {
                     marker(dot).frame(width: 20, height: 20)
-                    Text(Self.letters[index % 7])
+                    Text(verbatim: letters[index % 7])
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Color.labelSecondary)
                 }
@@ -155,7 +156,7 @@ private struct WeekDots: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("This week: \(days.filter { $0 == .kept || $0 == .today(kept: true) }.count) days counted")
+        .accessibilityLabel(String(localized: "This week: \(days.filter { $0 == .kept || $0 == .today(kept: true) }.count) days counted", bundle: .app))
     }
 
     @ViewBuilder private func marker(_ dot: WeekDot) -> some View {
@@ -165,11 +166,11 @@ private struct WeekDots: View {
                 .overlay(Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(Color.onAccent))
         case .saved:
             Circle().fill(Color.progress.opacity(0.25))
-                .overlay(Image(systemName: "shield.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(Color.onAccent))
+                .overlay(Image(systemName: "shield.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(Color.labelPrimary))
         case .today(kept: false):
             Circle().strokeBorder(Color.progress, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
         case .open:
-            Circle().strokeBorder(Color.hairline, lineWidth: 1.5)
+            Circle().strokeBorder(Color.labelTertiary, lineWidth: 1.5)
         case .future:
             Circle().fill(Color.hairline.opacity(0.5)).frame(width: 6, height: 6)
         }

@@ -4,9 +4,7 @@ struct EditBodyStatsView: View {
 
     @Bindable var vm: ProfileViewModel
 
-    // Completely isolated local state variables
-    @State private var firstName: String = ""
-    @State private var lastName: String = ""
+    // Local copies, saved shortly after they change (see `commit()`).
     @State private var weight: Double = 70.0
     @State private var height: Double = 170.0
     @State private var age: Int = 30
@@ -16,7 +14,7 @@ struct EditBodyStatsView: View {
     @AppStorage(Constants.Storage.weightUnit) private var weightUnit: WeightUnit = .kg
     @AppStorage(Constants.Storage.heightUnit) private var heightUnit: HeightUnit = .cm
 
-    @FocusState private var focusedField: Field?
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
     /// Edits save shortly after they stop, so a killed app keeps them.
     @State private var saveTask: Task<Void, Never>?
     @State private var isReady = false
@@ -24,62 +22,46 @@ struct EditBodyStatsView: View {
     /// saved as maintain; raising the age again here brings it back.
     @State private var goalWasLose = false
 
-    private enum Field {
-        case firstName
-        case lastName
-    }
-
     var body: some View {
-        // Fix 1: Changed from 'Form' to 'List' with 'InsetGroupedListStyle'
-        // This stops the infinite cell height recalculation loop when the keyboard mounts.
         List {
-            Section("Name") {
-                HStack {
-                    Image(systemName: "person.fill")
-                        .foregroundStyle(Color.brandPrimary)
-                        .frame(width: 22)
-                    TextField("First name", text: $firstName)
-                        .textContentType(.givenName)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .firstName)
-                        .submitLabel(.next)
-                        .onSubmit { focusedField = .lastName }
-                }
-                HStack {
-                    Image(systemName: "person.fill")
-                        .foregroundStyle(Color.brandPrimary)
-                        .frame(width: 22)
-                    TextField("Last name", text: $lastName)
-                        .textContentType(.familyName)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .lastName)
-                        .submitLabel(.done)
-                        .onSubmit { focusedField = nil }
-                }
-            }
-
             Section("Body") {
                 StatRuler(label: "Weight", symbol: "scalemass.fill", valueText: WeightRuler.text(weight, weightUnit)) {
                     UnitToggle(selection: $weightUnit, options: WeightUnit.allCases, label: \.label,
                                accessibilityName: "Weight unit")
+                    TypeNumberButton(title: "Your weight", unit: weightUnit.suffix, current: WeightRuler.number(weight, weightUnit),
+                                     identifier: "profile.weight.type") { text in
+                        guard let number = TypedNumber.parse(text) else { return }
+                        weight = weightUnit == .kg ? TypedNumber.fitted(number, range: WeightRuler.defaultRange, step: 0.5)
+                                                   : WeightRuler.kilograms(fromPounds: number.rounded())
+                    }
                 } ruler: {
                     WeightRuler(kilograms: $weight, unit: weightUnit)
                 }
                 StatRuler(label: "Height", symbol: "ruler.fill", valueText: HeightRuler.text(height, heightUnit)) {
                     UnitToggle(selection: $heightUnit, options: HeightUnit.allCases, label: \.label,
                                accessibilityName: "Height unit")
+                    TypeNumberButton(title: "Your height", unit: heightUnit == .cm ? "cm" : "feet and inches",
+                                     current: heightUnit == .cm ? String(format: "%.0f", height) : HeightRuler.text(height, .ft),
+                                     hint: heightUnit == .cm ? "Enter your height in centimetres." : "For example 5'11.",
+                                     keyboard: heightUnit == .cm ? .numberPad : .numbersAndPunctuation,
+                                     identifier: "profile.height.type") { text in
+                        if heightUnit == .cm, let cm = TypedNumber.parse(text) {
+                            height = TypedNumber.fitted(cm, range: HeightRuler.defaultRange, step: 1)
+                        } else if heightUnit == .ft, let inches = TypedNumber.inches(text) {
+                            height = HeightRuler.centimetres(fromInches: inches)
+                        }
+                    }
                 } ruler: {
                     HeightRuler(centimetres: $height, unit: heightUnit)
                 }
                 
                 Stepper(value: $age, in: Constants.Onboarding.minimumAge...Constants.Onboarding.maximumAge) {
                     HStack {
-                        Image(systemName: "calendar").foregroundStyle(Color.brandPrimary).frame(width: 22)
+                        Image(systemName: "calendar").foregroundStyle(Color.brandPrimary).frame(width: iconColumn)
+                            .accessibilityHidden(true)
                         Text("Age")
                         Spacer()
-                        Text("\(age)").foregroundStyle(Color.brandPrimary).monospacedDigit()
+                        Text("\(age)" as String).foregroundStyle(Color.brandPrimary).monospacedDigit()
                     }
                 }
                 if goalWasLose && !BMRCalculator.allowsWeightLoss(age: age) {
@@ -109,34 +91,21 @@ struct EditBodyStatsView: View {
 
             Section {
                 HStack {
-                    Text("Estimated BMR")
+                    Text("Calories your body uses at rest (BMR)")
                     Spacer()
-                    Text("\(liveBMR) kcal")
+                    Text(String(localized: "\((liveBMR).formatted()) kcal", bundle: .app))
                         .fontWeight(.semibold)
                         .foregroundStyle(Color.brandPrimary)
                         .monospacedDigit()
                 }
             }
         }
-        .listStyle(.insetGrouped) // Keeps the look exactly like a native Form
-        .navigationTitle("Body Stats")
+        .listStyle(.insetGrouped)
+        .profileCanvas()
+        .navigationTitle("Body stats")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if focusedField != nil {
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
-                        Spacer()
-                        Button("Done") { focusedField = nil }
-                    }
-                }
-            }
-        }
         .onAppear {
             // Edit local copies, isolated from the Observation layer.
-            let parts = vm.profile.name.split(separator: " ", maxSplits: 1)
-            firstName = parts.indices.contains(0) ? String(parts[0]) : ""
-            lastName  = parts.indices.contains(1) ? String(parts[1]) : ""
-
             weight = vm.profile.weight
             height = vm.profile.height
             // Older data may hold an age outside the Stepper's range.
@@ -154,14 +123,12 @@ struct EditBodyStatsView: View {
     }
 
     private struct Draft: Equatable {
-        var firstName: String, lastName: String
         var weight: Double, height: Double, age: Int
         var gender: Gender, activityLevel: ActivityLevel
     }
 
     private var draft: Draft {
-        Draft(firstName: firstName, lastName: lastName, weight: weight, height: height, age: age,
-              gender: gender, activityLevel: activityLevel)
+        Draft(weight: weight, height: height, age: age, gender: gender, activityLevel: activityLevel)
     }
 
     private func scheduleSave() {
@@ -178,12 +145,7 @@ struct EditBodyStatsView: View {
     /// when nothing actually changed.
     private func commit() {
         guard isReady else { return }
-        let full = [firstName, lastName]
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
-
-        vm.profile.name = full
+        // The name is edited in Edit profile (tap the card on Profile).
         vm.profile.weight = weight
         vm.profile.height = height
         vm.profile.age = age
@@ -208,14 +170,24 @@ private struct StatRuler<Toggle: View, Ruler: View>: View {
     let valueText: String
     @ViewBuilder var toggle: () -> Toggle
     @ViewBuilder var ruler: () -> Ruler
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: Spacing.sm) {
-            HStack {
-                Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: 22)
-                Text(label)
-                Spacer()
-                toggle().scaleEffect(0.85, anchor: .trailing)
+            // Full size, so the unit switch and the keyboard button keep 44 pt targets
+            // (they were scaled to 85 %); at large text they go under the name.
+            let header = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            header {
+                HStack(spacing: Spacing.sm) {
+                    Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: iconColumn)
+                        .accessibilityHidden(true)
+                    Text(label)
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
+                HStack(spacing: Spacing.xs) { toggle() }
             }
             Text(valueText)
                 .font(.system(.title, design: .rounded).weight(.semibold))

@@ -60,7 +60,7 @@ struct GooThinkingBubble<Reply: View>: View {
         }
         .onChange(of: isAnswered) { _, answered in answered ? engine.answer() : engine.think() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isAnswered ? accessibilityText : String(localized: "Nourlo is thinking"))
+        .accessibilityLabel(isAnswered ? accessibilityText : String(localized: "Nourlo is thinking", bundle: .app))
     }
 
     private func draw(_ s: GooThinkingEngine.Snapshot, in ctx: inout GraphicsContext) {

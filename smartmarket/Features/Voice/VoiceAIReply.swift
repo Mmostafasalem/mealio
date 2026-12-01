@@ -21,9 +21,11 @@ struct VoiceAIReply: Codable, Equatable {
     var minutes: Int
     var screen: String
     var exercise: String
+    /// Only Nourlo's own AI fills this: millilitres of water, kilograms of body weight.
+    var amount: Double? = nil
 
     enum CodingKeys: String, CodingKey {
-        case intent, foods, meal, items, minutes, screen, exercise
+        case intent, foods, meal, items, minutes, screen, exercise, amount
         case workoutKind = "workout_kind"
     }
 
@@ -52,9 +54,23 @@ struct VoiceAIReply: Codable, Equatable {
     - meal (log_food): the meal named, or "none".
     - items (add_to_cart, add_to_checklist): product names. For add_to_cart use plain English names; for add_to_checklist keep the person's own words.
     - workout_kind and minutes (start_workout): the kind named ("gym" for weights or strength, "cardio" for running or cycling, "home" for bodyweight or no equipment, "mobility" for stretching or yoga) or "none"; the length in minutes, or 0.
-    - screen (open_screen): home, meals (meal plan, recipes), shop (the store), train (workouts), cart, checklist (grocery list), profile (settings, account), logFood (the food logger), chat (the assistant), scan (barcode scanner).
+    - screen (open_screen): home, meals (meal plan), shop (the store), train (workouts), cart, checklist (grocery list), profile (settings, account), logFood (the food logger), chat (the assistant), scan (barcode scanner), stock (My Stock, pantry, fridge), insights (calorie statistics), cook (what can I cook), recipes (add a recipe), reminders, progress (training progress), history (past workouts), voiceSettings, programs (workout programmes).
     - exercise (show_exercise): the exercise's common English name.
 
+    Never invent a food, amount or product that was not said.
+    """
+
+    /// The same task, short enough for Nourlo's chat service (2,000 characters a turn), with
+    /// the form written out because that service takes no schema. It adds the intents a
+    /// form alone can carry: removals, My Stock, undo, water and weight.
+    static let chatInstructions = """
+    From now on you are a parser, not an assistant. For each spoken request to a food and fitness app, reply with ONE JSON object and nothing else (no prose, no code fence), whatever language the request is in:
+    {"intent":"","foods":[{"name":"","quantity":0,"unit":"none"}],"meal":"none","items":[],"workout_kind":"none","minutes":0,"screen":"none","exercise":"","amount":0}
+    intent: log_food (ate or drank something), add_to_cart, add_to_checklist (need to buy, ran out), add_to_stock (bought, put in pantry), remove_from_cart, remove_from_checklist, remove_from_stock, undo_last (delete the last logged food), log_water, log_weight, start_workout, open_screen, show_exercise (how to do an exercise), calories_left, unknown (anything else, including questions).
+    foods (log_food, add_to_stock): one per food; name = plain common ENGLISH food name, translated, no amounts; quantity = number said or 0; unit = one of \(units.joined(separator: ", ")).
+    meal: none, breakfast, lunch, dinner or snack. items (cart, checklist, remove_*): product names, English for the cart and stock, the person's own words for the checklist.
+    workout_kind: none, gym, cardio, home or mobility; minutes: length or 0. screen: one of \(screens.joined(separator: ", ")). exercise: common English name.
+    amount: millilitres for log_water (a glass is 250), kilograms for log_weight, else 0.
     Never invent a food, amount or product that was not said.
     """
 
@@ -126,6 +142,27 @@ struct VoiceAIReply: Codable, Equatable {
             return name.isEmpty ? nil : .showExercise(name)
         case "calories_left":
             return .caloriesLeft
+        case "add_to_stock":
+            let phrases: [VoiceFoodPhrase] = foods.compactMap { food in
+                let name = clean(food.name)
+                guard !name.isEmpty, name.count <= 80, food.quantity.isFinite, food.quantity >= 0, food.quantity <= 10_000 else { return nil }
+                let unit = VoiceUnit(rawValue: food.unit)
+                return VoiceFoodPhrase(name: name, quantity: food.quantity > 0 ? food.quantity : (unit == nil ? nil : 1), unit: unit)
+            }
+            return phrases.isEmpty ? nil : .addToStock(Array(phrases.prefix(12)))
+        case "remove_from_cart", "remove_from_stock", "remove_from_checklist":
+            let names = (items + foods.map(\.name)).map(clean).filter { !$0.isEmpty && $0.count <= 80 }
+            guard !names.isEmpty else { return nil }
+            let list = Array(names.prefix(20))
+            return intent == "remove_from_cart" ? .removeFromCart(list) : intent == "remove_from_stock" ? .removeFromStock(list) : .removeFromChecklist(list)
+        case "undo_last":
+            return .undoLastLog
+        case "log_water":
+            guard let amount, amount.isFinite, amount > 0, amount <= 10_000 else { return nil }
+            return .logWater(millilitres: amount)
+        case "log_weight":
+            guard let amount, amount.isFinite, amount >= 20, amount <= 400 else { return nil }
+            return .logWeight(kilograms: (amount * 10).rounded() / 10)
         default:
             return nil
         }

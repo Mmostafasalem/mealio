@@ -52,7 +52,12 @@ struct GooPullRefresh<Header: View, Content: View>: View {
                 content()
                     .modifier(GooPullHoldOffset(engine: engine))
             }
+            // Exactly as wide as the screen: a child that asks for more can't make the
+            // page slide sideways (the page only ever scrolls up and down).
+            .containerRelativeFrame(.horizontal)
+            .clipped()
         }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .modifier(GooPullScrollReader(engine: engine))
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) { header() }
@@ -347,7 +352,7 @@ final class GooPullEngine {
     }) {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text("Today").font(.largeTitle.weight(.bold))
-            Text("Updated \(updated.formatted(date: .omitted, time: .standard))")
+            Text(String(localized: "Updated \(updated.formatted(date: .omitted, time: .standard))", bundle: .app))
                 .font(.footnote).foregroundStyle(Color.labelSecondary)
             ForEach(["Breakfast", "Lunch", "Dinner", "Snack"], id: \.self) { slot in
                 Text(slot)

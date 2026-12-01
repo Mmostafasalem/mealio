@@ -124,6 +124,7 @@ struct StackPanel: View {
                 Button { pop() } label: {
                     HStack(spacing: 2) {
                         Image(systemName: "chevron.left").font(.subheadline.weight(.semibold))
+                            .flipsForRightToLeftLayoutDirection(true)
                         Text("Back").font(.subheadline)
                     }
                     .foregroundStyle(Color.labelPrimary)
@@ -134,7 +135,7 @@ struct StackPanel: View {
                 .padding(.leading, Spacing.md)
                 .frame(height: Self.headerHeight)
                 .opacity(progress)
-                .accessibilityLabel("Back to \(under.title)")
+                .accessibilityLabel(String(localized: "Back to \(under.title.localizedForApp)", bundle: .app))
                 .accessibilityIdentifier("stackPanel.back")
             }
             Text(topTitle)
@@ -211,6 +212,7 @@ struct StackPanel: View {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.labelTertiary)
+                        .flipsForRightToLeftLayoutDirection(true)
                         .accessibilityHidden(true)
                 }
             }

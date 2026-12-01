@@ -14,7 +14,7 @@ struct PaginationDots: View {
     let count: Int
     let selection: Int
     /// Spoken name of page `i`, e.g. "Step 2 of 3".
-    var pageLabel: (Int) -> String = { "Page \($0 + 1)" }
+    var pageLabel: (Int) -> String = { String(localized: "Page \($0 + 1)", bundle: .app) }
     let onSelect: (Int) -> Void
 
     @State private var engine = PaginationDotsEngine()
@@ -215,7 +215,7 @@ final class PaginationStripEngine {
     let titles = ["Start with one meal", "Build your grocery list", "Make room for a plan"]
     VStack(alignment: .leading, spacing: 16) {
         PaginationDots(count: titles.count, selection: page,
-                       pageLabel: { "Step \($0 + 1) of \(titles.count)" }) { page = $0 }
+                       pageLabel: { String(localized: "Step \($0 + 1) of \(titles.count)", bundle: .app) }) { page = $0 }
         PaginationStrip(count: titles.count, selection: page) { i in
             Text(titles[i]).font(.title2.weight(.semibold))
         }

@@ -1,0 +1,127 @@
+# Spanish voice corpus. Format: category | sentence | expectation [| rare]   (see VoiceCorpusTests.swift)
+log1 | me comí un plátano | log: banana
+log1 | apunta una manzana | log: apple
+log1 | acabo de comerme un sándwich mixto | log: ham and cheese sandwich
+log1 | añade yogur griego | log: greek yogurt
+log1 | me estoy tomando un batido de proteínas | log: protein shake
+log1 | eh he desayunado avena | log: oatmeal @breakfast
+log1 | oye nourlo registra una rebanada de pan | log: bread*1slice
+log1 | anota una hamburguesa con queso porfa | log: cheeseburger
+log1 | me tomé un zumo de naranja | log: orange juice
+logN | desayuné dos huevos tostadas con mantequilla y un café con leche | log: egg*2, toast, butter, coffee, milk @breakfast
+logN | registra pechuga de pollo arroz y brócoli para el almuerzo | log: chicken breast, rice, broccoli @lunch
+logN | me comí un plátano una manzana y un puñado de almendras | log: banana, apple, almonds*1handful
+logN | de cena tomé salmón patatas y ensalada | log: salmon, potatoes, salad @dinner
+logN | me tomé un café con leche y 2 de azúcar | log: coffee, milk, sugar*2
+logN | acabo de comer pasta con salsa de tomate y un vaso de jugo de naranja | log: pasta, tomato sauce, orange juice*1glass
+logN | añade una tostada con aguacate y un té | log: toast, avocado, tea
+logN | me comí un filete con puré de patatas y judías verdes | log: steak, mashed potatoes, green beans
+logN | me he comido lentejas con chorizo y una naranja de postre | log: lentils, chorizo, orange
+amount | apunta 200 gramos de pechuga de pollo | log: chicken breast*200g
+amount | me comí una taza de arroz | log: rice*1cup
+amount | añade dos cucharadas de crema de cacahuete | log: peanut butter*2tbsp
+amount | me bebí 250 mililitros de leche | log: milk*250ml
+amount | me comí medio aguacate | log: avocado*0.5
+amount | registra tres rebanadas de pan integral | log: whole wheat bread*3slice
+amount | me tomé un tazón de sopa de pollo | log: chicken soup*1bowl
+amount | añade ciento cincuenta gramos de pavo | log: turkey*150g
+amount | me comí taza y media de pasta | log: pasta*1.5cup
+amount | un par de galletas y una cucharadita de miel | log: cookie*2, honey*1tsp
+amount | doscientos cincuenta gramos de yogur | log: yogurt*250g
+amount | anota una lata de atún | log: tuna*1can
+amount | me comí un puñado de nueces | log: walnuts*1handful
+amount | apunta 80 gramos de garbanzos | log: chickpeas*80g
+regional | me comí un pincho de tortilla de patatas | log: spanish omelette
+regional | cené dos arepas con queso | log: arepa*2, cheese @dinner | rare
+regional | me tomé un tazón de gazpacho | log: gazpacho*1bowl
+regional | me comí una paella de marisco | log: seafood paella
+regional | apunta tres tacos al pastor | log: tacos al pastor*3 | rare
+regional | me comí 2 empanadas de carne | log: beef empanada*2
+regional | desayuné churros con chocolate | log: churros, hot chocolate @breakfast
+regional | me comí unas patatas bravas y croquetas de jamón | log: patatas bravas, ham croquettes | rare
+regional | almorcé arroz con frijoles y plátano frito | log: rice, beans, fried plantain @lunch
+regional | cené ceviche de pescado | log: fish ceviche @dinner | rare
+regional | me comí un bocadillo de calamares | log: calamari sandwich | rare
+regional | pedí una ración de pulpo a la gallega | log: pulpo a la gallega*1serving | rare
+regional | me tomé un cuenco de fabada | log: fabada*1bowl | rare
+colloquial | me acabo de zampar una hamburguesa con patatas fritas | log: burger, fries
+colloquial | pillé un café y un cruasán | log: coffee, croissant
+colloquial | me tomé un par de cervezas | log: beer*2
+colloquial | me acabo de meter un bol de cereales con leche | log: cereal*1bowl, milk
+colloquial | me he ventilado tres trozos de pizza | log: pizza*3piece
+colloquial | he picado unas uvas | log: grapes
+slot | esta mañana tomé huevos revueltos | log: scrambled eggs @breakfast
+slot | al mediodía me comí un sándwich de atún | log: tuna sandwich @lunch
+slot | de merienda me comí una manzana | log: apple @snack
+slot | esta noche cené pollo al curry con arroz | log: chicken curry, rice @dinner
+slot | ayer me comí una ensalada | log: salad
+slot | añade un yogur a mi desayuno | log: yogurt @breakfast
+slot | para cenar hice una tortilla francesa con 2 huevos | log: omelette, egg*2 @dinner
+correct | no mejor pon tres | amend: 3
+correct | en realidad eran 200 gramos | amend: 200g
+correct | borra lo último que apunté | undo
+correct | deshaz eso | undo
+correct | no espera eran dos tazas | amend: 2cup
+cart | añade leche al carrito | cart: milk
+cart | mete huevos pan y mantequilla en la cesta | cart: eggs, bread, butter
+cart | tengo que comprar tomates y cebollas | list: tomatoes, onions
+cart | nos hemos quedado sin café | list: coffee
+cart | apunta aceite de oliva en la lista de la compra | list: olive oil
+cart | compré un kilo de arroz guárdalo en mi despensa | stock: rice*1kg
+cart | añade diez huevos y 2 litros de leche a mi despensa | stock: egg*10, milk*2l
+cart | pon pollo y yogures en el carrito porfa | cart: chicken, yogurt
+remove | quita la leche del carrito | uncart: milk
+remove | borra el pan de la lista de la compra | unlist: bread
+remove | elimina los huevos de mi despensa | unstock: eggs
+remove | ya no necesito los plátanos del carrito | uncart: bananas
+remove | saca el arroz de la despensa que se acabó | unstock: rice
+question | cuántas calorías me quedan | ask: caloriesLeft
+question | cuánta proteína llevo hoy | ask: protein
+question | qué hay de cenar | ask: planned@dinner
+question | cuántas calorías he comido hoy | ask: caloriesEaten
+question | cuánto cuesta mi carrito | ask: cartTotal
+question | cuánto presupuesto me queda | ask: budgetLeft
+question | cuál es mi racha | ask: streak
+question | cuánta agua he bebido hoy | ask: water
+question | qué tengo en la despensa | ask: stock
+question | qué me toca de almuerzo hoy | ask: planned@lunch
+question | cuántos carbohidratos llevo | ask: carbs
+question | cuánta grasa he comido hoy | ask: fat
+workout | empieza una carrera de 20 minutos | workout: cardio 20
+workout | hoy toca pierna | workout: legs
+workout | registra treinta minutos de bici | workout: cardio 30
+workout | quiero un entrenamiento de gimnasio de 45 minutos | workout: gym 45
+workout | empieza una rutina de empuje | workout: push
+workout | dame una sesión rápida de estiramientos | workout: mobility
+workout | un entrenamiento de cuerpo completo en casa de media hora | workout: fullBody 30
+workout | quince minutos de abdominales | workout: core 15
+workout | quiero entrenar | workout:
+nav | abre mi despensa | open: stock
+nav | enséñame el plan de comidas | open: meals
+nav | ve a la tienda | open: shop
+nav | qué puedo cocinar | open: cook
+nav | muéstrame mis estadísticas | open: insights
+nav | abre los ajustes | open: profile
+nav | llévame a mi progreso de entrenamiento | open: progress
+nav | abre el escáner | open: scan
+nav | enséñame mis recordatorios | open: reminders
+body | me bebí dos vasos de agua | water: 500
+body | apunta una botella de agua | water: 500
+body | he bebido litro y medio de agua | water: 1500
+body | peso 82 kilos | weight: 82
+body | mi peso es 68,5 kilos | weight: 68.5
+body | peso ciento sesenta libras | weight: 72.6
+exercise | cómo se hace una flexión | exercise: push up
+exercise | enséñame a hacer peso muerto | exercise: deadlift
+exercise | muéstrame el ejercicio de la plancha | exercise: plank
+exercise | cómo hago bien una sentadilla | exercise: squat
+chat | es sano el arroz | chat
+chat | cuéntame un chiste | chat
+chat | por qué siempre tengo hambre por la noche | chat
+multi | apunta un plátano y añade leche al carrito | multi: log: banana ;; cart: milk
+multi | desayuné dos huevos y me bebí un vaso de agua | multi: log: egg*2 @breakfast ;; water: 250
+multi | pon pan en la lista de la compra y abre el carrito | multi: list: bread ;; open: cart
+multi | peso 70 kilos y empieza un entrenamiento de pierna | multi: weight: 70 ;; workout: legs
+other | recuérdame apuntar la cena a las 9 | remind: 21:00
+other | hazme un nuevo plan de comidas | regen
+other | busca una receta con pollo | recipe: chicken

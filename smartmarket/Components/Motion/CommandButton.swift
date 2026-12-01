@@ -314,7 +314,7 @@ private struct StretchLayout: Layout {
                     Spacer(minLength: 0)
                     CommandButton(isOpen: .constant(false), query: .constant(""), idle: .icon) {}
                 }
-                Text(open ? "Open: \(query)" : "Folded").font(.footnote).foregroundStyle(Color.labelSecondary)
+                Text(open ? String(localized: "Open: \(query)", bundle: .app) : "Folded").font(.footnote).foregroundStyle(Color.labelSecondary)
             }
             .padding(Spacing.lg)
             .frame(maxHeight: .infinity)

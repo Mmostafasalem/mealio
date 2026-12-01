@@ -5,6 +5,8 @@ import UIKit
 /// `@State` buffer so background model tasks never disturb the text field.
 struct AgentChatSheet: View {
     @Bindable var vm: HomeViewModel
+    /// A question handed over by a voice command: put in the box, sent only when the person taps send.
+    var seed: String? = nil
     @Environment(\.dismiss) private var dismiss
     @FocusState private var inputFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,6 +32,13 @@ struct AgentChatSheet: View {
     var body: some View {
             VStack(spacing: 0) {
                 assistantHeader
+                Text("AI answers can be wrong and aren't medical advice. Check allergens and ingredients yourself.")
+                    .font(.caption2)
+                    .foregroundStyle(Color.labelSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.bottom, Spacing.xs)
+                    .accessibilityIdentifier("chat.disclaimer")
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: Spacing.md) {
@@ -54,7 +63,7 @@ struct AgentChatSheet: View {
                             if vm.isChatLoading {
                                 // Same place as the reply bubble, which picks up from these dots.
                                 GooThinkingBubble()
-                                    .padding(.trailing, 60)
+                                    .padding(.trailing, ChatBubble.farInset)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, Spacing.lg)
                                     .id("typing")
@@ -68,7 +77,7 @@ struct AgentChatSheet: View {
                                 }
                                 .padding(Spacing.lg)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile))
+                                .background(Color.surfaceSecondary, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                                 .padding(.horizontal, Spacing.lg)
                                 .id("notice")
                             }
@@ -108,6 +117,7 @@ struct AgentChatSheet: View {
             // One surface for the whole popup: Nourlo, conversation and composer.
             .background(Color.surfaceGrouped.ignoresSafeArea())
         .presentationDetents([.medium, .large], selection: $detent)
+        .onAppear { if let seed, localInput.isEmpty { localInput = seed } }
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(Radius.sheet)
         .presentationBackground(Color.surfaceGrouped)
@@ -124,7 +134,7 @@ struct AgentChatSheet: View {
             }
             Button("Not now", role: .cancel) { pendingOwnerMessage = nil }
         } message: {
-            Text("AI requests can include your message, nutrition goals, body measurements, food preferences, shopping items, owned food quantities and remaining daily targets. This private test sends them \(OwnerAITestConfiguration.current?.transportDescription ?? "to your Mac") to the model on your Mac. Keep the Mac awake. You can turn sharing off in Profile.")
+            Text("AI requests can include your message, nutrition goals, body measurements, food preferences, shopping items, owned food quantities and remaining daily targets. This private test sends them \(OwnerAITestConfiguration.current?.transportDescription ?? "to your Mac") to the model on your Mac. Keep the Mac awake. You can turn sharing off in Profile." as String)
         }
         .onChange(of: vm.chatNotice) { _, notice in
             if UIAccessibility.isVoiceOverRunning, let notice, !notice.isEmpty {
@@ -152,6 +162,7 @@ struct AgentChatSheet: View {
         HStack(alignment: .center, spacing: Spacing.md) {
             MascotGuideView(mood: mood, size: 64)
                 .frame(width: 72, height: 72)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Nourlo")
                     .font(.system(.title3, design: .rounded).weight(.bold))
@@ -197,8 +208,8 @@ struct AgentChatSheet: View {
                 .foregroundStyle(Color.labelPrimary)
                 .padding(.horizontal, Spacing.lg)
                 .padding(.vertical, Spacing.md)
-                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .padding(.trailing, 40)
+                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                .padding(.trailing, ChatBubble.farInset)
                 .fixedSize(horizontal: false, vertical: true)
 
             if needsOnlineSetup { onlineSetupButton }
@@ -324,15 +335,16 @@ private struct ChatAISetupView: View {
                 AIAccountSection()
                 Section {
                     Toggle("Allow online AI suggestions", isOn: $sharingConsent)
+                        .toggleStyle(.spring)
                         .accessibilityIdentifier("chat.aiConsent")
-                    NavigationLink("Privacy Policy") { LegalDocumentView(resource: "Privacy", title: "Privacy Policy") }
+                    NavigationLink("Privacy policy") { LegalDocumentView(resource: "Privacy", title: "Privacy policy") }
                 } header: {
                     Text("AI sharing")
                 } footer: {
                     Text("When enabled, online AI requests send relevant body measurements, goals, dietary preferences, shopping items, owned food quantities, remaining daily targets and messages through Nourlo's backend to Groq. Account access and sharing are separate choices. Turning sharing off stops future AI requests. Read the Privacy Policy before enabling.")
                 }
             }
-            .navigationTitle("Online AI")
+            .navigationTitle("Set up Ask Nourlo")
             .toolbar { ToolbarItem(placement: .confirmationAction) {
                 Button("Done") { dismiss() }.accessibilityIdentifier("chat.setupDone")
             } }
@@ -348,6 +360,8 @@ private struct ChatBubble: View {
     var onFinished: () -> Void = {}
     var onHeightChange: (CGFloat) -> Void = { _ in }
     var isUser: Bool { message.role == "user" }
+    /// The gap on the far side of a bubble, so whose message it is reads at a glance.
+    static let farInset: CGFloat = Spacing.xxl + Spacing.xl
 
     var body: some View {
         Group {
@@ -362,15 +376,15 @@ private struct ChatBubble: View {
                     .modifier(BubbleText(isUser: isUser))
                     .background(
                         isUser ? Color.dullPink : Color.surfaceElevated,
-                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                     )
             }
         }
-        .padding(isUser ? .leading : .trailing, 60)
+        .padding(isUser ? .leading : .trailing, Self.farInset)
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .padding(.horizontal, Spacing.lg)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(isUser ? "You: \(message.content)" : "Online assistant: \(message.content)")
+        .accessibilityLabel(isUser ? String(localized: "You: \(message.content)", bundle: .app) : String(localized: "Nourlo: \(message.content)", bundle: .app))
     }
 }
 

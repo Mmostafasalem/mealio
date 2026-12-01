@@ -21,19 +21,20 @@ final class StreakNudgeTests: XCTestCase {
     func testPlanSkipsTodayWhenKept() {
         let plan = StreakNudge.plan(now: F.date(0, hour: 12), todayKept: true, streak: 5, calendar: F.calendar)
         XCTAssertEqual(plan.map(\.id), ["streak_\(F.day(1))", "streak_\(F.day(2))"])
-        XCTAssertTrue(plan[0].body.contains("6-day"))
+        XCTAssertEqual(plan[0].body, "One small quest is waiting for you today.")
+        XCTAssertFalse(plan.contains { $0.body.contains("streak") }, "no streak to lose (UX review N15)")
     }
 
-    func testPlanTodayNamesStreak() {
+    func testPlanTodayNudgesWithoutAStreak() {
         let plan = StreakNudge.plan(now: F.date(0, hour: 12), todayKept: false, streak: 12, calendar: F.calendar)
         XCTAssertEqual(plan.first?.id, "streak_\(F.day(0))")
-        XCTAssertEqual(plan.first?.body, "Nourlo's getting sleepy… one quest keeps your 12-day streak.")
+        XCTAssertEqual(plan.first?.body, "One small quest is waiting for you today.")
         XCTAssertEqual(F.calendar.component(.hour, from: plan[0].fire), 20)
     }
 
     func testTomorrowCopyWhenTodayNotKept() {
         let plan = StreakNudge.plan(now: F.date(0, hour: 12), todayKept: false, streak: 12, calendar: F.calendar)
-        XCTAssertEqual(plan[1].body, "Nourlo misses you. Log one thing to start a new streak.")
+        XCTAssertEqual(plan[1].body, "Nourlo's here when you're ready. One quest is all it takes.")
     }
 
     func testThirdEveningCopy() {

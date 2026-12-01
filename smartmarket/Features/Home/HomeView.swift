@@ -4,12 +4,17 @@ struct HomeView: View {
 
     /// Profile opens from the avatar in the header (and from quick actions).
     @State private var showProfile = false
-    @State private var showReminders = false
     @State private var reminders = ReminderStore.shared
     @State private var loop = DailyLoopStore.shared
+    /// Daily quests are optional and off for new people (UX review N15).
+    @State private var quests = DailyQuestsSetting.shared
     @State private var showStock = false
+    /// Nourlo's one-line hello, once for new people (UX review N06, instead of the tour).
+    @State private var showWelcome = NourloWelcome.shouldShow()
+    @State private var quickActions = QuickActionsCenter.shared
 
     @State private var vm = HomeViewModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Shown for a moment after the connection comes back.
     @State private var showBackOnline = false
 
@@ -19,7 +24,9 @@ struct HomeView: View {
     @ViewBuilder
     private var dueReminders: some View {
         let loggedSlots = vm.loggedSlots
+        // Only reminders for features the person uses: workouts, or meals to log.
         let due = reminders.due(now: vm.now, loggedSlots: loggedSlots)
+            .filter { FeatureLayout.offersReminder($0.kind, AppState.shared.enabledFeatures) }
         if !due.isEmpty {
             NotificationStack(
                 notices: due.map { StackNotice(id: $0.id, symbol: $0.symbol, title: $0.title, body: $0.message, detail: $0.timeText) },
@@ -41,6 +48,54 @@ struct HomeView: View {
         }
     }
 
+    private func closeWelcome() {
+        NourloWelcome.dismiss()
+        NourloTips.welcomeDone()   // Home's own tip may show now
+        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { showWelcome = false }
+    }
+
+    /// What the person uses Nourlo for (onboarding, Profile › Features).
+    private func has(_ feature: AppFeature) -> Bool { AppState.shared.isEnabled(feature) }
+    private var showsStock: Bool { FeatureLayout.showsStock(AppState.shared.enabledFeatures) }
+    /// The microphone sits beside Log food on the calorie card.
+    private var showsVoice: Bool { FeatureLayout.showsVoice(AppState.shared.enabledFeatures) }
+
+    private var rows: [FeatureLayout.HomeRow] {
+        FeatureLayout.homeRows(AppState.shared.enabledFeatures, questsOn: quests.isOn)
+    }
+
+    @ViewBuilder private func row(_ row: FeatureLayout.HomeRow) -> some View {
+        switch row {
+        case .calories:
+            CalorieSummaryCard(vm: vm, showsVoice: showsVoice, onLog: { vm.openLog() })
+                .id(TourTarget.calories)
+            PendingMealsCard()
+        case .nextMeal:
+            NextMealCard(vm: vm, tracking: has(.tracking), leads: rows.first == .nextMeal)
+                .id(TourTarget.todaysMeals).tourTarget(.todaysMeals)
+        case .groceryLine:
+            GroceryLine().id(TourTarget.groceries).tourTarget(.groceries)
+        case .groceryCard:
+            GrocerySummaryCard(showsStock: showsStock).id(TourTarget.groceries).tourTarget(.groceries)
+        case .workoutLine:
+            WorkoutLine().id(TourTarget.training).tourTarget(.training)
+        case .workoutCard:
+            WorkoutSummaryCard().id(TourTarget.training).tourTarget(.training)
+        case .quests:
+            if !loop.state.quests.isEmpty {
+                DailyQuestCard(state: loop.state, onOpen: openQuest)
+                    .id(TourTarget.quests)
+                    .tourTarget(.quests)
+            }
+        case .activity:
+            // Only while Apple Health is on; refreshes itself when shown.
+            ActivityCard()
+        case .todaysLog:
+            // Last: what was eaten today, to check it or take a food off.
+            TodaysLogCard(vm: vm).zIndex(1)
+        }
+    }
+
     private func openQuest(_ destination: QuestDestination) {
         switch destination {
         case .logFood: vm.openLog()
@@ -50,19 +105,6 @@ struct HomeView: View {
         }
     }
 
-    private func shortcut(_ title: String, symbol: String) -> some View {
-        HStack(spacing: Spacing.sm) {
-            Image(systemName: symbol)
-            Text(title).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Color.labelPrimary)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background(Color.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
-        .contentShape(Capsule())
-    }
-
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
@@ -70,51 +112,33 @@ struct HomeView: View {
 
                 // Custom goo pull-to-refresh (replaces the system `.refreshable`);
                 // the island floats above the list for Home's transient notices.
+                ScrollViewReader { proxy in
                 GooPullRefresh(action: { await vm.refresh() }) {
                     MorphIsland(item: notice, style: \.islandStyle) { notice in
                         noticeView(notice)
                     }
                 } content: {
                     VStack(spacing: Spacing.md) {
-                        HomeHeaderView(vm: vm, onProfile: { showProfile = true }, onReminders: { showReminders = true })
+                        HomeHeaderView(vm: vm, onProfile: { showProfile = true })
+                            .id(TourTarget.nourlo)
+                        if showWelcome {
+                            NourloWelcomeBubble(dismiss: closeWelcome)
+                                .padding(.horizontal, Spacing.lg)
+                                .padding(.top, -Spacing.md)
+                                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
+                        }
+                        // What to do next (UX review N07, N21): the calorie card, the next meal,
+                        // one grocery line, one optional line. `FeatureLayout.homeRows` decides
+                        // which, for every mix of features.
                         VStack(spacing: Spacing.lg) {
                             dueReminders
-                            // Two matching pills with the microphone between them.
-                            HStack(spacing: Spacing.md) {
-                                NavigationLink { StockView() } label: { shortcut("My Stock", symbol: "cabinet") }
-                                    .accessibilityIdentifier("home.stock")
-                                // One tap to speak a command (the same sheet as "+" › Speak a command).
-                                Button { NotificationCenter.default.post(name: .openVoice, object: nil) } label: {
-                                    Image(systemName: "mic.fill")
-                                        .font(.body.weight(.semibold))
-                                        .foregroundStyle(Color.onAccent)
-                                        .frame(width: 44, height: 44)
-                                        .background(Color.dullPink, in: Circle())
-                                        .contentShape(Circle())
-                                }
-                                .accessibilityLabel("Speak a command")
-                                .accessibilityIdentifier("home.voice")
-                                // The same small "i" as the macros, centred just above the microphone,
-                                // in the gap under the header, so the row stays symmetrical.
-                                .overlay {
-                                    InfoTooltip(text: "Tap the microphone and say what you ate or want, like \u{201C}two eggs for breakfast\u{201D}, \u{201C}add milk to my cart\u{201D} or \u{201C}start a 30 minute workout\u{201D}. It listens on this iPhone and shows what it understood before saving.")
-                                        .offset(y: -34)
-                                }
-                                NavigationLink { FoodHistoryView() } label: { shortcut("History", symbol: "clock") }
-                            }
-                            .buttonStyle(ScalePressStyle())
-                            CalorieSummaryCard(vm: vm, onLog: { vm.openLog() })
-                            DailyQuestCard(state: loop.state, onOpen: openQuest)
-                            // Only while Apple Health is on; refreshes itself when shown.
-                            ActivityCard()
-                            // Above the cards below it: its goo menu pours out over them.
-                            TodaysLogCard(vm: vm).zIndex(1)
-                            HomeDealsSection(vm: vm)
-                            MealPlanPreviewCard(vm: vm)
+                            ForEach(rows, id: \.self) { row($0) }
                         }
                         .padding(.horizontal, Spacing.lg)
                         .padding(.bottom, Spacing.xxl)
                     }
+                }
+                .tourScrolling([.home, .quickActions], proxy: proxy)
                 }
             }
             // Content scrolling up no longer shows through the clock and battery.
@@ -123,13 +147,39 @@ struct HomeView: View {
                     .background(Color.surfaceGrouped.opacity(0.94), ignoresSafeAreaEdges: .top)
                     .allowsHitTesting(false)
             }
+            // A food taken off today's log can be put back for a few seconds.
+            .overlay(alignment: .bottom) {
+                if let removed = vm.lastRemoved {
+                    UndoToast(message: String(localized: "\(removed.name.localizedForApp) removed", bundle: .app)) {
+                        withAnimation(reduceMotion ? .reducedFade : .snappyValue) { vm.undoRemove() }
+                    }
+                    .padding(.bottom, Spacing.sm)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityIdentifier("home.undoRemove")
+                }
+            }
+            .animation(reduceMotion ? .reducedFade : .snappyValue, value: vm.lastRemoved?.id)
+            .task(id: vm.lastRemoved?.id) {
+                guard let removed = vm.lastRemoved else { return }
+                AccessibilityNotification.Announcement(String(localized: "\(removed.name.localizedForApp) removed", bundle: .app)).post()
+                // Long enough to notice and reach (5 s), then the removal stands.
+                try? await Task.sleep(for: .seconds(5))
+                if !Task.isCancelled, vm.lastRemoved?.id == removed.id { vm.lastRemoved = nil }
+            }
             .navigationBarHidden(true)
-            .navigationDestination(isPresented: $showReminders) { RemindersView() }
             .navigationDestination(isPresented: $showProfile) {
                 ProfileView().navigationBarHidden(false)
             }
             .navigationDestination(isPresented: $showStock) { StockView() }
             .onReceive(NotificationCenter.default.publisher(for: .openProfile)) { _ in showProfile = true }
+            // Tapping Nourlo is what the hello asks for: it has done its job.
+            .onChange(of: quickActions.opens) { _, _ in if showWelcome { closeWelcome() } }
+            // The guided tour shows Profile itself, and starts on Home's first screen.
+            .onChange(of: GuidedTour.shared.current?.page) { _, page in
+                guard let page else { return }
+                showStock = false
+                showProfile = page == .profile
+            }
         }
         .sheet(isPresented: $vm.showLogSheet) { LogFoodSheet(vm: vm) }
         .sheet(isPresented: $vm.showAgentChat) { AgentChatSheet(vm: vm) }
@@ -156,11 +206,10 @@ struct HomeView: View {
         .onChange(of: WorkoutStore.shared.completed.first?.id) { _, _ in loop.refresh() }
         .onChange(of: WorkoutStore.shared.completed.count) { _, _ in loop.refresh() }
         .onChange(of: AppState.shared.userProfile.dailyCalorieGoal) { _, _ in loop.refresh() }
-        .task(id: loop.pendingMilestone) {
-            guard loop.pendingMilestone != nil else { return }
-            try? await Task.sleep(for: .seconds(3.5))
-            if !Task.isCancelled { loop.consumeMilestone() }
-        }
+        // Turning a feature on or off changes which quests make sense.
+        .onChange(of: AppState.shared.enabledFeatures) { _, _ in loop.refresh() }
+        // No streak celebrations on Home (UX review N15): a milestone is simply let go.
+        .onChange(of: loop.pendingMilestone) { _, days in if days != nil { loop.consumeMilestone() } }
         .onChange(of: NetworkMonitor.shared.isOnline) { _, online in
             showBackOnline = online
             AccessibilityNotification.Announcement(online ? "Back online" : "Offline, using saved data").post()
@@ -177,7 +226,6 @@ struct HomeView: View {
     /// The deal the person tapped wins over connection status.
     private var notice: HomeNotice? {
         if let deal = vm.activeDealBanner { return .deal(deal) }
-        if let days = loop.pendingMilestone { return .milestone(days) }
         if !NetworkMonitor.shared.isOnline { return .offline }
         if showBackOnline { return .backOnline }
         return nil
@@ -190,8 +238,6 @@ struct HomeView: View {
                 .accessibilityLabel("Offline, using saved data")
         case .backOnline:
             statusPill("Back online", systemImage: "wifi")
-        case .milestone(let days):
-            statusPill("\(days)-day streak! Nourlo is proud of you.", systemImage: "sparkles")
         case .deal(let deal):
             DealNotificationBanner(
                 deal: deal,
@@ -202,15 +248,18 @@ struct HomeView: View {
     }
 
     private func statusPill(_ text: String, systemImage: String) -> some View {
-        HStack(spacing: Spacing.xs + 2) {
+        HStack(spacing: Spacing.sm) {
             Image(systemName: systemImage).accessibilityHidden(true)
             Text(text)
         }
         .font(.footnote.weight(.semibold))
         .foregroundStyle(Color.labelPrimary)
-        .lineLimit(1)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+        // The status sentence needs room at larger text sizes.
+        .lineLimit(2)
+        .minimumScaleFactor(0.85)
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
         .accessibilityElement(children: .combine)
     }
 }
@@ -220,14 +269,12 @@ enum HomeNotice: Identifiable, Equatable {
     case offline
     case backOnline
     case deal(MarketDeal)
-    case milestone(Int)
 
     var id: String {
         switch self {
         case .offline: return "offline"
         case .backOnline: return "backOnline"
         case .deal(let deal): return "deal-\(deal.id)"
-        case .milestone(let days): return "milestone-\(days)"
         }
     }
 

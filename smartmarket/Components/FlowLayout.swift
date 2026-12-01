@@ -12,7 +12,7 @@ struct FlowLayout: Layout {
         var rowHeight: CGFloat = 0
 
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(of: subview, rowWidth: maxWidth)
             if currentX + size.width > maxWidth && currentX > 0 {
                 currentX = 0
                 currentY += rowHeight + spacing
@@ -24,19 +24,25 @@ struct FlowLayout: Layout {
         return CGSize(width: maxWidth, height: currentY + rowHeight)
     }
 
+    /// A chip's size with the row's width offered, so a chip wider than the row (long German
+    /// words at large text sizes) wraps its text instead of running off the screen.
+    private static func size(of subview: LayoutSubview, rowWidth: CGFloat) -> CGSize {
+        subview.sizeThatFits(ProposedViewSize(width: rowWidth.isFinite ? rowWidth : nil, height: nil))
+    }
+
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var currentX = bounds.minX
         var currentY = bounds.minY
         var rowHeight: CGFloat = 0
 
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(of: subview, rowWidth: bounds.width)
             if currentX + size.width > bounds.maxX && currentX > bounds.minX {
                 currentX = bounds.minX
                 currentY += rowHeight + spacing
                 rowHeight = 0
             }
-            subview.place(at: CGPoint(x: currentX, y: currentY), proposal: .unspecified)
+            subview.place(at: CGPoint(x: currentX, y: currentY), proposal: ProposedViewSize(size))
             currentX += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }

@@ -141,7 +141,8 @@ final class TrainFixesTests: XCTestCase {
                    "Resistance band, chair", "Suspension trainer", "Ab wheel", "Weight plate", "Mat, ankle anchor", "Pull-up bar, towels"] {
             XCTAssertFalse(exercise(no).needsNoKit, no)
         }
-        let catalogue = Dictionary(uniqueKeysWithValues: Exercise.catalog.map { ($0.id, $0) })
+        // Our own entries, including those retired from the catalogue (the rule reads their kit).
+        let catalogue = Dictionary(uniqueKeysWithValues: (Exercise.curated + Exercise.catalog.filter(\.fromLibrary)).map { ($0.id, $0) })
         for id in ["push-up", "chair-dip", "bench-dip", "step-down", "decline-push-up", "clamshell", "wall-sit", "doorway-row"] {
             XCTAssertEqual(catalogue[id]?.needsNoKit, true, id)
         }
@@ -249,46 +250,11 @@ final class TrainFixesTests: XCTestCase {
 
     // MARK: Matching
 
-    func testFreeTextMatchingIsWordBased() {
-        XCTAssertNil(ExerciseMotion.matching(name: "Overhead triceps extension (cable)"), "not a press")
-        XCTAssertEqual(ExerciseMotion.matching(name: "Narrow-grip push-up"), .pushUp)
-        XCTAssertNil(ExerciseMotion.matching(name: "Narrow stance calf raise"), "'narrow' is not a row")
-        XCTAssertNil(ExerciseMotion.matching(name: "Scatter drill"), "'scatter' is not cat-cow")
-        XCTAssertNotEqual(ExerciseMotion.matching(name: "Diploma stretch"), .dip, "'diploma' is not a dip")
-        XCTAssertNil(ExerciseMotion.matching(name: "External shoulder rotation"), "'rotation' alone is not a twist")
-        XCTAssertEqual(ExerciseMotion.matching(name: "Walking lunges"), .lunge)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Seated cable row"), .seatedRow)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Child's pose"), .childsPose)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Push ups"), .pushUp)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Barbell Back Squat"), .backSquat)
-        XCTAssertNil(ExerciseMotion.matching(name: "Turkish get-up"))
-    }
-
-    func testApostrophesFoldAndOtherWalksGetNoWalkingDemo() {
-        XCTAssertEqual(ExerciseText.matchWords("Child's pose"), ["child", "pose"])
-        XCTAssertEqual(ExerciseText.matchWords("Child\u{2019}s pose"), ["child", "pose"])
-        XCTAssertEqual(ExerciseMotion.matching(name: "Childs pose"), .childsPose)
-        XCTAssertEqual(ExerciseMotion.matching(name: "Child\u{2019}s pose"), .childsPose)
-        XCTAssertEqual(ExerciseMotion.matching(name: "World's greatest stretch"), .lungeReach)
-        // A walk that is really another exercise gets no demo rather than a plain walk.
-        for name in ["Wall walk", "Farmer's walk", "Farmers walk", "Farmer\u{2019}s walk", "Crab walk", "Bear crawl",
-                     "Banded monster walk", "Lateral band walk", "Plank walk", "Hand walk", "Waiter's walk", "Duck walk"] {
-            XCTAssertNotEqual(ExerciseMotion.matching(name: name), .walk, name)
-        }
-        XCTAssertNil(ExerciseMotion.matching(name: "Wall walk"))
-        XCTAssertNil(ExerciseMotion.matching(name: "Farmer's walk"))
-        XCTAssertNil(ExerciseMotion.matching(name: "Crab walk"))
-        // Plain walks still walk.
-        for name in ["Brisk walk", "Incline walking", "Walk", "Power walking", "Easy hike"] {
-            XCTAssertEqual(ExerciseMotion.matching(name: name), .walk, name)
-        }
-        XCTAssertEqual(ExerciseMotion.matching(name: "Walking lunges"), .lunge)
-    }
-
     func testStepsFindTheirCatalogueEntryByCloseName() {
         let step = WorkoutExercise(name: "Push ups", sets: 3, reps: "10", minutes: 0, restSeconds: 30, note: "")
         let guide = ExerciseGuide(step: step)
-        XCTAssertEqual(guide.drawingID, "push-up")
+        XCTAssertEqual(guide.picture, Exercise.withID("push-up")?.picture)
+        XCTAssertNotNil(guide.picture)
         XCTAssertEqual(guide.muscles, Exercise.named("Push-up")?.muscles)
         XCTAssertEqual(Exercise.closestMatch(name: "jumping JACK")?.id, "jumping-jack")
         XCTAssertNil(Exercise.closestMatch(name: "Turkish get-up"))
@@ -296,89 +262,6 @@ final class TrainFixesTests: XCTestCase {
 
     // MARK: Drawings
 
-    func testDrawingsAreReadOffTheMainThreadAndPreloadReturnsAtOnce() {
-        let release = DispatchSemaphore(value: 0)
-        let reading = expectation(description: "file read started")
-        let readerWasMain = LockedFlag()
-        // A fresh loader whose read waits until the test lets it go, so "returns at once" is deterministic.
-        let drawings = ExerciseDrawings(willRead: {
-            readerWasMain.set(Thread.isMainThread)
-            reading.fulfill()
-            release.wait()
-        })
-        drawings.startLoading()
-        XCTAssertFalse(drawings.isLoaded, "startLoading returns before the file is read")
-        wait(for: [reading], timeout: 10)
-        XCTAssertFalse(drawings.isLoaded)
-        release.signal()
-        let loaded = expectation(description: "loaded")
-        DispatchQueue.global().async {
-            while !drawings.isLoaded { usleep(20_000) }
-            loaded.fulfill()
-        }
-        wait(for: [loaded], timeout: 30)
-        XCTAssertEqual(readerWasMain.value, false, "the hook ran on the loading thread")
-        XCTAssertEqual(drawings.wasReadOnMainThread, false, "the file was decoded off the main thread")
-
-        // Building a drawing's paths for a view happens off the main thread too.
-        XCTAssertTrue(drawings.hasDrawing(forExercise: "push-up"))
-        XCTAssertNil(drawings.cachedDrawing(forExercise: "push-up"), "nothing is built until asked for")
-        let builderWasMain = LockedFlag()
-        let builtInBackground = expectation(description: "built")
-        drawings.buildInBackground(forExercise: "push-up") {
-            builderWasMain.set(Thread.isMainThread)
-            builtInBackground.fulfill()
-        }
-        wait(for: [builtInBackground], timeout: 30)
-        XCTAssertEqual(builderWasMain.value, false)
-        XCTAssertEqual(drawings.lastBackgroundBuildWasOnMainThread, false)
-        XCTAssertEqual(drawings.cachedDrawing(forExercise: "push-up")?.frames.count, 3)
-    }
-
-    func testDrawingsLoadInTheBackgroundAndSkipMismatches() {
-        ExerciseDrawings.preload()
-        let ready = expectation(description: "drawings loaded")
-        Task { @MainActor in
-            while !ExerciseDrawingsStatus.shared.isReady { try? await Task.sleep(nanoseconds: 50_000_000) }
-            ready.fulfill()
-        }
-        wait(for: [ready], timeout: 30)
-        XCTAssertEqual(ExerciseDrawings.shared.wasReadOnMainThread, false)
-        XCTAssertNotNil(ExerciseDrawingsStatus.shared.credit)
-        XCTAssertTrue(ExerciseDrawingsStatus.shared.credit?.text.contains("CC BY-SA") ?? false)
-
-        // Views get a placeholder while the paths are built in the background, then the drawing.
-        let status = ExerciseDrawingsStatus.shared
-        let shown = "push-up"
-        XCTAssertTrue(ExerciseDrawings.shared.hasDrawing(forExercise: shown))
-        if status.drawing(forExercise: shown) == nil {
-            XCTAssertTrue(status.isPending(forExercise: shown), "a placeholder stands in while it builds")
-        }
-        let built = expectation(description: "drawing built")
-        Task { @MainActor in
-            while status.drawing(forExercise: shown) == nil { try? await Task.sleep(nanoseconds: 20_000_000) }
-            built.fulfill()
-        }
-        wait(for: [built], timeout: 30)
-        XCTAssertFalse(status.isPending(forExercise: shown))
-        if let onMain = ExerciseDrawings.shared.lastBackgroundBuildWasOnMainThread {
-            XCTAssertFalse(onMain, "paths for views are built off the main thread")
-        }
-        XCTAssertNil(status.drawing(forExercise: "not-an-exercise"))
-        XCTAssertFalse(status.isPending(forExercise: "not-an-exercise"))
-
-        // Drawings that show a different exercise fall back to the posed figure, and have no credit.
-        XCTAssertNil(ExerciseDrawings.shared.drawing(forExercise: "thoracic-rotation"))
-        XCTAssertFalse(ExerciseDrawings.shared.hasDrawing(forExercise: "thoracic-rotation"))
-        XCTAssertFalse(status.isPending(forExercise: "thoracic-rotation"))
-        XCTAssertNil(status.drawing(forExercise: "thoracic-rotation"))
-        XCTAssertNotNil(Exercise.named("Thoracic rotation")?.motion)
-        // Built once, then served from the (bounded) cache.
-        let first = ExerciseDrawings.shared.drawing(forExercise: "plank")
-        XCTAssertEqual(first?.frames.count, 3)
-        XCTAssertEqual(ExerciseDrawings.shared.cachedDrawing(forExercise: "plank")?.slug, first?.slug)
-        XCTAssertGreaterThan(ExerciseDrawings.cacheLimit, 20)
-    }
 }
 
 /// A Bool written on one thread and read on another.

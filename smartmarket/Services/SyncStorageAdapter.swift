@@ -20,6 +20,7 @@ enum SyncStorageAdapter {
         for key in listKeys {
             if var data = UserDefaults.standard.data(forKey: key) {
                 if key == groceryKey { data = try groceryRows(in: data, planned: false) }
+                if key == cartKey { data = try listLines(in: data, planned: false) }
                 result.merge(try SyncSnapshotCodec.split(data, prefix: key)) { _, new in new }
             }
         }
@@ -37,8 +38,31 @@ enum SyncStorageAdapter {
         guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
             throw CocoaError(.coderInvalidValue)
         }
-        let kept = rows.filter { (($0["id"] as? String)?.hasPrefix(plannedPrefix) ?? false) == planned }
+        let kept = rows.filter { row in
+            let id = row["id"] as? String ?? ""
+            return (id.hasPrefix(plannedPrefix) || id.hasPrefix("cart_" + plannedLinePrefix)) == planned
+        }
         return try JSONSerialization.data(withJSONObject: kept)
+    }
+
+    private static let cartKey = "shoppingCart_v1"
+    /// Shopping-list lines for a meal's missing ingredients (`custom-planned_…`, from the plan).
+    private static let plannedLinePrefix = CartItem.customPrefix + plannedPrefix
+
+    /// The Shopping list without what the meal plan put there: plan-made lines, and the reasons
+    /// ("For Tuesday's dinner") that name a meal. Those stay on this device (`planned == true`
+    /// returns only the plan-made lines).
+    private static func listLines(in data: Data, planned: Bool) throws -> Data {
+        guard let lines = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+            throw CocoaError(.coderInvalidValue)
+        }
+        let kept = lines.filter { (($0["catalogId"] as? String)?.hasPrefix(plannedLinePrefix) ?? false) == planned }
+        let shared = planned ? kept : kept.map { line in
+            var line = line
+            line["reason"] = nil
+            return line
+        }
+        return try JSONSerialization.data(withJSONObject: shared)
     }
 
     static func apply(_ values: [String: Data]) throws {
@@ -60,6 +84,23 @@ enum SyncStorageAdapter {
                 .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [Any] } ?? []
             lists[groceryKey] = try JSONSerialization.data(withJSONObject: shared + localPlanned, options: [.sortedKeys])
         }
+        // Inbound lines replace the shared part of the Shopping list; plan-made lines stay.
+        if let inbound = lists[cartKey] {
+            let local = UserDefaults.standard.data(forKey: cartKey)
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [[String: Any]] } ?? []
+            // Reasons never leave the device: keep this device's own for the lines it already had.
+            let reasons = Dictionary(local.compactMap { line in
+                (line["id"] as? String).flatMap { id in (line["reason"] as? String).map { (id, $0) } }
+            }, uniquingKeysWith: { first, _ in first })
+            let shared = (try JSONSerialization.jsonObject(with: try listLines(in: inbound, planned: false)) as? [[String: Any]] ?? [])
+                .map { line -> [String: Any] in
+                    var line = line
+                    if let id = line["id"] as? String, let reason = reasons[id] { line["reason"] = reason }
+                    return line
+                }
+            let localPlanned = local.filter { (($0["catalogId"] as? String)?.hasPrefix(plannedLinePrefix) ?? false) }
+            lists[cartKey] = try JSONSerialization.data(withJSONObject: shared + localPlanned, options: [.sortedKeys])
+        }
         if let data = lists["shoppingCart_v1"] { _ = try JSONDecoder().decode([CartItem].self, from: data) }
         if let data = lists["groceryList"] { _ = try JSONDecoder().decode([GroceryItem].self, from: data) }
         for key in scalarKeys {
@@ -74,5 +115,7 @@ enum SyncStorageAdapter {
         NotificationCenter.default.post(name: .personalDataDidChange, object: nil)
         NotificationCenter.default.post(name: .groceryListDidChange, object: nil)
         NotificationCenter.default.post(name: .mealPlanDidUpdate, object: nil)
+        // The cart and stock just changed under the plan: rebuild it.
+        NotificationCenter.default.post(name: .planInputsDidChange, object: nil)
     }
 }

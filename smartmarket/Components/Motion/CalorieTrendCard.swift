@@ -15,7 +15,7 @@ enum CalorieTrendRange: Int, CaseIterable, Identifiable {
     case month = 30
     var id: Int { rawValue }
     var days: Int { rawValue }
-    var title: String { "\(rawValue) days" }
+    var title: String { String(localized: "\(rawValue) days", bundle: .app) }
 }
 
 /// One range's worth of numbers, derived from the food log.
@@ -142,7 +142,7 @@ struct CalorieTrendCard: View {
                     .font(.footnote)
                     .foregroundStyle(Color.labelSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(trend.average == nil ? "–" : Int(max(0, model.total).rounded()).formatted())
+                    Text(trend.average == nil ? "–" : Int(max(0, model.total).rounded()).formatted(.number.grouping(.never)))
                         .font(.largeTitle.weight(.bold).monospacedDigit())
                         .foregroundStyle(Color.labelPrimary)
                     Text("kcal")
@@ -183,7 +183,7 @@ struct CalorieTrendCard: View {
             }
             .frame(height: 96)
             .accessibilityElement()
-            .accessibilityLabel("Daily calories, \(range.title)")
+            .accessibilityLabel(String(localized: "Daily calories, \(range.title.localizedForApp)", bundle: .app))
             .accessibilityValue(Self.summary(trend, range: range))
             .accessibilityChartDescriptor(CalorieTrendChartDescriptor(trend: trend, range: range))
     }
@@ -229,12 +229,12 @@ struct CalorieTrendCard: View {
     }
 
     static func summary(_ t: CalorieTrend, range: CalorieTrendRange) -> String {
-        guard let avg = t.average else { return "Nothing logged in the last \(range.title)." }
-        var s = "Average \(avg.formatted()) kilocalories a day over the last \(range.title)"
+        guard let avg = t.average else { return String(localized: "Nothing logged in the last \(range.title.localizedForApp).", bundle: .app) }
+        var s = "Average \(avg.formatted(.number.grouping(.never))) kilocalories a day over the last \(range.title.localizedForApp)"
         if let c = t.change {
             let r = Int(c.rounded())
-            s += r == 0 ? ", unchanged from the \(range.title) before"
-                : ", \(r > 0 ? "up" : "down") \(abs(r)) percent from the \(range.title) before"
+            s += r == 0 ? String(localized: ", unchanged from the \(range.title.localizedForApp) before", bundle: .app)
+                : ", \(r > 0 ? "up" : "down") \(abs(r)) percent from the \(range.title.localizedForApp) before"
         }
         return s + "."
     }
@@ -288,12 +288,12 @@ private struct CalorieTrendChartDescriptor: AXChartDescriptorRepresentable {
             title: "Day",
             categoryOrder: trend.daily.indices.map(label))
         let y = AXNumericDataAxisDescriptor(
-            title: "Calories", range: 0...top, gridlinePositions: []) { "\(Int($0)) kilocalories" }
+            title: "Calories", range: 0...top, gridlinePositions: []) { String(localized: "\(Int($0)) kilocalories", bundle: .app) }
         let points = trend.daily.enumerated().compactMap { i, v in
             v.map { AXDataPoint(x: label(i), y: Double($0)) }
         }
         return AXChartDescriptor(
-            title: "Daily calories, \(range.title)",
+            title: String(localized: "Daily calories, \(range.title.localizedForApp)", bundle: .app),
             summary: CalorieTrendCard.summary(trend, range: range),
             xAxis: x, yAxis: y, additionalAxes: [],
             series: [AXDataSeriesDescriptor(name: "Calories", isContinuous: true, dataPoints: points)])

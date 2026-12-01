@@ -53,14 +53,14 @@ final class DailyLoopStoreTests: XCTestCase {
         XCTAssertEqual(events(store), recorded)
     }
 
-    func testCartCheckInOnlyAfterCartChange() {
+    /// UX review N15: filling the cart never makes a day count.
+    func testCartChangeDoesNotKeepTheDay() {
         source.cartHasItems = true; source.cartWithinBudget = true
         let store = makeStore()
         store.refresh(now: F.date())
-        XCTAssertFalse(store.state.todayKept)
         store.cartChanged(now: F.date())
-        XCTAssertTrue(store.state.todayKept)
-        XCTAssertTrue(events(store).contains(.budgetCheckIn(F.day())))
+        XCTAssertFalse(store.state.todayKept)
+        XCTAssertFalse(events(store).contains(.budgetCheckIn(F.day())))
     }
 
     func testOverBudgetCartDoesNotCheckIn() {
@@ -72,9 +72,9 @@ final class DailyLoopStoreTests: XCTestCase {
 
     func testLedgerSurvivesReload() {
         source.foodEntries = [F.food(-1)]
+        // A check-in saved by an older version still counts for its day.
+        defaults.set(try? JSONEncoder().encode([LoopEvent.budgetCheckIn(F.day())]), forKey: DailyLoopStore.key)
         let a = makeStore()
-        a.cartChanged(now: F.date()) // no cart → nothing
-        source.cartHasItems = true; source.cartWithinBudget = true
         a.cartChanged(now: F.date())
         let b = makeStore()
         b.refresh(now: F.date())

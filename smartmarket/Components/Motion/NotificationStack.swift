@@ -54,19 +54,19 @@ struct NotificationStack: View {
                     .font(.headline)
                     .foregroundStyle(Color.labelPrimary)
                 if notices.count > 1 {
-                    Text("\(notices.count)")
+                    Text("\(notices.count)" as String)
                         .font(.caption.weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(Color.onAccent)
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Color.dullPink, in: Capsule())
                         .contentTransition(.numericText())
-                        .accessibilityLabel("\(notices.count) items")
+                        .accessibilityLabel(String(localized: "\(notices.count) items", bundle: .app))
                 }
                 Spacer(minLength: Spacing.sm)
                 if isOpen {
                     Button("Show less") { withAnimation(Self.layout) { expanded = false } }
-                    Button("Clear all") { withAnimation(Self.layout) { expanded = false; onClearAll() } }
+                    Button(AppLocalization.translate("Clear all", context: "notifications")) { withAnimation(Self.layout) { expanded = false; onClearAll() } }
                 } else if notices.count > 1 {
                     Button("Show all") { withAnimation(Self.layout) { expanded = true } }
                 }
@@ -124,7 +124,7 @@ struct NotificationStack: View {
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -12)))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
-            .accessibilityHint(notices.count > 1 && !isOpen ? "Shows all \(notices.count)" : "Opens it")
+            .accessibilityHint(notices.count > 1 && !isOpen ? String(localized: "Shows all \(notices.count)", bundle: .app) : "Opens it")
             .accessibilityAction(named: "Dismiss") { onDismiss(notice) }
             .accessibilityHidden(hidden)
     }

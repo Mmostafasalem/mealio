@@ -33,7 +33,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
                 if isLoading {
-                    ProgressView().tint(Color.onAccent)
+                    FruitLoader(color: Color.onAccent, size: 20)
                 } else if let systemImage {
                     Image(systemName: systemImage)
                 }
@@ -46,7 +46,7 @@ struct PrimaryButton: View {
                 Color.dullPink,
                 in: RoundedRectangle(cornerRadius: Radius.pill, style: .continuous)
             )
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Rectangle())
         }
         .buttonStyle(ScalePressStyle())
@@ -62,6 +62,8 @@ struct PrimaryButton: View {
 struct SecondaryButton: View {
     let title: String
     var systemImage: String? = nil
+    /// Shows a loader in place of the icon and blocks a second tap, like `PrimaryButton`.
+    var isLoading: Bool = false
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
@@ -69,7 +71,11 @@ struct SecondaryButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
-                if let systemImage { Image(systemName: systemImage) }
+                if isLoading {
+                    FruitLoader(color: Color.brandPrimary, size: 20)
+                } else if let systemImage {
+                    Image(systemName: systemImage)
+                }
                 Text(title).font(.headline)
             }
             .frame(maxWidth: .infinity)
@@ -79,10 +85,12 @@ struct SecondaryButton: View {
                 Color.brandPrimary.opacity(0.12),
                 in: RoundedRectangle(cornerRadius: Radius.pill, style: .continuous)
             )
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Rectangle())
         }
         .buttonStyle(ScalePressStyle())
+        .disabled(isLoading)
+        .accessibilityValue(isLoading ? Text("Loading") : Text(""))
     }
 }
 
@@ -109,10 +117,11 @@ extension View {
 
 #Preview {
     VStack(spacing: Spacing.lg) {
-        PrimaryButton(title: "Get Started", systemImage: "arrow.right") {}
+        PrimaryButton(title: "Get started", systemImage: "arrow.right") {}
         PrimaryButton(title: "Loading", isLoading: true) {}
         PrimaryButton(title: "Disabled") {}.disabled(true)
         SecondaryButton(title: "Maybe later", systemImage: "clock") {}
+        SecondaryButton(title: "Building…", isLoading: true) {}
     }
     .padding()
 }

@@ -30,10 +30,10 @@ enum ActivityLevel: String, Codable, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .sedentary:        return "Sedentary"
-        case .lightlyActive:    return "Lightly Active"
-        case .moderatelyActive: return "Moderately Active"
-        case .veryActive:       return "Very Active"
-        case .superActive:      return "Super Active"
+        case .lightlyActive:    return "Lightly active"
+        case .moderatelyActive: return "Moderately active"
+        case .veryActive:       return "Very active"
+        case .superActive:      return "Super active"
         }
     }
 
@@ -79,9 +79,9 @@ enum WeightGoal: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .lose:     return "Lose Weight"
-        case .maintain: return "Maintain Weight"
-        case .gain:     return "Gain Weight"
+        case .lose:     return "Lose weight"
+        case .maintain: return "Maintain weight"
+        case .gain:     return "Gain weight"
         }
     }
 
@@ -205,8 +205,8 @@ extension UserProfile {
     static func migrateTargets(_ stored: UserProfile) -> UserProfile {
         var profile = stored
         BMRCalculator.populate(profile: &profile)
-        let isKeto = Set<DietaryPreference>.load().contains(.keto)
-        let bmr = BMRCalculator.response(for: profile, isKeto: isKeto)
+        let diets = Set<DietaryPreference>.load()
+        let bmr = BMRCalculator.response(for: profile, diets: diets)
         profile.save()
         KeychainHelper.save(bmr, key: Constants.Storage.bmrResponse)
         let saved = KeychainHelper.load(UserProfile.self, key: Constants.Storage.userProfile) == profile

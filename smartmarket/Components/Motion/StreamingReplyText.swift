@@ -55,7 +55,7 @@ struct StreamingReplyText: View {
             // The full text is read from the label (this view's, or the bubble around it);
             // announcing it as well would read it twice. Just say it has landed.
             if UIAccessibility.isVoiceOverRunning {
-                UIAccessibility.post(notification: .announcement, argument: String(localized: "Reply ready"))
+                UIAccessibility.post(notification: .announcement, argument: String(localized: "Reply ready", bundle: .app))
             }
         }
         .accessibilityElement(children: .ignore)

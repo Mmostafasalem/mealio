@@ -10,6 +10,8 @@ struct LoopSource {
     var cartHasItems: Bool
     var cartWithinBudget: Bool
     var hasStock: Bool
+    /// What the person uses Nourlo for; quests for other features are left out.
+    var features: Set<AppFeature> = AppFeature.all
 
     @MainActor static func live() -> LoopSource {
         let cart = ShoppingCartService.shared
@@ -21,7 +23,8 @@ struct LoopSource {
             proteinGoal: AppState.shared.bmrData?.macros.protein ?? 0,
             cartHasItems: !cart.cartItems.isEmpty,
             cartWithinBudget: cart.total <= cart.weeklyBudget,
-            hasStock: !StockStore.shared.items.isEmpty)
+            hasStock: !StockStore.shared.items.isEmpty,
+            features: AppState.shared.enabledFeatures)
     }
 }
 
@@ -35,6 +38,10 @@ struct LoopState: Equatable {
     var perfectToday = false
     /// Nourlo's mood from the loop alone (Home adds celebrate/thinking on top).
     var mood: MascotMood = .happy
+
+    /// Days that counted this week (Monday to Sunday), today included once it counts.
+    /// Shown instead of a streak: a missed day takes nothing away (UX review N15).
+    var daysThisWeek: Int { week.filter { $0 == .kept || $0 == .today(kept: true) }.count }
 }
 
 /// Keeps Nourlo's progress ledger (on this device only — health-derived data
@@ -80,7 +87,8 @@ final class DailyLoopStore {
         let s = source()
         return LoopInputs(foodEntries: s.foodEntries, stockEntryIDs: s.stockEntryIDs, workouts: s.workouts,
                           calorieGoal: s.calorieGoal, proteinGoal: s.proteinGoal, cartHasItems: s.cartHasItems,
-                          hasStock: s.hasStock, ledger: ledger, now: now, calendar: calendar)
+                          hasStock: s.hasStock, ledger: ledger, now: now, calendar: calendar,
+                          features: s.features)
     }
 
     func refresh(now: Date = Date()) {
@@ -126,17 +134,11 @@ final class DailyLoopStore {
         if state.todayKept != wasKept { onTodayKeptChange?(state) }
     }
 
-    /// The user changed the cart. Counts for today only if it now has items
-    /// and sits within the weekly budget.
+    /// The user changed the cart. Shopping never makes a day count (UX review N15:
+    /// no quest rewards buying), so this only brings the quests up to date. Budget
+    /// check-ins already in the ledger still count for the days they were made.
     func cartChanged(now: Date = Date()) {
         guard isActive() else { return }
-        let s = source()
-        let today = DayKey(now, calendar: calendar)
-        ledger = ResilientStorage.loadArray(LoopEvent.self, key: Self.key, defaults: defaults)
-        if s.cartHasItems, s.cartWithinBudget, !ledger.contains(.budgetCheckIn(today)) {
-            ledger.append(.budgetCheckIn(today))
-            persist()
-        }
         refresh(now: now)
     }
 

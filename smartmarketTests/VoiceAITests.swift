@@ -142,4 +142,41 @@ final class VoiceAITests: XCTestCase {
         XCTAssertNil(VoiceAIKeyStore.endpointBase("ftp://example.com"))
         XCTAssertNotNil(VoiceAIKeyStore.endpointBase("https://example.com/v1"))
     }
+
+    // MARK: Nourlo AI (one credit, on a tap) and on-device translation, without the network
+
+    func testNourloAISendsOnlyTheSentence() throws {
+        let request = NourloVoiceAI.request(for: "I had two eggs and some zorblax")
+        XCTAssertEqual(request.message, "Spoken request:\nI had two eggs and some zorblax")
+        let json = try XCTUnwrap(String(data: JSONEncoder().encode(request), encoding: .utf8))
+        // Text only: no audio, no recording, no file.
+        for word in ["audio", "wav", "m4a", "base64", "recording"] { XCTAssertFalse(json.lowercased().contains(word), word) }
+        XCTAssertLessThanOrEqual(NourloVoiceAI.request(for: String(repeating: "a", count: 2000)).message.count, 420)
+    }
+
+    func testNourloAIsReadingIsUsedOnlyWhenItPlacesMore() throws {
+        let rules = VoiceCommandRunner.plan(for: VoiceRuleBook.parse("I had two eggs and some zorblax"), language: .english)
+        XCTAssertTrue(VoiceCommandModel.needsHelp(rules), "the rules leave zorblax unplaced")
+        // What the chat endpoint would answer: the same form the other models fill in.
+        let answer = #"{"intent":"log_food","foods":[{"name":"egg","quantity":2,"unit":"none"},{"name":"oatmeal","quantity":0,"unit":"none"}],"meal":"none","items":[],"workout_kind":"none","minutes":0,"screen":"none","exercise":""}"#
+        let command = try XCTUnwrap(VoiceAIReply.parse(answer)?.command)
+        let helped = VoiceCommandRunner.plan(for: command, language: .english)
+        XCTAssertTrue(VoiceCommandModel.isBetter(helped, than: rules))
+        XCTAssertFalse(VoiceCommandModel.isBetter(rules, than: helped))
+    }
+
+    func testTranslationAvailabilityIsReadOnThisDevice() async {
+        var lines: [String] = []
+        for language in VoiceLanguage.allCases {
+            let status = await VoiceTranslator.status(for: language)
+            lines.append("\(language.rawValue): \(status)")
+            if language == .english || language == .lithuanian { XCTAssertEqual(status, .unavailable, language.rawValue) }
+        }
+        // With nothing installed, a translation request gives up at once instead of waiting.
+        if await VoiceTranslator.status(for: .german) != .installed {
+            let result = await VoiceTranslator.shared.translate(["Rosenkohl"], from: .german)
+            XCTAssertNil(result)
+        }
+        try? lines.joined(separator: "\n").write(toFile: "/tmp/r4-voice/translation-status.txt", atomically: true, encoding: .utf8)
+    }
 }
