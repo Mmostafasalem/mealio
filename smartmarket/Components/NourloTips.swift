@@ -54,7 +54,10 @@ enum NourloTips {
         }
         // People who won't see Nourlo's hello (it was closed, or they had the tour)
         // get Home's tip straight away.
-        if !NourloWelcome.shouldShow() { welcomeDone() }
+        // People still to get the first-time tour wait for it to end (`GuidedTour.finish`).
+        let tourPending = !UserDefaults.standard.bool(forKey: GuidedTour.seenKey)
+            && !(isUITesting() && !ProcessInfo.processInfo.arguments.contains(GuidedTour.showArgument))
+        if !NourloWelcome.shouldShow(), !tourPending { welcomeDone() }
     }
 
     /// Nourlo's hello on Home has gone: Home's own tip may show now.

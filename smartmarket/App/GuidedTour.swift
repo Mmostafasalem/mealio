@@ -211,6 +211,18 @@ struct GuidedTourStep: Equatable, Identifiable {
         all(offersChat: offersChat).filter { $0.needs(features) }.map(\.step)
     }
 
+    /// The whole tour (the first time the app opens, and "Take the tour"): at most ten steps across
+    /// the app, in the order Nourlo walks them (owner, 2 Dec 2026). Every other step is still in
+    /// "Help with this page".
+    static let tourOrder = ["hello", "calories", "logFood", "voice", "mealCard", "cart", "weeklyGroceries",
+                            "buildWorkout", "quickActions", "bye"]
+
+    /// The whole tour for the features the person chose: `tourOrder`, less what they don't use.
+    static func tourSteps(for features: Set<AppFeature>, offersChat: Bool = false) -> [GuidedTourStep] {
+        let byID = Dictionary(steps(for: features, offersChat: offersChat).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return tourOrder.compactMap { byID[$0] }
+    }
+
     /// The whole tour's opening and closing words, left out of a single page's help.
     static let wholeTourOnly: Set<String> = ["hello", "bye"]
 
@@ -247,10 +259,12 @@ final class GuidedTour {
     var current: GuidedTourStep? { index.flatMap { steps.indices.contains($0) ? steps[$0] : nil } }
     var hasSeen: Bool { defaults.bool(forKey: Self.seenKey) }
 
-    /// The whole tour no longer starts by itself (UX review N06). Only the UI tests that
-    /// drive it ask for it at launch (`-NourloShowTour YES`), once, as before.
+    /// The first time the main screens open, the tour starts by itself, once, with Skip on every
+    /// step (owner, 2 Dec 2026; it replaced Nourlo's one-line hello). UI tests hide it unless they
+    /// ask for it (`-NourloShowTour YES`).
     func startIfNeeded(features: Set<AppFeature>, arguments: [String] = ProcessInfo.processInfo.arguments) {
-        guard !hasSeen, !isRunning, arguments.contains(Self.showArgument) else { return }
+        guard !hasSeen, !isRunning else { return }
+        if NourloTips.isUITesting(arguments: arguments, defaults: defaults), !arguments.contains(Self.showArgument) { return }
         start(features: features, after: 0.9)
     }
 
@@ -261,7 +275,7 @@ final class GuidedTour {
     }
 
     func start(features: Set<AppFeature>, after delay: Double = 0) {
-        begin(after: delay) { GuidedTourStep.steps(for: features, offersChat: $0) }
+        begin(after: delay) { GuidedTourStep.tourSteps(for: features, offersChat: $0) }
     }
 
     /// "Help with this page" from the quick actions: the tour's steps for `page` only.
@@ -293,6 +307,7 @@ final class GuidedTour {
         pendingStart?.cancel()
         index = nil
         defaults.set(true, forKey: Self.seenKey)
+        NourloTips.welcomeDone()   // Home's own tip waits for the tour
     }
 
     func report(_ target: TourTarget, frame: CGRect, owner: UUID) {

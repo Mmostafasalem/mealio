@@ -144,7 +144,7 @@ final class HomeLayoutUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Calorie insights"].waitForExistence(timeout: 5))
     }
 
-    /// B6 and the owner's 28 Nov ask: Nourlo walks through every page once, then never comes back by itself.
+    /// B6 and the owner's asks of 28 Nov and 2 Dec: Nourlo walks through the app once, in ten steps at most, then never comes back by itself.
     func testGuidedTourRunsOnceThroughEveryPage() {
         let app = launch(["-NourloShowTour", "YES", "-guidedTourSeen_v1", "NO"])
         let title = app.staticTexts["tour.title"]
@@ -172,9 +172,10 @@ final class HomeLayoutUITests: XCTestCase {
         }
         XCTAssertEqual(titles.first, "Hi, I'm Nourlo!")
         XCTAssertEqual(titles.last, "That's everything!")
-        for page in ["Calories today", "Log by voice", "Your week of meals", "Weekly budget", "Build a workout", "Your profile"] {
+        for page in ["Calories today", "Log food", "A meal", "To buy and At home", "Build a workout", "I'm your shortcut"] {
             XCTAssertTrue(titles.contains(page), "the tour covers \(page)")
         }
+        XCTAssertLessThanOrEqual(titles.count, 10, "ten steps at most across the app")
         XCTAssertFalse(title.waitForExistence(timeout: 2), "Done ends the tour")
         app.terminate()
         let again = launch(["-NourloShowTour", "YES"])

@@ -19,8 +19,9 @@ enum NourloWelcome {
     static func shouldShow(defaults: UserDefaults = .standard,
                            arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
         if defaults.bool(forKey: seenKey) || defaults.bool(forKey: GuidedTour.seenKey) { return false }
-        if NourloTips.isUITesting(arguments: arguments, defaults: defaults), !arguments.contains(showArgument) { return false }
-        return true
+        // Since 2 Dec 2026 the short tour greets new people instead (`GuidedTour.startIfNeeded`),
+        // so the hello only shows where it is asked for: the UI tests that check it.
+        return arguments.contains(showArgument)
     }
 
     /// Closed (or Nourlo was tapped): never again. Safe to call twice.

@@ -82,19 +82,42 @@ final class HomeInsightsTests: XCTestCase {
         XCTAssertTrue(tour.hasSeen, "not shown by itself again")
     }
 
-    // MARK: UX review N06: short help instead of the tour
+    // MARK: The first-time tour (owner, 2 Dec 2026): by itself once, ten steps at most
 
-    func testTourNeverStartsByItselfAfterOnboarding() async throws {
+    func testTheWholeTourIsAtMostTenStepsAcrossTheApp() {
+        let all = GuidedTourStep.tourSteps(for: AppFeature.all, offersChat: true)
+        XCTAssertEqual(all.map(\.id), GuidedTourStep.tourOrder)
+        XCTAssertTrue((8...10).contains(all.count), "\(all.count) steps")
+        XCTAssertEqual(Set(all.map(\.page)), [.home, .meals, .shop, .train])
+        XCTAssertEqual(all.first?.id, "hello")
+        XCTAssertEqual(all.last?.id, "bye")
+        // Fewer features, fewer steps; never a step for something the person turned off.
+        let workouts = GuidedTourStep.tourSteps(for: [.workouts])
+        XCTAssertEqual(workouts.map(\.id), ["hello", "buildWorkout", "quickActions", "bye"])
+        for features in [Set<AppFeature>([.tracking]), [.meals], [.groceries], [.tracking, .meals]] {
+            let steps = GuidedTourStep.tourSteps(for: features)
+            XCTAssertLessThanOrEqual(steps.count, 10)
+            XCTAssertTrue(Set(steps.map(\.id)).isSubset(of: Set(GuidedTourStep.steps(for: features).map(\.id))))
+        }
+    }
+
+    func testTourStartsByItselfTheFirstTimeAndOnlyThen() async throws {
         let defaults = UserDefaults(suiteName: "HomeInsightsTests-\(UUID().uuidString)")!
         let tour = GuidedTour(defaults: defaults)
-        tour.startIfNeeded(features: AppFeature.all, arguments: ["app"])
+        // UI tests hide it unless they ask for it.
+        tour.startIfNeeded(features: AppFeature.all, arguments: ["app", "-NourloUITesting", "YES"])
         try await Task.sleep(for: .milliseconds(1200))
-        XCTAssertFalse(tour.isRunning, "no tour for a new person")
-        // The UI tests that drive the tour still ask for it at launch.
-        tour.startIfNeeded(features: AppFeature.all, arguments: ["app", GuidedTour.showArgument, "YES"])
+        XCTAssertFalse(tour.isRunning, "hidden under UI tests")
+        // A new person gets it once, with every step skippable.
+        tour.startIfNeeded(features: AppFeature.all, arguments: ["app"])
         for _ in 0..<40 where !tour.isRunning { try await Task.sleep(for: .milliseconds(50)) }
         XCTAssertEqual(tour.current?.id, "hello")
-        tour.finish()
+        XCTAssertLessThanOrEqual(tour.steps.count, 10)
+        tour.finish()   // Skip
+        XCTAssertTrue(tour.hasSeen)
+        tour.startIfNeeded(features: AppFeature.all, arguments: ["app"])
+        try await Task.sleep(for: .milliseconds(1200))
+        XCTAssertFalse(tour.isRunning, "never by itself again")
     }
 
     func testHelpWithThisPageShowsOnlyThatPage() async throws {
@@ -118,9 +141,10 @@ final class HomeInsightsTests: XCTestCase {
         tour.finish()
     }
 
+    /// The short tour greets new people now; the one-line hello only shows where a test asks for it.
     func testNourloSaysHelloOnceToNewPeopleOnly() {
         let defaults = UserDefaults(suiteName: "HomeInsightsTests-\(UUID().uuidString)")!
-        XCTAssertTrue(NourloWelcome.shouldShow(defaults: defaults, arguments: ["app"]), "a new person")
+        XCTAssertFalse(NourloWelcome.shouldShow(defaults: defaults, arguments: ["app"]), "a new person gets the tour instead")
         XCTAssertFalse(NourloWelcome.shouldShow(defaults: defaults, arguments: ["app", "-NourloUITesting", "YES"]),
                        "UI tests don't see it")
         XCTAssertTrue(NourloWelcome.shouldShow(defaults: defaults,
