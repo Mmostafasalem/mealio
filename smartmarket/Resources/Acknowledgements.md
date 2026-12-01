@@ -6,6 +6,12 @@ Nourlo is built on open data and open work. Thank you to everyone below.
 
 **USDA FoodData Central** (U.S. Department of Agriculture, Agricultural Research Service). Nutrition for the offline food catalogue and for every recipe estimate. Public domain. https://fdc.nal.usda.gov/
 
+**Ciqual** (France). Anses. 2025. Table de composition nutritionnelle des aliments Ciqual. Foods in the food logger marked "French table", unchanged. Licence Ouverte / Etalab 2.0. Anses does not endorse this app. https://ciqual.anses.fr/
+
+**McCance and Widdowson's Composition of Foods Integrated Dataset 2021** (UK). Foods in the food logger marked "UK table". Contains public sector information licensed under the Open Government Licence v3.0. https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+
+**Standard Tables of Food Composition in Japan**, eighth revised edition, 2023 supplement (Ministry of Education, Culture, Sports, Science and Technology, Japan). 日本食品標準成分表（八訂）増補2023年から引用. Foods in the food logger marked "Japanese table", with the English names of the 2015 edition; selected by Nourlo, not made by the Japanese government. https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm
+
 **Open Food Facts** (packaged products, looked up online). Database under the Open Database License (ODbL); product content under the Database Contents License. https://world.openfoodfacts.org/
 
 **Open Food Facts taxonomies** (ingredients and categories, by Open Food Facts contributors). The names of foods in German, Spanish, French, Russian, Lithuanian, Arabic, Chinese and Japanese that voice commands understand, each matched to its English name. Open Database License (ODbL) 1.0. https://world.openfoodfacts.org/data

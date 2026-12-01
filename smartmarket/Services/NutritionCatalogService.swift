@@ -27,6 +27,10 @@ final class NutritionCatalogService {
     private(set) var foods: [NutritionFood] = []
     /// Nourlo's regional dishes; searched with the USDA foods and listed before them.
     private(set) var regionalDishes: [NutritionFood] = []
+    /// Foods from other countries' food tables (`NutritionFood.Source.reference`). They are only in
+    /// the food logger's search (`searchEverything`), after the USDA matches: voice, Siri, the plan
+    /// and the Shop's records keep reading the USDA list alone.
+    private(set) var referenceFoods: [NutritionFood] = []
     private(set) var loadError: String?
     private(set) var savedProducts: [NutritionFood] = []
     private(set) var customFoods: [NutritionFood] = []
@@ -34,6 +38,7 @@ final class NutritionCatalogService {
     /// dishes and saved products are small and re-indexed when they change.
     private var staticIndex = NutritionSearchIndex(foods: [])
     private var foodsIndex = NutritionSearchIndex(foods: [])
+    private var referenceIndex = NutritionSearchIndex(foods: [])
     private var ownIndex = NutritionSearchIndex(foods: [])
     private var savedIndex = NutritionSearchIndex(foods: [])
 
@@ -43,6 +48,8 @@ final class NutritionCatalogService {
         let regional: [NutritionFood]
         let staticIndex: NutritionSearchIndex
         let foodsIndex: NutritionSearchIndex
+        var reference: [NutritionFood] = []
+        var referenceIndex = NutritionSearchIndex(foods: [])
         let failed: Bool
     }
     private static var preloaded: Preloaded?
@@ -51,8 +58,10 @@ final class NutritionCatalogService {
         let loaded = try? NutritionDatabase.load()
         let foods = loaded ?? []
         let regional = NutritionDatabase.loadRegional()
+        let reference = NutritionDatabase.loadReference()
         return Preloaded(foods: foods, regional: regional, staticIndex: NutritionSearchIndex(foods: regional + foods),
-                         foodsIndex: NutritionSearchIndex(foods: foods), failed: loaded == nil)
+                         foodsIndex: NutritionSearchIndex(foods: foods), reference: reference,
+                         referenceIndex: NutritionSearchIndex(foods: reference), failed: loaded == nil)
     }
 
     /// Reads the catalogue in the background and then creates the shared service, so the
@@ -86,6 +95,8 @@ final class NutritionCatalogService {
         regionalDishes = data.regional
         staticIndex = data.staticIndex
         foodsIndex = data.foodsIndex
+        referenceFoods = data.reference
+        referenceIndex = data.referenceIndex
         if data.failed { loadError = "The offline food database could not be opened. Product search is still available." }
         reloadSaved()
         if defaults === UserDefaults.standard { Self.isLoaded = true }
@@ -145,8 +156,19 @@ final class NutritionCatalogService {
         if id.hasPrefix("cookbook:") { return CookbookLibrary.recipe(id: String(id.dropFirst("cookbook:".count)))?.servingFood }
         return customFoods.first { $0.id == id } ?? savedProducts.first { $0.id == id }
             ?? regionalDishes.first { $0.id == id } ?? foods.first { $0.id == id }
+            ?? (id.hasPrefix("reference:") ? referenceFoods.first { $0.id == id } : nil)
     }
     func searchLocal(_ query: String) -> [NutritionFood] { Self.merged(ownIndex.search(query), staticIndex.search(query)) }
+    /// The food logger's search: `searchLocal`, plus the other countries' food tables. Their best
+    /// matches always get a place (up to `Self.referencePlaces`), after the USDA and regional ones.
+    func searchEverything(_ query: String, limit: Int = 60) -> [NutritionFood] {
+        let usual = Self.merged(ownIndex.search(query), staticIndex.search(query), limit: limit)
+        let extra = referenceIndex.search(query, limit: limit)
+        guard !extra.isEmpty else { return usual }
+        let kept = usual.prefix(max(limit - min(extra.count, Self.referencePlaces), 0))
+        return Array((kept + extra).prefix(limit))
+    }
+    static let referencePlaces = 15
 
     enum LookupError: LocalizedError {
         case invalidQuery, rateLimited, unavailable, invalidResponse

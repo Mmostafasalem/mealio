@@ -57,4 +57,33 @@ class NutritionImportTests(unittest.TestCase):
         for dish in ['cepelinai', 'šaltibarščiai', 'kugelis', 'shawarma', 'koshari', 'ful medames', 'kunafa']:
             self.assertIn(dish, names)
 
+    def test_reference_foods_come_unchanged_from_the_official_tables(self):
+        import importlib.util
+        path = ROOT / 'smartmarket/Resources/ReferenceFoods.json'
+        committed = json.loads(path.read_text(encoding='utf-8'))
+        foods = committed['foods']
+        self.assertGreater(len(foods), 6000)
+        self.assertEqual(len({f['id'] for f in foods}), len(foods))
+        self.assertEqual({f['dataset'] for f in foods}, {'ciqual', 'cofid', 'mext'})
+        usda = {f['name'].lower() for f in json.loads((ROOT / 'smartmarket/Resources/NutritionCatalog.json').read_text())['foods']}
+        for f in foods:
+            self.assertEqual(f['source'], 'reference')
+            self.assertEqual(f['id'], 'reference:' + f['sourceID'])
+            self.assertTrue(f['sourceID'].startswith(f['dataset'] + '-'))
+            self.assertRegex(f['sourceID'], r'^[a-z0-9]+(-[a-z0-9]+)+$')
+            self.assertEqual(f['basis'], 'g')
+            self.assertTrue(0 <= f['kcal'] <= 1000 and all(0 <= f[k] <= 100 for k in ('protein', 'carbs', 'fat')))
+            self.assertNotIn(f['name'].lower(), usda)
+        # With the official files in the cache, the committed file is exactly what the script builds.
+        spec = importlib.util.spec_from_file_location('reference', ROOT / 'scripts/build-reference-foods.py')
+        reference = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reference)
+        if all((reference.CACHE / name).exists() for name in reference.FILES):
+            before = path.read_bytes()
+            try:
+                built, _ = reference.build()
+                self.assertEqual(built, foods)
+            finally:
+                path.write_bytes(before)
+
 if __name__ == '__main__': unittest.main()

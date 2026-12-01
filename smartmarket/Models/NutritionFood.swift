@@ -5,7 +5,8 @@ import CoreFoundation
 nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
     enum Basis: String, Codable { case grams = "g", millilitres = "ml", serving = "serving" }
     /// `regional`: Nourlo's own dishes, calculated from typical recipes (`RegionalDishes.json`).
-    enum Source: String, Codable { case usda, openFoodFacts, recipe, menu, regional, cookbook }
+    /// `reference`: another country's official food table (`ReferenceFoods.json`); `dataset` says which.
+    enum Source: String, Codable { case usda, openFoodFacts, recipe, menu, regional, cookbook, reference }
     let id: String
     let name: String
     let brand: String?
@@ -75,6 +76,13 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
         case .menu: return "Menu nutrition · entered by you"
         case .regional: return "Nourlo recipe estimate · USDA ingredients"
         case .cookbook: return "Wikibooks Cookbook recipe · USDA ingredients"
+        case .reference:
+            switch dataset {
+            case "ciqual": return "Ciqual 2025 · Anses, France"
+            case "cofid": return "CoFID 2021 · UK food tables"
+            case "mext": return "Japan food tables 2023 · MEXT"
+            default: return "National food table"
+            }
         }
     }
     var sourceExplanation: String {
@@ -89,6 +97,13 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
         case .cookbook:
             let method = "A recipe from the Wikibooks Cookbook (CC BY-SA 4.0). Nourlo read each ingredient into grams of a USDA food and divided the total by the servings, so treat this as an estimate."
             return [summary, method].compactMap { $0 }.joined(separator: " ")
+        case .reference:
+            switch dataset {
+            case "ciqual": return "From Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (France, Licence Ouverte 2.0), unchanged. Carbohydrate here leaves out fibre, like a European label. These are averages for foods sold in France; check the package label for the product you eat."
+            case "cofid": return "From McCance and Widdowson's Composition of Foods Integrated Dataset 2021. Contains public sector information licensed under the Open Government Licence v3.0. Carbohydrate is given the UK tables' way and reads about 5–10% above label values for starchy foods. These are averages for foods sold in the UK."
+            case "mext": return "From the Standard Tables of Food Composition in Japan, eighth revised edition, 2023 supplement (MEXT), with the English names of the 2015 edition. Selected by Nourlo, not made by the Japanese government. Carbohydrate includes fibre, like the USDA foods."
+            default: return "From an official national food composition table. These are averages; check the package label for the product you eat."
+            }
         }
     }
     var sourceURL: URL? {
@@ -99,13 +114,29 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
         case .menu: return menuURL.flatMap(URL.init(string:))
         case .regional: return nil
         case .cookbook: return menuURL.flatMap(URL.init(string:))
+        case .reference:
+            switch dataset {
+            case "ciqual": return URL(string: "https://ciqual.anses.fr/")
+            case "cofid": return URL(string: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid")
+            case "mext": return URL(string: "https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm")
+            default: return nil
+            }
         }
     }
     var subtitle: String { [brand, referenceLabel].compactMap { $0 }.joined(separator: " · ") }
+    /// Where a `reference` food's table is from, for the search row ("French table").
+    var referenceCountry: String {
+        switch dataset {
+        case "ciqual": return String(localized: "French table", bundle: .app)
+        case "cofid": return String(localized: "UK table", bundle: .app)
+        case "mext": return String(localized: "Japanese table", bundle: .app)
+        default: return String(localized: "food table", bundle: .app)
+        }
+    }
     var isValid: Bool {
         let identifierValid: Bool
         if source == .recipe || source == .menu { identifierValid = UUID(uuidString: sourceID) != nil }
-        else if source == .regional || source == .cookbook {
+        else if source == .regional || source == .cookbook || source == .reference {
             identifierValid = !sourceID.isEmpty && sourceID.count <= 60 && id == source.rawValue + ":" + sourceID &&
                 sourceID.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") }
         }
@@ -183,6 +214,15 @@ nonisolated enum NutritionDatabase {
               let data = try? Data(contentsOf: url),
               let catalog = try? JSONDecoder().decode(Catalog.self, from: data) else { return [] }
         return catalog.foods.filter { $0.source == .regional && $0.isValid }
+    }
+    /// Foods from other countries' official tables that the USDA list lacks (France's Ciqual,
+    /// the UK's CoFID, Japan's standard tables), built by `scripts/build-reference-foods.py`.
+    /// Missing or unreadable is not an error.
+    static func loadReference(bundle: Bundle = .main) -> [NutritionFood] {
+        guard let url = bundle.url(forResource: "ReferenceFoods", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let catalog = try? JSONDecoder().decode(Catalog.self, from: data) else { return [] }
+        return catalog.foods.filter { $0.source == .reference && $0.isValid }
     }
     static func search(_ query: String, in foods: [NutritionFood], limit: Int = 60) -> [NutritionFood] {
         NutritionSearchIndex(foods: foods).search(query, limit: limit)

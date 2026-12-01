@@ -1,0 +1,56 @@
+import XCTest
+@testable import smartmarket
+
+/// Foods from other countries' official tables (`ReferenceFoods.json`).
+@MainActor
+final class ReferenceFoodsTests: XCTestCase {
+    func testEveryReferenceFoodIsValidAndNamesItsTable() {
+        let foods = NutritionDatabase.loadReference()
+        XCTAssertGreaterThan(foods.count, 6000)
+        XCTAssertEqual(Set(foods.map(\.id)).count, foods.count, "ids are unique")
+        for dataset in ["ciqual", "cofid", "mext"] {
+            let some = foods.filter { $0.dataset == dataset }
+            XCTAssertGreaterThan(some.count, 1500, dataset)
+            let food = some[0]
+            XCTAssertEqual(food.source, .reference)
+            XCTAssertTrue(food.id.hasPrefix("reference:\(dataset)-"))
+            XCTAssertNotEqual(food.sourceName, "National food table", "\(dataset) has its own credit")
+            XCTAssertNotNil(food.sourceURL)
+            XCTAssertFalse(food.sourceExplanation.isEmpty)
+        }
+        XCTAssertTrue(foods.allSatisfy { $0.basis == .grams && $0.isValid })
+    }
+
+    func testAReferenceFoodSurvivesSavingAndLoading() throws {
+        let food = try XCTUnwrap(NutritionDatabase.loadReference().first { $0.dataset == "ciqual" })
+        let decoded = try JSONDecoder().decode(NutritionFood.self, from: JSONEncoder().encode(food))
+        XCTAssertEqual(decoded, food)
+        XCTAssertEqual(NutritionCatalogService.shared.find(food.id), food)
+    }
+
+    func testTheLoggerSearchAddsReferenceFoodsAfterTheUsualOnes() {
+        let catalog = NutritionCatalogService.shared
+        // A French cheese the USDA list doesn't have.
+        let comte = catalog.searchEverything("comté")
+        XCTAssertTrue(comte.contains { $0.source == .reference && $0.dataset == "ciqual" })
+        // A common word: the usual foods lead, reference foods take the last places, 60 in all.
+        let bread = catalog.searchEverything("bread")
+        XCTAssertEqual(bread.count, 60)
+        XCTAssertNotEqual(bread.first?.source, .reference)
+        let firstReference = try? XCTUnwrap(bread.firstIndex { $0.source == .reference })
+        XCTAssertEqual(firstReference, 60 - NutritionCatalogService.referencePlaces)
+        XCTAssertTrue(bread.suffix(NutritionCatalogService.referencePlaces).allSatisfy { $0.source == .reference })
+        // French and Japanese names find their foods.
+        XCTAssertTrue(catalog.searchEverything("lieu noir").contains { $0.dataset == "ciqual" })
+        XCTAssertTrue(catalog.searchEverything("えだまめ").contains { $0.dataset == "mext" })
+    }
+
+    func testVoiceSiriAndThePlanKeepReadingTheUsualFoodsOnly() {
+        let catalog = NutritionCatalogService.shared
+        for word in ["bread", "rice", "cheese", "comté", "natto"] {
+            XCTAssertFalse(catalog.searchLocal(word).contains { $0.source == .reference }, word)
+            XCTAssertFalse(catalog.searchIngredients(word).contains { $0.source == .reference }, word)
+        }
+        XCTAssertFalse(catalog.foods.contains { $0.source == .reference })
+    }
+}

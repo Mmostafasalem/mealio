@@ -192,6 +192,9 @@ struct LogFoodSheet: View {
                     Section {
                         Link("USDA FoodData Central", destination: URL(string: "https://fdc.nal.usda.gov/")!)
                         Link("Open Food Facts · ODbL database", destination: URL(string: "https://world.openfoodfacts.org/terms-of-use")!)
+                        Link("Ciqual 2025 · Anses, France", destination: URL(string: "https://ciqual.anses.fr/")!)
+                        Link("CoFID 2021 · UK food tables", destination: URL(string: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid")!)
+                        Link("Japan food tables 2023 · MEXT", destination: URL(string: "https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm")!)
                         Text("Nutrition varies by product and preparation. Check the package label for the food you eat.")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
                     }
@@ -251,7 +254,7 @@ struct LogFoodSheet: View {
                 // A short pause while typing fast, then one search of the catalogue.
                 if !query.isEmpty { try? await Task.sleep(for: .milliseconds(120)) }
                 guard !Task.isCancelled else { return }
-                results = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : catalog.searchLocal(query)
+                results = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : catalog.searchEverything(query)
             }
             .onChange(of: query) {
                 lookupTask?.cancel()
@@ -380,7 +383,7 @@ struct LogFoodSheet: View {
                         Text(food.name).font(.subheadline).fontWeight(.medium)
                             .foregroundStyle(Color.labelPrimary)
                             .rowTitle()
-                        Text(food.source == .usda ? "\(food.subtitle) · \(food.dataset == "survey" ? "as eaten" : food.dataset == "foundation" ? "lab-measured" : "reference")" : food.subtitle)
+                        Text(food.source == .usda ? "\(food.subtitle) · \(food.dataset == "survey" ? "as eaten" : food.dataset == "foundation" ? "lab-measured" : "reference")" : food.source == .reference ? "\(food.subtitle) · \(food.referenceCountry)" : food.subtitle)
                             .font(.caption2).foregroundStyle(Color.labelSecondary)
                             .lineLimit(1)
                     }
