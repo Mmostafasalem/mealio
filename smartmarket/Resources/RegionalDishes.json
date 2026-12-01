@@ -3,6 +3,181 @@
  "method": "Each value is calculated from a typical recipe: the sum of its ingredients' USDA values (smartmarket/Resources/NutritionCatalog.json) divided by the weight of the finished dish. Recipes are Nourlo's own; home and restaurant versions vary.",
  "foods": [
   {
+   "id": "regional:agurkine-sriuba",
+   "sourceID": "agurkine-sriuba",
+   "name": "Agurkinė sriuba, pickled cucumber soup with barley",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 49.5,
+   "protein": 1.99,
+   "carbs": 7.23,
+   "fat": 1.58,
+   "searchNames": [
+    "agurkine sriuba",
+    "agurkinė sriuba",
+    "agurkinė",
+    "pickle soup",
+    "rassolnik"
+   ],
+   "summary": "Made with beef stock, potatoes, pickles, pearl barley, carrot, onion, sour cream, butter. Simmered about half an hour; about a tenth evaporates.",
+   "recipe": [
+    {
+     "usda": "168558",
+     "name": "Pickles, cucumber, dill or kosher dill",
+     "grams": 250
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 100
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 80
+    },
+    {
+     "usda": "170285",
+     "name": "Barley, pearled, cooked",
+     "grams": 150
+    },
+    {
+     "usda": "172883",
+     "name": "Soup, stock, beef, home-prepared",
+     "grams": 1300
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 80
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 20
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 4
+    }
+   ],
+   "finishedWeightG": 2150
+  },
+  {
+   "id": "regional:aish-baladi",
+   "sourceID": "aish-baladi",
+   "name": "Aish baladi, Egyptian whole wheat flatbread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 232.8,
+   "protein": 9.31,
+   "carbs": 49.02,
+   "fat": 1.76,
+   "searchNames": [
+    "aish baladi",
+    "eish baladi",
+    "baladi bread",
+    "egyptian bread",
+    "عيش بلدي",
+    "خبز بلدي"
+   ],
+   "summary": "Made with whole wheat flour. Baked very hot for a few minutes; about 15% of the dough weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "168893",
+     "name": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+     "grams": 500
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 350
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 7
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 740
+  },
+  {
+   "id": "regional:arayes",
+   "sourceID": "arayes",
+   "name": "Arayes, pita grilled with minced beef and lamb",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 263.8,
+   "protein": 13.14,
+   "carbs": 23.38,
+   "fat": 12.66,
+   "searchNames": [
+    "arayes",
+    "arayes kofta",
+    "عرايس",
+    "عرايس لحمة"
+   ],
+   "summary": "Made with pita, beef, lamb, onion, parsley, olive oil. Grilled: the filling loses about a fifth of its weight.",
+   "recipe": [
+    {
+     "usda": "174915",
+     "name": "Bread, pita, white, enriched",
+     "grams": 300
+    },
+    {
+     "usda": "2705853",
+     "name": "Beef, ground, raw",
+     "grams": 250
+    },
+    {
+     "usda": "174370",
+     "name": "Lamb, ground, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 100
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 20
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 760
+  },
+  {
    "id": "regional:baba-ghanoush",
    "sourceID": "baba-ghanoush",
    "name": "Baba ghanoush, roasted eggplant dip with tahini",
@@ -57,6 +232,114 @@
     }
    ],
    "finishedWeightG": 660
+  },
+  {
+   "id": "regional:baghrir",
+   "sourceID": "baghrir",
+   "name": "Baghrir, semolina pancakes",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 177.6,
+   "protein": 6.48,
+   "carbs": 33.7,
+   "fat": 1.58,
+   "searchNames": [
+    "baghrir",
+    "beghrir",
+    "thousand hole pancakes",
+    "بغرير",
+    "البغرير"
+   ],
+   "summary": "Made with semolina, milk, flour, sugar. Cooked on one side; about 15% of the batter weight leaves as steam. Honey and butter served with it are not included.",
+   "recipe": [
+    {
+     "usda": "168933",
+     "name": "Semolina, unenriched",
+     "grams": 250
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 60
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 300
+    },
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 250
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 7
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 10
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 4
+    }
+   ],
+   "finishedWeightG": 750
+  },
+  {
+   "id": "regional:balaleet",
+   "sourceID": "balaleet",
+   "name": "Balaleet, sweet vermicelli with omelette",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 213.1,
+   "protein": 6.27,
+   "carbs": 31.31,
+   "fat": 6.83,
+   "searchNames": [
+    "balaleet",
+    "balalit",
+    "بلاليط"
+   ],
+   "summary": "Made with pasta, egg, sugar, ghee. The vermicelli takes up about 1.4 times its weight in water; the omelette loses a little.",
+   "recipe": [
+    {
+     "usda": "168927",
+     "name": "Pasta, dry, unenriched",
+     "grams": 250
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 500
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 100
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 40
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 200
+    }
+   ],
+   "finishedWeightG": 920
   },
   {
    "id": "regional:balandeliai",
@@ -271,6 +554,82 @@
    "finishedWeightG": 1400
   },
   {
+   "id": "regional:barsciai",
+   "sourceID": "barsciai",
+   "name": "Barščiai, hot beet soup with cabbage and potatoes",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 45.8,
+   "protein": 2.07,
+   "carbs": 6.0,
+   "fat": 1.7,
+   "searchNames": [
+    "barsciai",
+    "barščiai",
+    "burokėlių sriuba",
+    "beet soup",
+    "borscht",
+    "hot beet soup"
+   ],
+   "summary": "Made with beef stock, beets, potatoes, cabbage, carrot, sour cream, onion, oil. Simmered about 40 minutes; roughly a tenth evaporates. The sour cream is stirred in.",
+   "recipe": [
+    {
+     "usda": "169145",
+     "name": "Beets, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "169975",
+     "name": "Cabbage, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 100
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 80
+    },
+    {
+     "usda": "172883",
+     "name": "Soup, stock, beef, home-prepared",
+     "grams": 1500
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 20
+    },
+    {
+     "usda": "2685580",
+     "name": "Tomato, paste, canned, without salt added",
+     "grams": 20
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 100
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 2400
+  },
+  {
    "id": "regional:basbousa",
    "sourceID": "basbousa",
    "name": "Basbousa, semolina cake with sugar syrup",
@@ -328,6 +687,139 @@
    "finishedWeightG": 1280
   },
   {
+   "id": "regional:bessara",
+   "sourceID": "bessara",
+   "name": "Bessara, fava bean purée with herbs",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 123.3,
+   "protein": 7.34,
+   "carbs": 17.48,
+   "fat": 3.17,
+   "searchNames": [
+    "bessara",
+    "besara",
+    "bissara",
+    "fava puree",
+    "بصارة",
+    "بصاره",
+    "بيصارة"
+   ],
+   "summary": "Made with fava beans, onion, cilantro, parsley, olive oil, dill, garlic. Simmered until thick; about a quarter of the weight evaporates.",
+   "recipe": [
+    {
+     "usda": "175205",
+     "name": "Broadbeans (fava beans), mature seeds, raw",
+     "grams": 300
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 900
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 150
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 15
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 40
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 40
+    },
+    {
+     "usda": "172233",
+     "name": "Dill weed, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 30
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 4
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1150
+  },
+  {
+   "id": "regional:brik",
+   "sourceID": "brik",
+   "name": "Brik, fried thin pastry with egg and tuna",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 269.2,
+   "protein": 13.9,
+   "carbs": 13.85,
+   "fat": 17.25,
+   "searchNames": [
+    "brik",
+    "brick",
+    "brik a l oeuf",
+    "tunisian brik",
+    "بريك",
+    "بريك بالتن"
+   ],
+   "summary": "Made with egg, pastry, tuna, oil, onion, parsley. Fried quickly: the egg loses a little water and the pastry keeps about 50 g of oil.",
+   "recipe": [
+    {
+     "usda": "172791",
+     "name": "Phyllo dough",
+     "grams": 120
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 200
+    },
+    {
+     "usda": "173708",
+     "name": "Fish, tuna, light, canned in oil, drained solids",
+     "grams": 120
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 40
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 15
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 50
+    }
+   ],
+   "finishedWeightG": 500
+  },
+  {
    "id": "regional:bulviniai-blynai",
    "sourceID": "bulviniai-blynai",
    "name": "Bulviniai blynai, fried potato pancakes",
@@ -380,6 +872,62 @@
     }
    ],
    "finishedWeightG": 940
+  },
+  {
+   "id": "regional:buroku-misraine",
+   "sourceID": "buroku-misraine",
+   "name": "Burokėlių mišrainė, beet salad with beans and pickles",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 88.0,
+   "protein": 3.04,
+   "carbs": 11.25,
+   "fat": 3.87,
+   "searchNames": [
+    "buroku misraine",
+    "burokėlių mišrainė",
+    "raudona mišrainė",
+    "beet salad",
+    "vinaigrette salad",
+    "vinegret"
+   ],
+   "summary": "Made with beets, beans, pickles, onion, oil. A salad: the finished weight is the sum of what goes in.",
+   "recipe": [
+    {
+     "usda": "169146",
+     "name": "Beets, cooked, boiled, drained",
+     "grams": 400
+    },
+    {
+     "usda": "175194",
+     "name": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+     "grams": 200
+    },
+    {
+     "usda": "168558",
+     "name": "Pickles, cucumber, dill or kosher dill",
+     "grams": 150
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 50
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 30
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 3
+    }
+   ],
+   "finishedWeightG": 833
   },
   {
    "id": "regional:cepelinai-curd",
@@ -497,6 +1045,268 @@
     }
    ],
    "finishedWeightG": 1500
+  },
+  {
+   "id": "regional:chebakia",
+   "sourceID": "chebakia",
+   "name": "Chebakia, fried sesame pastries with honey",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 451.6,
+   "protein": 7.5,
+   "carbs": 58.82,
+   "fat": 21.99,
+   "searchNames": [
+    "chebakia",
+    "shebakia",
+    "mkharka",
+    "griouech",
+    "شباكية",
+    "الشباكية",
+    "مخرقة"
+   ],
+   "summary": "Made with flour, honey, sesame seeds, oil, butter, almonds, egg, olive oil. Deep fried (about 100 g of oil kept) and dipped in warm honey, of which about 350 g clings.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 500
+    },
+    {
+     "usda": "170150",
+     "name": "Seeds, sesame seeds, whole, dried",
+     "grams": 100
+    },
+    {
+     "usda": "2346393",
+     "name": "Nuts, almonds, whole, raw",
+     "grams": 50
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 60
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 50
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 30
+    },
+    {
+     "usda": "172237",
+     "name": "Vinegar, distilled",
+     "grams": 15
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 100
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 5
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 100
+    },
+    {
+     "usda": "169640",
+     "name": "Honey",
+     "grams": 350
+    }
+   ],
+   "finishedWeightG": 1200
+  },
+  {
+   "id": "regional:chorba-frik",
+   "sourceID": "chorba-frik",
+   "name": "Chorba frik, lamb and cracked wheat soup",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 73.8,
+   "protein": 3.39,
+   "carbs": 6.56,
+   "fat": 3.98,
+   "searchNames": [
+    "chorba frik",
+    "chorba",
+    "shorba frik",
+    "شوربة فريك",
+    "شربة فريك",
+    "شوربة"
+   ],
+   "summary": "Made with lamb, tomato, chickpeas, cracked wheat, onion, celery, tomato paste, cilantro. Simmered about an hour; roughly a sixth evaporates. Calculated with bulgur for the green wheat (freekeh).",
+   "recipe": [
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 300
+    },
+    {
+     "usda": "170688",
+     "name": "Bulgur, dry",
+     "grams": 120
+    },
+    {
+     "usda": "173757",
+     "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+     "grams": 150
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 300
+    },
+    {
+     "usda": "2685580",
+     "name": "Tomato, paste, canned, without salt added",
+     "grams": 30
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "169988",
+     "name": "Celery, raw",
+     "grams": 60
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 30
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 30
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1800
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 2500
+  },
+  {
+   "id": "regional:couscous-lamb-vegetables",
+   "sourceID": "couscous-lamb-vegetables",
+   "name": "Couscous with lamb and seven vegetables",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 135.1,
+   "protein": 5.79,
+   "carbs": 14.64,
+   "fat": 5.92,
+   "searchNames": [
+    "couscous",
+    "moroccan couscous",
+    "couscous with lamb",
+    "couscous royale",
+    "seksu",
+    "كسكس",
+    "كسكس باللحم",
+    "كسكسي",
+    "سكسو"
+   ],
+   "summary": "Made with lamb, couscous, carrot, zucchini, pumpkin, turnip, cabbage, chickpeas. The couscous takes up 1.5 times its weight in liquid, the lamb keeps about 65% and part of the broth is served over it.",
+   "recipe": [
+    {
+     "usda": "169699",
+     "name": "Couscous, dry",
+     "grams": 500
+    },
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 700
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 300
+    },
+    {
+     "usda": "169291",
+     "name": "Squash, summer, zucchini, includes skin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "168448",
+     "name": "Pumpkin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "170465",
+     "name": "Turnips, raw",
+     "grams": 250
+    },
+    {
+     "usda": "169975",
+     "name": "Cabbage, raw",
+     "grams": 200
+    },
+    {
+     "usda": "173757",
+     "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+     "grams": 200
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 200
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 150
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 40
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 30
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1500
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 16
+    }
+   ],
+   "finishedWeightG": 3750
   },
   {
    "id": "regional:falafel-wrap",
@@ -630,6 +1440,148 @@
    "finishedWeightG": 1210
   },
   {
+   "id": "regional:fatta",
+   "sourceID": "fatta",
+   "name": "Fatta, rice and toasted bread with beef, garlic vinegar and tomato sauce",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 184.3,
+   "protein": 8.32,
+   "carbs": 19.22,
+   "fat": 7.92,
+   "searchNames": [
+    "fatta",
+    "fattah",
+    "egyptian fatta",
+    "فتة",
+    "فته",
+    "فتة باللحمة"
+   ],
+   "summary": "Made with beef, rice, tomato sauce, pita, vinegar, ghee, garlic. The beef keeps about 65% of its weight, the rice takes up water and the bread is soaked with broth.",
+   "recipe": [
+    {
+     "usda": "2646174",
+     "name": "Beef, chuck, roast, boneless, choice, raw",
+     "grams": 600
+    },
+    {
+     "usda": "2512381",
+     "name": "Rice, white, long grain, unenriched, raw",
+     "grams": 300
+    },
+    {
+     "usda": "174915",
+     "name": "Bread, pita, white, enriched",
+     "grams": 150
+    },
+    {
+     "usda": "169074",
+     "name": "Tomato sauce, canned, no salt added",
+     "grams": 250
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 25
+    },
+    {
+     "usda": "172237",
+     "name": "Vinegar, distilled",
+     "grams": 30
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 30
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1000
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 1800
+  },
+  {
+   "id": "regional:fattet-hummus",
+   "sourceID": "fattet-hummus",
+   "name": "Fattet hummus, chickpeas and toasted pita with yogurt and tahini",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 181.5,
+   "protein": 7.08,
+   "carbs": 21.37,
+   "fat": 8.08,
+   "searchNames": [
+    "fattet hummus",
+    "fatteh",
+    "fattet hommos",
+    "فتة حمص",
+    "فته حمص",
+    "تسقية"
+   ],
+   "summary": "Made with chickpeas, yogurt, pita, tahini, lemon juice, pine nuts, butter, garlic. Assembled from cooked parts: the finished weight is the sum of what goes in.",
+   "recipe": [
+    {
+     "usda": "173757",
+     "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+     "grams": 400
+    },
+    {
+     "usda": "174915",
+     "name": "Bread, pita, white, enriched",
+     "grams": 150
+    },
+    {
+     "usda": "171284",
+     "name": "Yogurt, plain, whole milk",
+     "grams": 400
+    },
+    {
+     "usda": "170189",
+     "name": "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)",
+     "grams": 60
+    },
+    {
+     "usda": "167747",
+     "name": "Lemon juice, raw",
+     "grams": 20
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 8
+    },
+    {
+     "usda": "170591",
+     "name": "Nuts, pine nuts, dried",
+     "grams": 20
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 20
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 4
+    }
+   ],
+   "finishedWeightG": 1082
+  },
+  {
    "id": "regional:fattoush",
    "sourceID": "fattoush",
    "name": "Fattoush, mixed salad with toasted pita",
@@ -706,6 +1658,57 @@
     }
    ],
    "finishedWeightG": 970
+  },
+  {
+   "id": "regional:feteer-meshaltet",
+   "sourceID": "feteer-meshaltet",
+   "name": "Feteer meshaltet, layered flaky pastry with ghee",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 409.3,
+   "protein": 6.08,
+   "carbs": 46.06,
+   "fat": 21.75,
+   "searchNames": [
+    "feteer",
+    "fiteer",
+    "feteer meshaltet",
+    "egyptian pie",
+    "فطير مشلتت",
+    "فطير"
+   ],
+   "summary": "Made with flour, ghee, sugar. Baked; about 15% of the weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 500
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 300
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 180
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 10
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 850
   },
   {
    "id": "regional:ful-medames",
@@ -814,6 +1817,216 @@
    "finishedWeightG": 528
   },
   {
+   "id": "regional:grybu-sriuba",
+   "sourceID": "grybu-sriuba",
+   "name": "Grybų sriuba, mushroom soup with potatoes and sour cream",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 39.7,
+   "protein": 1.17,
+   "carbs": 4.31,
+   "fat": 2.21,
+   "searchNames": [
+    "grybu sriuba",
+    "grybų sriuba",
+    "grybienė",
+    "mushroom soup"
+   ],
+   "summary": "Made with mushrooms, potatoes, sour cream, onion, carrot, butter. Simmered about half an hour; about a tenth evaporates.",
+   "recipe": [
+    {
+     "usda": "169251",
+     "name": "Mushrooms, white, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 80
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 80
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 30
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 100
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1200
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 2000
+  },
+  {
+   "id": "regional:harees",
+   "sourceID": "harees",
+   "name": "Harees, wheat and lamb porridge",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 129.9,
+   "protein": 5.55,
+   "carbs": 12.64,
+   "fat": 6.66,
+   "searchNames": [
+    "harees",
+    "hareesa",
+    "harise",
+    "هريس",
+    "هريسة لحم"
+   ],
+   "summary": "Made with lamb, cracked wheat, ghee. Cooked for hours and beaten smooth; about a quarter evaporates. Calculated with bulgur for the whole wheat.",
+   "recipe": [
+    {
+     "usda": "170688",
+     "name": "Bulgur, dry",
+     "grams": 400
+    },
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 500
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 50
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 2200
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 2400
+  },
+  {
+   "id": "regional:harira",
+   "sourceID": "harira",
+   "name": "Harira, tomato soup with lamb, lentils and chickpeas",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 67.6,
+   "protein": 3.52,
+   "carbs": 7.82,
+   "fat": 2.6,
+   "searchNames": [
+    "harira",
+    "moroccan soup",
+    "hrira",
+    "حريرة",
+    "الحريرة",
+    "حريره"
+   ],
+   "summary": "Made with tomato, lamb, chickpeas, onion, lentils, celery, pasta, tomato paste. Simmered about an hour and thickened with flour; roughly a sixth evaporates.",
+   "recipe": [
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 250
+    },
+    {
+     "usda": "172420",
+     "name": "Lentils, raw",
+     "grams": 100
+    },
+    {
+     "usda": "173757",
+     "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+     "grams": 200
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 500
+    },
+    {
+     "usda": "2685580",
+     "name": "Tomato, paste, canned, without salt added",
+     "grams": 40
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 150
+    },
+    {
+     "usda": "169988",
+     "name": "Celery, raw",
+     "grams": 100
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 40
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 40
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 40
+    },
+    {
+     "usda": "168927",
+     "name": "Pasta, dry, unenriched",
+     "grams": 50
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 20
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 2000
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 3000
+  },
+  {
    "id": "regional:hawawshi",
    "sourceID": "hawawshi",
    "name": "Hawawshi, pita baked with spiced minced beef",
@@ -866,6 +2079,71 @@
     }
    ],
    "finishedWeightG": 965
+  },
+  {
+   "id": "regional:jareesh",
+   "sourceID": "jareesh",
+   "name": "Jareesh, crushed wheat cooked with chicken and yogurt",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 109.6,
+   "protein": 6.07,
+   "carbs": 12.48,
+   "fat": 4.27,
+   "searchNames": [
+    "jareesh",
+    "jarish",
+    "harees jareesh",
+    "جريش",
+    "الجريش"
+   ],
+   "summary": "Made with chicken, yogurt, cracked wheat, onion, ghee. Simmered about two hours; a little over a fifth evaporates. Calculated with bulgur for the crushed wheat.",
+   "recipe": [
+    {
+     "usda": "170688",
+     "name": "Bulgur, dry",
+     "grams": 300
+    },
+    {
+     "usda": "2646171",
+     "name": "Chicken, thigh, boneless, skinless, raw",
+     "grams": 400
+    },
+    {
+     "usda": "171284",
+     "name": "Yogurt, plain, whole milk",
+     "grams": 400
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 150
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 40
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1400
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 4
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 2100
   },
   {
    "id": "regional:kabsa",
@@ -939,6 +2217,193 @@
    "finishedWeightG": 2060
   },
   {
+   "id": "regional:kabsa-lamb",
+   "sourceID": "kabsa-lamb",
+   "name": "Kabsa, spiced rice with lamb",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 208.8,
+   "protein": 9.16,
+   "carbs": 16.15,
+   "fat": 11.6,
+   "searchNames": [
+    "lamb kabsa",
+    "kabsa laham",
+    "kabsa lahm",
+    "كبسة لحم",
+    "كبسه لحم"
+   ],
+   "summary": "Made with lamb, rice, tomato, onion, carrot, oil. The lamb keeps about 65% of its weight; the rice takes up about 1.8 times its weight in water.",
+   "recipe": [
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 1000
+    },
+    {
+     "usda": "2512381",
+     "name": "Rice, white, long grain, unenriched, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 200
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 100
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 40
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 900
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 6
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 14
+    }
+   ],
+   "finishedWeightG": 2200
+  },
+  {
+   "id": "regional:karbonadas",
+   "sourceID": "karbonadas",
+   "name": "Karbonadas, breaded fried pork cutlet",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 312.0,
+   "protein": 21.9,
+   "carbs": 13.02,
+   "fat": 18.7,
+   "searchNames": [
+    "karbonadas",
+    "kiaulienos karbonadas",
+    "pork cutlet",
+    "breaded pork chop",
+    "schnitzel"
+   ],
+   "summary": "Made with pork, breadcrumbs, egg, oil, flour. Fried: the pork loses about a quarter of its weight and the coating keeps about 60 g of oil.",
+   "recipe": [
+    {
+     "usda": "2646168",
+     "name": "Pork, loin, boneless, raw",
+     "grams": 600
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 60
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 40
+    },
+    {
+     "usda": "174928",
+     "name": "Bread, crumbs, dry, grated, plain",
+     "grams": 80
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 60
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 680
+  },
+  {
+   "id": "regional:kebda-eskandarani",
+   "sourceID": "kebda-eskandarani",
+   "name": "Kebda Eskandarani, fried beef liver with peppers and garlic",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 198.9,
+   "protein": 18.81,
+   "carbs": 6.66,
+   "fat": 10.66,
+   "searchNames": [
+    "kebda",
+    "kebda eskandarani",
+    "alexandrian liver",
+    "fried liver",
+    "كبدة اسكندراني",
+    "كبدة إسكندراني",
+    "كبدة"
+   ],
+   "summary": "Made with beef liver, green pepper, oil, lemon juice, garlic. Fried quickly: the liver loses about 30% of its weight.",
+   "recipe": [
+    {
+     "usda": "169451",
+     "name": "Beef, variety meats and by-products, liver, raw",
+     "grams": 500
+    },
+    {
+     "usda": "170427",
+     "name": "Peppers, sweet, green, raw",
+     "grams": 150
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 20
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 40
+    },
+    {
+     "usda": "167747",
+     "name": "Lemon juice, raw",
+     "grams": 30
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 5
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 560
+  },
+  {
    "id": "regional:kepta-duona",
    "sourceID": "kepta-duona",
    "name": "Kepta duona, fried rye bread with garlic",
@@ -982,6 +2447,62 @@
     }
    ],
    "finishedWeightG": 335
+  },
+  {
+   "id": "regional:khobz",
+   "sourceID": "khobz",
+   "name": "Khobz, Moroccan round bread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 255.0,
+   "protein": 7.84,
+   "carbs": 52.93,
+   "fat": 0.76,
+   "searchNames": [
+    "khobz",
+    "moroccan bread",
+    "kesra",
+    "خبز مغربي",
+    "خبز الدار",
+    "كسرة"
+   ],
+   "summary": "Made with flour, semolina, sugar. Baked; about 13% of the dough weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 400
+    },
+    {
+     "usda": "168933",
+     "name": "Semolina, unenriched",
+     "grams": 100
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 320
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 8
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 5
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 730
   },
   {
    "id": "regional:kibbeh",
@@ -1462,6 +2983,136 @@
    "finishedWeightG": 1530
   },
   {
+   "id": "regional:kuciukai",
+   "sourceID": "kuciukai",
+   "name": "Kūčiukai, small Christmas Eve biscuits with poppy seeds",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 362.7,
+   "protein": 8.25,
+   "carbs": 61.36,
+   "fat": 9.21,
+   "searchNames": [
+    "kuciukai",
+    "kūčiukai",
+    "šližikai",
+    "christmas eve biscuits",
+    "poppy seed biscuits"
+   ],
+   "summary": "Made with flour, sugar, oil, poppy seeds. Baked dry; about 15% of the dough weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 500
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 220
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 60
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 50
+    },
+    {
+     "usda": "171330",
+     "name": "Spices, poppy seed",
+     "grams": 30
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 10
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 4
+    }
+   ],
+   "finishedWeightG": 740
+  },
+  {
+   "id": "regional:lablabi",
+   "sourceID": "lablabi",
+   "name": "Lablabi, chickpea soup over bread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 125.2,
+   "protein": 5.16,
+   "carbs": 16.49,
+   "fat": 4.49,
+   "searchNames": [
+    "lablabi",
+    "lablebi",
+    "tunisian chickpea soup",
+    "لبلابي",
+    "لبلابى"
+   ],
+   "summary": "Made with chickpeas, bread, egg, olive oil, lemon juice, garlic. Assembled in the bowl from cooked chickpeas and their broth.",
+   "recipe": [
+    {
+     "usda": "173757",
+     "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+     "grams": 600
+    },
+    {
+     "usda": "174924",
+     "name": "Bread, white, commercially prepared (includes soft bread crumbs)",
+     "grams": 200
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 700
+    },
+    {
+     "usda": "173424",
+     "name": "Egg, whole, cooked, hard-boiled",
+     "grams": 100
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 40
+    },
+    {
+     "usda": "167747",
+     "name": "Lemon juice, raw",
+     "grams": 20
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 12
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 5
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1650
+  },
+  {
    "id": "regional:lietiniai-varske",
    "sourceID": "lietiniai-varske",
    "name": "Lietiniai su varške, thin pancakes filled with curd cheese",
@@ -1579,6 +3230,362 @@
     }
    ],
    "finishedWeightG": 680
+  },
+  {
+   "id": "regional:loubia",
+   "sourceID": "loubia",
+   "name": "Loubia, white beans stewed in tomato sauce",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 117.2,
+   "protein": 6.11,
+   "carbs": 16.99,
+   "fat": 3.21,
+   "searchNames": [
+    "loubia",
+    "lubia",
+    "moroccan white beans",
+    "white bean stew",
+    "fasolia",
+    "لوبيا",
+    "لوبية",
+    "فاصوليا بيضاء"
+   ],
+   "summary": "Made with white beans, tomato, onion, olive oil, tomato paste, garlic, parsley, cilantro. Simmered about half an hour; roughly a sixth evaporates.",
+   "recipe": [
+    {
+     "usda": "175203",
+     "name": "Beans, white, mature seeds, cooked, boiled, without salt",
+     "grams": 800
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 300
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 15
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 40
+    },
+    {
+     "usda": "2685580",
+     "name": "Tomato, paste, canned, without salt added",
+     "grams": 30
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 15
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 15
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 300
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 4
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1400
+  },
+  {
+   "id": "regional:luqaimat",
+   "sourceID": "luqaimat",
+   "name": "Luqaimat, fried dough balls with sugar syrup",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 339.8,
+   "protein": 4.84,
+   "carbs": 59.88,
+   "fat": 9.07,
+   "searchNames": [
+    "luqaimat",
+    "lugaimat",
+    "zalabya",
+    "zalabia",
+    "awameh",
+    "loukoumades",
+    "لقيمات",
+    "زلابية",
+    "عوامة",
+    "لقمة القاضي"
+   ],
+   "summary": "Made with flour, sugar, oil, cornstarch. Deep fried: the batter loses about a third of its water and keeps about 60 g of oil; calculated with sugar syrup.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "169698",
+     "name": "Cornstarch",
+     "grams": 30
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 7
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 340
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 160
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 60
+    }
+   ],
+   "finishedWeightG": 700
+  },
+  {
+   "id": "regional:macarona-bechamel",
+   "sourceID": "macarona-bechamel",
+   "name": "Macarona béchamel, baked pasta with minced beef and white sauce",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 175.5,
+   "protein": 7.63,
+   "carbs": 18.55,
+   "fat": 7.7,
+   "searchNames": [
+    "macarona bechamel",
+    "macaroni bechamel",
+    "egyptian baked pasta",
+    "مكرونة بشاميل",
+    "مكرونة بالبشاميل",
+    "معكرونة بشاميل"
+   ],
+   "summary": "Made with milk, pasta, beef, tomato sauce, onion, flour, butter, egg. The pasta takes up the water listed; the meat sauce and the baked top lose about a sixth.",
+   "recipe": [
+    {
+     "usda": "168927",
+     "name": "Pasta, dry, unenriched",
+     "grams": 400
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 600
+    },
+    {
+     "usda": "2705853",
+     "name": "Beef, ground, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 100
+    },
+    {
+     "usda": "169074",
+     "name": "Tomato sauce, canned, no salt added",
+     "grams": 150
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 15
+    },
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 800
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 70
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 70
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 50
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 2200
+  },
+  {
+   "id": "regional:machboos-samak",
+   "sourceID": "machboos-samak",
+   "name": "Machboos samak, spiced rice with fish",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 138.9,
+   "protein": 9.38,
+   "carbs": 17.42,
+   "fat": 3.15,
+   "searchNames": [
+    "machboos samak",
+    "fish machboos",
+    "majboos samak",
+    "fish kabsa",
+    "مجبوس سمك",
+    "مچبوس سمك",
+    "كبسة سمك"
+   ],
+   "summary": "Made with white fish, rice, onion, tomato, oil, cilantro. The fish keeps about 80% of its weight; the rice takes up the water.",
+   "recipe": [
+    {
+     "usda": "171962",
+     "name": "Fish, grouper, mixed species, raw",
+     "grams": 800
+    },
+    {
+     "usda": "2512381",
+     "name": "Rice, white, long grain, unenriched, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 200
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 200
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 20
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 50
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 720
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 14
+    }
+   ],
+   "finishedWeightG": 2000
+  },
+  {
+   "id": "regional:madrouba",
+   "sourceID": "madrouba",
+   "name": "Madrouba, beaten rice and chicken porridge",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 91.4,
+   "protein": 5.92,
+   "carbs": 11.38,
+   "fat": 2.26,
+   "searchNames": [
+    "madrouba",
+    "madrooba",
+    "مضروبة",
+    "مضروبه",
+    "مضروبة دجاج"
+   ],
+   "summary": "Made with chicken, rice, tomato, onion, ghee, garlic. Cooked about two hours and beaten; roughly a fifth evaporates.",
+   "recipe": [
+    {
+     "usda": "168931",
+     "name": "Rice, white, short-grain, raw, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "2646170",
+     "name": "Chicken, breast, boneless, skinless, raw",
+     "grams": 500
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 250
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 40
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 10
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1600
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 2300
   },
   {
    "id": "regional:mahshi-zucchini",
@@ -1706,6 +3713,72 @@
    "finishedWeightG": 800
   },
   {
+   "id": "regional:mandi-lamb",
+   "sourceID": "mandi-lamb",
+   "name": "Mandi, slow-roasted lamb with rice",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 241.1,
+   "protein": 10.66,
+   "carbs": 19.17,
+   "fat": 13.11,
+   "searchNames": [
+    "mandi",
+    "lamb mandi",
+    "mandi laham",
+    "مندي",
+    "مندي لحم",
+    "مندى"
+   ],
+   "summary": "Made with lamb, rice, onion, ghee, raisins, almonds. The lamb keeps about 65% of its weight; the rice cooks in the water and the meat juices.",
+   "recipe": [
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 1200
+    },
+    {
+     "usda": "2512381",
+     "name": "Rice, white, long grain, unenriched, raw",
+     "grams": 500
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 100
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 30
+    },
+    {
+     "usda": "168164",
+     "name": "Raisins, golden, seedless",
+     "grams": 30
+    },
+    {
+     "usda": "2346393",
+     "name": "Nuts, almonds, whole, raw",
+     "grams": 30
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1000
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 16
+    }
+   ],
+   "finishedWeightG": 2300
+  },
+  {
    "id": "regional:mansaf",
    "sourceID": "mansaf",
    "name": "Mansaf, lamb with rice and yogurt sauce",
@@ -1773,6 +3846,55 @@
    "finishedWeightG": 2360
   },
   {
+   "id": "regional:manu-kose",
+   "sourceID": "manu-kose",
+   "name": "Manų košė, semolina porridge with milk and butter",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 120.3,
+   "protein": 4.47,
+   "carbs": 14.8,
+   "fat": 4.76,
+   "searchNames": [
+    "manu kose",
+    "manų košė",
+    "semolina porridge",
+    "cream of wheat"
+   ],
+   "summary": "Made with milk, semolina, sugar, butter. Cooked about ten minutes; roughly a tenth evaporates.",
+   "recipe": [
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 1000
+    },
+    {
+     "usda": "168933",
+     "name": "Semolina, unenriched",
+     "grams": 120
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 20
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 20
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 2
+    }
+   ],
+   "finishedWeightG": 1050
+  },
+  {
    "id": "regional:maqluba",
    "sourceID": "maqluba",
    "name": "Maqluba, upside-down rice with chicken and eggplant",
@@ -1836,6 +3958,115 @@
     }
    ],
    "finishedWeightG": 2030
+  },
+  {
+   "id": "regional:masoub",
+   "sourceID": "masoub",
+   "name": "Masoub, mashed banana and flatbread with cream and honey",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 199.9,
+   "protein": 3.37,
+   "carbs": 32.16,
+   "fat": 7.11,
+   "searchNames": [
+    "masoub",
+    "masoob",
+    "ma3soub",
+    "معصوب",
+    "معصوب بالموز"
+   ],
+   "summary": "Made with banana, pita, cream, honey, ghee. Nothing is cooked after mixing: the finished weight is the sum of what goes in.",
+   "recipe": [
+    {
+     "usda": "173944",
+     "name": "Bananas, raw",
+     "grams": 400
+    },
+    {
+     "usda": "174915",
+     "name": "Bread, pita, white, enriched",
+     "grams": 200
+    },
+    {
+     "usda": "170859",
+     "name": "Cream, fluid, heavy whipping",
+     "grams": 80
+    },
+    {
+     "usda": "169640",
+     "name": "Honey",
+     "grams": 40
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 20
+    }
+   ],
+   "finishedWeightG": 740
+  },
+  {
+   "id": "regional:medutis",
+   "sourceID": "medutis",
+   "name": "Medutis, layered honey cake with sour cream",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 319.9,
+   "protein": 5.07,
+   "carbs": 45.12,
+   "fat": 13.54,
+   "searchNames": [
+    "medutis",
+    "medaus tortas",
+    "honey cake",
+    "medovik"
+   ],
+   "summary": "Made with sour cream, flour, honey, sugar, egg, butter. The thin layers lose about a fifth of their weight in the oven; the cream is not cooked.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 450
+    },
+    {
+     "usda": "169640",
+     "name": "Honey",
+     "grams": 150
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 150
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 150
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 100
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 800
+    },
+    {
+     "usda": "169656",
+     "name": "Sugars, powdered",
+     "grams": 150
+    }
+   ],
+   "finishedWeightG": 1800
   },
   {
    "id": "regional:mesaqaa",
@@ -1954,6 +4185,132 @@
    "finishedWeightG": 1040
   },
   {
+   "id": "regional:msemen",
+   "sourceID": "msemen",
+   "name": "Msemen, pan-fried layered flatbread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 350.5,
+   "protein": 7.11,
+   "carbs": 47.83,
+   "fat": 14.24,
+   "searchNames": [
+    "msemen",
+    "msemmen",
+    "rghaif",
+    "moroccan pancake",
+    "مسمن",
+    "المسمن",
+    "رغايف"
+   ],
+   "summary": "Made with flour, semolina, butter, oil, sugar. Pan fried; about an eighth of the weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 350
+    },
+    {
+     "usda": "168933",
+     "name": "Semolina, unenriched",
+     "grams": 150
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 280
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 60
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 60
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 3
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 5
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 800
+  },
+  {
+   "id": "regional:muhammara",
+   "sourceID": "muhammara",
+   "name": "Muhammara, roasted red pepper and walnut dip",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 309.2,
+   "protein": 5.84,
+   "carbs": 15.12,
+   "fat": 27.01,
+   "searchNames": [
+    "muhammara",
+    "mhammara",
+    "محمرة",
+    "محمره"
+   ],
+   "summary": "Made with red pepper, walnuts, olive oil, breadcrumbs, lemon juice, garlic. The peppers lose about 40% of their weight when roasted and peeled.",
+   "recipe": [
+    {
+     "usda": "170108",
+     "name": "Peppers, sweet, red, raw",
+     "grams": 500
+    },
+    {
+     "usda": "170187",
+     "name": "Nuts, walnuts, english",
+     "grams": 150
+    },
+    {
+     "usda": "174928",
+     "name": "Bread, crumbs, dry, grated, plain",
+     "grams": 50
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 60
+    },
+    {
+     "usda": "167747",
+     "name": "Lemon juice, raw",
+     "grams": 20
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 8
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 5
+    }
+   ],
+   "finishedWeightG": 600
+  },
+  {
    "id": "regional:mujaddara",
    "sourceID": "mujaddara",
    "name": "Mujaddara, lentils and rice with caramelised onions",
@@ -2007,6 +4364,925 @@
     }
    ],
    "finishedWeightG": 990
+  },
+  {
+   "id": "regional:musakhan",
+   "sourceID": "musakhan",
+   "name": "Musakhan, roast chicken with onions and sumac on flatbread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 261.5,
+   "protein": 14.05,
+   "carbs": 17.1,
+   "fat": 15.25,
+   "searchNames": [
+    "musakhan",
+    "msakhan",
+    "مسخن",
+    "مسخن دجاج"
+   ],
+   "summary": "Made with chicken, onion, pita, olive oil, pine nuts. The chicken keeps about 70% of its weight and the onions cook down to about half.",
+   "recipe": [
+    {
+     "usda": "2646171",
+     "name": "Chicken, thigh, boneless, skinless, raw",
+     "grams": 800
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 600
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 120
+    },
+    {
+     "usda": "174915",
+     "name": "Bread, pita, white, enriched",
+     "grams": 300
+    },
+    {
+     "usda": "170591",
+     "name": "Nuts, pine nuts, dried",
+     "grams": 20
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 1320
+  },
+  {
+   "id": "regional:mutabbaq",
+   "sourceID": "mutabbaq",
+   "name": "Mutabbaq, pan-fried stuffed pastry with minced beef and egg",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 268.1,
+   "protein": 11.83,
+   "carbs": 26.21,
+   "fat": 12.45,
+   "searchNames": [
+    "mutabbaq",
+    "mutabbag",
+    "murtabak",
+    "مطبق",
+    "مطبق لحم"
+   ],
+   "summary": "Made with flour, beef, egg, spring onion, oil. Pan fried: the filling loses about a fifth and the pastry a little water.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 170
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 50
+    },
+    {
+     "usda": "2705853",
+     "name": "Beef, ground, raw",
+     "grams": 300
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 150
+    },
+    {
+     "usda": "170005",
+     "name": "Onions, spring or scallions (includes tops and bulb), raw",
+     "grams": 80
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 900
+  },
+  {
+   "id": "regional:obuoliu-pyragas",
+   "sourceID": "obuoliu-pyragas",
+   "name": "Obuolių pyragas, apple cake",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 252.0,
+   "protein": 4.64,
+   "carbs": 39.03,
+   "fat": 8.99,
+   "searchNames": [
+    "obuoliu pyragas",
+    "obuolių pyragas",
+    "apple cake",
+    "apple pie lithuanian",
+    "sharlotka"
+   ],
+   "summary": "Made with apple, flour, egg, sugar, butter. Baked about 45 minutes; roughly an eighth of the weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 250
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 200
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 180
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 100
+    },
+    {
+     "usda": "171689",
+     "name": "Apples, raw, without skin",
+     "grams": 600
+    }
+   ],
+   "finishedWeightG": 1150
+  },
+  {
+   "id": "regional:om-ali",
+   "sourceID": "om-ali",
+   "name": "Om Ali, baked pastry pudding with milk and nuts",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 269.9,
+   "protein": 4.83,
+   "carbs": 24.33,
+   "fat": 17.65,
+   "searchNames": [
+    "om ali",
+    "umm ali",
+    "om aly",
+    "egyptian bread pudding",
+    "أم علي",
+    "ام علي"
+   ],
+   "summary": "Made with milk, puff pastry, cream, sugar, raisins, coconut, almonds, pistachios. The pastry is baked, then soaked with hot milk and browned; a little evaporates.",
+   "recipe": [
+    {
+     "usda": "172790",
+     "name": "Puff pastry, frozen, ready-to-bake",
+     "grams": 300
+    },
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 800
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 100
+    },
+    {
+     "usda": "170859",
+     "name": "Cream, fluid, heavy whipping",
+     "grams": 150
+    },
+    {
+     "usda": "168164",
+     "name": "Raisins, golden, seedless",
+     "grams": 40
+    },
+    {
+     "usda": "170170",
+     "name": "Nuts, coconut meat, dried (desiccated), not sweetened",
+     "grams": 30
+    },
+    {
+     "usda": "2346393",
+     "name": "Nuts, almonds, whole, raw",
+     "grams": 30
+    },
+    {
+     "usda": "170184",
+     "name": "Nuts, pistachio nuts, raw",
+     "grams": 20
+    }
+   ],
+   "finishedWeightG": 1350
+  },
+  {
+   "id": "regional:pastilla-chicken",
+   "sourceID": "pastilla-chicken",
+   "name": "Pastilla, chicken and almond pie",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 303.0,
+   "protein": 15.92,
+   "carbs": 17.05,
+   "fat": 19.51,
+   "searchNames": [
+    "pastilla",
+    "bastilla",
+    "b'stilla",
+    "chicken pastilla",
+    "بسطيلة",
+    "بسطيلة الدجاج",
+    "بسطيله"
+   ],
+   "summary": "Made with chicken, onion, pastry, egg, almonds, butter, sugar, parsley. The chicken keeps about 70% of its weight and the onions cook down to half before the pie is baked.",
+   "recipe": [
+    {
+     "usda": "172791",
+     "name": "Phyllo dough",
+     "grams": 250
+    },
+    {
+     "usda": "2646171",
+     "name": "Chicken, thigh, boneless, skinless, raw",
+     "grams": 800
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 300
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 250
+    },
+    {
+     "usda": "2346393",
+     "name": "Nuts, almonds, whole, raw",
+     "grams": 200
+    },
+    {
+     "usda": "169656",
+     "name": "Sugars, powdered",
+     "grams": 60
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 120
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 30
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 30
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1550
+  },
+  {
+   "id": "regional:perliniu-kruopu-kose",
+   "sourceID": "perliniu-kruopu-kose",
+   "name": "Perlinių kruopų košė, pearl barley porridge with butter",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 145.0,
+   "protein": 2.19,
+   "carbs": 26.98,
+   "fat": 3.52,
+   "searchNames": [
+    "perliniu kruopu kose",
+    "perlinių kruopų košė",
+    "perlinė košė",
+    "barley porridge",
+    "pearl barley"
+   ],
+   "summary": "Made with pearl barley, butter. Cooked barley with butter stirred in.",
+   "recipe": [
+    {
+     "usda": "170285",
+     "name": "Barley, pearled, cooked",
+     "grams": 500
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 20
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 3
+    }
+   ],
+   "finishedWeightG": 523
+  },
+  {
+   "id": "regional:pieniska-sriuba",
+   "sourceID": "pieniska-sriuba",
+   "name": "Pieniška sriuba, milk soup with pasta",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 109.2,
+   "protein": 4.3,
+   "carbs": 13.42,
+   "fat": 4.23,
+   "searchNames": [
+    "pieniska sriuba",
+    "pieniška sriuba",
+    "pieniška makaronų sriuba",
+    "milk soup",
+    "milk soup with noodles"
+   ],
+   "summary": "Made with milk, pasta, butter, sugar. The pasta cooks in the milk; a little evaporates.",
+   "recipe": [
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 1000
+    },
+    {
+     "usda": "168927",
+     "name": "Pasta, dry, unenriched",
+     "grams": 120
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 15
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 10
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 3
+    }
+   ],
+   "finishedWeightG": 1100
+  },
+  {
+   "id": "regional:qatayef",
+   "sourceID": "qatayef",
+   "name": "Qatayef, fried stuffed pancakes with walnuts and syrup",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 373.0,
+   "protein": 6.13,
+   "carbs": 50.51,
+   "fat": 17.33,
+   "searchNames": [
+    "qatayef",
+    "atayef",
+    "katayef",
+    "قطايف",
+    "قطائف",
+    "قطايف بالمكسرات"
+   ],
+   "summary": "Made with flour, sugar, walnuts, oil, semolina. The pancakes lose about a third of the batter water on the griddle, are fried (60 g of oil kept) and dipped in syrup.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 250
+    },
+    {
+     "usda": "168933",
+     "name": "Semolina, unenriched",
+     "grams": 50
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 350
+    },
+    {
+     "usda": "2710005",
+     "name": "Yeast",
+     "grams": 5
+    },
+    {
+     "usda": "170187",
+     "name": "Nuts, walnuts, english",
+     "grams": 150
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 220
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 60
+    }
+   ],
+   "finishedWeightG": 930
+  },
+  {
+   "id": "regional:raugintu-kopustu-sriuba",
+   "sourceID": "raugintu-kopustu-sriuba",
+   "name": "Raugintų kopūstų sriuba, sauerkraut soup with pork",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 53.7,
+   "protein": 3.25,
+   "carbs": 3.64,
+   "fat": 2.93,
+   "searchNames": [
+    "raugintu kopustu sriuba",
+    "raugintų kopūstų sriuba",
+    "kopūstienė",
+    "kopustiene",
+    "sauerkraut soup",
+    "cabbage soup"
+   ],
+   "summary": "Made with sauerkraut, pork, potatoes, carrot, onion. Simmered about 90 minutes; the pork gives up some weight to the soup and about an eighth evaporates.",
+   "recipe": [
+    {
+     "usda": "169279",
+     "name": "Sauerkraut, canned, solids and liquids",
+     "grams": 500
+    },
+    {
+     "usda": "167843",
+     "name": "Pork, fresh, shoulder, whole, separable lean and fat, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 100
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 80
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1500
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 2500
+  },
+  {
+   "id": "regional:rfissa",
+   "sourceID": "rfissa",
+   "name": "Rfissa, chicken and lentils over shredded flatbread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 180.7,
+   "protein": 10.75,
+   "carbs": 17.5,
+   "fat": 7.4,
+   "searchNames": [
+    "rfissa",
+    "rfisa",
+    "trid",
+    "رفيسة",
+    "الرفيسة",
+    "رفيسه"
+   ],
+   "summary": "Made with chicken, onion, flour, lentils, oil, olive oil. The flatbread is made from the flour and oil listed; the stew simmers about an hour and roughly a fifth evaporates.",
+   "recipe": [
+    {
+     "usda": "2646171",
+     "name": "Chicken, thigh, boneless, skinless, raw",
+     "grams": 1000
+    },
+    {
+     "usda": "172420",
+     "name": "Lentils, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 400
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 400
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 60
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 40
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1220
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 14
+    }
+   ],
+   "finishedWeightG": 2500
+  },
+  {
+   "id": "regional:roz-bel-laban",
+   "sourceID": "roz-bel-laban",
+   "name": "Roz bel laban, rice pudding",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 129.0,
+   "protein": 3.42,
+   "carbs": 22.32,
+   "fat": 2.88,
+   "searchNames": [
+    "roz bel laban",
+    "rice pudding",
+    "riz bi haleeb",
+    "رز بلبن",
+    "أرز باللبن",
+    "رز بحليب"
+   ],
+   "summary": "Made with milk, rice, sugar, cornstarch. Simmered until thick; about a fifth of the weight evaporates.",
+   "recipe": [
+    {
+     "usda": "168931",
+     "name": "Rice, white, short-grain, raw, unenriched",
+     "grams": 120
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 200
+    },
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 1000
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 100
+    },
+    {
+     "usda": "169698",
+     "name": "Cornstarch",
+     "grams": 15
+    }
+   ],
+   "finishedWeightG": 1150
+  },
+  {
+   "id": "regional:roz-bel-shareya",
+   "sourceID": "roz-bel-shareya",
+   "name": "Roz bel she'reya, rice with toasted vermicelli",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 166.4,
+   "protein": 3.14,
+   "carbs": 30.97,
+   "fat": 2.87,
+   "searchNames": [
+    "roz bel shareya",
+    "vermicelli rice",
+    "rice with vermicelli",
+    "egyptian rice",
+    "رز بالشعرية",
+    "أرز بالشعرية",
+    "رز بشعيرية"
+   ],
+   "summary": "Made with rice, pasta, ghee. The rice and vermicelli take up nearly all the water.",
+   "recipe": [
+    {
+     "usda": "2512381",
+     "name": "Rice, white, long grain, unenriched, raw",
+     "grams": 400
+    },
+    {
+     "usda": "168927",
+     "name": "Pasta, dry, unenriched",
+     "grams": 80
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 30
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 800
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1230
+  },
+  {
+   "id": "regional:roz-meammar",
+   "sourceID": "roz-meammar",
+   "name": "Roz me'ammar, rice baked with milk and cream",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 196.1,
+   "protein": 4.28,
+   "carbs": 24.29,
+   "fat": 8.91,
+   "searchNames": [
+    "roz meammar",
+    "roz me'ammar",
+    "roz moammar",
+    "baked rice with milk",
+    "رز معمر",
+    "أرز معمر",
+    "ارز معمر"
+   ],
+   "summary": "Made with milk, rice, chicken stock, cream, butter. Baked about an hour; roughly an eighth of the weight evaporates.",
+   "recipe": [
+    {
+     "usda": "168931",
+     "name": "Rice, white, short-grain, raw, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 600
+    },
+    {
+     "usda": "170859",
+     "name": "Cream, fluid, heavy whipping",
+     "grams": 150
+    },
+    {
+     "usda": "172884",
+     "name": "Soup, stock, chicken, home-prepared",
+     "grams": 250
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 30
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 6
+    }
+   ],
+   "finishedWeightG": 1150
+  },
+  {
+   "id": "regional:saleeg",
+   "sourceID": "saleeg",
+   "name": "Saleeg, creamy rice cooked in milk and broth with chicken",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 170.4,
+   "protein": 9.12,
+   "carbs": 13.65,
+   "fat": 8.41,
+   "searchNames": [
+    "saleeg",
+    "saleek",
+    "saliq",
+    "سليق",
+    "سليق بالدجاج"
+   ],
+   "summary": "Made with chicken, milk, rice, ghee. The chicken keeps about 70% of its weight; the rice takes up the milk and broth and about a tenth evaporates.",
+   "recipe": [
+    {
+     "usda": "168931",
+     "name": "Rice, white, short-grain, raw, unenriched",
+     "grams": 400
+    },
+    {
+     "usda": "171447",
+     "name": "Chicken, broilers or fryers, meat and skin, raw",
+     "grams": 1000
+    },
+    {
+     "usda": "171265",
+     "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+     "grams": 800
+    },
+    {
+     "usda": "171314",
+     "name": "Butter, Clarified butter (ghee)",
+     "grams": 40
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1200
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 14
+    }
+   ],
+   "finishedWeightG": 2600
+  },
+  {
+   "id": "regional:samboosa-meat",
+   "sourceID": "samboosa-meat",
+   "name": "Samboosa, fried pastries with minced beef",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 303.8,
+   "protein": 11.82,
+   "carbs": 28.77,
+   "fat": 15.34,
+   "searchNames": [
+    "samboosa",
+    "sambousek",
+    "sambusa",
+    "samosa",
+    "سمبوسة",
+    "سمبوسه",
+    "سمبوسة لحم",
+    "سمبوسك"
+   ],
+   "summary": "Made with beef, flour, onion, oil, parsley. Deep fried: the filling loses about a quarter and the pastry keeps about 60 g of oil.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 250
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 130
+    },
+    {
+     "usda": "2705853",
+     "name": "Beef, ground, raw",
+     "grams": 300
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 100
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 60
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 6
+    }
+   ],
+   "finishedWeightG": 700
+  },
+  {
+   "id": "regional:seffa",
+   "sourceID": "seffa",
+   "name": "Seffa, sweet couscous with almonds and raisins",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 247.7,
+   "protein": 5.83,
+   "carbs": 36.33,
+   "fat": 9.24,
+   "searchNames": [
+    "seffa",
+    "sfa",
+    "sweet couscous",
+    "سفة",
+    "السفة",
+    "سفه"
+   ],
+   "summary": "Made with couscous, almonds, butter, raisins, sugar. Steamed: the couscous takes up the water.",
+   "recipe": [
+    {
+     "usda": "169699",
+     "name": "Couscous, dry",
+     "grams": 400
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 600
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 80
+    },
+    {
+     "usda": "170568",
+     "name": "Nuts, almonds, blanched",
+     "grams": 100
+    },
+    {
+     "usda": "168164",
+     "name": "Raisins, golden, seedless",
+     "grams": 80
+    },
+    {
+     "usda": "169656",
+     "name": "Sugars, powdered",
+     "grams": 80
+    }
+   ],
+   "finishedWeightG": 1300
   },
   {
    "id": "regional:sfiha",
@@ -2400,6 +5676,260 @@
    "finishedWeightG": 760
   },
   {
+   "id": "regional:shorbet-ads",
+   "sourceID": "shorbet-ads",
+   "name": "Shorbet ads, red lentil soup",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 76.3,
+   "protein": 4.17,
+   "carbs": 12.07,
+   "fat": 1.55,
+   "searchNames": [
+    "shorbet ads",
+    "shorbat adas",
+    "lentil soup",
+    "red lentil soup",
+    "شوربة عدس",
+    "شوربه عدس"
+   ],
+   "summary": "Made with red lentils, tomato, onion, carrot, butter, garlic. Simmered about half an hour and blended; roughly an eighth evaporates.",
+   "recipe": [
+    {
+     "usda": "174284",
+     "name": "Lentils, pink or red, raw",
+     "grams": 300
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 120
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 150
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 10
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 25
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 1400
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 5
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 1850
+  },
+  {
+   "id": "regional:silke-pataluose",
+   "sourceID": "silke-pataluose",
+   "name": "Silkė pataluose, layered herring salad with beets and mayonnaise",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 190.5,
+   "protein": 4.72,
+   "carbs": 9.62,
+   "fat": 14.84,
+   "searchNames": [
+    "silke pataluose",
+    "silkė pataluose",
+    "herring under a fur coat",
+    "shuba",
+    "herring salad"
+   ],
+   "summary": "Made with beets, pickled herring, potatoes, mayonnaise, carrot, egg, onion. Layered from cooked vegetables: the finished weight is the sum of what goes in.",
+   "recipe": [
+    {
+     "usda": "175118",
+     "name": "Fish, herring, Atlantic, pickled",
+     "grams": 250
+    },
+    {
+     "usda": "170440",
+     "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+     "grams": 250
+    },
+    {
+     "usda": "170394",
+     "name": "Carrots, cooked, boiled, drained, without salt",
+     "grams": 150
+    },
+    {
+     "usda": "169146",
+     "name": "Beets, cooked, boiled, drained",
+     "grams": 300
+    },
+    {
+     "usda": "173424",
+     "name": "Egg, whole, cooked, hard-boiled",
+     "grams": 100
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 60
+    },
+    {
+     "usda": "171009",
+     "name": "Salad dressing, mayonnaise, regular",
+     "grams": 180
+    }
+   ],
+   "finishedWeightG": 1290
+  },
+  {
+   "id": "regional:silke-su-svogunais",
+   "sourceID": "silke-su-svogunais",
+   "name": "Silkė su svogūnais, pickled herring with onions and oil",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 253.8,
+   "protein": 10.16,
+   "carbs": 8.9,
+   "fat": 19.56,
+   "searchNames": [
+    "silke",
+    "silkė",
+    "silkė su svogūnais",
+    "herring with onions",
+    "pickled herring"
+   ],
+   "summary": "Made with pickled herring, onion, oil. Nothing is cooked: the finished weight is the sum of what goes in.",
+   "recipe": [
+    {
+     "usda": "175118",
+     "name": "Fish, herring, Atlantic, pickled",
+     "grams": 300
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 100
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 30
+    }
+   ],
+   "finishedWeightG": 430
+  },
+  {
+   "id": "regional:taameya",
+   "sourceID": "taameya",
+   "name": "Ta'meya, Egyptian fava bean falafel",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 244.5,
+   "protein": 11.47,
+   "carbs": 26.21,
+   "fat": 11.36,
+   "searchNames": [
+    "taameya",
+    "ta'meya",
+    "tamiya",
+    "egyptian falafel",
+    "fava falafel",
+    "طعمية",
+    "طعميه",
+    "فلافل مصري"
+   ],
+   "summary": "Made with fava beans, onion, oil, parsley, cilantro, dill, sesame seeds, garlic. The dried beans soak up their own weight in water; frying drives off about 15% and about 70 g of oil is kept.",
+   "recipe": [
+    {
+     "usda": "175205",
+     "name": "Broadbeans (fava beans), mature seeds, raw",
+     "grams": 300
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 300
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 80
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 15
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 40
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 40
+    },
+    {
+     "usda": "172233",
+     "name": "Dill weed, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "170150",
+     "name": "Seeds, sesame seeds, whole, dried",
+     "grams": 20
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 70
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 4
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 760
+  },
+  {
    "id": "regional:tabbouleh",
    "sourceID": "tabbouleh",
    "name": "Tabbouleh, parsley and bulgur salad",
@@ -2465,6 +5995,232 @@
    "finishedWeightG": 680
   },
   {
+   "id": "regional:tagine-chicken-olives",
+   "sourceID": "tagine-chicken-olives",
+   "name": "Tagine, chicken with olives and lemon",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 173.5,
+   "protein": 15.41,
+   "carbs": 3.24,
+   "fat": 11.07,
+   "searchNames": [
+    "chicken tagine",
+    "tagine",
+    "tajine",
+    "chicken tagine with olives",
+    "djaj mqualli",
+    "طاجين دجاج",
+    "طاجين الدجاج بالزيتون",
+    "طجين"
+   ],
+   "summary": "Made with chicken, onion, green olives, lemon, olive oil, cilantro, parsley, garlic. Braised about an hour: the chicken keeps about 70% of its weight and the sauce reduces by half. Calculated with fresh lemon for the preserved lemon.",
+   "recipe": [
+    {
+     "usda": "2646171",
+     "name": "Chicken, thigh, boneless, skinless, raw",
+     "grams": 1000
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 250
+    },
+    {
+     "usda": "169096",
+     "name": "Olives, pickled, canned or bottled, green",
+     "grams": 120
+    },
+    {
+     "usda": "167746",
+     "name": "Lemons, raw, without peel",
+     "grams": 60
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 40
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 15
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 20
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 250
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1250
+  },
+  {
+   "id": "regional:tagine-lamb-prunes",
+   "sourceID": "tagine-lamb-prunes",
+   "name": "Tagine, lamb with prunes and almonds",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 290.3,
+   "protein": 13.63,
+   "carbs": 15.87,
+   "fat": 19.7,
+   "searchNames": [
+    "lamb tagine",
+    "lamb tagine with prunes",
+    "tajine lham bel barkouk",
+    "طاجين اللحم بالبرقوق",
+    "طاجين لحم",
+    "لحم بالبرقوق"
+   ],
+   "summary": "Made with lamb, onion, prunes, almonds, honey, olive oil, sesame seeds. Braised about two hours: the lamb keeps about 65% of its weight and the sauce reduces to a glaze.",
+   "recipe": [
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 1000
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 250
+    },
+    {
+     "usda": "168162",
+     "name": "Plums, dried (prunes), uncooked",
+     "grams": 250
+    },
+    {
+     "usda": "2346393",
+     "name": "Nuts, almonds, whole, raw",
+     "grams": 60
+    },
+    {
+     "usda": "169640",
+     "name": "Honey",
+     "grams": 30
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 30
+    },
+    {
+     "usda": "170150",
+     "name": "Seeds, sesame seeds, whole, dried",
+     "grams": 10
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 500
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 1400
+  },
+  {
+   "id": "regional:tagine-kefta",
+   "sourceID": "tagine-kefta",
+   "name": "Tagine, meatballs in tomato sauce with eggs",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 146.9,
+   "protein": 10.17,
+   "carbs": 3.79,
+   "fat": 10.12,
+   "searchNames": [
+    "kefta tagine",
+    "kofta tagine",
+    "meatball tagine",
+    "kefta mkaouara",
+    "طاجين الكفتة",
+    "طاجين كفتة",
+    "كفتة بالبيض"
+   ],
+   "summary": "Made with tomato, beef, egg, onion, olive oil, parsley, cilantro, garlic. The sauce reduces by about a third and the meatballs lose about a fifth before the eggs go in.",
+   "recipe": [
+    {
+     "usda": "2705853",
+     "name": "Beef, ground, raw",
+     "grams": 500
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 700
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 200
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 30
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 10
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 20
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 5
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 1250
+  },
+  {
    "id": "regional:tahini-sauce",
    "sourceID": "tahini-sauce",
    "name": "Tahini sauce, tarator",
@@ -2515,6 +6271,152 @@
    "finishedWeightG": 248
   },
   {
+   "id": "regional:taktouka",
+   "sourceID": "taktouka",
+   "name": "Taktouka, cooked pepper and tomato salad",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 86.6,
+   "protein": 1.48,
+   "carbs": 6.79,
+   "fat": 6.62,
+   "searchNames": [
+    "taktouka",
+    "tchektchouka",
+    "moroccan pepper salad",
+    "تكتوكة",
+    "تقطوقة"
+   ],
+   "summary": "Made with tomato, green pepper, olive oil, garlic, parsley, cilantro. Cooked down until thick; about a third of the weight evaporates.",
+   "recipe": [
+    {
+     "usda": "170427",
+     "name": "Peppers, sweet, green, raw",
+     "grams": 500
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 600
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 15
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 50
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 15
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 15
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 3
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 6
+    }
+   ],
+   "finishedWeightG": 800
+  },
+  {
+   "id": "regional:thareed",
+   "sourceID": "thareed",
+   "name": "Thareed, lamb and vegetable stew over flatbread",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 122.1,
+   "protein": 5.88,
+   "carbs": 10.18,
+   "fat": 6.4,
+   "searchNames": [
+    "thareed",
+    "tharid",
+    "tashreeb",
+    "ثريد",
+    "ثريد لحم",
+    "تشريب"
+   ],
+   "summary": "Made with lamb, potatoes, tomato, pita, zucchini, carrot, onion, tomato paste. Stewed about 90 minutes; roughly a sixth evaporates. The bread is soaked in the stew.",
+   "recipe": [
+    {
+     "usda": "172500",
+     "name": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+     "grams": 600
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "169291",
+     "name": "Squash, summer, zucchini, includes skin, raw",
+     "grams": 200
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 250
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "2685580",
+     "name": "Tomato, paste, canned, without salt added",
+     "grams": 30
+    },
+    {
+     "usda": "174915",
+     "name": "Bread, pita, white, enriched",
+     "grams": 250
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 20
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 900
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 2350
+  },
+  {
    "id": "regional:tinginys",
    "sourceID": "tinginys",
    "name": "Tinginys, no-bake cocoa and biscuit cake",
@@ -2557,6 +6459,87 @@
     }
    ],
    "finishedWeightG": 960
+  },
+  {
+   "id": "regional:torly",
+   "sourceID": "torly",
+   "name": "Torly, baked mixed vegetables with beef in tomato sauce",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 80.9,
+   "protein": 4.18,
+   "carbs": 6.32,
+   "fat": 4.56,
+   "searchNames": [
+    "torly",
+    "turli",
+    "vegetable casserole",
+    "تورلي",
+    "طاجن تورلي",
+    "خضار مشكل باللحمة"
+   ],
+   "summary": "Made with beef, potatoes, tomato sauce, zucchini, eggplant, carrot, onion, green pepper. Baked covered about an hour; roughly a sixth of the weight evaporates.",
+   "recipe": [
+    {
+     "usda": "2646174",
+     "name": "Beef, chuck, roast, boneless, choice, raw",
+     "grams": 400
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 400
+    },
+    {
+     "usda": "169291",
+     "name": "Squash, summer, zucchini, includes skin, raw",
+     "grams": 300
+    },
+    {
+     "usda": "169228",
+     "name": "Eggplant, raw",
+     "grams": 250
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170427",
+     "name": "Peppers, sweet, green, raw",
+     "grams": 100
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "169074",
+     "name": "Tomato sauce, canned, no salt added",
+     "grams": 400
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 30
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 200
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 2300
   },
   {
    "id": "regional:toum",
@@ -2664,6 +6647,127 @@
    "finishedWeightG": 1000
   },
   {
+   "id": "regional:kiaulienos-troskinys",
+   "sourceID": "kiaulienos-troskinys",
+   "name": "Troškinys, pork and potato stew",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 122.0,
+   "protein": 6.43,
+   "carbs": 8.71,
+   "fat": 6.8,
+   "searchNames": [
+    "troskinys",
+    "troškinys",
+    "kiaulienos troškinys",
+    "bulvių troškinys",
+    "pork stew",
+    "potato stew"
+   ],
+   "summary": "Made with potatoes, pork, carrot, onion, oil. Stewed covered about an hour; roughly an eighth evaporates.",
+   "recipe": [
+    {
+     "usda": "167843",
+     "name": "Pork, fresh, shoulder, whole, separable lean and fat, raw",
+     "grams": 600
+    },
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 800
+    },
+    {
+     "usda": "170393",
+     "name": "Carrots, raw",
+     "grams": 150
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "171025",
+     "name": "Oil, sunflower, linoleic, (approx. 65%)",
+     "grams": 20
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 500
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 1900
+  },
+  {
+   "id": "regional:varskes-apkepas",
+   "sourceID": "varskes-apkepas",
+   "name": "Varškės apkepas, baked curd cheese casserole",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 227.1,
+   "protein": 10.63,
+   "carbs": 22.47,
+   "fat": 10.83,
+   "searchNames": [
+    "varskes apkepas",
+    "varškės apkepas",
+    "curd casserole",
+    "cottage cheese casserole",
+    "zapekanka"
+   ],
+   "summary": "Made with curd cheese, egg, sugar, semolina, sour cream, raisins, butter. Baked about 40 minutes; a little over a tenth of the weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "2705749",
+     "name": "Cottage cheese, farmer's",
+     "grams": 500
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 150
+    },
+    {
+     "usda": "168933",
+     "name": "Semolina, unenriched",
+     "grams": 60
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 70
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 60
+    },
+    {
+     "usda": "168164",
+     "name": "Raisins, golden, seedless",
+     "grams": 50
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 15
+    }
+   ],
+   "finishedWeightG": 800
+  },
+  {
    "id": "regional:varskes-spurgos",
    "sourceID": "varskes-spurgos",
    "name": "Varškės spurgos, fried curd cheese doughnuts",
@@ -2763,6 +6867,379 @@
    "finishedWeightG": 680
   },
   {
+   "id": "regional:virtiniai-varske",
+   "sourceID": "virtiniai-varske",
+   "name": "Virtiniai su varške, boiled curd cheese dumplings with sour cream",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 222.9,
+   "protein": 8.34,
+   "carbs": 28.61,
+   "fat": 8.13,
+   "searchNames": [
+    "virtiniai",
+    "virtiniai su varške",
+    "varškės virtiniai",
+    "curd dumplings",
+    "vareniki"
+   ],
+   "summary": "Made with curd cheese, flour, sour cream, egg, butter, sugar. Boiled: the dough takes up about as much water as it loses flour to the pot.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 50
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 120
+    },
+    {
+     "usda": "2705749",
+     "name": "Cottage cheese, farmer's",
+     "grams": 350
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 20
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 25
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 80
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 4
+    }
+   ],
+   "finishedWeightG": 940
+  },
+  {
+   "id": "regional:vedarai",
+   "sourceID": "vedarai",
+   "name": "Vėdarai, baked potato sausage with bacon",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 136.1,
+   "protein": 5.92,
+   "carbs": 19.72,
+   "fat": 3.87,
+   "searchNames": [
+    "vedarai",
+    "vėdarai",
+    "bulviniai vėdarai",
+    "potato sausage"
+   ],
+   "summary": "Made with potatoes, bacon, onion. Baked about an hour; a little over a fifth of the weight leaves as steam. The casing is not counted.",
+   "recipe": [
+    {
+     "usda": "170026",
+     "name": "Potatoes, flesh and skin, raw",
+     "grams": 1500
+    },
+    {
+     "usda": "2705890",
+     "name": "Bacon or side pork, fresh, cooked",
+     "grams": 150
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 12
+    }
+   ],
+   "finishedWeightG": 1400
+  },
+  {
+   "id": "regional:warak-enab",
+   "sourceID": "warak-enab",
+   "name": "Warak enab, vine leaves stuffed with rice and herbs",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 136.3,
+   "protein": 2.58,
+   "carbs": 21.13,
+   "fat": 4.85,
+   "searchNames": [
+    "warak enab",
+    "wara enab",
+    "stuffed vine leaves",
+    "stuffed grape leaves",
+    "dolma",
+    "mahshi wara enab",
+    "ورق عنب",
+    "محشي ورق عنب",
+    "يبرق"
+   ],
+   "summary": "Made with rice, vine leaves, tomato, onion, olive oil, lemon juice, parsley, dill. Simmered covered; the rice takes up the liquid and about an eighth evaporates.",
+   "recipe": [
+    {
+     "usda": "169393",
+     "name": "Grape leaves, canned",
+     "grams": 250
+    },
+    {
+     "usda": "168931",
+     "name": "Rice, white, short-grain, raw, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 250
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 120
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 40
+    },
+    {
+     "usda": "172233",
+     "name": "Dill weed, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "173475",
+     "name": "Spearmint, fresh",
+     "grams": 10
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 60
+    },
+    {
+     "usda": "167747",
+     "name": "Lemon juice, raw",
+     "grams": 50
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 500
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 10
+    }
+   ],
+   "finishedWeightG": 1400
+  },
+  {
+   "id": "regional:zaalouk",
+   "sourceID": "zaalouk",
+   "name": "Zaalouk, cooked eggplant and tomato salad",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "middleEastern",
+   "kcal": 100.6,
+   "protein": 1.66,
+   "carbs": 8.51,
+   "fat": 7.47,
+   "searchNames": [
+    "zaalouk",
+    "zalouk",
+    "moroccan eggplant salad",
+    "زعلوك",
+    "زعلوك الباذنجان"
+   ],
+   "summary": "Made with eggplant, tomato, olive oil, cilantro, parsley, garlic, lemon juice. Cooked down until thick; a little over a third of the weight evaporates.",
+   "recipe": [
+    {
+     "usda": "169228",
+     "name": "Eggplant, raw",
+     "grams": 800
+    },
+    {
+     "usda": "170457",
+     "name": "Tomatoes, red, ripe, raw, year round average",
+     "grams": 400
+    },
+    {
+     "usda": "169230",
+     "name": "Garlic, raw",
+     "grams": 15
+    },
+    {
+     "usda": "171413",
+     "name": "Oil, olive, salad or cooking",
+     "grams": 60
+    },
+    {
+     "usda": "169997",
+     "name": "Coriander (cilantro) leaves, raw",
+     "grams": 20
+    },
+    {
+     "usda": "170416",
+     "name": "Parsley, fresh",
+     "grams": 20
+    },
+    {
+     "usda": "167747",
+     "name": "Lemon juice, raw",
+     "grams": 15
+    },
+    {
+     "usda": "170923",
+     "name": "Spices, cumin seed",
+     "grams": 4
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 6
+    }
+   ],
+   "finishedWeightG": 850
+  },
+  {
+   "id": "regional:sakotis",
+   "sourceID": "sakotis",
+   "name": "Šakotis, spit cake",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 466.6,
+   "protein": 7.8,
+   "carbs": 44.6,
+   "fat": 28.97,
+   "searchNames": [
+    "sakotis",
+    "šakotis",
+    "tree cake",
+    "spit cake",
+    "baumkuchen lithuanian"
+   ],
+   "summary": "Made with egg, butter, flour, sugar, sour cream. Baked in thin layers over heat; a little over a fifth of the batter weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 600
+    },
+    {
+     "usda": "173410",
+     "name": "Butter, salted",
+     "grams": 500
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 400
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 500
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 300
+    }
+   ],
+   "finishedWeightG": 1800
+  },
+  {
+   "id": "regional:saltanosiai",
+   "sourceID": "saltanosiai",
+   "name": "Šaltanosiai, boiled bilberry dumplings with sour cream",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 187.1,
+   "protein": 4.77,
+   "carbs": 36.05,
+   "fat": 2.62,
+   "searchNames": [
+    "saltanosiai",
+    "šaltanosiai",
+    "virtiniai su mėlynėmis",
+    "bilberry dumplings",
+    "blueberry dumplings"
+   ],
+   "summary": "Made with flour, blueberries, sour cream, egg, sugar. Boiled. Calculated with blueberries for the bilberries.",
+   "recipe": [
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 300
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 50
+    },
+    {
+     "usda": "2710707",
+     "name": "Water, tap",
+     "grams": 120
+    },
+    {
+     "usda": "171711",
+     "name": "Blueberries, raw",
+     "grams": 300
+    },
+    {
+     "usda": "169655",
+     "name": "Sugars, granulated",
+     "grams": 40
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 80
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 3
+    }
+   ],
+   "finishedWeightG": 880
+  },
+  {
    "id": "regional:saltibarsciai",
    "sourceID": "saltibarsciai",
    "name": "Šaltibarščiai, cold beet soup with kefir",
@@ -2824,6 +7301,105 @@
    "finishedWeightG": 1650
   },
   {
+   "id": "regional:saslykai",
+   "sourceID": "saslykai",
+   "name": "Šašlykai, grilled marinated pork skewers",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 343.9,
+   "protein": 24.7,
+   "carbs": 1.34,
+   "fat": 25.71,
+   "searchNames": [
+    "saslykai",
+    "šašlykai",
+    "kiaulienos šašlykai",
+    "shashlik",
+    "pork skewers",
+    "shashlyk"
+   ],
+   "summary": "Made with pork, onion, vinegar. Grilled: pork shoulder keeps about two thirds of its raw weight. Only the onion that clings is counted.",
+   "recipe": [
+    {
+     "usda": "167843",
+     "name": "Pork, fresh, shoulder, whole, separable lean and fat, raw",
+     "grams": 1000
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 100
+    },
+    {
+     "usda": "172237",
+     "name": "Vinegar, distilled",
+     "grams": 40
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 14
+    }
+   ],
+   "finishedWeightG": 700
+  },
+  {
+   "id": "regional:svilpikai",
+   "sourceID": "svilpikai",
+   "name": "Švilpikai, baked potato dumplings with sour cream and bacon",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 170.8,
+   "protein": 5.58,
+   "carbs": 26.87,
+   "fat": 4.48,
+   "searchNames": [
+    "svilpikai",
+    "švilpikai",
+    "potato dumplings baked"
+   ],
+   "summary": "Made with potatoes, flour, sour cream, egg, bacon. Baked; about a tenth of the weight leaves as steam.",
+   "recipe": [
+    {
+     "usda": "170440",
+     "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+     "grams": 1000
+    },
+    {
+     "usda": "169761",
+     "name": "Wheat flour, white, all-purpose, unenriched",
+     "grams": 200
+    },
+    {
+     "usda": "171287",
+     "name": "Egg, whole, raw, fresh",
+     "grams": 100
+    },
+    {
+     "usda": "2705614",
+     "name": "Sour cream, regular",
+     "grams": 150
+    },
+    {
+     "usda": "2705890",
+     "name": "Bacon or side pork, fresh, cooked",
+     "grams": 60
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 8
+    }
+   ],
+   "finishedWeightG": 1350
+  },
+  {
    "id": "regional:zemaiciu-blynai",
    "sourceID": "zemaiciu-blynai",
    "name": "Žemaičių blynai, potato pancakes filled with meat",
@@ -2880,6 +7456,51 @@
     }
    ],
    "finishedWeightG": 1400
+  },
+  {
+   "id": "regional:zirniu-kose",
+   "sourceID": "zirniu-kose",
+   "name": "Žirnių košė su spirgučiais, pea porridge with fried bacon",
+   "brand": null,
+   "basis": "g",
+   "source": "regional",
+   "sourceDate": "2026-11",
+   "dataset": "lithuanian",
+   "kcal": 152.7,
+   "protein": 10.69,
+   "carbs": 18.55,
+   "fat": 4.18,
+   "searchNames": [
+    "zirniu kose",
+    "žirnių košė",
+    "žirnių košė su spirgučiais",
+    "pea porridge",
+    "peas with bacon"
+   ],
+   "summary": "Made with split peas, bacon, onion. Cooked peas mashed with fried bacon and onion; the onion loses about half its weight.",
+   "recipe": [
+    {
+     "usda": "172429",
+     "name": "Peas, split, mature seeds, cooked, boiled, without salt",
+     "grams": 600
+    },
+    {
+     "usda": "2705890",
+     "name": "Bacon or side pork, fresh, cooked",
+     "grams": 80
+    },
+    {
+     "usda": "170000",
+     "name": "Onions, raw",
+     "grams": 80
+    },
+    {
+     "usda": "173468",
+     "name": "Salt, table",
+     "grams": 4
+    }
+   ],
+   "finishedWeightG": 730
   }
  ]
 }
