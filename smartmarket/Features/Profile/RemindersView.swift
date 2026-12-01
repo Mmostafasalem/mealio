@@ -15,27 +15,29 @@ struct RemindersView: View {
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    BellButton(isOn: bell, label: "Reminders off", onLabel: "Reminders on",
-                               count: store.reminders.filter(\.isOn).count)
-                        .accessibilityIdentifier("reminders.bell")
-                    Text("Gentle nudges for meals, training and logging. They are scheduled on this iPhone only; nothing is sent to a server.")
-                        .font(.footnote)
-                        .foregroundStyle(Color.labelSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if store.permissionDenied {
-                        VStack(alignment: .leading, spacing: Spacing.sm) {
-                            Label("Notifications are switched off for Nourlo in iOS Settings.", systemImage: "exclamationmark.triangle")
-                                .font(.footnote)
-                                .foregroundStyle(Color.labelPrimary)
-                            Button("Open Settings") {
-                                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                            }
-                            .font(.footnote.weight(.semibold))
-                        }
-                    }
+                // A standard switch (UX review N20): the bell-shaped button read as an action.
+                Toggle(isOn: bell) {
+                    Label("Reminders", systemImage: "bell.badge")
+                        .foregroundStyle(Color.labelPrimary)
                 }
-                .padding(.vertical, Spacing.xs)
+                .toggleStyle(.spring)
+                .accessibilityIdentifier("reminders.bell")
+                if store.permissionDenied {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        Label("Notifications are switched off for Nourlo in iOS Settings.", systemImage: "exclamationmark.triangle")
+                            .font(.footnote)
+                            .foregroundStyle(Color.labelPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .frame(minHeight: 44)
+                    }
+                    .padding(.vertical, Spacing.xs)
+                }
+            } footer: {
+                Text("Gentle nudges for meals, training and logging. They are scheduled on this iPhone only; nothing is sent to a server.")
             }
 
             Section {
@@ -94,6 +96,7 @@ private struct ReminderRow: View {
     let store: ReminderStore
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var dayCircle: CGFloat = 36
 
     private static let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]      // Monday first
@@ -134,7 +137,7 @@ private struct ReminderRow: View {
                 // Large text: the title gets its own line, the controls sit under it.
                 title
                 HStack(spacing: Spacing.sm) {
-                    timePicker
+                    if reminder.isOn { timePicker }
                     Spacer(minLength: Spacing.sm)
                     toggle
                 }
@@ -142,31 +145,16 @@ private struct ReminderRow: View {
                 HStack(spacing: Spacing.sm) {
                     title
                     Spacer(minLength: Spacing.sm)
-                    timePicker
+                    // Off: the time is hidden, not lost; it comes back with the switch.
+                    if reminder.isOn { timePicker }
                     toggle
                 }
             }
             if reminder.kind == .workout && reminder.isOn {
-                HStack(spacing: Spacing.xs) {
+                // No spacing: each day's tap area is a full seventh of the row (at least 44 pt).
+                HStack(spacing: 0) {
                     ForEach(Self.weekdayOrder, id: \.self) { day in
-                        let chosen = reminder.weekdays.contains(day)
-                        Button {
-                            var next = reminder
-                            if chosen { next.weekdays.remove(day) } else { next.weekdays.insert(day) }
-                            store.update(next)
-                        } label: {
-                            Text(letter(day))
-                                .font(.footnote.weight(.semibold))
-                                .frame(width: min(dayCircle, 44), height: min(dayCircle, 44))
-                                .background(chosen ? Color.dullPink : Color.surfaceSecondary, in: Circle())
-                                .foregroundStyle(chosen ? Color.onAccent : Color.labelPrimary)
-                                // The circle stays small; the touch target is 44 pt.
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(name(day))
-                        .accessibilityAddTraits(chosen ? .isSelected : [])
+                        dayButton(day)
                     }
                 }
                 Text(reminder.weekdays.isEmpty ? "No days picked, so it reminds you every day." : "Reminds you on the days picked.")
@@ -175,6 +163,46 @@ private struct ReminderRow: View {
             }
         }
         .padding(.vertical, Spacing.xs / 2)
+    }
+
+    /// A training day: chosen days are filled and carry a tick, so they read without colour
+    /// (UX review N20); open days keep a hairline ring. VoiceOver reads the full day name
+    /// and whether it is selected.
+    private func dayButton(_ day: Int) -> some View {
+        let chosen = reminder.weekdays.contains(day)
+        let size = min(dayCircle, 44)
+        return Button {
+            var next = reminder
+            if chosen { next.weekdays.remove(day) } else { next.weekdays.insert(day) }
+            store.update(next)
+        } label: {
+            Text(letter(day))
+                .font(.footnote.weight(.semibold))
+                .frame(width: size, height: size)
+                .background(chosen ? Color.dullPink : Color.surfaceSecondary, in: Circle())
+                .overlay { if !chosen { Circle().strokeBorder(Color.hairline, lineWidth: 1) } }
+                .foregroundStyle(chosen ? Color.onAccent : Color.labelPrimary)
+                .overlay(alignment: .bottomTrailing) {
+                    if chosen {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption2.weight(.bold))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(Color.surfaceGrouped, Color.labelPrimary)
+                            .offset(x: Spacing.xs / 2, y: Spacing.xs / 2)
+                            .transition(.scale.combined(with: .opacity))
+                            // The value says it; the symbol would add a second "Selected".
+                            .accessibilityHidden(true)
+                    }
+                }
+                // The circle stays small; the touch target is the full column, 44 pt tall.
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+                .animation(reduceMotion ? nil : .snappyValue, value: chosen)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name(day))
+        .accessibilityValue(chosen ? Text("Selected") : Text("Not selected"))
+        .accessibilityIdentifier("reminders.day.\(day)")
     }
 
     private var title: some View {
