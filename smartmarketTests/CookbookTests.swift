@@ -98,3 +98,15 @@ final class CookbookTests: XCTestCase {
         }
     }
 }
+
+/// Recipes grouped by cuisine (owner, 2 Dec 2026), from each Wikibooks page's own cuisine.
+final class CookbookCuisineTests: XCTestCase {
+    func testRecipesCarryTheCuisineTheirPageNames() {
+        let recipes = CookbookLibrary.recipes
+        XCTAssertGreaterThan(recipes.filter { $0.cuisine != nil }.count, 600)
+        XCTAssertEqual(recipes.first { $0.title == "Albanian Fried Meatballs" }?.cuisine, .european)
+        XCTAssertEqual(recipes.first { $0.title.hasPrefix("Aadun") }?.cuisine, .african)
+        XCTAssertGreaterThan(recipes.filter { $0.cuisine == .middleEastern }.count, 30)
+        for cuisine in CookbookRecipe.Cuisine.allCases { XCTAssertFalse(cuisine.title.isEmpty) }
+    }
+}

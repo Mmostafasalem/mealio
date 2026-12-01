@@ -488,20 +488,55 @@ struct CookbookBrowserView: View {
     var startQuery = ""
     @State private var all: [CookbookRecipe] = []
     @State private var course: CookbookRecipe.Course?
+    /// The cuisine picked first (owner, 2 Dec 2026), then the course within it.
+    @State private var cuisine: CuisineFilter = .all
     @State private var query = ""
+
+    enum CuisineFilter: Hashable {
+        case all, other, cuisine(CookbookRecipe.Cuisine)
+        func admits(_ recipe: CookbookRecipe) -> Bool {
+            switch self {
+            case .all: return true
+            case .other: return recipe.cuisine == nil
+            case .cuisine(let c): return recipe.cuisine == c
+            }
+        }
+    }
+
+    private var inCuisine: [CookbookRecipe] { all.filter { cuisine.admits($0) } }
 
     private var shown: [CookbookRecipe] {
         let q = query.trimmingCharacters(in: .whitespaces)
-        return all.filter { (course == nil || $0.course == course) && (q.isEmpty || $0.title.localizedStandardContains(q)) }
+        return inCuisine.filter { (course == nil || $0.course == course) && (q.isEmpty || $0.title.localizedStandardContains(q)) }
+    }
+
+    /// The cuisines that have recipes for this person's diet, largest first.
+    private var cuisines: [CookbookRecipe.Cuisine] {
+        let counts = Dictionary(grouping: all.compactMap(\.cuisine), by: { $0 }).mapValues(\.count)
+        return CookbookRecipe.Cuisine.allCases.filter { counts[$0, default: 0] > 0 }
+            .sorted { counts[$0, default: 0] > counts[$1, default: 0] }
     }
 
     var body: some View {
         List {
             Section {
+                Picker("Cuisine", selection: $cuisine) {
+                    Text("All cuisines").tag(CuisineFilter.all)
+                    ForEach(cuisines, id: \.self) { c in Text(c.title).tag(CuisineFilter.cuisine(c)) }
+                    if all.contains(where: { $0.cuisine == nil }) { Text("Other").tag(CuisineFilter.other) }
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("cookbook.cuisine")
+                .onChange(of: cuisine) { _, _ in
+                    // A course the new cuisine has no recipes for would show nothing.
+                    if let course, !inCuisine.contains(where: { $0.course == course }) { self.course = nil }
+                }
+            }
+            Section {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Spacing.sm) {
                         CourseChip(title: "All", selected: course == nil) { course = nil }
-                        ForEach(CookbookRecipe.Course.allCases, id: \.self) { c in
+                        ForEach(CookbookRecipe.Course.allCases.filter { c in inCuisine.contains { $0.course == c } }, id: \.self) { c in
                             CourseChip(title: c.title, selected: course == c) { course = course == c ? nil : c }
                         }
                     }

@@ -473,6 +473,46 @@ def slug(title, taken):
     return out
 
 
+# --------------------------------------------------------------------------- cuisine
+
+# Where a recipe is from, only as its own page says it: the "Cuisine of …" link at the top,
+# a "… cuisine" category, or a cuisine word in its title ("Moroccan Lamb Tagine"). Grouped into
+# regions for the app; a recipe with none of these has no cuisine (shown under "Other").
+REGIONS = {
+    "american": "United States|USA|US American|American|Southern|Southern USA|Cajun|Creole|Tex-Mex|Hawaiian|Canada|Canadian|Ontario|Mid-Atlantic U.S.|New England",
+    "latinAmerican": "Mexico|Mexican|Cuba|Cuban|Jamaica|Jamaican|Caribbean|Puerto Rico|Puerto Rican|Trinidad and Tobago|Venezuela|Venezuelan|Colombia|Colombian|Peru|Peruvian|Brazil|Brazilian|Argentina|Argentine|Argentinian|Nicaragua|Chile|Chilean|Ecuador|Guatemala|Honduras|El Salvador|Dominican Republic|Haiti|Bolivia|Uruguay|Paraguay|Costa Rica|Panama|Belize",
+    "british": "United Kingdom|British|English|England|Scotland|Scottish|Wales|Welsh|Ireland|Irish|Gibraltar",
+    "french": "France|French|French/European|Belgium|Belgian",
+    "italian": "Italy|Italian|Italian-American|Malta",
+    "mediterranean": "Spain|Spanish|Catalan|Portugal|Portuguese|Greece|Greek|Cyprus|Mediterranean",
+    "european": "Austria|Austrian|Germany|German|Switzerland|Swiss|Netherlands|Dutch|Hungary|Hungarian|Czechia|Czech|Slovakia|Poland|Polish|Russia|Russian|Ukraine|Ukrainian|Romania|Romanian|Bulgaria|Bulgarian|Albania|Albanian|Serbia|Serbian|Croatia|Croatian|Bosnia|Slovenia|Lithuania|Lithuanian|Latvia|Latvian|Estonia|Estonian|Belarus|Georgia|Georgian|Armenia|Armenian",
+    "nordic": "Sweden|Swedish|Denmark|Danish|Norway|Norwegian|Finland|Finnish|Iceland|Icelandic",
+    "middleEastern": "Turkey|Turkish|Lebanon|Lebanese|Syria|Syrian|Israel|Israeli|Palestine|Palestinian|Jordan|Jordanian|Iraq|Iraqi|Iran|Iranian|Persian|Azerbaijan|Azerbaijani|Arab|Arabic|Middle Eastern|Saudi Arabia|Yemen|Yemeni|Egypt|Egyptian|Morocco|Moroccan|Algeria|Algerian|Tunisia|Tunisian|Libya|Libyan|Kuwait|Qatar|Oman|Bahrain|United Arab Emirates|Afghanistan|Afghan",
+    "african": "Nigeria|Nigerian|Igbo|Yoruba|Ghana|Ghanaian|Cameroon|Cameroonian|Kenya|Kenyan|Uganda|Ugandan|Zambia|Zambian|Malawi|Malawian|Ethiopia|Ethiopian|Eritrea|Somalia|Somali|Senegal|Senegalese|Gambia|Gambian|Liberia|Liberian|Sierra Leone|Rwanda|Rwandan|Tanzania|Tanzanian|Swahili|South Africa|South African|Southern Africa|Zimbabwe|Mozambique|Congo|Sudan|Sudanese|West African|African",
+    "southAsian": "India|Indian|Punjabi|Bengali|Gujarati|Kerala|Goan|Pakistan|Pakistani|Bangladesh|Bangladeshi|Sylhet|Sri Lanka|Sri Lankan|Nepal|Nepalese|South Asian",
+    "eastAsian": "China|Chinese|Cantonese|Szechuan|Sichuan|Hong Kong|Taiwan|Taiwanese|Japan|Japanese|Korea|Korean|Mongolia|Mongolian",
+    "southeastAsian": "Indonesia|Indonesian|Malaysia|Malaysian|Philippines|Filipino|Thailand|Thai|Vietnam|Vietnamese|Singapore|Singaporean|Cambodia|Burma|Myanmar|Laos",
+    "oceanian": "Australia|Australian|New Zealand|America/Australia/New Zealand|Hawaii|Fiji",
+}
+_REGION_OF = {name.lower(): region for region, names in REGIONS.items() for name in names.split("|")}
+_CRUMB = re.compile(r"\[\[Cookbook:Cuisine (?:of|in) (?:the )?([^\]|#]+)")
+_CATEGORY = re.compile(r"^([A-Z][A-Za-z\- .]+?) cuisines?$")
+_TITLE = re.compile(r"\b(" + "|".join(sorted((re.escape(n) for n in _REGION_OF), key=len, reverse=True)) + r")\b", re.I)
+
+
+def cuisine(title, text, categories):
+    """The recipe's region, from its page only, or None."""
+    for name in _CRUMB.findall(text):
+        if name.strip().lower() in _REGION_OF:
+            return _REGION_OF[name.strip().lower()]
+    for c in categories:
+        m = _CATEGORY.match(c)
+        if m and m.group(1).strip().lower() in _REGION_OF:
+            return _REGION_OF[m.group(1).strip().lower()]
+    m = _TITLE.search(title)
+    return _REGION_OF[m.group(1).lower()] if m else None
+
+
 def build(report=False):
     foods = json.loads(CATALOG.read_text())["foods"]
     by_name = {}
@@ -564,10 +604,12 @@ def build(report=False):
             "perServing": per,
             "gramsPerServing": round(weight / servings),
             "tags": tags(used, [l["raw"] for l in lines]),
+            **({"cuisine": c} if (c := cuisine(name, page.get("text", "") if isinstance(page, dict) else page, r["categories"])) else {}),
         })
     print(f"{len(pages)} pages -> {len(recipes)} recipes kept")
     print(dict(reasons))
     print(collections.Counter(r["course"] for r in recipes))
+    print(collections.Counter(r.get("cuisine", "-") for r in recipes))
     if report:
         for k, v in stoppers.most_common(150):
             print(v, k)

@@ -66,10 +66,37 @@ nonisolated struct CookbookRecipe: Codable, Identifiable, Hashable, Sendable {
         }
     }
 
+    /// Where a recipe is from, as its own Wikibooks page says (set by the build script);
+    /// most pages don't say, and those recipes sit under "Other".
+    enum Cuisine: String, Codable, CaseIterable, Sendable {
+        case middleEastern, mediterranean, italian, french, european, nordic, british, american,
+             latinAmerican, african, southAsian, eastAsian, southeastAsian, oceanian
+
+        var title: String {
+            switch self {
+            case .middleEastern: return "Middle Eastern and North African"
+            case .mediterranean: return "Spanish, Portuguese and Greek"
+            case .italian: return "Italian"
+            case .french: return "French"
+            case .european: return "Central and Eastern European"
+            case .nordic: return "Nordic"
+            case .british: return "British and Irish"
+            case .american: return "American"
+            case .latinAmerican: return "Latin American and Caribbean"
+            case .african: return "African"
+            case .southAsian: return "South Asian"
+            case .eastAsian: return "East Asian"
+            case .southeastAsian: return "Southeast Asian"
+            case .oceanian: return "Australian and Pacific"
+            }
+        }
+    }
+
     let id: String
     let title: String
     let url: String
     let course: Course
+    var cuisine: Cuisine? = nil
     let servings: Double
     let servingsEstimated: Bool
     let minutes: Int?
