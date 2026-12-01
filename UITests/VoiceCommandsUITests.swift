@@ -157,10 +157,11 @@ final class VoiceCommandsUITests: XCTestCase {
         for _ in 0..<3 where !app.navigationBars["Profile"].waitForExistence(timeout: 4) {
             if profileButton.exists, profileButton.isHittable { profileButton.tap() }
         }
-        let voice = app.buttons["profile.voice"].firstMatch
+        // Voice settings are on Profile › Language, under the language picker.
+        let voice = app.buttons["profile.category.language"].firstMatch
         for _ in 0..<10 where !(voice.exists && voice.isHittable) { app.swipeUp() }
         voice.tap()
-        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Language"].waitForExistence(timeout: 10))
         shot("7a-profile-voice-top")
         let toggle = app.switches["voice.speakAnswers"].firstMatch
         for _ in 0..<8 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }

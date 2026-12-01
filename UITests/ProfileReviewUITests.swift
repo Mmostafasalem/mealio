@@ -76,6 +76,63 @@ final class ProfileReviewUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 15), title, file: file, line: line)
     }
 
+    /// UX review N20: "Reminders" is a switch, a reminder that is off hides its time (and gets
+    /// it back when turned on), and training days say whether they're selected.
+    func testReminderStates() {
+        let app = launch()
+        openProfile(app)
+        open("profile.reminders", title: "Reminders", in: app)
+        XCTAssertTrue(app.switches["reminders.bell"].waitForExistence(timeout: 5), "the master control is a switch")
+
+        let snack = app.switches["reminders.toggle.snack"]
+        XCTAssertTrue(snack.waitForExistence(timeout: 5))
+        let snackTime = app.datePickers["Snack time"]
+        if snack.value as? String == "1" { snack.tap(); sleep(1) }
+        XCTAssertFalse(snackTime.exists, "an off reminder hides its time")
+        XCTAssertTrue(app.datePickers["Lunch time"].exists, "an on reminder shows its time")
+        snack.tap()
+        XCTAssertTrue(snackTime.waitForExistence(timeout: 5), "turned on, the time is back")
+        snack.tap()
+        sleep(1)
+        XCTAssertFalse(snackTime.exists)
+
+        let workout = app.switches["reminders.toggle.workout"]
+        for _ in 0..<4 where !(workout.exists && workout.isHittable) { app.swipeUp() }
+        if workout.value as? String == "0" { workout.tap(); sleep(1) }
+        let tuesday = app.buttons["reminders.day.3"]
+        XCTAssertTrue(tuesday.waitForExistence(timeout: 5))
+        app.swipeUp()
+        sleep(1)
+        XCTAssertGreaterThanOrEqual(tuesday.frame.height, 44, "44 pt tap area")
+        XCTAssertGreaterThanOrEqual(tuesday.frame.width, 44, "44 pt tap area")
+        let before = tuesday.value as? String
+        XCTAssertTrue(before == "Selected" || before == "Not selected", String(describing: before))
+        XCTAssertTrue(tuesday.label.count > 1, "the full day name, not a letter: \(tuesday.label)")
+        // By position: the floating header's blur can make XCUITest call it not hittable.
+        tuesday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        XCTAssertNotEqual(tuesday.value as? String, before, "tapping changes the day")
+        shot("N20-reminders")
+        tuesday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        XCTAssertEqual(tuesday.value as? String, before)
+    }
+
+    /// N18: Data & iCloud shows one sync status and puts the long text one level down.
+    func testDataPageHasOneSyncStatus() {
+        let app = launch()
+        openProfile(app)
+        open("profile.category.data", title: "Data & iCloud", in: app)
+        XCTAssertTrue(app.descendants(matching: .any)["profile.icloudSync"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(app.descendants(matching: .any).matching(identifier: "profile.syncNow").count, 1,
+                                 "at most one Try again")
+        XCTAssertFalse(app.buttons["Sync now"].exists, "no separate Sync now")
+        shot("N18-data")
+        open("profile.syncDetails", title: "What's synced", in: app)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "private iCloud storage")).firstMatch.exists)
+        shot("N18-whats-synced")
+    }
+
     /// F1: one short screen of categories, each opening its own page with its settings.
     func testProfileIsAShortListOfCategories() {
         let app = launch(["-onlineAIOffered_v1", "YES"])
@@ -84,7 +141,7 @@ final class ProfileReviewUITests: XCTestCase {
         shot("F1-01-profile-first-screen")
         // Every category and the card are on screen without scrolling.
         let ids = ["profile.card", "profile.category.goals", "profile.category.food", "profile.category.currency",
-                   "profile.category.features", "profile.category.appearance", "profile.voice", "profile.reminders",
+                   "profile.category.features", "profile.category.appearance", "profile.category.language", "profile.reminders",
                    "profile.category.ai", "profile.category.data", "profile.category.help"]
         for id in ids {
             let row = app.buttons[id]
@@ -97,7 +154,8 @@ final class ProfileReviewUITests: XCTestCase {
             ("profile.category.currency", "Currency & prices", "profile.currency.region", "F1-04-currency"),
             ("profile.category.features", "Features", "profile.feature.workouts", "F1-05-features"),
             ("profile.category.appearance", "Appearance", "profile.theme.pink", "F1-06-appearance"),
-            ("profile.voice", "Voice", "voice.language", "F1-07-voice"),
+            // Language and Voice are one page (1 Dec 2026): the picker, then the voice settings.
+            ("profile.category.language", "Language", "voice.language", "F1-07-language"),
             ("profile.reminders", "Reminders", "", "F1-08-notifications"),
             ("profile.category.ai", "AI & account", "profile.aiConsent", "F1-09-ai"),
             ("profile.category.data", "Data & iCloud", "profile.icloudSync", "F1-10-data"),

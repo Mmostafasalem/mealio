@@ -853,15 +853,16 @@ final class ReleaseSmokeTests: XCTestCase {
         capture("voice-review-lithuanian")
     }
 
-    /// Profile › Voice offers all nine languages, each in its own name.
+    /// Profile › Language (with the voice settings) offers all nine languages, each in its own name.
     func testVoiceSettingsOffersEveryLanguage() {
         let app = XCUIApplication()
         // Starts in English; choosing a language here switches the whole app to it.
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO"]
         launchForTesting(app)
         openProfile(in: app)
-        tap("profile.voice", in: app)
-        XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 5))
+        // Language and Voice are one Profile page; the picker is at its top.
+        tap("profile.category.language", in: app)
+        XCTAssertTrue(app.navigationBars["Language"].waitForExistence(timeout: 5))
         let picker = app.buttons["voice.language"].firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.tap()
@@ -877,7 +878,7 @@ final class ReleaseSmokeTests: XCTestCase {
         capture("home-japanese")
         // Back to English for the tests that follow.
         tap("home.profile", in: app)
-        tap("profile.voice", in: app)
+        tap("profile.category.language", in: app)
         app.buttons["voice.language"].firstMatch.tap()
         app.buttons["English"].firstMatch.tap()
         XCTAssertTrue(app.buttons["home.profile"].waitForExistence(timeout: 10))

@@ -27,32 +27,41 @@ struct ProfileView: View {
                     .accessibilityHint("Change your name and photo")
                 }
 
+                // Four groups (UX review N18): My goals, Food preferences, App settings,
+                // Privacy and help. The pages themselves didn't move.
                 Section {
                     category(.goals, value: String(localized: "\(vm.profile.dailyCalorieGoal.formatted()) kcal", bundle: .app)) {
                         GoalsTargetsPage(vm: vm)
                     }
+                } header: { groupHeader("My goals") }
+
+                Section {
                     category(.food, value: nil) { FoodDietPage(vm: vm) }
-                    category(.currency, value: Money.current.code) { CurrencySettingsView() }
+                } header: { groupHeader("Food preferences") }
+
+                Section {
                     category(.features, value: String(localized: "\(AppState.shared.enabledFeatures.count) of \(AppFeature.allCases.count)", bundle: .app)) {
                         FeaturesPage()
                     }
-                }
+                    category(.currency, value: Money.current.code) { CurrencySettingsView() }
+                    category(.appearance, value: themes.theme.name) { AppearancePage() }
+                    // Language and voice are one page: the app's language is the one voice listens in.
+                    category(.language, value: VoiceLanguage(rawValue: languageCode)?.name) { VoiceSettingsView() }
+                    category(.notifications, value: reminders.isEnabled ? "On" : "Off") { RemindersView() }
+                } header: { groupHeader("App settings") }
 
                 Section {
-                    category(.appearance, value: themes.theme.name) { AppearancePage() }
-                    category(.language, value: VoiceLanguage(rawValue: languageCode)?.name) { LanguageSettingsView() }
-                    category(.voice, value: VoiceLanguage(rawValue: languageCode)?.name) { VoiceSettingsView() }
-                    category(.notifications, value: reminders.isEnabled ? "On" : "Off") { RemindersView() }
                     if AIAccountService.shared.offersOnlineAI {
                         category(.ai, value: nil) { AIAccountPage() }
                     }
                     category(.data, value: sync.isEnabled ? "iCloud on" : nil) { DataICloudPage(vm: vm) }
                     category(.help, value: nil) { HelpLegalPage() }
-                }
+                } header: { groupHeader("Privacy and help") }
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .environment(\.defaultMinListRowHeight, 44)
+            .environment(\.defaultMinListHeaderHeight, 0)
             .contentMargins(.top, Spacing.xs, for: .scrollContent)
             .profileCanvas()
             .navigationTitle("Profile")
@@ -60,6 +69,16 @@ struct ProfileView: View {
         }
         .onAppear { vm.load() }
         .task { await health.refreshReads() }
+    }
+
+    /// A small group name above each card, so the four headers don't push Help & legal
+    /// off the first screen.
+    private func groupHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.labelSecondary)
+            .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func category<Destination: View>(_ kind: ProfileCategory, value: String?,
@@ -79,7 +98,7 @@ struct ProfileView: View {
 
 /// The categories on Profile's first screen, in order.
 enum ProfileCategory: String, CaseIterable {
-    case goals, food, currency, features, appearance, language, voice, notifications, ai, data, help
+    case goals, food, currency, features, appearance, language, notifications, ai, data, help
 
     var title: String {
         switch self {
@@ -89,7 +108,6 @@ enum ProfileCategory: String, CaseIterable {
         case .features: return "Features"
         case .appearance: return "Appearance"
         case .language: return "Language"
-        case .voice: return "Voice"
         case .notifications: return "Notifications"
         case .ai: return "AI & account"
         case .data: return "Data & iCloud"
@@ -105,7 +123,6 @@ enum ProfileCategory: String, CaseIterable {
         case .features: return "square.grid.2x2.fill"
         case .appearance: return "paintpalette.fill"
         case .language: return "globe"
-        case .voice: return "mic.fill"
         case .notifications: return "bell.badge.fill"
         case .ai: return "sparkles"
         case .data: return "icloud.fill"
@@ -123,7 +140,6 @@ enum ProfileCategory: String, CaseIterable {
         case .features: return .indigo
         case .appearance: return .cyan
         case .language: return .blue
-        case .voice: return .pink
         case .notifications: return .red
         case .ai: return .purple
         case .data: return .teal
@@ -131,10 +147,10 @@ enum ProfileCategory: String, CaseIterable {
         }
     }
 
-    /// Kept: `profile.voice` and `profile.reminders` are what UI tests always tapped.
+    /// Kept: `profile.reminders` is what UI tests always tapped. (`profile.voice` went with
+    /// the Voice row; its page is under `profile.category.language` now.)
     var identifier: String {
         switch self {
-        case .voice: return "profile.voice"
         case .notifications: return "profile.reminders"
         default: return "profile.category." + rawValue
         }

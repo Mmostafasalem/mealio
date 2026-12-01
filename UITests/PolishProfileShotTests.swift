@@ -75,6 +75,8 @@ final class PolishProfileShotTests: XCTestCase {
         guard row.exists else { return XCTFail("\(id) missing") }
         row.tap()
         pause(1.5)
+        // On a busy Mac the first tap can be lost; without this, back() would close Profile.
+        for _ in 0..<2 where row.exists && row.isHittable { row.tap(); pause(2) }
         shot(name + "-1")
         for n in 1..<max(pages, 1) {
             app.swipeUp(velocity: .slow)
@@ -85,6 +87,39 @@ final class PolishProfileShotTests: XCTestCase {
             inside(app)
         }
         back(app)
+    }
+
+    /// The Profile list, Language (with voice), Reminders and Data & iCloud only.
+    func testSettingsPages() {
+        let app = launch()
+        // Home's animated tree times out queries on a busy Mac: tap the avatar by position.
+        pause(8)
+        // Tap first, query after: asking anything while Home is up can time out.
+        for _ in 0..<3 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: style == "ar" ? 0.095 : 0.905, dy: 0.11)).tap()
+            pause(4)
+            if app.navigationBars["Profile"].waitForExistence(timeout: 20) { break }
+        }
+        guard app.navigationBars["Profile"].exists else { return XCTFail("Profile did not open") }
+        pause(1)
+        shot("s0-profile")
+        app.swipeUp(velocity: .slow)
+        shot("s0-profile-2")
+        scrollTop(app)
+        page("profile.category.language", "s1-language", pages: 4, app)
+        scrollTop(app)
+        // Builds before 1 Dec 2026 had a separate Voice row.
+        if element("profile.voice", app).exists { page("profile.voice", "s1b-voice", pages: 4, app) }
+        scrollTop(app)
+        page("profile.reminders", "s2-reminders", pages: 2, app)
+        scrollTop(app)
+        page("profile.category.data", "s3-data", pages: 2, app) { app in
+            let details = self.element("profile.syncDetails", app)
+            guard details.exists else { return }
+            self.page("profile.syncDetails", "s4-whats-synced", app)
+        }
+        scrollTop(app)
+        page("profile.category.ai", "s5-ai", app)
     }
 
     func testProfilePages() {
@@ -117,11 +152,10 @@ final class PolishProfileShotTests: XCTestCase {
             page("profile.category.currency", "10-currency", pages: 2, app)
             page("profile.category.features", "11-features", app)
             page("profile.category.appearance", "12-appearance", pages: 2, app)
-            page("profile.category.language", "13-language", app)
         }
 
-        // Voice (busiest).
-        page("profile.voice", "14-voice", pages: full ? 4 : 7, app)
+        // Language, with the voice settings under the picker (busiest).
+        page("profile.category.language", "14-language-voice", pages: full ? 4 : 7, app)
         scrollTop(app)
 
         if full {
