@@ -213,6 +213,33 @@ nonisolated struct NutritionFood: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// Household portions with their weights ("1 slice", 21 g), from USDA and Matvaretabellen
+/// (`Resources/FoodPortions.json`, built by `scripts/build-food-portions.py`; no weight typed in).
+nonisolated enum FoodPortions {
+    struct Portion: Hashable, Sendable { let name: String; let grams: Double }
+    private struct File: Decodable { let portions: [String: [[PortionValue]]] }
+    private enum PortionValue: Decodable {
+        case text(String), number(Double)
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            if let n = try? c.decode(Double.self) { self = .number(n) } else { self = .text(try c.decode(String.self)) }
+        }
+    }
+    /// Read once, on first use (about a megabyte).
+    private static let table: [String: [Portion]] = {
+        guard let url = Bundle.main.url(forResource: "FoodPortions", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let file = try? JSONDecoder().decode(File.self, from: data) else { return [:] }
+        return file.portions.mapValues { rows in
+            rows.compactMap { row -> Portion? in
+                guard row.count == 2, case .text(let name) = row[0], case .number(let grams) = row[1], grams > 0 else { return nil }
+                return Portion(name: name, grams: grams)
+            }
+        }
+    }()
+    static func portions(for id: String) -> [Portion] { table[id] ?? [] }
+}
+
 nonisolated enum NutritionDatabase {
     private struct Catalog: Decodable { let foods: [NutritionFood] }
     static func load(bundle: Bundle = .main) throws -> [NutritionFood] {

@@ -1122,6 +1122,13 @@ struct ServingDetailView: View {
         if let serving = food.servingAmount, serving >= food.minimumAmount, serving <= food.maximumAmount {
             out.append(Preset(id: "serving", title: "One serving · \(Self.oneDecimal(serving)) \(unit)", amount: serving.rounded()))
         }
+        // Household portions from the food's table ("1 slice · 21 g", "1 piece, large pizza · 86 g").
+        if !isStocking, food.basis == .grams {
+            for (index, portion) in FoodPortions.portions(for: food.id).enumerated()
+            where portion.grams >= food.minimumAmount && portion.grams <= food.maximumAmount {
+                out.append(Preset(id: "portion\(index)", title: "\(portion.name) · \(Self.oneDecimal(portion.grams)) g", amount: portion.grams))
+            }
+        }
         return out
     }
 
