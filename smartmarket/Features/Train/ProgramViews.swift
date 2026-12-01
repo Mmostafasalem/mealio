@@ -41,7 +41,8 @@ struct ProgramsSection: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: Spacing.sm) {
-                    ForEach(WorkoutProgram.all) { program in
+                    // One card per kind (gym, dumbbells, home, cardio …); See all lists every programme.
+                    ForEach(WorkoutProgram.featured) { program in
                         NavigationLink { ProgramDetailView(program: program) } label: {
                             ProgramCard(program: program, isCurrent: programs.isCurrent(program))
                         }
@@ -161,6 +162,18 @@ private struct ProgramCard: View {
 }
 
 // MARK: - All programmes
+
+extension WorkoutProgram {
+    /// The first programme of each kind, for the Train page's row of cards.
+    static var featured: [WorkoutProgram] {
+        var seen = Set<ProgramCategory>()
+        let current = ProgramStore.shared.program
+        let firsts = all.filter { seen.insert($0.category).inserted }
+        // The one being followed stays in the row.
+        if let current, !firsts.contains(current) { return [current] + firsts }
+        return firsts
+    }
+}
 
 struct ProgramListView: View {
     @State private var programs = ProgramStore.shared

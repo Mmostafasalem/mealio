@@ -36,26 +36,32 @@ struct ProgramDay: Hashable, Identifiable {
 }
 
 enum ProgramCategory: String, CaseIterable, Identifiable {
-    case strength, home, pilates, hyrox, running
+    case strength, freeWeights, home, cardio, running, hyrox, pilates, mobility
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .strength: return "Gym splits"
-        case .home:     return "At home"
-        case .pilates:  return "Pilates"
-        case .hyrox:    return "HYROX"
-        case .running:  return "Running"
+        case .strength:    return "Gym splits"
+        case .freeWeights: return "Dumbbells and kettlebells"
+        case .home:        return "At home"
+        case .cardio:      return "Cardio and HIIT"
+        case .running:     return "Running"
+        case .hyrox:       return "HYROX"
+        case .pilates:     return "Pilates"
+        case .mobility:    return "Mobility and core"
         }
     }
 
     var symbol: String {
         switch self {
-        case .strength: return "dumbbell.fill"
-        case .home:     return "house.fill"
-        case .pilates:  return "figure.pilates"
-        case .hyrox:    return "figure.cross.training"
-        case .running:  return "figure.run"
+        case .strength:    return "dumbbell.fill"
+        case .freeWeights: return "scalemass.fill"
+        case .home:        return "house.fill"
+        case .cardio:      return "heart.circle.fill"
+        case .running:     return "figure.run"
+        case .hyrox:       return "figure.cross.training"
+        case .pilates:     return "figure.pilates"
+        case .mobility:    return "figure.flexibility"
         }
     }
 }
@@ -117,15 +123,18 @@ struct WorkoutProgram: Hashable, Identifiable {
         case .pilates: return "A minute of easy breathing lying down, then a few pelvic tilts and cat-cows."
         case .running: return "5 minutes of brisk walking, building to an easy jog."
         case .hyrox:   return "5 minutes of easy rowing or jogging, then a few light reps of the first station."
-        case .strength, .home: return "5 minutes of easy movement, then one light set of the first exercise."
+        case .cardio:  return "5 minutes of easy cycling, rowing or marching on the spot, getting a little faster."
+        case .mobility: return "A minute of slow breathing, then gentle neck and shoulder rolls."
+        case .strength, .freeWeights, .home: return "5 minutes of easy movement, then one light set of the first exercise."
         }
     }
 
     private var cooldown: String {
         switch category {
         case .pilates: return "Child's pose and a few slow breaths."
-        case .running, .hyrox: return "5 minutes of easy walking, then stretch your calves and hips."
-        case .strength, .home: return "3 minutes of slow breathing and light stretching."
+        case .running, .hyrox, .cardio: return "5 minutes of easy walking, then stretch your calves and hips."
+        case .mobility: return "Lie still for a minute and breathe slowly."
+        case .strength, .freeWeights, .home: return "3 minutes of slow breathing and light stretching."
         }
     }
 
@@ -434,6 +443,303 @@ extension WorkoutProgram {
                 ]),
                 ProgramDay(id: "run-long", title: "Long run", kind: .cardio, steps: [
                     S.block("Long run", minutes: 30, "easy; walk breaks are fine"),
+                ]),
+            ]),
+        // ---- Added 2 Dec 2026 (owner: "as wide a selection as possible") ----
+        WorkoutProgram(
+            id: "phul", name: "Power and size (PHUL)",
+            summary: "Two heavy days for strength and two lighter, higher-rep days for muscle, split upper and lower.",
+            category: .strength, daysPerWeek: 4, level: .intermediate, equipment: "Gym: barbell, dumbbells, cables, machines",
+            days: [
+                ProgramDay(id: "phul-upper-power", title: "Upper power", kind: .gym, steps: [
+                    S.sets("Bench press", 4, "4–6", rest: 180), S.sets("Barbell row", 4, "4–6", rest: 150),
+                    S.sets("Overhead press", 3, "6–8", rest: 120), S.sets("Weighted pull-up", 3, "6–8", rest: 120),
+                    S.sets("Skull crusher", 3, "8", rest: 90), S.sets("EZ-bar curl", 3, "8", rest: 90),
+                ]),
+                ProgramDay(id: "phul-lower-power", title: "Lower power", kind: .gym, steps: [
+                    S.sets("Back squat", 4, "4–6", rest: 180), S.sets("Deadlift", 3, "4–6", rest: 180),
+                    S.sets("Leg press", 3, "10", rest: 120), S.sets("Lying leg curl", 3, "8", rest: 90),
+                    S.sets("Standing calf raise", 4, "8", rest: 60),
+                ]),
+                ProgramDay(id: "phul-upper-size", title: "Upper size", kind: .gym, steps: [
+                    S.sets("Incline dumbbell press", 4, "10", rest: 90), S.sets("Seated cable row", 4, "10", rest: 90),
+                    S.sets("Cable fly", 3, "12", rest: 60), S.sets("Lat pulldown", 3, "12", rest: 60),
+                    S.sets("Lateral raise", 3, "15", rest: 60), S.sets("Triceps pushdown", 3, "12", rest: 60),
+                    S.sets("Incline dumbbell curl", 3, "12", rest: 60),
+                ]),
+                ProgramDay(id: "phul-lower-size", title: "Lower size", kind: .gym, steps: [
+                    S.sets("Front squat", 3, "10", rest: 120), S.sets("Romanian deadlift", 3, "10", rest: 120),
+                    S.sets("Bulgarian split squat", 3, "10 each side", rest: 90), S.sets("Leg extension", 3, "15", rest: 60),
+                    S.sets("Seated leg curl", 3, "15", rest: 60), S.sets("Seated calf raise", 4, "15", rest: 60),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "gym-starter", name: "Gym starter",
+            summary: "Machines and cables that guide the movement: a safe way to learn the gym, three times a week.",
+            category: .strength, daysPerWeek: 3, level: .beginner, equipment: "Gym: machines and cables",
+            days: [
+                ProgramDay(id: "starter-a", title: "Day A", kind: .gym, steps: [
+                    S.sets("Leg press", 3, "12", rest: 90), S.sets("Machine chest press", 3, "12", rest: 90),
+                    S.sets("Lat pulldown", 3, "12", rest: 90), S.sets("Machine shoulder press", 2, "12", rest: 60),
+                    S.sets("Plank", 3, "30 sec", rest: 45),
+                ]),
+                ProgramDay(id: "starter-b", title: "Day B", kind: .gym, steps: [
+                    S.sets("Goblet squat", 3, "12", rest: 90), S.sets("Seated cable row", 3, "12", rest: 90),
+                    S.sets("Pec deck", 3, "12", rest: 60), S.sets("Seated leg curl", 3, "12", rest: 60),
+                    S.sets("Triceps pushdown", 2, "12", rest: 60), S.sets("Cable curl", 2, "12", rest: 60),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "full-body-2", name: "Full body twice a week",
+            summary: "Two full-body sessions that cover every big muscle: enough to get stronger when time is short.",
+            category: .strength, daysPerWeek: 2, level: .beginner, equipment: "Gym: barbell, dumbbells, cables",
+            days: [
+                ProgramDay(id: "fb2-a", title: "Day A", kind: .gym, steps: [
+                    S.sets("Back squat", 3, "8", rest: 120), S.sets("Bench press", 3, "8", rest: 120),
+                    S.sets("Lat pulldown", 3, "10", rest: 90), S.sets("Romanian deadlift", 3, "10", rest: 90),
+                    S.sets("Lateral raise", 2, "15", rest: 60), S.sets("Plank", 3, "40 sec", rest: 45),
+                ]),
+                ProgramDay(id: "fb2-b", title: "Day B", kind: .gym, steps: [
+                    S.sets("Trap bar deadlift", 3, "6", rest: 150), S.sets("Overhead press", 3, "8", rest: 120),
+                    S.sets("One-arm dumbbell row", 3, "10 each side", rest: 90), S.sets("Leg press", 3, "12", rest: 90),
+                    S.sets("Biceps curl", 2, "12", rest: 60), S.sets("Overhead triceps extension", 2, "12", rest: 60),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "glutes-legs", name: "Glutes and legs",
+            summary: "Three lower-body days built around hip thrusts, squats and hinges, with one light upper-body finisher each day.",
+            category: .strength, daysPerWeek: 3, level: .intermediate, equipment: "Gym: barbell, dumbbells, cables, bands",
+            days: [
+                ProgramDay(id: "gl-thrust", title: "Glutes", kind: .gym, steps: [
+                    S.sets("Hip thrust", 4, "8", rest: 120), S.sets("Romanian deadlift", 3, "10", rest: 120),
+                    S.sets("Cable glute kickback", 3, "12 each side", rest: 60), S.sets("Seated hip abduction machine", 3, "15", rest: 60),
+                    S.sets("Banded lateral walk", 2, "15 steps each way", rest: 45),
+                ]),
+                ProgramDay(id: "gl-squat", title: "Quads", kind: .gym, steps: [
+                    S.sets("Back squat", 4, "8", rest: 150), S.sets("Bulgarian split squat", 3, "10 each side", rest: 90),
+                    S.sets("Leg press", 3, "12", rest: 90), S.sets("Leg extension", 3, "15", rest: 60),
+                    S.sets("Standing calf raise", 3, "15", rest: 45),
+                ]),
+                ProgramDay(id: "gl-hinge", title: "Hamstrings", kind: .gym, steps: [
+                    S.sets("Sumo deadlift", 3, "6", rest: 150), S.sets("Barbell glute bridge", 3, "12", rest: 90),
+                    S.sets("Lying leg curl", 3, "12", rest: 60), S.sets("Cable pull-through", 3, "15", rest: 60),
+                    S.sets("Lat pulldown", 3, "12", rest: 60),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "dumbbells-only", name: "Dumbbells only",
+            summary: "A full programme with one pair of dumbbells and a bench: push, pull and legs, at home or in a small gym.",
+            category: .freeWeights, daysPerWeek: 3, level: .beginner, equipment: "A pair of dumbbells and a bench",
+            days: [
+                ProgramDay(id: "db-push", title: "Push", kind: .gym, steps: [
+                    S.sets("Dumbbell bench press", 4, "10", rest: 90), S.sets("Seated dumbbell press", 3, "10", rest: 90),
+                    S.sets("Incline dumbbell press", 3, "12", rest: 60), S.sets("Lateral raise", 3, "15", rest: 60),
+                    S.sets("Dumbbell skull crusher", 3, "12", rest: 60),
+                ]),
+                ProgramDay(id: "db-pull", title: "Pull", kind: .gym, steps: [
+                    S.sets("Dumbbell bent-over row", 4, "10", rest: 90), S.sets("One-arm dumbbell row", 3, "12 each side", rest: 60),
+                    S.sets("Bent-over reverse fly", 3, "15", rest: 60), S.sets("Dumbbell shrug", 3, "15", rest: 60),
+                    S.sets("Hammer curl", 3, "12", rest: 60),
+                ]),
+                ProgramDay(id: "db-legs", title: "Legs", kind: .gym, steps: [
+                    S.sets("Goblet squat", 4, "12", rest: 90), S.sets("Dumbbell Romanian deadlift", 3, "12", rest: 90),
+                    S.sets("Dumbbell split squat", 3, "10 each side", rest: 60), S.sets("Dumbbell hip thrust", 3, "12", rest: 60),
+                    S.sets("Dumbbell calf raise", 3, "15", rest: 45),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "kettlebell", name: "Kettlebell strength and conditioning",
+            summary: "Swings, cleans, presses and carries: strength and a strong heart from one or two kettlebells.",
+            category: .freeWeights, daysPerWeek: 3, level: .intermediate, equipment: "One or two kettlebells",
+            days: [
+                ProgramDay(id: "kb-strength", title: "Strength", kind: .gym, steps: [
+                    S.sets("Double kettlebell clean", 4, "6", rest: 90), S.sets("Double kettlebell overhead press", 4, "6", rest: 90),
+                    S.sets("Double kettlebell row", 4, "8", rest: 90), S.sets("Goblet squat", 3, "10", rest: 90),
+                ]),
+                ProgramDay(id: "kb-swing", title: "Swings", kind: .gym, steps: [
+                    S.sets("Kettlebell swing", 10, "15", rest: 45), S.sets("Kettlebell Russian twist", 3, "20", rest: 45),
+                    S.sets("Double kettlebell overhead carry", 3, "30 m", rest: 60),
+                ]),
+                ProgramDay(id: "kb-complex", title: "Complex", kind: .gym, steps: [
+                    S.sets("Double kettlebell clean and press", 5, "5", rest: 90), S.sets("Kettlebell Bulgarian split squat", 3, "8 each side", rest: 90),
+                    S.sets("Double kettlebell swing snatch", 3, "6", rest: 90), S.sets("Chest-supported kettlebell row", 3, "10", rest: 60),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "calisthenics", name: "Calisthenics",
+            summary: "Bodyweight strength with a pull-up bar: harder variations each week instead of more weight.",
+            category: .home, daysPerWeek: 3, level: .intermediate, equipment: "Pull-up bar, dip bars or two chairs",
+            days: [
+                ProgramDay(id: "cal-push", title: "Push", kind: .home, steps: [
+                    S.sets("Chest dip", 4, "8", rest: 90), S.sets("Pike push-up", 3, "8", rest: 90),
+                    S.sets("Archer push-up", 3, "6 each side", rest: 90), S.sets("Diamond push-up", 3, "10", rest: 60),
+                    S.sets("Hollow body hold", 3, "30 sec", rest: 45),
+                ]),
+                ProgramDay(id: "cal-pull", title: "Pull", kind: .home, steps: [
+                    S.sets("Pull-up", 4, "6", rest: 120), S.sets("Chin-up", 3, "6", rest: 90),
+                    S.sets("Inverted row", 3, "10", rest: 60), S.sets("Scapular pull-up", 2, "10", rest: 45),
+                    S.sets("Hanging leg raise", 3, "10", rest: 60),
+                ]),
+                ProgramDay(id: "cal-legs", title: "Legs", kind: .home, steps: [
+                    S.sets("Pistol squat", 3, "5 each side", rest: 90), S.sets("Nordic hamstring curl", 3, "5", rest: 90),
+                    S.sets("Jump squat", 3, "10", rest: 60), S.sets("Single-leg glute bridge", 3, "12 each side", rest: 45),
+                    S.sets("Single-leg calf raise", 3, "12 each side", rest: 45), S.sets("L-sit hold", 3, "15 sec", rest: 45),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "home-strength", name: "Home strength",
+            summary: "Four short bodyweight sessions a week with no kit: upper body, lower body and two mixed days.",
+            category: .home, daysPerWeek: 4, level: .intermediate, equipment: "No kit: mat, wall, chair, towel",
+            days: [
+                ProgramDay(id: "hs-upper", title: "Upper body", kind: .home, steps: [
+                    S.sets("Push-up", 4, "12", rest: 60), S.sets("Decline push-up", 3, "10", rest: 60),
+                    S.sets("Bench dip", 3, "12", rest: 60), S.sets("Superman hold", 3, "30 sec", rest: 45),
+                    S.sets("Plank", 3, "45 sec", rest: 45),
+                ]),
+                ProgramDay(id: "hs-lower", title: "Lower body", kind: .home, steps: [
+                    S.sets("Bodyweight squat", 4, "20", rest: 60), S.sets("Reverse lunge", 3, "12 each side", rest: 60),
+                    S.sets("Glute bridge", 3, "20", rest: 45), S.sets("Wall sit", 3, "45 sec", rest: 45),
+                    S.sets("Calf raise", 3, "20", rest: 45),
+                ]),
+                ProgramDay(id: "hs-mixed-a", title: "Mixed A", kind: .home, steps: [
+                    S.sets("Burpee", 4, "10", rest: 60), S.sets("Step-up", 3, "12 each side", rest: 60),
+                    S.sets("Wide push-up", 3, "12", rest: 60), S.sets("Russian twist", 3, "20", rest: 45),
+                ]),
+                ProgramDay(id: "hs-mixed-b", title: "Mixed B", kind: .home, steps: [
+                    S.sets("Side lunge", 3, "10 each side", rest: 60), S.sets("Mountain climber", 4, "30 sec", rest: 45),
+                    S.sets("Incline push-up", 3, "15", rest: 60), S.sets("Dead bug", 3, "12", rest: 45),
+                    S.sets("Side plank", 3, "30 sec each side", rest: 45),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "hiit-intense", name: "Intense cardio (HIIT)",
+            summary: "Short, hard intervals three times a week: bike sprints, rowing, burpees and ropes. Hard work, full rest.",
+            category: .cardio, daysPerWeek: 3, level: .advanced, equipment: "Gym: assault bike, rower, battle ropes, jump rope",
+            days: [
+                ProgramDay(id: "hiit-bike", title: "Sprints", kind: .cardio, steps: [
+                    S.block("Assault bike", minutes: 15, "10 × 20 sec all-out, 70 sec easy"),
+                    S.sets("Burpee", 4, "10", rest: 60),
+                    S.block("Jump rope", minutes: 5, "30 sec fast, 30 sec rest"),
+                ]),
+                ProgramDay(id: "hiit-row", title: "Row and ropes", kind: .cardio, steps: [
+                    S.block("Rowing machine", minutes: 16, "8 × 250 m hard, 1 min easy"),
+                    S.sets("Battle ropes", 6, "30 sec", rest: 30), S.sets("Mountain climber", 4, "30 sec", rest: 30),
+                ]),
+                ProgramDay(id: "hiit-circuit", title: "Circuit", kind: .cardio, steps: [
+                    S.sets("Kettlebell swing", 5, "20", rest: 30), S.sets("Jump squat", 5, "15", rest: 30),
+                    S.sets("Battle rope double slam", 5, "20 sec", rest: 40), S.sets("High knees", 5, "30 sec", rest: 30),
+                    S.block("SkiErg", minutes: 8, "4 × 1 min hard, 1 min easy"),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "cardio-starter", name: "Low-impact cardio",
+            summary: "Easy on the joints: walking, cycling and the cross-trainer, building from 20 to 40 minutes.",
+            category: .cardio, daysPerWeek: 3, level: .beginner, equipment: "Gym or outdoors: bike, cross-trainer, treadmill",
+            days: [
+                ProgramDay(id: "lic-walk", title: "Incline walk", kind: .cardio, steps: [
+                    S.block("Treadmill incline walk", minutes: 30, "a pace where talking takes some effort"),
+                ]),
+                ProgramDay(id: "lic-bike", title: "Cycling", kind: .cardio, steps: [
+                    S.block("Stationary bike", minutes: 30, "steady; 5 × 1 min a little harder in the middle"),
+                ]),
+                ProgramDay(id: "lic-mix", title: "Mixed", kind: .cardio, steps: [
+                    S.block("Elliptical", minutes: 15, "steady"), S.block("Rowing machine", minutes: 10, "easy and smooth"),
+                    S.block("Brisk walk", minutes: 10, "to cool down"),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "fat-loss-circuits", name: "Conditioning circuits",
+            summary: "Weights and cardio back to back, three rounds each: a lot of work in 40 minutes.",
+            category: .cardio, daysPerWeek: 3, level: .intermediate, equipment: "Gym: dumbbells, kettlebell, rower, sled",
+            days: [
+                ProgramDay(id: "circ-a", title: "Circuit A", kind: .gym, steps: [
+                    S.sets("Goblet squat", 3, "15", rest: 20), S.sets("Push-up", 3, "15", rest: 20),
+                    S.sets("Kettlebell swing", 3, "20", rest: 20), S.sets("One-arm dumbbell row", 3, "12 each side", rest: 20),
+                    S.block("Rowing machine", minutes: 9, "3 × 500 m after each round"),
+                ]),
+                ProgramDay(id: "circ-b", title: "Circuit B", kind: .gym, steps: [
+                    S.sets("Dumbbell reverse lunge", 3, "12 each side", rest: 20), S.sets("Push press", 3, "10", rest: 20),
+                    S.sets("Sled push", 3, "20 m", rest: 30), S.sets("Burpee", 3, "12", rest: 30),
+                    S.block("Assault bike", minutes: 6, "3 × 1 min hard after each round"),
+                ]),
+                ProgramDay(id: "circ-c", title: "Circuit C", kind: .gym, steps: [
+                    S.sets("Dumbbell Romanian deadlift", 3, "12", rest: 20), S.sets("Dumbbell clean and press", 3, "10", rest: 20),
+                    S.sets("Wall ball", 3, "15", rest: 20), S.sets("Dumbbell farmer carry", 3, "40 m", rest: 20),
+                    S.block("Jump rope", minutes: 6, "3 × 2 min after each round"),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "run-10k", name: "Run 10 km",
+            summary: "For people who can run 5 km: intervals, a tempo run and a long run that grows to 60 minutes.",
+            category: .running, daysPerWeek: 3, level: .intermediate, equipment: "Running shoes",
+            days: [
+                ProgramDay(id: "10k-intervals", title: "Intervals", kind: .cardio, steps: [
+                    S.block("Run intervals", minutes: 35, "6 × 3 min fast, 2 min jog"),
+                ]),
+                ProgramDay(id: "10k-tempo", title: "Tempo run", kind: .cardio, steps: [
+                    S.block("Easy run", minutes: 40, "10 min easy, 20 min comfortably hard, 10 min easy"),
+                ]),
+                ProgramDay(id: "10k-long", title: "Long run", kind: .cardio, steps: [
+                    S.block("Long run", minutes: 60, "easy; add 5 minutes a week"),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "hybrid", name: "Strength and running",
+            summary: "Two strength days and two runs a week, for people who want to be strong and fit at once.",
+            category: .running, daysPerWeek: 4, level: .intermediate, equipment: "Gym: barbell, dumbbells; running shoes",
+            days: [
+                ProgramDay(id: "hy-lower", title: "Strength A", kind: .gym, steps: [
+                    S.sets("Back squat", 4, "6", rest: 150), S.sets("Romanian deadlift", 3, "8", rest: 120),
+                    S.sets("Walking lunge", 3, "10 each side", rest: 90), S.sets("Plank", 3, "45 sec", rest: 45),
+                ]),
+                ProgramDay(id: "hy-easy", title: "Easy run", kind: .cardio, steps: [
+                    S.block("Easy run", minutes: 35, "slow enough to talk"),
+                ]),
+                ProgramDay(id: "hy-upper", title: "Strength B", kind: .gym, steps: [
+                    S.sets("Bench press", 4, "6", rest: 150), S.sets("Pull-up", 4, "6", rest: 120),
+                    S.sets("Overhead press", 3, "8", rest: 90), S.sets("Barbell row", 3, "8", rest: 90),
+                ]),
+                ProgramDay(id: "hy-intervals", title: "Intervals", kind: .cardio, steps: [
+                    S.block("Run intervals", minutes: 30, "8 × 1 min fast, 2 min jog"),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "core", name: "Core and abs",
+            summary: "Three short core sessions: front, sides and back, from planks to hanging raises.",
+            category: .mobility, daysPerWeek: 3, level: .beginner, equipment: "A mat; a bar for the last day",
+            days: [
+                ProgramDay(id: "core-front", title: "Front", kind: .home, steps: [
+                    S.sets("Dead bug", 3, "12", rest: 45), S.sets("Plank", 3, "45 sec", rest: 45),
+                    S.sets("Reverse crunch", 3, "15", rest: 45), S.sets("Hollow body hold", 3, "20 sec", rest: 45),
+                ]),
+                ProgramDay(id: "core-sides", title: "Sides", kind: .home, steps: [
+                    S.sets("Side plank", 3, "30 sec each side", rest: 45), S.sets("Russian twist", 3, "20", rest: 45),
+                    S.sets("Bicycle crunch", 3, "20", rest: 45), S.sets("Banded Pallof press", 3, "12 each side", rest: 45),
+                ]),
+                ProgramDay(id: "core-strong", title: "Strong core", kind: .home, steps: [
+                    S.sets("Ab wheel rollout", 3, "8", rest: 60), S.sets("Hanging leg raise", 3, "10", rest: 60),
+                    S.sets("Bird dog", 3, "10 each side", rest: 45), S.sets("V-up", 3, "12", rest: 45),
+                ]),
+            ]),
+        WorkoutProgram(
+            id: "mobility", name: "Mobility and stretching",
+            summary: "Twenty gentle minutes for hips, back and shoulders. Good on rest days and after long sitting.",
+            category: .mobility, daysPerWeek: 3, level: .beginner, equipment: "A mat and a wall",
+            days: [
+                ProgramDay(id: "mob-hips", title: "Hips and legs", kind: .mobility, steps: [
+                    S.sets("World's greatest stretch", 2, "5 each side", rest: 15), S.sets("Hip flexor stretch", 2, "45 sec each side", rest: 15),
+                    S.sets("Butterfly stretch", 2, "60 sec", rest: 15), S.sets("Seated forward fold", 2, "60 sec", rest: 15),
+                    S.sets("Wall calf stretch", 2, "45 sec each side", rest: 15),
+                ]),
+                ProgramDay(id: "mob-back", title: "Back", kind: .mobility, steps: [
+                    S.sets("Cat-cow", 2, "10", rest: 15), S.sets("Spine twist", 2, "8 each side", rest: 15),
+                    S.sets("Child's pose", 2, "60 sec", rest: 15), S.sets("Inchworm", 2, "6", rest: 15),
+                    S.sets("Mermaid stretch", 2, "5 each side", rest: 15),
+                ]),
+                ProgramDay(id: "mob-shoulders", title: "Shoulders and chest", kind: .mobility, steps: [
+                    S.sets("Doorway chest stretch", 2, "45 sec each side", rest: 15), S.sets("Cross-body shoulder stretch", 2, "45 sec each side", rest: 15),
+                    S.sets("Band pull-apart", 3, "15", rest: 30), S.sets("Leg swings", 2, "10 each way", rest: 15),
+                    S.sets("Standing quad stretch", 2, "45 sec each side", rest: 15),
                 ]),
             ]),
     ]

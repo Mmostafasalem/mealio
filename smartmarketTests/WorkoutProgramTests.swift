@@ -17,7 +17,9 @@ final class WorkoutProgramTests: XCTestCase {
     func testTheAskedForProgrammesExist() {
         let ids = Set(WorkoutProgram.all.map(\.id))
         for id in ["ppl-3", "ppl-6", "upper-lower", "full-body-3", "bro-split", "arnold-split", "home-start",
-                   "pilates-beginner", "pilates-intermediate", "hyrox", "five-by-five", "run-5k"] {
+                   "pilates-beginner", "pilates-intermediate", "hyrox", "five-by-five", "run-5k",
+                   "phul", "gym-starter", "full-body-2", "glutes-legs", "dumbbells-only", "kettlebell", "calisthenics",
+                   "home-strength", "hiit-intense", "cardio-starter", "fat-loss-circuits", "run-10k", "hybrid", "core", "mobility"] {
             XCTAssertTrue(ids.contains(id), id)
         }
         XCTAssertEqual(ids.count, WorkoutProgram.all.count, "programme ids are unique")
