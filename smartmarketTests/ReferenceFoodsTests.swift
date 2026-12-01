@@ -22,15 +22,17 @@ final class ReferenceFoodsTests: XCTestCase {
         XCTAssertTrue(foods.allSatisfy { $0.basis == .grams && $0.isValid })
     }
 
-    func testAReferenceFoodSurvivesSavingAndLoading() throws {
+    func testAReferenceFoodSurvivesSavingAndLoading() async throws {
+        await NutritionCatalogService.shared.loadReference()
         let food = try XCTUnwrap(NutritionDatabase.loadReference().first { $0.dataset == "ciqual" })
         let decoded = try JSONDecoder().decode(NutritionFood.self, from: JSONEncoder().encode(food))
         XCTAssertEqual(decoded, food)
         XCTAssertEqual(NutritionCatalogService.shared.find(food.id), food)
     }
 
-    func testTheLoggerSearchAddsReferenceFoodsAfterTheUsualOnes() {
+    func testTheLoggerSearchAddsReferenceFoodsAfterTheUsualOnes() async {
         let catalog = NutritionCatalogService.shared
+        await catalog.loadReference()
         // A French cheese the USDA list doesn't have.
         let comte = catalog.searchEverything("comté")
         XCTAssertTrue(comte.contains { $0.source == .reference && $0.dataset == "ciqual" })
@@ -46,8 +48,10 @@ final class ReferenceFoodsTests: XCTestCase {
         XCTAssertTrue(catalog.searchEverything("えだまめ").contains { $0.dataset == "mext" })
     }
 
-    func testVoiceSiriAndThePlanKeepReadingTheUsualFoodsOnly() {
+    func testVoiceSiriAndThePlanKeepReadingTheUsualFoodsOnly() async {
         let catalog = NutritionCatalogService.shared
+        await catalog.loadReference()
+        XCTAssertTrue(catalog.referenceLoaded)
         for word in ["bread", "rice", "cheese", "comté", "natto"] {
             XCTAssertFalse(catalog.searchLocal(word).contains { $0.source == .reference }, word)
             XCTAssertFalse(catalog.searchIngredients(word).contains { $0.source == .reference }, word)

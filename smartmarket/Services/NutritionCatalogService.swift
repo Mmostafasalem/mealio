@@ -48,8 +48,6 @@ final class NutritionCatalogService {
         let regional: [NutritionFood]
         let staticIndex: NutritionSearchIndex
         let foodsIndex: NutritionSearchIndex
-        var reference: [NutritionFood] = []
-        var referenceIndex = NutritionSearchIndex(foods: [])
         let failed: Bool
     }
     private static var preloaded: Preloaded?
@@ -58,10 +56,8 @@ final class NutritionCatalogService {
         let loaded = try? NutritionDatabase.load()
         let foods = loaded ?? []
         let regional = NutritionDatabase.loadRegional()
-        let reference = NutritionDatabase.loadReference()
         return Preloaded(foods: foods, regional: regional, staticIndex: NutritionSearchIndex(foods: regional + foods),
-                         foodsIndex: NutritionSearchIndex(foods: foods), reference: reference,
-                         referenceIndex: NutritionSearchIndex(foods: reference), failed: loaded == nil)
+                         foodsIndex: NutritionSearchIndex(foods: foods), failed: loaded == nil)
     }
 
     /// Reads the catalogue in the background and then creates the shared service, so the
@@ -70,7 +66,8 @@ final class NutritionCatalogService {
         guard !isLoaded, preloaded == nil else { return }
         let built = await Task.detached(priority: .utility) { buildPreloaded() }.value
         if !isLoaded { preloaded = built }
-        _ = shared
+        // The other countries' tables are bigger than the USDA list: read after it, never awaited.
+        Task { await shared.loadReference() }
     }
     private let defaults: UserDefaults
     private let session: URLSession
@@ -95,8 +92,6 @@ final class NutritionCatalogService {
         regionalDishes = data.regional
         staticIndex = data.staticIndex
         foodsIndex = data.foodsIndex
-        referenceFoods = data.reference
-        referenceIndex = data.referenceIndex
         if data.failed { loadError = "The offline food database could not be opened. Product search is still available." }
         reloadSaved()
         if defaults === UserDefaults.standard { Self.isLoaded = true }
@@ -156,12 +151,33 @@ final class NutritionCatalogService {
         if id.hasPrefix("cookbook:") { return CookbookLibrary.recipe(id: String(id.dropFirst("cookbook:".count)))?.servingFood }
         return customFoods.first { $0.id == id } ?? savedProducts.first { $0.id == id }
             ?? regionalDishes.first { $0.id == id } ?? foods.first { $0.id == id }
-            ?? (id.hasPrefix("reference:") ? referenceFoods.first { $0.id == id } : nil)
+            ?? (id.hasPrefix("reference:") ? (referenceLoaded ? referenceFoods : NutritionDatabase.loadReference()).first { $0.id == id } : nil)
     }
     func searchLocal(_ query: String) -> [NutritionFood] { Self.merged(ownIndex.search(query), staticIndex.search(query)) }
+    private(set) var referenceLoaded = false
+    private var referenceLoading: Task<Void, Never>?
+    /// Reads and indexes the other countries' tables off the main thread, once. Nothing waits for
+    /// it on the main thread: until it is done the logger's search shows the usual foods only.
+    func loadReference() async {
+        if referenceLoaded { return }
+        if let referenceLoading { return await referenceLoading.value }
+        let task = Task { [weak self] in
+            let built = await Task.detached(priority: .utility) { () -> ([NutritionFood], NutritionSearchIndex) in
+                let foods = NutritionDatabase.loadReference()
+                return (foods, NutritionSearchIndex(foods: foods))
+            }.value
+            guard let self else { return }
+            self.referenceFoods = built.0
+            self.referenceIndex = built.1
+            self.referenceLoaded = true
+        }
+        referenceLoading = task
+        await task.value
+    }
     /// The food logger's search: `searchLocal`, plus the other countries' food tables. Their best
     /// matches always get a place (up to `Self.referencePlaces`), after the USDA and regional ones.
     func searchEverything(_ query: String, limit: Int = 60) -> [NutritionFood] {
+        if !referenceLoaded { Task { await loadReference() } }
         let usual = Self.merged(ownIndex.search(query), staticIndex.search(query), limit: limit)
         let extra = referenceIndex.search(query, limit: limit)
         guard !extra.isEmpty else { return usual }
