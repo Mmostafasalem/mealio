@@ -8,9 +8,18 @@ own recipes. The recipes are Nourlo's; cooks vary, so the app labels the
 result an estimate.
 
 Run again after editing DISHES or the USDA catalogue:  python3 scripts/build-regional-dishes.py
+
+More dishes live in scripts/regional/<region>.py, one file per region, each with the same three
+names as here: I (extra USDA ingredients), DISHES and, optionally, READABLE. They are read in
+file-name order after this file's own.
+
+    python3 scripts/build-regional-dishes.py --find lamb shoulder raw   # USDA records with these words
+    python3 scripts/build-regional-dishes.py --check scripts/regional/egypt.py
+        # this file's dishes plus that one file: every rule checked, values printed, nothing written
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -690,8 +699,30 @@ READABLE = {  # how an ingredient is named in the short "made with" line
 }
 SILENT = {'salt', 'water', 'yeast', 'cumin'}
 
+EXTRA = ROOT / 'scripts/regional'
 
-def build():
+
+def load_extra(paths):
+    """Adds the ingredients and dishes of the region files to I, DISHES and READABLE."""
+    added = []
+    for path in paths:
+        scope = {'LT': LT, 'ME': ME}
+        exec(compile(Path(path).read_text(encoding='utf-8'), str(path), 'exec'), scope)
+        for key, record in scope.get('I', {}).items():
+            if key in I and I[key] != record:
+                raise SystemExit(f'{path}: ingredient {key} is already {I[key]}')
+            I[key] = record
+        READABLE.update(scope.get('READABLE', {}))
+        DISHES.extend(scope['DISHES'])
+        added.extend(d[0] for d in scope['DISHES'])
+    return added
+
+
+CHECKING = sys.argv[sys.argv.index('--check') + 1] if '--check' in sys.argv[:-1] else None
+CHECKED = load_extra([CHECKING] if CHECKING else sorted(EXTRA.glob('*.py')))
+
+
+def build(write=True):
     catalog = {f['sourceID']: f for f in json.loads(CATALOG.read_text())['foods']}
     for key, (identifier, name) in I.items():
         record = catalog.get(identifier)
@@ -700,11 +731,21 @@ def build():
         if record['basis'] != 'g':
             raise SystemExit(f'Ingredient {key} is not measured per 100 g')
 
-    foods, seen = [], set()
+    foods, seen, seen_names = [], set(), {}
     for slug, name, cuisine, names, recipe, finished, method in DISHES:
-        if not SLUG.match(slug) or slug in seen:
+        if not SLUG.match(slug) or slug in seen or len(slug) > 60:
             raise SystemExit(f'Bad or repeated id: {slug}')
         seen.add(slug)
+        if cuisine not in (LT, ME):
+            raise SystemExit(f'{slug}: cuisine must be LT or ME')
+        if name.lower() in seen_names:
+            raise SystemExit(f'{slug}: the name "{name}" is already used by {seen_names[name.lower()]}')
+        seen_names[name.lower()] = slug
+        if not names or not method.strip():
+            raise SystemExit(f'{slug}: needs search names and a note on how the finished weight was reached')
+        unknown = [key for key in recipe if key not in I]
+        if unknown:
+            raise SystemExit(f'{slug}: unknown ingredients {unknown}')
         total_in = sum(recipe.values())
         # A finished dish weighs between a third of what went in and all of it: nothing here gains weight.
         if not (total_in * 0.33 <= finished <= total_in + 0.5):
@@ -737,6 +778,8 @@ def build():
             'finishedWeightG': finished,
         })
     foods.sort(key=lambda f: f['name'])
+    if not write:
+        return foods
     OUTPUT.write_text(json.dumps({
         'release': 'Nourlo regional dishes, November 2026',
         'method': 'Each value is calculated from a typical recipe: the sum of its ingredients\' USDA values '
@@ -748,7 +791,15 @@ def build():
 
 
 if __name__ == '__main__':
-    built = build()
-    print(f'Wrote {len(built)} dishes to {OUTPUT.relative_to(ROOT)}')
-    for food in built:
+    if '--find' in sys.argv:
+        words = [w.lower() for w in sys.argv[sys.argv.index('--find') + 1:]]
+        found = [f for f in json.loads(CATALOG.read_text())['foods'] if all(w in f['name'].lower() for w in words)]
+        for f in sorted(found, key=lambda f: len(f['name']))[:40]:
+            print(f"{f['sourceID']:>8} | {f['name']} | {f['kcal']} kcal P{f['protein']} C{f['carbs']} F{f['fat']}")
+        sys.exit()
+    built = build(write=not CHECKING)
+    shown = [f for f in built if f['sourceID'] in CHECKED] if CHECKING else built
+    print(f'Checked {len(shown)} dishes in {CHECKING}; nothing written' if CHECKING
+          else f'Wrote {len(built)} dishes to {OUTPUT.relative_to(ROOT)}')
+    for food in shown:
         print(f"  {food['kcal']:6.1f} kcal  P{food['protein']:5.1f} C{food['carbs']:5.1f} F{food['fat']:5.1f}  {food['name']}")
