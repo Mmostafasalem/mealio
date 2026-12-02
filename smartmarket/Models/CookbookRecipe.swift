@@ -320,7 +320,7 @@ nonisolated enum CookbookSuggester {
         }
     }
 
-    static let basicsNote = "Kitchen basics are assumed: salt, pepper, oil, water, sugar, flour, baking powder and soda, vinegar, stock, and dried spices and herbs. Everything else must be in My Stock."
+    static let basicsNote = "Kitchen basics are assumed: salt, pepper, oil, water, sugar, flour, baking powder and soda, vinegar, stock, and dried spices and herbs. Everything else must be At home."
 
     /// The line under a recipe's ingredients. "You have everything" only when every
     /// ingredient that isn't a basic or optional is in stock.

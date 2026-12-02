@@ -57,7 +57,7 @@ struct MealReviewSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(Color.surfaceGrouped.ignoresSafeArea())
-            .navigationTitle(entry.foodName)
+            .navigationTitle(entry.foodName.localizedForApp)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -111,7 +111,7 @@ struct PlannedMealReview: View {
             Section("Nutrition") {
                 if entry.macrosAvailable {
                     Text(String(localized: "\((entry.calories).formatted()) kcal · P \(Self.grams(entry.proteinG)) g · C \(Self.grams(entry.carbsG)) g · F \(Self.grams(entry.fatG)) g", bundle: .app))
-                    Text("Calculated from these ingredient portions. Review the preparation and quantities before logging. Logging removes these amounts from My Stock.")
+                    Text("Calculated from these ingredient portions. Review the preparation and quantities before logging. Logging takes these amounts from At home.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                 } else {
                     Text(String(localized: "\((entry.calories).formatted()) kcal · protein, carbs and fat not available", bundle: .app))
@@ -151,9 +151,13 @@ struct PlannedMealReview: View {
                 } else if let missing, !missing.isEmpty {
                     Section("Needed before cooking") {
                         ForEach(missing) { ingredient in
-                            Text(String(localized: "\(ingredient.food.name) · \(NumberText.amount(ingredient.amount)) \(ingredient.food.basis.rawValue) missing", bundle: .app))
+                            Text(String(localized: "\(ingredient.food.name.localizedForApp) · \(NumberText.amount(ingredient.amount)) \(ingredient.food.basis.rawValue) missing", bundle: .app))
                         }
-                        Button("Add missing ingredients to shopping list") { addMissing(missing) }
+                        // An icon, so the ink-coloured button doesn't read as one more line of text.
+                        Button { addMissing(missing) } label: {
+                            Label("Add missing ingredients to shopping list", systemImage: "cart.badge.plus")
+                                .fontWeight(.semibold)
+                        }
                             .accessibilityIdentifier("plannedMeal.addMissing")
                         Text("No store or price is assumed. After buying, tick it off on your shopping list to put it At home.")
                             .font(.footnote).foregroundStyle(Color.labelSecondary)
@@ -172,7 +176,7 @@ struct PlannedMealReview: View {
                             notice = Notice(text: "Logged. At home and today's totals are updated.", isError: false)
                         } catch { notice = Notice(text: error.localizedDescription, isError: true) }
                     } label: {
-                        Text("Log meal from stock").fontWeight(.semibold)
+                        Text("Log meal from At home").fontWeight(.semibold)
                     }
                     .disabled(logged || missing == nil || missing?.isEmpty == false || entry.stockOperationID == nil)
                     .accessibilityIdentifier("plannedMeal.logStock")
