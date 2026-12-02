@@ -289,6 +289,9 @@ struct RecipeImportView: View {
                 input
             }
         }
+        // The app's canvas behind both forms (they showed the system grey).
+        .scrollContentBackground(.hidden)
+        .background(Color.surfaceGrouped.ignoresSafeArea())
         .navigationTitle("Add a recipe")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -450,12 +453,16 @@ struct RecipeReviewView: View {
         Form {
             if let logged {
                 Section {
-                    Label(logged.entry.amount == 1
-                          ? String(localized: "Logged 1 serving of \(logged.food.name), \((logged.entry.calories).formatted()) kcal", bundle: .app)
-                          : String(localized: "Logged \(RecipeDraft.number(logged.entry.amount)) servings of \(logged.food.name), \((logged.entry.calories).formatted()) kcal", bundle: .app),
-                          systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(Color.ringProtein)
-                        .accessibilityIdentifier("recipe.done")
+                    // Ink text with a green tick: the ring green is 3.3:1 on white, too faint for text.
+                    Label {
+                        Text(logged.entry.amount == 1
+                             ? String(localized: "Logged 1 serving of \(logged.food.name), \((logged.entry.calories).formatted()) kcal", bundle: .app)
+                             : String(localized: "Logged \(RecipeDraft.number(logged.entry.amount)) servings of \(logged.food.name), \((logged.entry.calories).formatted()) kcal", bundle: .app))
+                            .foregroundStyle(Color.labelPrimary)
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.ringProtein)
+                    }
+                    .accessibilityIdentifier("recipe.done")
                     Text("Saved under Your dishes in Add Food, to log again.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                     Button("Undo") { undo(logged) }.accessibilityIdentifier("recipe.undo")
@@ -498,7 +505,7 @@ struct RecipeReviewView: View {
                         .toggleStyle(.spring)
                         .accessibilityIdentifier("recipe.useStock")
                 } footer: {
-                    Text("Takes the amounts you cooked (scaled) from the matching foods in stock. Undo puts them back.")
+                    Text("Takes the amounts you cooked (scaled) from the matching foods At home. Undo puts them back.")
                 }
                 if let problem {
                     Section { Label(problem, systemImage: "exclamationmark.circle.fill").foregroundStyle(Color.brandDanger) }

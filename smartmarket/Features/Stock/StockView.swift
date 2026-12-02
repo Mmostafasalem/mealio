@@ -109,7 +109,8 @@ struct StockView: View {
             })
         }
         .sheet(item: $selected) { item in
-            StockItemSheet(item: item, store: store)
+            // Remove goes through the list, so it gets the same Undo as a swipe.
+            StockItemSheet(item: item, store: store, onRemove: { remove(item) })
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(Radius.sheet)
         }
@@ -131,7 +132,7 @@ struct StockView: View {
             try? await Task.sleep(for: .seconds(6))
             withAnimation(reduceMotion ? .reducedFade : .snappyValue) { lastRemoved = nil }
         }
-        .alert("Could not update stock", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+        .alert("Couldn't update At home", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
     }
@@ -194,13 +195,14 @@ struct StockView: View {
 private struct StockItemSheet: View {
     let item: StockItem
     let store: StockStore
+    /// Removes the food and offers Undo on the list (DESIGN.md › Undo: no confirmation).
+    let onRemove: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var amount = ""
     @State private var remainingAmount = ""
     @State private var slot = MealSlot.suggested()
     @State private var expiry = Date()
     @State private var hasExpiry = false
-    @State private var confirmRemove = false
     @State private var errorMessage: String?
     private var value: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
     private var remainingValue: Double? { Double(remainingAmount.replacingOccurrences(of: ",", with: ".")) }
@@ -208,10 +210,10 @@ private struct StockItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(item.food.name.localizedForApp) {
+                Section("Log what you ate") {
                     Text(String(localized: "\(NumberText.amount(item.amount)) \(item.food.basis.rawValue) available", bundle: .app))
-                    TextField(String(localized: "Amount in \(item.food.basis.rawValue)", bundle: .app), text: $amount).keyboardType(.decimalPad)
-                        .accessibilityIdentifier("stock.amount")
+                    // A label beside the number: a bare "100" didn't say what it was.
+                    amountField(String(localized: "Amount in \(item.food.basis.rawValue)", bundle: .app), text: $amount, id: "stock.amount")
                     FlapSelect(title: "Meal", selection: $slot, options: MealSlot.allCases, label: \.title)
                     Button {
                         perform {
@@ -223,25 +225,21 @@ private struct StockItemSheet: View {
                     .disabled(value == nil || (value ?? 0) <= 0 || (value ?? 0) > item.amount)
                     .accessibilityIdentifier("stock.consume")
                 }
-                Section("Adjust stock") {
+                Section("Amount and use-by date") {
                     Text("Correct the total quantity or update it after buying more.")
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
-                    TextField(String(localized: "Total remaining in \(item.food.basis.rawValue)", bundle: .app), text: $remainingAmount).keyboardType(.decimalPad)
-                        .accessibilityIdentifier("stock.remainingAmount")
+                    amountField(String(localized: "Total remaining in \(item.food.basis.rawValue)", bundle: .app), text: $remainingAmount, id: "stock.remainingAmount")
                     Toggle("Use-by date", isOn: $hasExpiry)
                         .toggleStyle(.spring)
                     if hasExpiry { DatePicker("Date", selection: $expiry, displayedComponents: .date) }
-                    Button("Save remaining amount") {
+                    Button("Save changes") {
                         perform { try store.update(id: item.id, amount: remainingValue ?? 0, expiresAt: hasExpiry ? expiry : nil) }
                     }.disabled(remainingValue == nil || (remainingValue ?? 0) <= 0)
-                    Button("Remove from stock", role: .destructive) { confirmRemove = true }
-                        .confirmationDialog(String(localized: "Remove \(item.food.name) from your stock?", bundle: .app), isPresented: $confirmRemove,
-                                            titleVisibility: .visible) {
-                            Button("Remove", role: .destructive) { perform { try store.remove(id: item.id) } }
-                            Button("Cancel", role: .cancel) {}
-                        } message: {
-                            Text("Food you have already logged stays in your history.")
-                        }
+                    Button("Remove from At home", role: .destructive) {
+                        dismiss()
+                        onRemove()
+                    }
+                    .accessibilityIdentifier("stock.remove")
                 }
                 Section("Nutrition source") {
                     Text(item.food.sourceName)
@@ -254,8 +252,12 @@ private struct StockItemSheet: View {
                     }
                 }
             }
-            .navigationTitle("Stock details")
+            // The food's name, as the list row that opened it shows it.
+            .navigationTitle(item.food.name.localizedForApp)
             .navigationBarTitleDisplayMode(.inline)
+            // The app's canvas, as in the other sheets (it was the system grey).
+            .scrollContentBackground(.hidden)
+            .background(Color.surfaceGrouped.ignoresSafeArea())
             // Done closes on the trailing side, as in the app's other sheets.
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.fontWeight(.semibold) } }
             .onAppear {
@@ -267,6 +269,18 @@ private struct StockItemSheet: View {
             }
         }
     }
+    private func amountField(_ label: String, text: Binding<String>, id: String) -> some View {
+        LabeledContent {
+            TextField(label, text: text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .accessibilityIdentifier(id)
+        } label: {
+            Text(label)
+        }
+    }
+
     private func perform(_ action: () throws -> Void) {
         do { try action(); dismiss() } catch { errorMessage = error.localizedDescription }
     }

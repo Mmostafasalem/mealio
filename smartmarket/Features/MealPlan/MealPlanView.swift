@@ -9,8 +9,6 @@ struct MealPlanView: View {
     @State private var expandGroup = ExpandCardGroup()
     /// Last title shown per meal slot, so only titles a new plan changed decode.
     @State private var titleMemory = ScrambleMemory()
-    /// Which way the last day change went, so the day slides in from that side.
-    @State private var movingForward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("aiSharingConsent_v1") private var aiSharingConsent = false
     @AppStorage("ownerAISharingConsent_v1") private var ownerAISharingConsent = false
@@ -129,7 +127,6 @@ struct MealPlanView: View {
 
     private func select(_ day: Int) {
         guard day != vm.selectedDay, (0..<7).contains(day) else { return }
-        movingForward = day > vm.selectedDay
         // Each day's meals start folded; the open one belonged to the old day.
         expandGroup.show(nil, animated: false)
         withAnimation(reduceMotion ? .reducedFade : .smoothCard) { vm.selectedDay = day }
@@ -634,7 +631,7 @@ private struct MealEntryRow: View {
                 .id(TourTarget.reviewRecipe)
                 .tourTarget(.reviewRecipe)
             if let missing, !missing.isEmpty, entry.stockOperationID != nil {
-                actionButton("Add missing ingredients to checklist", systemImage: "cart.badge.plus", prominent: false) {
+                actionButton("Add missing ingredients to shopping list", systemImage: "cart.badge.plus", prominent: false) {
                     if MealReviewSheet.addMissingToGroceries(entry: entry, missing: missing) {
                         addedNotice = "Missing quantities added to your shopping list."
                         addedTrigger.toggle()
@@ -768,7 +765,7 @@ private struct RecommendationsSection: View {
                     onAddAll(remaining)
                     remaining = []
                 } label: {
-                    Label("Add all to checklist", systemImage: "cart.badge.plus")
+                    Label("Add all to shopping list", systemImage: "cart.badge.plus")
                         .font(.subheadline).fontWeight(.semibold)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(Color.labelPrimary)

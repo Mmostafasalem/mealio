@@ -138,7 +138,7 @@ struct CookWithWhatIHaveView: View {
     }
 
     private func details(_ recipe: CookbookRecipe, have: Int) -> String {
-        var parts = [String(localized: "\(have) of \(recipe.keyIngredients.count) in stock", bundle: .app)]
+        var parts = [String(localized: "\(have) of \(recipe.keyIngredients.count) At home", bundle: .app)]
         if let m = recipe.minutes { parts.append(String(localized: "\(m) min", bundle: .app)) }
         parts.append(String(localized: "\((Int(recipe.perServing.kcal)).formatted()) kcal a serving", bundle: .app))
         return parts.joined(separator: " · ")
@@ -356,7 +356,7 @@ enum IngredientState: String, Equatable {
 
     var spoken: String {
         switch self {
-        case .have: return "in stock"
+        case .have: return "At home"
         case .missing: return "missing"
         case .basic: return "kitchen basic, assumed in your kitchen"
         case .optional: return "optional"
@@ -407,7 +407,7 @@ struct CookedRecipeSheet: View {
                         }
                     }
                 } footer: {
-                    Text("Takes the whole recipe's amounts from the matching foods in stock. Kitchen basics are left alone. Undo puts them back.")
+                    Text("Takes the whole recipe's amounts from the matching foods At home. Kitchen basics are left alone. Undo puts them back.")
                 }
 
             }
