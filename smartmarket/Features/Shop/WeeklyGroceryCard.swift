@@ -87,7 +87,10 @@ struct WeeklyGroceryCard: View {
                     ForEach(plan.lines) { line in
                         HStack(spacing: Spacing.sm) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(line.quantity > 1 ? "\(line.item.name) × \(line.quantity)" : line.item.name)
+                                // The food's name in the app's language (a literal with the name in it
+                                // would look up "%@ × %lld" and leave the name in English).
+                                Text(verbatim: line.quantity > 1 ? "\(line.item.name.localizedForApp) × \(line.quantity)"
+                                                                 : line.item.name.localizedForApp)
                                     .font(.subheadline.weight(.medium))
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(line.reason.rawValue).font(.caption).foregroundStyle(Color.labelSecondary)
@@ -106,7 +109,7 @@ struct WeeklyGroceryCard: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(String(localized: "Remove \(line.item.name) from the suggestions", bundle: .app))
+                            .accessibilityLabel(String(localized: "Remove \(line.item.name.localizedForApp) from the suggestions", bundle: .app))
                         }
                         .padding(.vertical, 2)
                         if line.id != plan.lines.last?.id { Divider() }
