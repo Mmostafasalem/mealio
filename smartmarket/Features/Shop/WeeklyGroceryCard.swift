@@ -10,6 +10,7 @@ struct WeeklyGroceryCard: View {
     /// Bumped when Profile changes the diet or the favourite foods, so the list is rebuilt.
     @State private var profileRevision = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var plan: GroceryPlan {
         _ = profileRevision
@@ -85,7 +86,12 @@ struct WeeklyGroceryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
                     ForEach(plan.lines) { line in
-                        HStack(spacing: Spacing.sm) {
+                        // At accessibility sizes the price and × go under the name, which
+                        // otherwise broke into one word a line ("Free- range Eggs").
+                        let large = dynamicTypeSize.isAccessibilitySize
+                        let rowLayout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                                              : AnyLayout(HStackLayout(spacing: Spacing.sm))
+                        rowLayout {
                             VStack(alignment: .leading, spacing: 2) {
                                 // The food's name in the app's language (a literal with the name in it
                                 // would look up "%@ × %lld" and leave the name in English).
@@ -95,21 +101,24 @@ struct WeeklyGroceryCard: View {
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(line.reason.rawValue).font(.caption).foregroundStyle(Color.labelSecondary)
                             }
-                            Spacer(minLength: Spacing.sm)
-                            Text(Money.format(eur: line.price)).font(.subheadline).monospacedDigit()
-                                .lineLimit(1).fixedSize()
-                            Button {
-                                withAnimation(reduceMotion ? .reducedFade : .snappyValue) { _ = removed.insert(line.item.id) }
-                            } label: {
-                                // The mark stays small; the tap area is 44 pt and ends on the card's edge.
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.body)
-                                    .foregroundStyle(Color.labelTertiary)
-                                    .frame(width: 44, height: 44, alignment: .trailing)
-                                    .contentShape(Rectangle())
+                            if !large { Spacer(minLength: Spacing.sm) }
+                            HStack(spacing: Spacing.sm) {
+                                Text(Money.format(eur: line.price)).font(.subheadline).monospacedDigit()
+                                    .lineLimit(1).fixedSize()
+                                if large { Spacer(minLength: Spacing.sm) }
+                                Button {
+                                    withAnimation(reduceMotion ? .reducedFade : .snappyValue) { _ = removed.insert(line.item.id) }
+                                } label: {
+                                    // The mark stays small; the tap area is 44 pt and ends on the card's edge.
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.body)
+                                        .foregroundStyle(Color.labelTertiary)
+                                        .frame(width: 44, height: 44, alignment: .trailing)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(String(localized: "Remove \(line.item.name.localizedForApp) from the suggestions", bundle: .app))
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(String(localized: "Remove \(line.item.name.localizedForApp) from the suggestions", bundle: .app))
                         }
                         .padding(.vertical, 2)
                         if line.id != plan.lines.last?.id { Divider() }

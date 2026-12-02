@@ -137,7 +137,8 @@ struct StoreBrowserView: View {
                     budgetError = nil
                     showBudgetEditor = true
                 } label: {
-                    Label("Edit", systemImage: "slider.horizontal.3")
+                    // A pencil: the budget is typed now, not set on a slider.
+                    Label("Edit", systemImage: "pencil")
                         .fixedSize(horizontal: true, vertical: false)
                         .font(.caption).fontWeight(.semibold)
                         .padding(.horizontal, Spacing.md).padding(.vertical, Spacing.sm)
@@ -151,6 +152,8 @@ struct StoreBrowserView: View {
                 .accessibilityLabel("Edit weekly budget")
                 .accessibilityIdentifier("shop.editBudget")
             }
+            // Stacked at accessibility sizes, the header kept to its text width and sat centred.
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             // Progress bar
             GeometryReader { geo in
@@ -273,7 +276,8 @@ struct StoreBrowserView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // Full height at accessibility sizes, where half a screen shows only the title and the field.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
     }
 }

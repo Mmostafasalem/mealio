@@ -77,7 +77,7 @@ final class ShoppingListModel {
         }
         guard asksToPutAtHome, let bought = cart.line(line.id), let (amount, unit) = cart.atHomeAmount(for: bought) else { return }
         dismissUndo()
-        offer = Offer(lineID: line.id, name: line.name, amount: Self.amountText(amount, unit: unit))
+        offer = Offer(lineID: line.id, name: line.name.localizedForApp, amount: Self.amountText(amount, unit: unit))
         scheduleHide()
     }
 
@@ -100,7 +100,7 @@ final class ShoppingListModel {
         if expandedRow == line.id { expandedRow = nil }
         let removal = cart.removeLines([line.id])
         guard !removal.isEmpty else { return }
-        showUndo(String(localized: "\(line.name) removed", bundle: .app), symbol: "trash.fill") { [cart] in cart.restore(removal) }
+        showUndo(String(localized: "\(line.name.localizedForApp) removed", bundle: .app), symbol: "trash.fill") { [cart] in cart.restore(removal) }
     }
 
     /// "Clear list": at once, no confirmation; Undo brings back every line, amount and tick (N13).
@@ -172,7 +172,7 @@ final class ShoppingListModel {
             for item in aisle.lines {
                 let amount = item.amountText ?? "\(item.quantity) ×"
                 let price = item.priceKnown == false ? "" : " · " + Money.format(eur: item.lineTotal)
-                lines.append("\(item.isBought ? "[x]" : "[ ]") \(amount) \(item.name)\(price)")
+                lines.append("\(item.isBought ? "[x]" : "[ ]") \(amount) \(item.name.localizedForApp)\(price)")
             }
             lines.append("")
         }
@@ -266,14 +266,16 @@ struct ShoppingListRow: View {
                 details {
                     nameBlock
                     if !large { Spacer(minLength: Spacing.xs) }
-                    HStack(spacing: Spacing.sm) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         amountButton
+                        // At accessibility sizes the price may wrap: kept on one line it made
+                        // "150 g Price unknown" wider than the screen and pushed the page off its edges.
                         Text(priceText)
                             .font(.subheadline.monospacedDigit())
                             .foregroundStyle(line.isBought ? Color.labelSecondary : Color.labelPrimary)
                             .strikethrough(line.isBought && line.priceKnown != false, color: Color.labelSecondary)
-                            .lineLimit(1)
-                            .fixedSize()
+                            .lineLimit(large ? 3 : 1)
+                            .fixedSize(horizontal: !large, vertical: large)
                             .accessibilityLabel(estimated && line.priceKnown != false
                                                 ? String(localized: "About \(Money.spoken(eur: line.lineTotal))", bundle: .app) : priceText)
                     }
@@ -282,6 +284,8 @@ struct ShoppingListRow: View {
             .frame(minHeight: 56)
             if isExpanded && line.amountText == nil { stepper }
         }
+        // Full width at every text size (stacked, the row shrank the aisle card to its text).
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, Spacing.xs)
         .contentShape(Rectangle())
         .contextMenu {
@@ -350,7 +354,7 @@ struct ShoppingListRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Amount of \(line.name)", bundle: .app))
+            .accessibilityLabel(String(localized: "Amount of \(line.name.localizedForApp)", bundle: .app))
             .accessibilityValue("\(line.quantity)")
             .accessibilityHint(isExpanded ? "Hides minus and plus" : "Shows minus and plus")
             .accessibilityAdjustableAction { direction in
@@ -365,14 +369,19 @@ struct ShoppingListRow: View {
             Text(amountLabel)
                 .font(.subheadline)
                 .foregroundStyle(Color.labelSecondary)
-                .lineLimit(1)
-                .fixedSize()
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: dynamicTypeSize.isAccessibilitySize)
         }
     }
 
     /// The neutral − / + (N11): ink on the grey fill, only for the row that asked for it.
     private var stepper: some View {
-        HStack(spacing: Spacing.sm) {
+        // Side by side when they fit; at accessibility sizes Remove goes under the − / +
+        // instead of breaking into "Re-move".
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.sm))
+        return layout {
             HStack(spacing: 0) {
                 stepButton("minus", label: "Decrease", enabled: line.quantity > 1) { setQuantity(line.quantity - 1) }
                 Text("\(line.quantity)")
@@ -386,19 +395,20 @@ struct ShoppingListRow: View {
                 }
             }
             .background(Color.surfaceSecondary, in: Capsule())
-            Spacer(minLength: Spacing.sm)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
             Button(role: .destructive, action: remove) {
                 Label("Remove", systemImage: "trash")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.brandDanger)
+                    .lineLimit(1)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Remove \(line.name)", bundle: .app))
+            .accessibilityLabel(String(localized: "Remove \(line.name.localizedForApp)", bundle: .app))
             .accessibilityIdentifier("shoppingList.remove." + line.catalogId)
         }
-        .padding(.leading, 44 + Spacing.md)
+        .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : 44 + Spacing.md)
         .padding(.bottom, Spacing.xs)
         .transition(.opacity)
     }
@@ -432,11 +442,16 @@ private struct ReasonLabelStyle: LabelStyle {
 /// "Estimated total" and what's left of the weekly budget (budget − total = left).
 struct ShoppingListSummary: View {
     @State private var cart = ShoppingCartService.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let over = cart.budgetRemaining < 0
         let left = Money.formatRemaining(budgetEUR: cart.weeklyBudget, spentEUR: cart.total)
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+        // Stacked at accessibility sizes, so "left" isn't squeezed into a narrow column.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.md))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(cart.cartItems.contains { $0.priceKnown == false } ? "Known estimates only" : "Estimated total")
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
@@ -446,7 +461,7 @@ struct ShoppingListSummary: View {
                     .contentTransition(.numericText())
             }
             .accessibilityElement(children: .combine)
-            Spacer(minLength: Spacing.sm)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
             HStack(spacing: Spacing.xs) {
                 if over {
                     Image(systemName: "exclamationmark.circle.fill").accessibilityHidden(true)
@@ -459,6 +474,7 @@ struct ShoppingListSummary: View {
             .foregroundStyle(over ? Color.brandDanger : Color.labelSecondary)
         }
         .padding(Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .premiumCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("shoppingList.summary")
@@ -491,6 +507,12 @@ struct ShoppingListBottomBar: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Spacing.md) { offerText(offer); Spacer(minLength: 0); offerButtons }
             VStack(alignment: .leading, spacing: Spacing.sm) { offerText(offer); HStack { Spacer(minLength: 0); offerButtons } }
+            // Accessibility sizes: the two buttons one above the other, so the card stays on screen.
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                offerText(offer)
+                VStack(alignment: .trailing, spacing: 0) { putAtHomeButton; notNowButton }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.md)
@@ -515,29 +537,34 @@ struct ShoppingListBottomBar: View {
     }
 
     private var offerButtons: some View {
-        HStack(spacing: Spacing.xs) {
-            Button("Not now") { model.skipOffer() }
-                .font(.subheadline)
-                .foregroundStyle(Color.surfaceGrouped)
-                .padding(.horizontal, Spacing.sm)
+        HStack(spacing: Spacing.xs) { notNowButton; putAtHomeButton }
+            .fixedSize()
+    }
+
+    private var notNowButton: some View {
+        Button("Not now") { model.skipOffer() }
+            .font(.subheadline)
+            .foregroundStyle(Color.surfaceGrouped)
+            .padding(.horizontal, Spacing.sm)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("shoppingList.notNow")
+    }
+
+    private var putAtHomeButton: some View {
+        Button { model.putOfferAtHome() } label: {
+            Text("Put At home")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.labelPrimary)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.surfaceGrouped, in: Capsule())
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("shoppingList.notNow")
-            Button { model.putOfferAtHome() } label: {
-                Text("Put At home")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.labelPrimary)
-                    .padding(.horizontal, Spacing.md)
-                    .padding(.vertical, Spacing.sm)
-                    .background(Color.surfaceGrouped, in: Capsule())
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(ScalePressStyle())
-            .accessibilityIdentifier("shoppingList.putAtHome")
         }
-        .fixedSize()
+        .buttonStyle(ScalePressStyle())
+        .accessibilityIdentifier("shoppingList.putAtHome")
     }
 }
 
