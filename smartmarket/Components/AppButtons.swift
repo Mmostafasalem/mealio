@@ -52,6 +52,8 @@ struct PrimaryButton: View {
         .buttonStyle(ScalePressStyle())
         .disabled(isLoading)
         .accessibilityAddTraits(.isButton)
+        // Says it is busy, like `SecondaryButton` (the loader alone is silent).
+        .accessibilityValue(isLoading ? Text("Loading") : Text(""))
     }
 }
 

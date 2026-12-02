@@ -372,7 +372,8 @@ private struct ChatBubble: View {
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeightChange($0) }
             } else {
-                Text(message.content)
+                // What was typed or answered, never looked up as interface text.
+                Text(verbatim: message.content)
                     .modifier(BubbleText(isUser: isUser))
                     .background(
                         isUser ? Color.dullPink : Color.surfaceElevated,

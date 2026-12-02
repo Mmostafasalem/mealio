@@ -373,6 +373,9 @@ struct WeightStepView: View {
                                                 : WeightRuler.kilograms(fromPounds: number.rounded())
                     }
                 }
+                // On the question's leading edge, as on the height screen (it sat centred here).
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.xl)
                 Spacer()
                 OnboardingReadout(number: WeightRuler.number(vm.weight, unit), unit: unit.suffix)
                 WeightRuler(kilograms: $vm.weight, unit: unit)

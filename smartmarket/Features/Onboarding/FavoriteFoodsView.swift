@@ -221,7 +221,9 @@ struct FavoriteFoodsView: View {
     private var searchField: some View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: "magnifyingglass").foregroundStyle(Color.labelSecondary)
-            TextField(String(localized: "Search \(CatalogItem.countText(vm.showsHiddenFoods ? CatalogItem.all.count : vm.offeredItems.count)) foods", bundle: .app), text: $vm.foodSearchQuery)
+            // The hint in secondary ink: the system placeholder grey is under 2:1 on white.
+            let hint = String(localized: "Search \(CatalogItem.countText(vm.showsHiddenFoods ? CatalogItem.all.count : vm.offeredItems.count)) foods", bundle: .app)
+            TextField(text: $vm.foodSearchQuery, prompt: Text(verbatim: hint).foregroundStyle(Color.labelSecondary)) { Text(verbatim: hint) }
                 .accessibilityIdentifier("favorites.search")
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -514,7 +516,7 @@ private struct FoodChip: View {
         .sensoryFeedback(.selection, trigger: isSelected)
         .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .accessibilityIdentifier("favorite.item.\(item.id)")
-        .accessibilityLabel(item.name + (isStarred && isSelected ? ", starred" : "") + FoodDietMark.spoken(hiddenBy))
+        .accessibilityLabel(FoodChipSpeech.name(item, starred: isStarred && isSelected) + FoodDietMark.spoken(hiddenBy))
         .accessibilityHint(hiddenBy.isEmpty ? "" : "Your diet hides this food. Adds it anyway.")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -558,7 +560,7 @@ private struct ListChip: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("favorite.item.\(item.id)")
-            .accessibilityLabel(item.name + (isStarred ? ", starred" : ""))
+            .accessibilityLabel(FoodChipSpeech.name(item, starred: isStarred))
             .accessibilityHint(isSelected ? "Takes it off your list" : "Puts it back on your list")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
@@ -569,6 +571,15 @@ private struct ListChip: View {
         .sensoryFeedback(.selection, trigger: isSelected)
         .animation(reduceMotion ? .reducedFade : .snappyValue, value: isSelected)
         .animation(reduceMotion ? nil : .snappyValue, value: isStarred)
+    }
+}
+
+/// What VoiceOver says for a food chip: the name in the app's language, and "starred" as part
+/// of one translated sentence (an English ", starred" was glued on before).
+private enum FoodChipSpeech {
+    static func name(_ item: CatalogItem, starred: Bool) -> String {
+        let name = item.name.localizedForApp
+        return starred ? String(localized: "\(name), starred", bundle: .app) : name
     }
 }
 

@@ -55,4 +55,21 @@ extension View {
     func navigationTitle(_ title: String) -> some View {
         navigationTitle(Text(verbatim: AppLocalization.translate(title)))
     }
+
+    // VoiceOver's words too: a label, hint or value passed as a `String` (an option's title, a
+    // pill's hint) was read in English in every language, though the same words show translated.
+    @_disfavoredOverload
+    func accessibilityLabel(_ label: String) -> ModifiedContent<Self, AccessibilityAttachmentModifier> {
+        accessibilityLabel(Text(verbatim: AppLocalization.translate(label)))
+    }
+
+    @_disfavoredOverload
+    func accessibilityHint(_ hint: String) -> ModifiedContent<Self, AccessibilityAttachmentModifier> {
+        accessibilityHint(Text(verbatim: AppLocalization.translate(hint)))
+    }
+
+    @_disfavoredOverload
+    func accessibilityValue(_ value: String) -> ModifiedContent<Self, AccessibilityAttachmentModifier> {
+        accessibilityValue(Text(verbatim: AppLocalization.translate(value)))
+    }
 }

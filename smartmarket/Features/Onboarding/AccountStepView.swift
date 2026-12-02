@@ -72,8 +72,8 @@ struct AccountStepView: View {
                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     // On the cards' leading edge (a short line was centred in the stack).
+                    // Exactly on it: an extra 4 pt inset left it off the cards' edge.
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Spacing.xs)
             }
             .task { if !account.isSignedIn { await account.prepare() } }
         } footer: {

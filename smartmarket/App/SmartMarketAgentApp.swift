@@ -84,7 +84,7 @@ struct SmartMarketAgentApp: App {
                     VStack(spacing: 6) {
                         Text(PrivateSyncService.shared.status).font(.footnote)
                         HStack(spacing: 24) {
-                            Button("Retry iCloud Deletion") { Task { await PrivateSyncService.shared.sync() } }
+                            Button("Retry iCloud deletion") { Task { await PrivateSyncService.shared.sync() } }
                                 .disabled(PrivateSyncService.shared.isSyncing)
                             // For someone who changed Apple Account or left iCloud: the copy can't be reached from here.
                             Button("Stop trying", role: .destructive) { PrivateSyncService.shared.abandonPendingDeletion() }
