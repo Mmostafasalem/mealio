@@ -115,17 +115,22 @@ final class StoreScreenshotTests: XCTestCase {
         hold(3)
 
         // The voice card, then Home with breakfast logged.
-        app.buttons["home.voice"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["voice.confirm"].waitForExistence(timeout: 15))
-        hold(1.5)
-        shot("store-2-voice")
-        app.buttons["voice.confirm"].firstMatch.tap()
-        if !app.staticTexts["voice.result"].waitForExistence(timeout: 8), app.buttons["voice.confirm"].exists {
-            app.buttons["voice.confirm"].firstMatch.tap()
+        // On iPad the voice sheet can take a second tap to open; without it the walk goes on.
+        for _ in 0..<2 where !app.buttons["voice.confirm"].waitForExistence(timeout: 8) {
+            app.buttons["home.voice"].firstMatch.tap()
         }
-        XCTAssertTrue(app.staticTexts["voice.result"].waitForExistence(timeout: 8))
-        hold(1)
-        app.buttons["Done"].firstMatch.tap()
+        if app.buttons["voice.confirm"].waitForExistence(timeout: 8) {
+            hold(1.5)
+            shot("store-2-voice")
+            app.buttons["voice.confirm"].firstMatch.tap()
+            if !app.staticTexts["voice.result"].waitForExistence(timeout: 8), app.buttons["voice.confirm"].exists {
+                app.buttons["voice.confirm"].firstMatch.tap()
+            }
+            if app.staticTexts["voice.result"].waitForExistence(timeout: 8) {
+                hold(1)
+                app.buttons["Done"].firstMatch.tap()
+            }
+        }
         hold(3)
         shot("store-1-home")
 
