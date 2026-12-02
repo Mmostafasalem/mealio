@@ -243,7 +243,8 @@ struct WorkoutBuilderView: View {
         }
         let workout = Workout(id: editing?.id ?? UUID(),
                               title: name.isEmpty ? String(localized: "My \(kind.title.lowercased()) workout", bundle: .app) : name,
-                              summary: "Built by you · \(items.count) exercise\(items.count == 1 ? "" : "s")",
+                              summary: items.count == 1 ? String(localized: "Built by you · 1 exercise", bundle: .app)
+                                                        : String(localized: "Built by you · \(items.count) exercises", bundle: .app),
                               kind: kind, level: editing?.level ?? .intermediate, durationMinutes: minutes,
                               warmup: editing?.warmup ?? "5 minutes of easy movement to warm up.",
                               cooldown: editing?.cooldown ?? "A few minutes of easy stretching.",
