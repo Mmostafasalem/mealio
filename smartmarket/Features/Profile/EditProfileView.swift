@@ -25,7 +25,9 @@ struct EditProfileView: View {
                 ProfileAvatar(size: 112, name: fullName)
                     .shadow(color: Elevation.high.color, radius: Elevation.high.radius, y: Elevation.high.y)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, Spacing.xs)
+                    // Room for the shadow (blur 16, y 6): the row cut it off in a straight line.
+                    .padding(.top, Spacing.sm)
+                    .padding(.bottom, Spacing.xl)
                     .listRowBackground(Color.clear)
             }
 

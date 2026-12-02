@@ -32,12 +32,13 @@ struct GoalsTargetsPage: View {
             }
 
             Section("Your body and goal") {
-                MetricTile(title: "Calories your body uses at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
+                MetricTile(title: "Calories your body uses at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame")
                 NavigationLink {
                     EditGoalView(vm: vm)
                 } label: {
                     LabeledContent {
-                        Text(vm.profile.weightGoal.displayName)
+                        // Secondary like every other row value (the link drew it in ink).
+                        Text(vm.profile.weightGoal.displayName).foregroundStyle(Color.labelSecondary)
                     } label: {
                         Label("Goal", systemImage: "arrow.up.forward")
                     }
@@ -100,7 +101,10 @@ struct FoodDietPage: View {
             .onChange(of: weekStartDay) { _, _ in WeeklyReset.startDayChanged() }
             NavigationLink { MealSplitView() } label: {
                 let split = (try? JSONDecoder().decode(MealSplit.self, from: mealSplitData)).flatMap { $0.isValid ? $0 : nil } ?? .balanced
-                LabeledContent("Daily calorie split", value: MealSplit.presets.first { $0.split == split }?.name ?? "Your own")
+                LabeledContent("Daily calorie split") {
+                    Text(MealSplit.presets.first { $0.split == split }?.name ?? "Your own")
+                        .foregroundStyle(Color.labelSecondary)
+                }
             }
             .accessibilityIdentifier("profile.mealSplit")
             Toggle("Ask to empty the shopping list and At home each week", isOn: $weeklyResetAsk)
@@ -184,7 +188,12 @@ struct AIAccountPage: View {
     var body: some View {
         List {
             Section {
-                Toggle("Online AI for chat and recipes", isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent)
+                Toggle(isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent) {
+                    // With an icon, so its name lines up with Privacy policy under it.
+                    Label("Online AI for chat and recipes", systemImage: "sparkles")
+                        // Takes the row's width; beside the switch's spacer it wrapped at half.
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                     .toggleStyle(.spring)
                     .accessibilityIdentifier("profile.aiConsent")
                 NavigationLink {
@@ -286,10 +295,14 @@ struct DataICloudPage: View {
     private var syncSection: some View {
         Section {
             if sync.isAvailable {
-                Toggle("Sync with iCloud", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { sync.isEnabled },
                     set: { enabled in Task { await sync.setEnabled(enabled) } }
-                ))
+                )) {
+                    // With an icon, so its name lines up with What's synced and Apple Health.
+                    Label("Sync with iCloud", systemImage: "icloud")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 .toggleStyle(.spring)
                 .disabled(sync.isSyncing)
                 .accessibilityIdentifier("profile.icloudSync")
@@ -665,6 +678,7 @@ struct MetricTile: View {
         }
         .padding(.vertical, Spacing.xs)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value) \(unit)" as String)
+        // Translated parts: the English title was read out in every language.
+        .accessibilityLabel("\(title.localizedForApp): \(value) \(unit.localizedForApp)" as String)
     }
 }
