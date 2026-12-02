@@ -46,7 +46,8 @@ struct FeatureOffPrompt: View {
 
             VStack(spacing: Spacing.sm) {
                 Button(action: turnOn) {
-                    Text("Turn on \(feature.name)").primaryButtonLabel()
+                    // The feature's name in the app's language too ("Workouts einschalten" read half English).
+                    Text("Turn on \(feature.name.localizedForApp)").primaryButtonLabel()
                 }
                 .buttonStyle(ScalePressStyle())
                 .accessibilityIdentifier("featureOff.turnOn")

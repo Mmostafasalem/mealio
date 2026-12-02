@@ -32,7 +32,14 @@ struct SelectionOutline: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background(shape.fill(Color.progress.opacity(isSelected ? 0.1 : 0)))
+            // Over the item, not behind it: every chosen item has an opaque fill of its own
+            // (surface, tint), which hid a wash drawn behind it, leaving the 2.3:1 outline to
+            // carry "chosen" alone (DESIGN.md, Selection outline).
+            .overlay {
+                shape.fill(Color.progress.opacity(isSelected ? 0.1 : 0))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .overlay {
                 if showsResting {
                     shape.strokeBorder(Color.hairline, lineWidth: 1)
