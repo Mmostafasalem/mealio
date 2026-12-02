@@ -151,7 +151,8 @@ struct AlertsStepView: View {
                 vm.finish()
                 hasCompletedOnboarding = true
             } label: {
-                Text("Done").primaryButtonLabel()
+                // The last screen's action has one name, as on `OnboardingNextButton` (it said "Done" here).
+                Text("Get started").primaryButtonLabel()
             }
             .buttonStyle(ScalePressStyle())
             .accessibilityIdentifier("onboarding.alerts.finish")
