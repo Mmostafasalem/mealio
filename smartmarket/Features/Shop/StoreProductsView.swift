@@ -188,6 +188,7 @@ struct StoreProductsView: View {
             if displayItems.isEmpty && !searchQuery.isEmpty {
                 ContentUnavailableView.search(text: searchQuery)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             } else if displayItems.isEmpty && isPriceFiltered {
                 ContentUnavailableView {
                     Label("No products in this price range", systemImage: "tag")
@@ -195,8 +196,12 @@ struct StoreProductsView: View {
                     Text("Widen the range or clear the price filter.")
                 } actions: {
                     Button("Clear filter") { minPrice = nil; maxPrice = nil }
+                        .font(.subheadline.weight(.semibold))
+                        // Ink, not the accent: the accent is never text (DESIGN.md › Colors).
+                        .foregroundStyle(Color.brandPrimary)
                 }
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             } else {
                 ForEach(displayItems) { item in
                     ProductShopRow(item: item, store: store,
@@ -345,7 +350,8 @@ struct ProductShopRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Edit price for \(item.name.localizedForApp)", bundle: .app))
-                .accessibilityValue((isEstimated ? "Estimate " : "Your price ") + Money.format(eur: price))
+                .accessibilityValue(isEstimated ? String(localized: "Estimate \(Money.format(eur: price))", bundle: .app)
+                                                : String(localized: "Your price \(Money.format(eur: price))", bundle: .app))
                 if !hiddenFor.isEmpty {
                     FoodDietBadge(diets: hiddenFor)
                 }
@@ -355,7 +361,7 @@ struct ProductShopRow: View {
 
             QuantityStepper(
                 quantity: qty,
-                name: item.name,
+                name: item.name.localizedForApp,
                 onAdd:    { cart.add(item, store: store) },
                 onRemove: { cart.remove(item.id, store: store.name) }
             )
@@ -421,7 +427,8 @@ struct ProductShopRow: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // Full height at accessibility sizes, where half a screen shows only the title and the field.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
     }
 }

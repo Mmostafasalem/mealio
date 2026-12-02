@@ -580,8 +580,12 @@ struct AboutPricesNote: View {
                     HStack(spacing: Spacing.sm) {
                         Image(systemName: "info.circle.fill").foregroundStyle(Color.brandPrimary)
                             .accessibilityHidden(true)
-                        Text("About prices").font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
-                        Text("Estimates").font(.footnote).foregroundStyle(Color.labelSecondary)
+                        // Side by side when both fit unbroken, else "Estimates" under the title
+                        // (at large text sizes it broke into "Esti-mates").
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Spacing.sm) { aboutTitle.fixedSize(); estimatesTag.fixedSize() }
+                            VStack(alignment: .leading, spacing: 2) { aboutTitle; estimatesTag }
+                        }
                         Spacer(minLength: Spacing.sm)
                         Image(systemName: "chevron.down")
                             .font(.caption.weight(.semibold))
@@ -606,6 +610,14 @@ struct AboutPricesNote: View {
         } else {
             fullNote
         }
+    }
+
+    private var aboutTitle: some View {
+        Text("About prices").font(.subheadline.weight(.semibold)).foregroundStyle(Color.labelPrimary)
+    }
+
+    private var estimatesTag: some View {
+        Text("Estimates").font(.footnote).foregroundStyle(Color.labelSecondary)
     }
 
     private var fullNote: some View {

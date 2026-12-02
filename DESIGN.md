@@ -149,6 +149,7 @@ changes).
 | Canvas (`surfaceGrouped`) | `#F8F4F2` | `#000000` | Screen background |
 | Fill (`surfaceSecondary`, `progressTrack`) | `#EFE8E6` | `#2C2C2E` | Tracks, icon tiles, secondary fills |
 | Hairline (`hairline`) | `#ECE5E2` | `#303033` | Card borders, dividers |
+| Switch track (`switchTrack`) | `#D7D1CF` (fill × 0.9) | `#48484A` | The off track of the `.spring` switch, so its shape shows on a card in both modes |
 
 **Macro rings** on Home: calories use the accent; protein mint `#1A9A80` / `#6FE0C8`, carbs sky
 `#2F8DE4` / `#6FB7FF`, fat violet `#9A6BE0` / `#C9A2FF`. A ring changes colour only in a theme
