@@ -53,6 +53,7 @@ struct LogFoodSheet: View {
         case failed(String, String)
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The round icon at the start of each food row, scaled with the text.
     @ScaledMetric(relativeTo: .subheadline) private var rowBadge: CGFloat = 34
 
@@ -370,13 +371,20 @@ struct LogFoodSheet: View {
             Button {
                 detailFood = food
             } label: {
-                HStack(spacing: Spacing.md) {
-                    Image(systemName: "fork.knife")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.labelPrimary)
-                        .frame(width: rowBadge, height: rowBadge)
-                        .background(Color.surfaceSecondary, in: Circle())
-                        .accessibilityHidden(true)
+                // At accessibility sizes the figure goes under the name and the badge steps
+                // aside: in one line they pushed the name out of the row.
+                let large = dynamicTypeSize.isAccessibilitySize
+                let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                                   : AnyLayout(HStackLayout(spacing: Spacing.md))
+                layout {
+                    if !large {
+                        Image(systemName: "fork.knife")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.labelPrimary)
+                            .frame(width: rowBadge, height: rowBadge)
+                            .background(Color.surfaceSecondary, in: Circle())
+                            .accessibilityHidden(true)
+                    }
 
                     VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                         Text(food.name).font(.subheadline).fontWeight(.medium)
@@ -384,9 +392,9 @@ struct LogFoodSheet: View {
                             .rowTitle()
                         Text(verbatim: Self.rowDetail(food))
                             .font(.caption2).foregroundStyle(Color.labelSecondary)
-                            .lineLimit(1)
+                            .lineLimit(large ? 3 : 1)
                     }
-                    Spacer(minLength: Spacing.sm)
+                    if !large { Spacer(minLength: Spacing.sm) }
                     TrailingFigure(value: "\(Int(food.kcal.rounded()).formatted()) kcal",
                                    caption: food.basis == .serving ? "per serving" : String(localized: "per 100 \(food.basis.rawValue)", bundle: .app))
                 }
@@ -713,6 +721,9 @@ struct ServingDetailView: View {
     @State private var useBy = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
     @State private var stock = StockStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// At accessibility sizes the macro chips stack: side by side they pushed the whole
+    /// screen wider than the phone and clipped both edges.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The portion's calories, the screen's one big number (Large Title × 1.35, scaled with the text).
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 46
 
@@ -880,7 +891,10 @@ struct ServingDetailView: View {
                 .animation(reduceMotion ? nil : .snappyValue, value: kcalOverride)
 
                 // Macro chips (scaled to your own calories when you typed them)
-                HStack(spacing: Spacing.sm) {
+                let chips = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: Spacing.sm))
+                    : AnyLayout(HStackLayout(spacing: Spacing.sm))
+                chips {
                     macroChip("Protein", portion.protein, .proteinAccent)
                     macroChip("Carbs", portion.carbs, .carbsAccent)
                     macroChip("Fat", portion.fat, .fatAccent)
@@ -967,7 +981,8 @@ struct ServingDetailView: View {
                             }
                         }
                     }
-                    HStack(spacing: Spacing.sm) {
+                    // Wraps at large text sizes instead of widening the screen.
+                    FlowLayout(spacing: Spacing.sm) {
                         ForEach(food.basis == .serving ? [1, 2, 3, 4] : [50, 100, 150, 200], id: \.self) { preset in
                             Button(food.basis == .serving ? "\(preset)×" : "\(preset) \(food.basis.rawValue)") { setAmount(Double(preset)) }
                                 .accessibilityLabel(Self.amountSpoken(Double(preset), basis: food.basis))
@@ -980,8 +995,8 @@ struct ServingDetailView: View {
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                         }
-                        Spacer(minLength: 0)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(Spacing.lg)
                 .premiumCard()
