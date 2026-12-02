@@ -86,6 +86,14 @@ extension Color {
     static let surfaceElevated = Color(light: "#FFFFFF", dark: "#1C1C1E")
     static var surfaceSecondary: Color { ThemeStore.shared.colors.fill }
     static var hairline: Color { ThemeStore.shared.colors.hairline }
+    /// The off track of a switch. The fill is too close to a card to show a switch's
+    /// shape (in dark mode only the white knob was seen), so this is a step darker than
+    /// the theme's fill in light mode and the system's grey 3 in dark mode.
+    static var switchTrack: Color {
+        let fill = ThemeStore.shared.theme.palette.fill.light
+        func channel(_ shift: UInt32) -> UInt32 { UInt32((Double((fill >> shift) & 0xFF) * 0.9).rounded()) << shift }
+        return Color(ThemeHex(channel(16) | channel(8) | channel(0), 0x48484A))
+    }
     // Decorative wash only; text and interactive color roles stay separate.
     static let grainBlue = Color(light: "#CFCFD4", dark: "#6E6E73")
 

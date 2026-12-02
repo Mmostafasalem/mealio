@@ -65,7 +65,8 @@ private struct SpringSwitchTrack: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            Capsule().fill(Color.surfaceSecondary)
+            // A visible off track in light and dark (the fill vanished on a dark card).
+            Capsule().fill(Color.switchTrack)
             Capsule().fill(Color.dullPink).opacity(model.fill)
             Capsule()
                 .fill(Color.white)
