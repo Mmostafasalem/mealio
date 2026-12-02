@@ -46,6 +46,9 @@ struct RulerPicker: View {
                 RulerTicks(position: position, lowTick: lowTick, highTick: highTick, step: step,
                            axis: axis, majorEvery: majorEvery, midEvery: midEvery, spacing: spacing,
                            anchor: anchor, tint: tint, tickLabel: tickLabel)
+                    // The tick numbers sit a fixed distance apart: past xLarge they would overlap.
+                    // The value itself is shown large above the ruler and read by VoiceOver.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 if showsMarker { marker(in: geo.size) }
             }
             .overlay {

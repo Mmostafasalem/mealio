@@ -168,7 +168,7 @@ struct AgentChatSheet: View {
                     .font(.system(.title3, design: .rounded).weight(.bold))
                     .foregroundStyle(Color.labelPrimary)
                 if vm.isChatLoading {
-                    ThinkingText(phrases: ["Thinking…", "Checking your stock…", "Reading your goals…", "Writing a reply…"],
+                    ThinkingText(phrases: ["Thinking…", "Checking what’s At home…", "Reading your goals…", "Writing a reply…"],
                                  font: .subheadline.weight(.medium), color: .labelSecondary,
                                  label: "Nourlo is working on a reply")
                 } else {

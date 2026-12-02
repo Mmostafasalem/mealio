@@ -23,7 +23,7 @@ final class PolishTrainShotTests: XCTestCase {
                     "-workoutModeDraft_v1", "", "-completedWorkouts_v1", "", "-currentProgram_v1", "",
                     "-trainingLog_v1", "", "-savedWorkouts_v1", "", "-trainExercisesByMuscle_v1", "YES"]
         switch style {
-        case "dark": args += ["-AppleInterfaceStyle", "Dark"]
+        case "dark": args += ["-AppleInterfaceStyle", "Dark", "-appearanceOverride_v1", "dark"]
         case "large": args += ["-AppleInterfaceStyle", "Light", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         default: args += ["-AppleInterfaceStyle", "Light"]
         }

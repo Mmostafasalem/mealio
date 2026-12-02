@@ -301,7 +301,7 @@ enum FallbackData {
             message = cartMessage(itemCount: cartItems.count, total: cartItems.reduce(0) { $0 + $1.lineTotal },
                                   budget: saved > 0 ? saved : 60)
         } else {
-            message = String(localized: "Plan built from your stock: \(kcal) kcal a day.", bundle: .app)
+            message = String(localized: "Plan built from what's At home: \(kcal) kcal a day.", bundle: .app)
         }
         if ownedInMeals, !missing.isEmpty {
             message += " Not in your cart or stock yet: \(missing.sorted().joined(separator: ", "))."

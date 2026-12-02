@@ -78,17 +78,17 @@ struct StockSummary: Equatable {
         return value == 1 ? String(localized: "\(number) serving", bundle: .app) : String(localized: "\(number) servings", bundle: .app)
     }
 
-    /// "From your stock: Bread, whole-wheat (150 g left after this, about 5 slices)" or "Not in your stock".
+    /// "At home: Bread, whole-wheat (150 g left after this, about 5 slices)" or "Not At home".
     var text: String {
-        guard let name else { return "Not in your stock" }
-        if self.left < 0 { return String(localized: "From your stock: \(name) (the recipe's ingredients)", bundle: .app) }
+        guard let name else { return "Not At home" }
+        if self.left < 0 { return String(localized: "At home: \(name) (the recipe's ingredients)", bundle: .app) }
         var left = String(localized: "\(Self.amount(self.left, unit)) left after this", bundle: .app)
         if let piece = pieceAmount, piece > 0, let word = pieceName, self.left > 0 {
             let count = (self.left / piece).rounded()
             if count >= 1 { left += String(localized: ", about \(Int(count)) \(count == 1 ? word : PieceWords.plural(word))", bundle: .app) }
         }
         if short > 0.05 { left += String(localized: "; that's \(Self.amount(short, unit)) more than you had", bundle: .app) }
-        return String(localized: "From your stock: \(name) (\(left))", bundle: .app)
+        return String(localized: "At home: \(name) (\(left))", bundle: .app)
     }
 }
 
@@ -206,7 +206,7 @@ final class StockStore {
         var errorDescription: String? {
             switch self {
             case .invalidAmount: return "Enter a valid amount greater than zero."
-            case .missingItem: return "This food is no longer in your stock."
+            case .missingItem: return "This food is no longer At home."
             case .insufficientStock: return "The portion is larger than the amount in stock."
             }
         }

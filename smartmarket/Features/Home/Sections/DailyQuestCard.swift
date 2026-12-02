@@ -8,6 +8,7 @@ struct DailyQuestCard: View {
     let state: LoopState
     var onOpen: (QuestDestination) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var headerDynamicType
 
     private var doneCount: Int { state.quests.filter(\.isDone).count }
 
@@ -19,7 +20,9 @@ struct DailyQuestCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(alignment: .top, spacing: Spacing.md) {
+            // The week badge goes under the title at accessibility text sizes ("Today'…" otherwise).
+            (headerDynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.md))) {
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Today's quests", symbol: "checkmark.seal.fill")
                     Text(subtitle)
@@ -28,8 +31,9 @@ struct DailyQuestCard: View {
                         .padding(.leading, HomeGrid.textInset)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: Spacing.sm)
+                if !headerDynamicType.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 weekBadge
+                    .padding(.leading, headerDynamicType.isAccessibilitySize ? HomeGrid.textInset : 0)
             }
 
             VStack(spacing: Spacing.sm) {
@@ -74,6 +78,7 @@ struct DailyQuestCard: View {
 
 private struct QuestRow: View {
     let quest: Quest
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var progressText: String {
         if quest.isDone { return "Done" }
@@ -95,12 +100,15 @@ private struct QuestRow: View {
             .frame(width: HomeGrid.icon, height: HomeGrid.icon)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack {
+                // At accessibility text sizes the progress goes under the title, which keeps its words.
+                (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                                                     : AnyLayout(HStackLayout())) {
                     Text(quest.title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(quest.isDone ? Color.labelSecondary : Color.labelPrimary)
-                        .lineLimit(2)
-                    Spacer(minLength: Spacing.sm)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                     Text(progressText)
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(quest.isDone ? Color.labelPrimary : Color.labelSecondary)

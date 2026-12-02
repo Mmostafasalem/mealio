@@ -188,9 +188,11 @@ struct AIAccountPage: View {
     var body: some View {
         List {
             Section {
-                // No icon: with one, this switch's label wrapped at half the row.
-                Toggle("Online AI for chat and recipes", isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent)
-                    .toggleStyle(.spring)
+                // The same icon column as Privacy policy below (SwitchTitle, as Data & iCloud does).
+                Toggle(isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent) {
+                    SwitchTitle("Online AI for chat and recipes", systemImage: "sparkles")
+                }
+                .toggleStyle(.spring)
                     .accessibilityIdentifier("profile.aiConsent")
                 NavigationLink {
                     LegalDocumentView(resource: "Privacy", title: "Privacy policy")
@@ -217,6 +219,7 @@ struct AIAccountPage: View {
 
 struct DataICloudPage: View {
     @Bindable var vm: ProfileViewModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var sync = PrivateSyncService.shared
     @State private var health = HealthService.shared
     @AppStorage(Constants.Storage.weightUnit) private var weightUnit: WeightUnit = .kg
@@ -259,9 +262,11 @@ struct DataICloudPage: View {
             NavigationLink {
                 HealthSettingsView(vm: vm)
             } label: {
-                HStack {
+                // The status goes under the name at accessibility text sizes ("Appl e Health" otherwise).
+                (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                                                     : AnyLayout(HStackLayout())) {
                     Label("Apple Health", systemImage: "heart.text.square")
-                    Spacer(minLength: Spacing.sm)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                     Text(health.shortStatus)
                         .font(.subheadline)
                         .foregroundStyle(Color.labelSecondary)
@@ -458,7 +463,9 @@ struct HelpLegalPage: View {
                 MorphPopover(footnote: String(localized: "Opens Mail to \(Constants.Support.email). Nothing is sent until you tap Send there.", bundle: .app)) { message in
                     await SupportMail.send(message)
                 }
-                .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.md, bottom: Spacing.sm, trailing: Spacing.md))
+                // The pill's icon sits in the list's icon column, under Email support's envelope:
+                // the list's 20 pt leading inset less the pill's own 14 pt inner padding.
+                .listRowInsets(EdgeInsets(top: Spacing.sm, leading: 6, bottom: Spacing.sm, trailing: Spacing.md))
             } header: {
                 Text("Contact")
             } footer: {

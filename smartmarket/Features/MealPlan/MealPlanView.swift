@@ -475,7 +475,7 @@ private struct MealEntryRow: View {
                         .font(.footnote).foregroundStyle(Color.labelSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let missing = entry.missing, !missing.isEmpty {
-                        Label(String(localized: "Not in your stock: \(missing.map(\.localizedForApp).joined(separator: ", "))", bundle: .app), systemImage: "cart.badge.plus")
+                        Label(String(localized: "Not At home: \(missing.map(\.localizedForApp).joined(separator: ", "))", bundle: .app), systemImage: "cart.badge.plus")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Color.labelPrimary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -542,7 +542,7 @@ private struct MealEntryRow: View {
                                     .fixedSize(horizontal: false, vertical: true)
                                 if let need = short[ingredient.food.id] {
                                     Label(need >= ingredient.amount - 0.000001
-                                          ? "Not in your stock"
+                                          ? "Not At home"
                                           : "Need \(need.rounded().formatted(.number.grouping(.never))) \(ingredient.food.basis.rawValue) more",
                                           systemImage: "cart.badge.plus")
                                         .font(.footnote.weight(.semibold))

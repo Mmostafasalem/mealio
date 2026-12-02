@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One line under a food on a review card: "From your stock: Bread (150 g left after this)"
-/// or "Not in your stock". Logging takes the amount out of that stock item.
+/// One line under a food on a review card: "At home: Bread (150 g left after this)"
+/// or "Not At home". Logging takes the amount out of that stock item.
 struct StockSummaryLine: View {
     let summary: StockSummary
 

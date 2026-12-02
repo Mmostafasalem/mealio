@@ -470,7 +470,7 @@ struct LogFoodSheet: View {
         let amount = Self.amountText(food.defaultAmount, basis: food.basis)
         let name = food.name.localizedForApp
         showToast(summary.inStock
-                  ? String(localized: "Added \(amount) · \(name) · from your stock", bundle: .app)
+                  ? String(localized: "Added \(amount) · \(name) · from At home", bundle: .app)
                   : String(localized: "Added \(amount) · \(name)", bundle: .app))
     }
 
@@ -487,7 +487,7 @@ struct LogFoodSheet: View {
             let name = entry.foodName.localizedForApp
             let kcal = entry.calories.formatted()
             showToast(logged == 0 ? String(localized: "Couldn't log \(name)", bundle: .app)
-                      : inStock > 0 ? String(localized: "Logged \(name) · \(kcal) kcal · from your stock", bundle: .app)
+                      : inStock > 0 ? String(localized: "Logged \(name) · \(kcal) kcal · from At home", bundle: .app)
                       : String(localized: "Logged \(name) · \(kcal) kcal", bundle: .app))
         } label: {
             HStack(spacing: Spacing.md) {
@@ -499,7 +499,7 @@ struct LogFoodSheet: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(entry.foodName).font(.subheadline.weight(.medium)).foregroundStyle(Color.labelPrimary)
-                    Text(ingredients.isEmpty ? "No portions to log" : String(localized: "\((entry.calories).formatted()) kcal · \(inStock) of \(ingredients.count) in your stock", bundle: .app))
+                    Text(ingredients.isEmpty ? "No portions to log" : String(localized: "\((entry.calories).formatted()) kcal · \(inStock) of \(ingredients.count) At home", bundle: .app))
                         .font(.caption2).foregroundStyle(Color.labelSecondary)
                 }
                 Spacer(minLength: Spacing.sm)
@@ -533,7 +533,7 @@ struct LogFoodSheet: View {
         withAnimation(reduceMotion ? .reducedFade : .snappyValue) { addedToast = message }
         UIAccessibility.post(notification: .announcement, argument: message)
         toastDismissTask = Task { @MainActor in
-            // Long enough to read "Added 150 g · Chicken breast · from your stock".
+            // Long enough to read "Added 150 g · Chicken breast · from At home".
             try? await Task.sleep(for: .seconds(2.2))
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? .reducedFade : .snappyValue) { addedToast = nil }

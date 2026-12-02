@@ -48,6 +48,7 @@ struct StackPanel: View {
     @State private var openedBy: [String: String] = [:]
     @State private var isPopping = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var rowDynamicType
 
     private static let push = Animation.spring(duration: 0.42, bounce: 0)
     private static let parallax: CGFloat = 0.3
@@ -148,6 +149,9 @@ struct StackPanel: View {
                 .accessibilityAddTraits(.isHeader)
         }
         .frame(width: width, height: Self.headerHeight, alignment: .topLeading)
+        // A fixed-height bar with Back and a centred title, like a navigation bar: past xxxLarge
+        // they would overlap ("BacChest"). The rows below grow with the text size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     // MARK: Page
@@ -191,6 +195,10 @@ struct StackPanel: View {
                         .frame(width: 28)
                         .accessibilityHidden(true)
                 }
+                // At accessibility text sizes the detail ("Intermediate", "51") goes under the
+                // name, so neither breaks mid-word.
+                (rowDynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                                                    : AnyLayout(HStackLayout(spacing: Spacing.md))) {
                 Text(row.label)
                     .font(.body)
                     .foregroundStyle(Color.labelPrimary)
@@ -201,13 +209,15 @@ struct StackPanel: View {
                         // Only the resting page reports positions worth flying from.
                         if pageID == topID && progress == 1 { labelFrames[row.id] = frame }
                     }
-                Spacer(minLength: Spacing.sm)
+                if !rowDynamicType.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 if let detail = row.detail {
                     Text(detail)
                         .font(.subheadline)
                         .foregroundStyle(Color.labelSecondary)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(rowDynamicType.isAccessibilitySize ? .leading : .trailing)
                 }
+                }
+                if rowDynamicType.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 if row.to != nil {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))

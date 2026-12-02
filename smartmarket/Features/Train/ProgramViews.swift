@@ -10,13 +10,16 @@ struct ProgramsSection: View {
     /// Opens a programme day's workout.
     let open: (Workout) -> Void
     @State private var programs = ProgramStore.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(alignment: .firstTextBaseline) {
+            // See all goes under the title at accessibility text sizes ("Pro-gramme-s" otherwise).
+            (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                                                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline))) {
                 Text("Programmes").font(.sectionTitle)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Spacing.sm)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 NavigationLink { ProgramListView() } label: {
                     Text("See all")
                         .font(.subheadline.weight(.semibold))

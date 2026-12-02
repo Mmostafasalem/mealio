@@ -83,7 +83,7 @@ private struct ThinkingPhrase: View {
 #Preview {
     VStack(alignment: .leading, spacing: 24) {
         ThinkingText()
-        ThinkingText(phrases: ["Checking your stock…", "Reading your goals…", "Writing a reply…"],
+        ThinkingText(phrases: ["Checking what’s At home…", "Reading your goals…", "Writing a reply…"],
                      font: .title3.weight(.bold))
     }
     .padding(40)

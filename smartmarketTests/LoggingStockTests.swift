@@ -95,10 +95,10 @@ final class LoggingStockTests: XCTestCase {
 
     func testReviewCardLine() throws {
         let bread = Self.food("Bread, whole-wheat", id: 1008).withPieces(20, name: "slice", package: 600)
-        XCTAssertEqual(stock.summary(for: bread, amount: 60).text, "Not in your stock")
+        XCTAssertEqual(stock.summary(for: bread, amount: 60).text, "Not At home")
         try stock.add(food: bread, amount: 600)
         XCTAssertEqual(stock.summary(for: bread, amount: 60).text,
-                       "From your stock: Bread, whole-wheat (540 g left after this, about 18 slices)")
+                       "At home: Bread, whole-wheat (540 g left after this, about 18 slices)")
     }
 
     // MARK: No double counting
@@ -190,7 +190,7 @@ final class LoggingStockTests: XCTestCase {
         XCTAssertEqual(match.amount, 220)
         XCTAssertEqual(match.summary, "2 × veggie burger · 220 g · 493 kcal")
         XCTAssertEqual(shared.summary(for: match.food, amount: match.amount).text,
-                       "From your stock: Veggie burger, on bun (220 g left after this)")
+                       "At home: Veggie burger, on bun (220 g left after this)")
         let outcome = VoiceCommandRunner.perform(plan)
         XCTAssertTrue(outcome.message.contains("Taken from At home"), outcome.message)
         XCTAssertEqual(shared.items.first { $0.id == id }?.amount, 220)

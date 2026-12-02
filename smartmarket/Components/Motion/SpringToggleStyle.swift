@@ -28,12 +28,18 @@ private struct SpringToggleRow: View {
     let configuration: ToggleStyleConfiguration
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model = SpringToggleModel()
 
     var body: some View {
-        HStack(spacing: Spacing.md) {
+        // At accessibility text sizes the switch goes under its label, as iOS Settings does,
+        // so the label keeps the row's width instead of a narrow column.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: Spacing.md))
+        layout {
             configuration.label
-            Spacer(minLength: Spacing.sm)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
             SpringSwitchTrack(model: model)
                 .contentShape(Rectangle())
                 .onTapGesture { configuration.isOn.toggle() }

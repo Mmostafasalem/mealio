@@ -93,7 +93,7 @@ final class LoggingStockUITests: XCTestCase {
         XCTAssertEqual(summary.label, "2 × veggie burger · 220 g · 493 kcal")
         let line = app.descendants(matching: .any)["stockLine.from"].firstMatch
         XCTAssertTrue(line.exists, "the card says which stock item it comes from")
-        XCTAssertTrue(line.label.contains("From your stock: Veggie burger, on bun (220 g left after this)"), line.label)
+        XCTAssertTrue(line.label.contains("At home: Veggie burger, on bun (220 g left after this)"), line.label)
         shot("G3-G2b-voice-card-2-veggie-burgers")
 
         // A tap on the food opens its details (UX review N17); there the count can be changed:

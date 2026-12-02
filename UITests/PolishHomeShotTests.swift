@@ -14,7 +14,7 @@ final class PolishHomeShotTests: XCTestCase {
 
     private var styleArguments: [String] {
         switch style {
-        case "dark": return ["-AppleInterfaceStyle", "Dark"]
+        case "dark": return ["-AppleInterfaceStyle", "Dark", "-appearanceOverride_v1", "dark"]
         case "large": return ["-AppleInterfaceStyle", "Light", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         case "de", "ar": return ["-AppleInterfaceStyle", "Light", "-voiceLanguage_v1", style]
         default: return ["-AppleInterfaceStyle", "Light"]

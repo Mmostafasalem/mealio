@@ -312,7 +312,7 @@ extension DailyLoop {
         case .anyWorkout:
             return make("Do any workout", "figure.run", workouts.isEmpty ? 0 : 1, 1, .train)
         case .fromStock:
-            return make("Cook from your stock", "cabinet", entries.contains { i.stockEntryIDs.contains($0.id) } ? 1 : 0, 1, .stock)
+            return make("Cook from what's At home", "cabinet", entries.contains { i.stockEntryIDs.contains($0.id) } ? 1 : 0, 1, .stock)
         case .newFood:
             let fresh: Bool
             if let first = i.firstSeen {

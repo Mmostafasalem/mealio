@@ -30,9 +30,10 @@ struct EditTargetsView: View {
         List {
             Section {
                 VStack(spacing: Spacing.sm) {
-                    HStack {
+                    (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+                                                         : AnyLayout(HStackLayout())) {
                         Label("Daily goal", systemImage: "target")
-                        Spacer()
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                         TypeNumberButton(title: "Daily goal", unit: "kcal", current: "\(kcal)",
                                          hint: String(localized: "Enter calories a day, from \(TargetOverrides.calorieRange.lowerBound) to \(TargetOverrides.calorieRange.upperBound).", bundle: .app),
                                          keyboard: .numberPad, identifier: "targets.calories.type") { text in

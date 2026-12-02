@@ -47,6 +47,7 @@ struct TrainView: View {
     /// A programme day opened from the Programmes section.
     @State private var programDay: Workout?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -153,12 +154,15 @@ struct TrainView: View {
     /// This week, from the person's own week start: the same week Progress counts.
     private var weekCard: some View {
         let week = store.thisWeek
-        return HStack(spacing: Spacing.lg) {
-            weekStat("\(week.count)", week.count == 1 ? "session" : "sessions")
+        // At accessibility text sizes three columns break their words ("ses-sions"): one line each.
+        let large = dynamicTypeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md)) : AnyLayout(HStackLayout(spacing: Spacing.lg))
+        return layout {
+            weekStat("\(week.count)", week.count == 1 ? "session" : "sessions", inline: large)
             Divider()
-            weekStat("\(week.reduce(0) { $0 + $1.minutes })", "minutes")
+            weekStat("\(week.reduce(0) { $0 + $1.minutes })", "minutes", inline: large)
             Divider()
-            weekStat("~\(week.reduce(0) { $0 + $1.calories })", "kcal")
+            weekStat("~\(week.reduce(0) { $0 + $1.calories })", "kcal", inline: large)
         }
         // The dividers run the height of the numbers at every text size.
         .fixedSize(horizontal: false, vertical: true)
@@ -169,8 +173,10 @@ struct TrainView: View {
         .accessibilityLabel(String(localized: "This week: \(week.count) sessions, \(week.reduce(0) { $0 + $1.minutes }) minutes, about \(week.reduce(0) { $0 + $1.calories }) kilocalories", bundle: .app))
     }
 
-    private func weekStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: Spacing.xs) {
+    private func weekStat(_ value: String, _ label: String, inline: Bool = false) -> some View {
+        let layout = inline ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.sm))
+                            : AnyLayout(VStackLayout(spacing: Spacing.xs))
+        return layout {
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold))
                 .monospacedDigit()
@@ -178,7 +184,7 @@ struct TrainView: View {
                 .contentTransition(.numericText())
             Text(label).font(.caption).foregroundStyle(Color.labelSecondary)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: inline ? .leading : .center)
     }
 
     // MARK: Builder
@@ -188,7 +194,9 @@ struct TrainView: View {
             Text("Build a workout").font(.sectionTitle)
                 .accessibilityAddTraits(.isHeader)
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
+            // One column at accessibility text sizes, so "Gym" and "Cardio" aren't broken mid-word.
+            LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())]
+                      : [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())], spacing: Spacing.sm) {
                 ForEach(ExerciseKind.allCases) { kind in
                     KindTile(kind: kind, isSelected: vm.kind == kind) { vm.kind = kind }
                 }

@@ -465,7 +465,7 @@ enum CookbookCooking {
         return uses
     }
 
-    /// "From your stock: … (x g left after this)" for one recipe line, or "Not in your stock".
+    /// "At home: … (x g left after this)" for one recipe line, or "Not At home".
     @MainActor
     static func summary(for line: CookbookRecipe.Line, store: StockStore) -> StockSummary {
         let uses = uses(for: [line], items: store.items)
