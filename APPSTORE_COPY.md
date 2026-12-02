@@ -9,61 +9,40 @@ Nourlo: Eat, Shop & Train  (store name; "Nourlo" alone is taken. The home-screen
 ## Subtitle
 Budget meals, calories & gym
 
-## Promotional text
-Plan meals around what's in your kitchen, cook from 1,500 recipes, log food by
-voice or search, shop to a weekly budget and train with guided workouts.
+## Promotional text (170 max; can change without review)
+Plan meals around what's in your kitchen, log food by voice in nine languages, shop to a weekly budget and train with 27 ready-made programmes.
 
-## Description
-Nourlo brings meal planning, food logging, grocery budgeting and training into one app.
+## Description (2 Dec 2026; online AI left out until it is switched on for the live server)
+Nourlo brings meal planning, food tracking, grocery budgeting and training together in one friendly app.
 
-Track your day
-Log foods and see estimated calories and macros against your personal targets.
-Search about 13,600 foods, scan a barcode, or pick from today's plan in one tap.
+PLAN YOUR MEALS
+Get a week of meals built around the food you already have at home and on your shopping list, split across the day the way you like. Anything you're missing is marked, and one tap adds it to your list.
 
-Speak to log
-Tap the microphone and say "two eggs and a coffee" or "add milk to my cart".
-Speech is recognised on your iPhone, in English, German, Arabic or Lithuanian.
+TRACK WHAT YOU EAT
+Log food in a few taps and see your calories, protein, carbs and fat against your own targets. Search about 34,000 foods, from official food tables of the US, UK, France, Germany, the Nordics and Japan to more than 1,200 Lithuanian, Middle Eastern and North African dishes. Pick ready portions like "1 slice" or "1 piece", or scan a barcode.
 
-Plan your meals
-Your week's meal plan is built on your phone from the food in your cart and
-stock, split across the day the way you choose. Foods you don't have yet are
-marked, and one tap adds them to your cart.
+JUST SAY IT
+Tap the microphone and say "two eggs and a coffee for breakfast". Nourlo understands nine languages, and speech is recognised on your iPhone.
 
-Cook with what you have
-About 1,500 recipes from the Wikibooks Cookbook, matched to the food in your
-stock, with nutrition per serving estimated from USDA data. Log what you cooked
-in one tap. Works offline.
+COOK WITH WHAT YOU HAVE
+Browse about 1,580 recipes by cuisine and course, matched to the food at home, with nutrition per serving. Log what you cooked in one tap, even offline.
 
-Organise your shop
-Get a week of groceries fitted to your budget, built from the foods you like.
-Build a cart and grocery list, set a budget and enter prices you find in-store.
-Prices are estimates; they are not live shelf prices, promotions or guaranteed
-availability.
+SHOP TO A BUDGET
+Set a weekly budget and get a balanced week of groceries that fits it, built from the foods you like. Tick items off as you shop and put them away At home. Prices are estimates, not live store prices.
 
-Train
-Build a workout for the gym, home, cardio or mobility, sized to your time and
-level, with how-to drawings and motion demos, or build your own. Workout mode
-times your rest and logs every set, weight and personal record, with progress
-charts.
+TRAIN YOUR WAY
+Build a workout for the gym, home, cardio or mobility in seconds, or follow one of 27 ready-made programmes: push/pull/legs, upper/lower, full body, 5×5, kettlebells, calisthenics, HIIT, running and more. Every exercise has step-by-step pictures. Workout mode times your rest and logs every set, with progress charts.
 
-Works with Apple Health and widgets
-Optionally save logged food and tracked workouts to Apple Health, and read your
-weight, steps and active energy. Health data never leaves your device. Home
-Screen and Lock Screen widgets show your calories and today's meals.
+MADE FOR YOU
+Choose the parts you want: tracking, meals, groceries, workouts or all of them. Works with 35 diets and allergies, eight colour themes, light and dark mode, and nine languages.
 
-Chat with Nourlo
-Ask Nourlo about meals, groceries and your targets, or for a new recipe. Online AI
-is optional: continue as a free guest in Profile (no sign-up) and get 30 AI credits
-a day; a chat message or an AI recipe costs 1. It only sees what you allow it to.
+WORKS WITH YOUR IPHONE
+Optionally save food and workouts to Apple Health and read your weight, steps and active energy; Health data stays on your device. Home Screen and Lock Screen widgets show your calories and today's meals. Use Siri and Shortcuts to log food.
 
-Your data stays yours
-No account needed, no ads, no tracking. Optional private iCloud sync covers
-shopping data; body measurements and food logs are not synced. Delete All Data
-is in Profile.
+YOUR DATA STAYS YOURS
+No account needed. No ads. No tracking. Optional iCloud sync covers your shopping data only.
 
-Nourlo is not a medical device and does not provide medical advice. Nutrition
-and calorie values are estimates. Check ingredients and allergens yourself and
-consult a qualified professional about your individual dietary needs.
+Nourlo is not a medical device and does not give medical advice. Calorie and nutrition values are estimates. Check ingredients and allergens yourself, and talk to a qualified professional about your own dietary needs.
 
 ## App Privacy additions now that online AI is on
 - User Content (chat messages): App Functionality, linked to the user, not tracking.
