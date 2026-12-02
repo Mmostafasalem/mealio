@@ -198,5 +198,7 @@ private struct StatRuler<Toggle: View, Ruler: View>: View {
             ruler().frame(height: 96)
         }
         .padding(.vertical, Spacing.xs)
+        // The list put the separator under the last tick label: a short stub at the right edge.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }

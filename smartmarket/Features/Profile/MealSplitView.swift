@@ -8,7 +8,9 @@ struct MealSplitView: View {
     @State private var appState = AppState.shared
 
     private var target: Int {
-        appState.bmrData?.calories(forGoal: appState.userProfile.weightGoal.rawValue) ?? 2000
+        // Without BMR data yet, the profile's own goal, not a made-up 2,000 kcal.
+        appState.bmrData?.calories(forGoal: appState.userProfile.weightGoal.rawValue)
+            ?? (appState.userProfile.dailyCalorieGoal > 0 ? appState.userProfile.dailyCalorieGoal : 2000)
     }
 
     var body: some View {
