@@ -20,14 +20,31 @@ INK, SUB = (26, 24, 28), (104, 92, 98)
 TOP, BOTTOM = (251, 246, 240), (247, 218, 226)
 FRAME = (24, 22, 26)
 # Outer left, inner left, inner right, outer right.
-SCREENS = ["store-4-cook", "store-1-home", "store-3-meals", "store-6-train"]
-TITLE = "Nourlo"
-TAGLINE = ["Meal plans and calorie tracking,", "budget groceries and workouts"]
+SCREENS = ["store-5-shop", "store-1-home", "store-3-meals", "store-6-train"]
+TITLE = "nourlo"
+TAGLINE = ["Meals, groceries and workouts in one app"]
+# The name sits quietly under the mascot: medium weight, a little smaller than a poster title
+# (owner, 2 Dec 2026: "too thick", "too big").
+TITLE_SIZE, TITLE_WEIGHT = 0.12, "Title"
+# The name in Fredoka (SIL Open Font License), a round cartoon face that matches the mascot,
+# at a regular weight, not bold (owner, 2 Dec 2026). The font file is in docs/brand/fonts.
+TITLE_FONT, TITLE_FONT_WEIGHT = os.path.join(ROOT, "docs/brand/fonts/Fredoka-latin.woff2"), 430
+TAG_SIZE, TAG_WEIGHT = 0.036, "Regular"
+
+
+WEIGHTS = {"Regular": 400, "Medium": 510, "Semibold": 590, "Bold": 700, "Heavy": 860}
 
 
 def font(size, weight):
+    """SF Pro with the optical size matched to the point size: Display shapes and spacing for
+    the big title, Text for the tagline (a named instance alone gives Text shapes at every size,
+    which look loose and blocky on a poster)."""
+    if weight == "Title":
+        f = ImageFont.truetype(TITLE_FONT, size)
+        f.set_variation_by_axes([TITLE_FONT_WEIGHT])
+        return f
     f = ImageFont.truetype(FONT, size)
-    f.set_variation_by_name(weight)
+    f.set_variation_by_axes([100, max(17, min(96, size)), 400, WEIGHTS.get(weight, 510)])
     return f
 
 
@@ -112,9 +129,9 @@ def make(base, W, H, out, style="soft"):
     mascot = Image.open(MASCOT).convert("RGBA")
     scale = H * mascot_size / max(mascot.size)
     mascot = mascot.resize((round(mascot.width * scale), round(mascot.height * scale)), Image.LANCZOS)
-    title = fit(d, TITLE, round(H * 0.15), "Heavy", max_w)
-    tag_size = min(fit(d, line, round(H * 0.042), "Medium", max_w).size for line in TAGLINE)
-    tag = font(tag_size, "Medium")
+    title = fit(d, TITLE, round(H * TITLE_SIZE), TITLE_WEIGHT, max_w)
+    tag_size = min(fit(d, line, round(H * TAG_SIZE), TAG_WEIGHT, max_w).size for line in TAGLINE)
+    tag = font(tag_size, TAG_WEIGHT)
     title_h = title.getbbox(TITLE)[3]
     block = mascot.height + round(H * 0.02) + title_h + round(H * 0.035) + len(TAGLINE) * round(tag_size * 1.3)
     y = (H - block) / 2
@@ -136,7 +153,7 @@ def main():
     style = sys.argv[2] if len(sys.argv) > 2 else "soft"
     out_dir = os.path.join(base, "final") if style == "soft" else os.path.join(base, "final", "header-" + style)
     os.makedirs(out_dir, exist_ok=True)
-    for W, H in ((5244, 2950), (3840, 1646)):
+    for W, H in ((5244, 2950), (3840, 1646), (3840, 2560)):
         make(base, W, H, os.path.join(out_dir, "header-%dx%d.png" % (W, H)), style)
 
 
