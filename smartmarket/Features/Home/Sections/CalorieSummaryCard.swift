@@ -15,7 +15,12 @@ struct CalorieSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            HStack(alignment: .center) {
+            // At accessibility sizes Insights goes under the title: beside it, the title
+            // read "Calori…" and Insights broke letter by letter.
+            let headerLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
+                : AnyLayout(HStackLayout(alignment: .center))
+            headerLayout {
                 VStack(alignment: .leading, spacing: 2) {
                     HomeCardTitle(title: "Calories today", symbol: "flame.fill")
                     Text(vm.consumed > vm.goal
@@ -24,16 +29,16 @@ struct CalorieSummaryCard: View {
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(Color.labelSecondary)
                         .contentTransition(.numericText())
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                         // Never below the 11 pt floor (13 pt footnote × 0.85).
                         .minimumScaleFactor(0.85)
                         .padding(.leading, HomeGrid.textInset)
                 }
-                Spacer(minLength: Spacing.sm)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.sm) }
                 NavigationLink { CalorieInsightsView() } label: {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "chart.bar.fill")
-                        Text("Insights")
+                        Text("Insights").lineLimit(1)
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.labelPrimary)
@@ -75,13 +80,19 @@ struct CalorieSummaryCard: View {
             NavigationLink { CalorieInsightsView() } label: {
                 let week = CalorieInsights(entries: FoodLogStore.shared.allEntries, target: vm.goal, days: 7, now: vm.now)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack {
+                    // Stacked at accessibility sizes, so "avg 1,918 kcal" doesn't break word by word.
+                    let header = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                        : AnyLayout(HStackLayout())
+                    header {
                         Text("Last 7 days").font(.footnote.weight(.semibold)).foregroundStyle(Color.labelPrimary)
-                        Spacer()
-                        Text(week.averageKcal.map { String(localized: "avg \(($0).formatted()) kcal", bundle: .app) } ?? "Nothing logged yet")
-                            .font(.footnote.monospacedDigit()).foregroundStyle(Color.labelSecondary)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.labelTertiary)
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                        HStack {
+                            Text(week.averageKcal.map { String(localized: "avg \(($0).formatted()) kcal", bundle: .app) } ?? "Nothing logged yet")
+                                .font(.footnote.monospacedDigit()).foregroundStyle(Color.labelSecondary)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.labelTertiary)
+                        }
                     }
                     // Nothing logged in the week: the line alone, not an empty chart.
                     if week.averageKcal != nil {
@@ -176,7 +187,13 @@ struct CalorieSummaryCard: View {
     /// One line: the ring's colour as a dot, the name, then "eaten/goal" at the trailing end.
     private func figure(label: String, value: String, unit: String, color: Color,
                         spoken: String, tooltip: String?) -> some View {
-        HStack(spacing: 0) {
+        // At accessibility sizes the name gets its own line above the figure: side by side
+        // the figure squeezed "Protein" down to nothing and "Fat" to "…".
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
+            HStack(spacing: 0) {
             Circle().fill(color)
                 .frame(width: 8, height: 8)
                 .padding(.trailing, Spacing.sm)
@@ -192,7 +209,8 @@ struct CalorieSummaryCard: View {
                     .padding(.leading, -8)
                     .frame(height: 20)
             }
-            Spacer(minLength: Spacing.xs)
+            }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: Spacing.xs) }
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(value)
                     .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())

@@ -98,7 +98,10 @@ struct LoadingSuccessButton: View {
                 if let systemImage { Image(systemName: systemImage) }
                 Text(title)
             }
-            .fixedSize()
+            // Shrinks to fit rather than running past the pill at the largest text sizes
+            // ("Add to Breakfast" was cut at both ends).
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, Spacing.lg)
             .foregroundStyle(style.text)
             .opacity(model.label)
             // Reduce Motion: a plain crossfade, no slide.

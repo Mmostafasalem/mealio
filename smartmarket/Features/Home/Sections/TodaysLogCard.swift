@@ -69,7 +69,7 @@ struct MealSlotRow: View {
         // Grams and millilitres to one decimal at most; servings keep quarters ("0.25").
         guard entry.amountUnit == "serving" else { return NumberText.amount(entry.amount, unit: entry.amountUnit) }
         let number = entry.amount.formatted(.number.precision(.fractionLength(0...2)))
-        return "\(number) \(entry.amount > 1 ? "servings" : "serving")"
+        return entry.amount > 1 ? String(localized: "\(number) servings", bundle: .app) : String(localized: "\(number) serving", bundle: .app)
     }
 
     var body: some View {
@@ -79,9 +79,9 @@ struct MealSlotRow: View {
                     .font(.footnote.weight(.semibold))
                     // Sits in the 24 pt icon column: grows with the text only up to xLarge.
                     .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .foregroundStyle(slot.accent)
+                    .foregroundStyle(Color.labelPrimary)
                     .frame(width: HomeGrid.icon, height: HomeGrid.icon)
-                    .background(slot.accent.opacity(0.12), in: Circle())
+                    .background(Color.surfaceSecondary, in: Circle())
 
                 Text(slot.title).font(.subheadline).fontWeight(.semibold)
                 Spacer()
@@ -94,7 +94,7 @@ struct MealSlotRow: View {
                 Button(action: onAdd) {
                     Image(systemName: "plus.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(slot.accent)
+                        .foregroundStyle(Color.labelPrimary)
                 }
                 .buttonStyle(.plain)
                 // 44pt target, with the glyph on the card's right edge.
@@ -110,7 +110,7 @@ struct MealSlotRow: View {
                     HStack(spacing: Spacing.sm) {
                         // Name only: where the numbers come from is shown in the food's own detail view.
                         // What was eaten is this card's content: footnote, not fine print.
-                        Text(entry.name).font(.footnote).foregroundStyle(Color.labelPrimary).lineLimit(2)
+                        Text(verbatim: entry.name.localizedForApp).font(.footnote).foregroundStyle(Color.labelPrimary).lineLimit(2)
                         Spacer(minLength: Spacing.sm)
                         Text(Self.amountText(entry)).font(.caption).foregroundStyle(Color.labelSecondary)
                             .lineLimit(1)

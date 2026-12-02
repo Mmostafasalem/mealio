@@ -69,6 +69,33 @@ final class PolishHomeShotTests: XCTestCase {
         pause(1.2)
     }
 
+    /// The voice sheet from Home's microphone: listening (examples), then a food review card.
+    func testVoiceWalk() {
+        for (index, extra) in [["-NourloVoiceTestListening", "YES"],
+                               ["-NourloVoiceTestPhrase", "I had 2 veggie burgers and a coffee for lunch"]].enumerated() {
+            let app = XCUIApplication()
+            app.launchArguments = ["-NourloUITesting", "YES", "-enabledFeatures_v1", "tracking,meals,groceries,workouts",
+                                   "-aiSharingConsent_v1", "NO", "-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES",
+                                   "-NourloEmptyKitchen"] + styleArguments + extra
+            app.launch()
+            XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 60))
+            let mic = id("home.voice", in: app)
+            guard tapWhenReady(mic, in: app) else { XCTFail("No microphone"); continue }
+            pause(3)
+            shot("voice-\(index)-a")
+            let bar = app.navigationBars.firstMatch
+            if bar.exists {
+                bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.3))
+                    .press(forDuration: 0.3, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
+                pause(1.5)
+            }
+            shot("voice-\(index)-b")
+            let row = app.buttons.matching(identifier: "voice.food.row").firstMatch
+            if index == 1, row.exists, row.isHittable { row.tap(); pause(1); shot("voice-\(index)-c-open") }
+            app.terminate()
+        }
+    }
+
     /// Home empty, then with food logged; the logger, a portion, a dish entry; insights.
     func testHomeWalk() {
         let app = launch()

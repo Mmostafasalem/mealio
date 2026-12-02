@@ -144,7 +144,8 @@ struct HomeView: View {
             // Content scrolling up no longer shows through the clock and battery.
             .overlay(alignment: .top) {
                 Color.clear.frame(height: 0)
-                    .background(Color.surfaceGrouped.opacity(0.94), ignoresSafeAreaEdges: .top)
+                    // Opaque: at 94 % a card's "Log food" still read through the clock.
+                    .background(Color.surfaceGrouped, ignoresSafeAreaEdges: .top)
                     .allowsHitTesting(false)
             }
             // A food taken off today's log can be put back for a few seconds.

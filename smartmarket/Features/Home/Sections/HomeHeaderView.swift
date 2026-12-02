@@ -69,6 +69,8 @@ struct HomeCardTitle: View {
         HStack(spacing: HomeGrid.gap) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
+                // The column is 24 pt wide: past xLarge the glyph ran into the title.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .foregroundStyle(Color.labelPrimary)
                 // On the card's leading edge, in line with what sits under the title.
                 .frame(width: HomeGrid.icon, alignment: .leading)
