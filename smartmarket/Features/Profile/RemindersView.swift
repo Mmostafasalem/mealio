@@ -55,15 +55,17 @@ struct RemindersView: View {
             if DailyQuestsSetting.shared.isOn {
                 Section {
                     HStack(spacing: Spacing.sm) {
-                        Image(systemName: "bolt.heart")
-                            .foregroundStyle(Color.labelPrimary)
-                            .frame(width: 26)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: Spacing.xs / 2) {
-                            Text("Quest nudge")
-                            Text("One evening note if today doesn't count yet")
-                                .font(.footnote)
-                                .foregroundStyle(Color.labelSecondary)
+                        Label {
+                            VStack(alignment: .leading, spacing: Spacing.xs / 2) {
+                                Text("Quest nudge")
+                                Text("One evening note if today doesn't count yet")
+                                    .font(.footnote)
+                                    .foregroundStyle(Color.labelSecondary)
+                            }
+                        } icon: {
+                            Image(systemName: "bolt.heart")
+                                .foregroundStyle(Color.labelPrimary)
+                                .accessibilityHidden(true)
                         }
                         Spacer(minLength: Spacing.sm)
                         Toggle(isOn: Binding(get: { store.streakNudgeOn },
@@ -206,13 +208,14 @@ private struct ReminderRow: View {
     }
 
     private var title: some View {
-        HStack(spacing: Spacing.sm) {
-            Image(systemName: reminder.symbol)
-                .foregroundStyle(Color.labelPrimary)
-                .frame(width: 26)
-                .accessibilityHidden(true)
+        // A Label, so the names start in the same column as "Reminders" at the top.
+        Label {
             Text(reminder.title)
                 .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: reminder.symbol)
+                .foregroundStyle(Color.labelPrimary)
+                .accessibilityHidden(true)
         }
     }
 

@@ -32,12 +32,13 @@ struct GoalsTargetsPage: View {
             }
 
             Section("Your body and goal") {
-                MetricTile(title: "Calories your body uses at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame.fill")
+                MetricTile(title: "Calories your body uses at rest (BMR)", value: Int(vm.profile.bmr).formatted(), unit: "kcal", icon: "flame")
                 NavigationLink {
                     EditGoalView(vm: vm)
                 } label: {
                     LabeledContent {
-                        Text(vm.profile.weightGoal.displayName)
+                        // Secondary like every other row value (the link drew it in ink).
+                        Text(vm.profile.weightGoal.displayName).foregroundStyle(Color.labelSecondary)
                     } label: {
                         Label("Goal", systemImage: "arrow.up.forward")
                     }
@@ -100,7 +101,10 @@ struct FoodDietPage: View {
             .onChange(of: weekStartDay) { _, _ in WeeklyReset.startDayChanged() }
             NavigationLink { MealSplitView() } label: {
                 let split = (try? JSONDecoder().decode(MealSplit.self, from: mealSplitData)).flatMap { $0.isValid ? $0 : nil } ?? .balanced
-                LabeledContent("Daily calorie split", value: MealSplit.presets.first { $0.split == split }?.name ?? "Your own")
+                LabeledContent("Daily calorie split") {
+                    Text(MealSplit.presets.first { $0.split == split }?.name ?? "Your own")
+                        .foregroundStyle(Color.labelSecondary)
+                }
             }
             .accessibilityIdentifier("profile.mealSplit")
             Toggle("Ask to empty the shopping list and At home each week", isOn: $weeklyResetAsk)
@@ -184,6 +188,7 @@ struct AIAccountPage: View {
     var body: some View {
         List {
             Section {
+                // No icon: with one, this switch's label wrapped at half the row.
                 Toggle("Online AI for chat and recipes", isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent)
                     .toggleStyle(.spring)
                     .accessibilityIdentifier("profile.aiConsent")
@@ -286,10 +291,13 @@ struct DataICloudPage: View {
     private var syncSection: some View {
         Section {
             if sync.isAvailable {
-                Toggle("Sync with iCloud", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { sync.isEnabled },
                     set: { enabled in Task { await sync.setEnabled(enabled) } }
-                ))
+                )) {
+                    // With an icon, so its name lines up with What's synced and Apple Health.
+                    SwitchTitle("Sync with iCloud", systemImage: "icloud")
+                }
                 .toggleStyle(.spring)
                 .disabled(sync.isSyncing)
                 .accessibilityIdentifier("profile.icloudSync")
@@ -641,6 +649,32 @@ struct AboutPricesNote: View {
     }
 }
 
+// MARK: - Switch title
+
+/// A switch's name with its icon, in the list's Label column (28 pt icon + 12), so it lines up
+/// with the link rows under it. A `Label` here wrapped its text at about half the row.
+private struct SwitchTitle: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 28
+
+    init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: systemImage)
+                .foregroundStyle(Color.labelPrimary)
+                .frame(width: iconColumn)
+                .accessibilityHidden(true)
+            Text(title)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 // MARK: - Shared tile
 
 struct MetricTile: View {
@@ -665,6 +699,7 @@ struct MetricTile: View {
         }
         .padding(.vertical, Spacing.xs)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value) \(unit)" as String)
+        // Translated parts: the English title was read out in every language.
+        .accessibilityLabel("\(title.localizedForApp): \(value) \(unit.localizedForApp)" as String)
     }
 }

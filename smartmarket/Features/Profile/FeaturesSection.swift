@@ -29,9 +29,8 @@ struct FeaturesSection: View {
                 .accessibilityHint(isLast ? "At least one feature stays on." : "")
                 .accessibilityIdentifier("profile.feature." + feature.rawValue)
             }
-        } header: {
-            Text("Features")
         } footer: {
+            // No "Features" header: it only repeated the page's title.
             Text(footer)
         }
 

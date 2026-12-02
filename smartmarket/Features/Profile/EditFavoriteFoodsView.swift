@@ -221,7 +221,8 @@ struct EditFavoriteFoodsView: View {
             selectAllButton(items, label: title)
                 .accessibilityIdentifier("favorites.selectAll.\(title)")
         }
-        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: 0, trailing: Spacing.sm))
+        // Trailing as the section header's, so the two "Select all" buttons share one edge.
+        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.lg, bottom: 0, trailing: Spacing.lg))
         .listRowBackground(Color.surface.opacity(0.6))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isHeader)
@@ -350,7 +351,9 @@ private struct ItemRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(item.name + (isStarred ? ", starred" : "") + FoodDietMark.spoken(hiddenBy))
+            // Translated name and "starred" (they were glued English).
+            .accessibilityLabel((isStarred ? String(localized: "\(item.name.localizedForApp), starred", bundle: .app)
+                                           : item.name.localizedForApp) + FoodDietMark.spoken(hiddenBy))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityAction(named: isStarred ? "Remove star" : "Star", onStar)
             // A star for the foods bought most, its own 44 pt button.

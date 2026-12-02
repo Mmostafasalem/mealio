@@ -16,7 +16,7 @@ struct EditTargetsView: View {
     @State private var macrosEdited = false
     @State private var isReady = false
 
-    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 28
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let calorieRange = Double(TargetOverrides.calorieRange.lowerBound)...Double(TargetOverrides.calorieRange.upperBound)
@@ -90,7 +90,11 @@ struct EditTargetsView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .accessibilityIdentifier("targets.save")
+            }
 
+            // Its own card: in the Save button's section the card's square top showed
+            // behind the lower half of the pill.
+            Section {
                 Button {
                     vm.useRecommendedTargets()
                     load()
@@ -143,6 +147,7 @@ struct EditTargetsView: View {
         dismiss()
     }
 
+    @ViewBuilder
     private func macroRow(_ title: String, symbol: String, value: Binding<Int>, recommended: Int, id: String) -> some View {
         let range = TargetOverrides.macroRange
         let edited = Binding<Int>(get: { value.wrappedValue },
@@ -156,16 +161,23 @@ struct EditTargetsView: View {
             .accessibilityIdentifier("targets.\(id).value")
         let note = Text(String(localized: "Recommended \(recommended) g", bundle: .app))
             .font(.caption).foregroundStyle(Color.labelSecondary)
-        return Stepper(value: edited, in: range, step: 5) {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Large text: one column beside the stepper, no icon, so words don't break mid-word.
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(title)
-                    amount
-                    note
-                }
-            } else {
-                HStack(spacing: Spacing.sm) {
+        if dynamicTypeSize.isAccessibilitySize {
+            // Large text: name, amount and note get the full width with the − / + under them;
+            // beside the stepper "Recommended" broke mid-word.
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(title)
+                amount
+                note
+                Stepper(value: edited, in: range, step: 5) { Text(title) }
+                    .labelsHidden()
+                    .accessibilityValue(String(localized: "\(value.wrappedValue) grams, recommended \(recommended)", bundle: .app))
+                    .accessibilityIdentifier("targets.\(id)")
+            }
+        } else {
+            Stepper(value: edited, in: range, step: 5) {
+                // The list's own Label column (28 pt icon + 12), so the name starts in the same
+                // column as "Daily goal" above; a Stepper's label doesn't get the list's Label style.
+                HStack(spacing: Spacing.md) {
                     Image(systemName: symbol).foregroundStyle(Color.brandPrimary).frame(width: iconColumn)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Spacing.xs / 2) {
@@ -176,8 +188,8 @@ struct EditTargetsView: View {
                     amount
                 }
             }
+            .accessibilityValue(String(localized: "\(value.wrappedValue) grams, recommended \(recommended)", bundle: .app))
+            .accessibilityIdentifier("targets.\(id)")
         }
-        .accessibilityValue(String(localized: "\(value.wrappedValue) grams, recommended \(recommended)", bundle: .app))
-        .accessibilityIdentifier("targets.\(id)")
     }
 }
