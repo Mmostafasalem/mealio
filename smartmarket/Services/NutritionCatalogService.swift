@@ -110,7 +110,7 @@ final class NutritionCatalogService {
         savedIndex = NutritionSearchIndex(foods: savedProducts)
     }
     /// The person's own matches first, then the catalogue's, up to `limit`.
-    private static func merged(_ own: [NutritionFood], _ rest: [NutritionFood], limit: Int = 60) -> [NutritionFood] {
+    nonisolated private static func merged(_ own: [NutritionFood], _ rest: [NutritionFood], limit: Int = 60) -> [NutritionFood] {
         Array((own + rest).prefix(limit))
     }
     func searchIngredients(_ query: String) -> [NutritionFood] { Self.merged(savedIndex.search(query), foodsIndex.search(query)) }
@@ -184,7 +184,23 @@ final class NutritionCatalogService {
         let kept = usual.prefix(max(limit - min(extra.count, Self.referencePlaces), 0))
         return Array((kept + extra).prefix(limit))
     }
-    static let referencePlaces = 15
+    nonisolated static let referencePlaces = 15
+
+    /// `searchEverything`, run off the main thread: with about 34,000 foods a search takes long
+    /// enough to hold up typing when it runs where the keyboard is drawn (owner, 2 Dec 2026).
+    /// The indexes are value types, so a snapshot is searched while the person keeps typing.
+    func searchEverythingInBackground(_ query: String, limit: Int = 60) async -> [NutritionFood] {
+        if !referenceLoaded { Task { await loadReference() } }
+        let own = ownIndex, bundled = staticIndex, reference = referenceIndex
+        return await Task.detached(priority: .userInitiated) {
+            let usual = Self.merged(own.search(query), bundled.search(query), limit: limit)
+            if Task.isCancelled { return usual }
+            let extra = reference.search(query, limit: limit)
+            guard !extra.isEmpty else { return usual }
+            let kept = usual.prefix(max(limit - min(extra.count, Self.referencePlaces), 0))
+            return Array((kept + extra).prefix(limit))
+        }.value
+    }
 
     enum LookupError: LocalizedError {
         case invalidQuery, rateLimited, unavailable, invalidResponse

@@ -251,10 +251,14 @@ struct LogFoodSheet: View {
             }
             .overlay(alignment: .bottom) { toast }
             .task(id: query) {
-                // A short pause while typing fast, then one search of the catalogue.
-                if !query.isEmpty { try? await Task.sleep(for: .milliseconds(120)) }
+                // A short pause while typing fast, then one search of the catalogue, off the main
+                // thread so the letters appear as they are typed.
+                if !query.isEmpty { try? await Task.sleep(for: .milliseconds(150)) }
                 guard !Task.isCancelled else { return }
-                results = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : catalog.searchEverything(query)
+                let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                let found = text.isEmpty ? [] : await catalog.searchEverythingInBackground(query)
+                guard !Task.isCancelled else { return }
+                results = found
             }
             .onChange(of: query) {
                 lookupTask?.cancel()

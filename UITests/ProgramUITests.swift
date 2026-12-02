@@ -16,7 +16,7 @@ final class ProgramUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
-                               "-NourloUITesting", "YES", "-workoutModeDraft_v1", "", "-currentProgram_v1", "",
+                               "-NourloUITesting", "YES", "-enabledFeatures_v1", "tracking,meals,groceries,workouts", "-guidedTourSeen_v1", "YES", "-workoutModeDraft_v1", "", "-currentProgram_v1", "",
                                "-trainExercisesByMuscle_v1", "YES"]
         app.launch()
         app.tab("Train").tap()
@@ -49,13 +49,13 @@ final class ProgramUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES", "-aiSharingConsent_v1", "NO",
-                               "-NourloUITesting", "YES", "-workoutModeDraft_v1", "", "-trainExercisesByMuscle_v1", "YES"]
+                               "-NourloUITesting", "YES", "-enabledFeatures_v1", "tracking,meals,groceries,workouts", "-guidedTourSeen_v1", "YES", "-workoutModeDraft_v1", "", "-trainExercisesByMuscle_v1", "YES"]
         app.launch()
         app.tab("Train").tap()
         // The programmes row (a programme being followed has its own card, not a row card).
         XCTAssertTrue(app.buttons["train.programmes.all"].waitForExistence(timeout: 40))
         let chest = app.buttons["stackPanel.row.muscle.chest"]
-        for _ in 0..<10 where !chest.isHittable { app.swipeUp() }
+        for _ in 0..<16 where !chest.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(chest.isHittable)
         shot("exercises-by-muscle")
         chest.tap()
