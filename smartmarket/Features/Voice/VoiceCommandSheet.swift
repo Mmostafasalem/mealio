@@ -380,7 +380,8 @@ struct VoiceCommandSheet: View {
 
     private var confirmTitle: String {
         let action = model.plan.map { Self.confirmTitle(for: $0) } ?? "Confirm"
-        if let seconds = model.countdown { return "\(action) (\(seconds))" }
+        // Translated before the countdown is added: "Add to list (3)" has no entry of its own.
+        if let seconds = model.countdown { return "\(action.localizedForApp) (\(seconds))" }
         return action
     }
 
@@ -389,13 +390,13 @@ struct VoiceCommandSheet: View {
         case .food(let matches, _, _):
             let kcal = matches.reduce(0) { $0 + $1.kcal }
             return matches.count == 1 ? String(localized: "Log · \((kcal).formatted()) kcal", bundle: .app) : String(localized: "Log \(matches.count) foods · \((kcal).formatted()) kcal", bundle: .app)
-        case .cart(let items, _): return items.count == 1 ? "Add to list" : "Add \(items.count) to list"
-        case .checklist(let names): return names.count == 1 ? "Add to list" : "Add \(names.count) to list"
-        case .stock(let matches, _): return matches.count == 1 ? "Add to At home" : "Add \(matches.count) to At home"
-        case .removeCart(let lines, _): return lines.count == 1 ? "Remove from list" : "Remove \(lines.count) from list"
-        case .removeChecklist(let rows, _): return rows.count == 1 ? "Remove from list" : "Remove \(rows.count) from list"
-        case .removeStock(let items, _): return items.count == 1 ? "Remove from At home" : "Remove \(items.count) from At home"
-        case .several(let plans): return "Do all \(plans.filter(\.hasSomethingToDo).count)"
+        case .cart(let items, _): return items.count == 1 ? "Add to list" : String(localized: "Add \(items.count) to list", bundle: .app)
+        case .checklist(let names): return names.count == 1 ? "Add to list" : String(localized: "Add \(names.count) to list", bundle: .app)
+        case .stock(let matches, _): return matches.count == 1 ? "Add to At home" : String(localized: "Add \(matches.count) to At home", bundle: .app)
+        case .removeCart(let lines, _): return lines.count == 1 ? "Remove from list" : String(localized: "Remove \(lines.count) from list", bundle: .app)
+        case .removeChecklist(let rows, _): return rows.count == 1 ? "Remove from list" : String(localized: "Remove \(rows.count) from list", bundle: .app)
+        case .removeStock(let items, _): return items.count == 1 ? "Remove from At home" : String(localized: "Remove \(items.count) from At home", bundle: .app)
+        case .several(let plans): return String(localized: "Do all \(plans.filter(\.hasSomethingToDo).count)", bundle: .app)
         default: return "Confirm"
         }
     }
@@ -442,18 +443,18 @@ struct VoiceCommandSheet: View {
         case .workout(let kind, let minutes):
             return "Start a \(minutes.map { String(localized: "\($0)-minute ", bundle: .app) } ?? "")\(kind.map { $0.title.lowercased() + " " } ?? "")workout"
         case .focus(let focus, let minutes): return "Start a \(minutes.map { "\($0)-minute " } ?? "")\(focus.title.lowercased()) workout"
-        case .open(let screen): return "Open \(screen.spokenName)"
-        case .exercise(let exercise): return "Show \(exercise.name.localizedForApp)"
+        case .open(let screen): return String(localized: "Open \(screen.spokenName.localizedForApp)", bundle: .app)
+        case .exercise(let exercise): return String(localized: "Show \(exercise.name.localizedForApp)", bundle: .app)
         case .reply(let answer): return answer.title
-        case .undoLog(let entry): return "Take \(VoiceAnswers.displayName(entry.name)) off today's log"
+        case .undoLog(let entry): return String(localized: "Take \(VoiceAnswers.displayName(entry.name)) off today's log", bundle: .app)
         case .amendLog(let entry, let amount):
             return String(localized: "Change \(VoiceAnswers.displayName(entry.name)) to \(LogFoodSheet.amountText(amount, basis: entry.nutritionFood?.basis ?? .grams))", bundle: .app)
-        case .water(let millilitres): return "Add \(Int(millilitres.rounded())) ml of water"
-        case .weight(let kilograms): return "Set your weight to \(kilograms.formatted(.number.precision(.fractionLength(0...1)))) kg"
+        case .water(let millilitres): return String(localized: "Add \(Int(millilitres.rounded())) ml of water", bundle: .app)
+        case .weight(let kilograms): return String(localized: "Set your weight to \(kilograms.formatted(.number.precision(.fractionLength(0...1)))) kg", bundle: .app)
         case .reminder(let kind, let hour, let minute):
             return String(localized: "\(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).title) reminder at \(Reminder(kind: kind, hour: hour, minute: minute, isOn: true).timeText)", bundle: .app)
         case .regenerate: return "Build a new meal plan"
-        case .recipes(let words): return "Find recipes with \(words)"
+        case .recipes(let words): return String(localized: "Find recipes with \(words)", bundle: .app)
         case .chat: return "Ask Nourlo"
         case .notUnderstood(let text): return text
         default: return ""
@@ -507,8 +508,8 @@ struct VoiceCommandSheet: View {
         guard let match = typingMatch else { return "" }
         switch typingField {
         case .kcal: return "Your calories"
-        case .count: return "How many \(PieceWords.plural(match.pieceName ?? "piece"))"
-        case .amount: return "Amount of \(match.food.name.localizedForApp)"
+        case .count: return String(localized: "How many \(PieceWords.plural(match.pieceName ?? "piece"))", bundle: .app)
+        case .amount: return String(localized: "Amount of \(match.food.name.localizedForApp)", bundle: .app)
         }
     }
 
@@ -527,7 +528,7 @@ struct VoiceCommandSheet: View {
         case .amount: return Self.amountHint(match.food)
         case .count:
             let piece = LogFoodSheet.amountText(match.pieceAmount ?? 0, basis: match.food.basis)
-            return "One \(match.pieceName ?? "piece") is about \(piece). The grams and calories follow the number."
+            return String(localized: "One \(match.pieceName ?? "piece") is about \(piece). The grams and calories follow the number.", bundle: .app)
         case .kcal: return Self.kcalHint(estimate: match.estimatedKcal, amount: LogFoodSheet.amountText(match.amount, basis: match.food.basis))
         }
     }
@@ -590,12 +591,13 @@ struct VoiceCommandSheet: View {
             // The whole line opens the details too.
             .contentShape(Rectangle())
             .onTapGesture { toggleDetails(match) }
+            // Which item At home this comes out of (logging takes it out; undo puts it back).
+            // Under the summary it describes, not under the details' Remove button.
+            if showsStock { StockSummaryLine(summary: StockStore.shared.summary(for: match.food, amount: match.amount)) }
             if open {
                 foodDetails(match)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
-            // Which item At home this comes out of (logging takes it out; undo puts it back).
-            if showsStock { StockSummaryLine(summary: StockStore.shared.summary(for: match.food, amount: match.amount)) }
         }
         .padding(Spacing.md)
         .background(Color.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
@@ -818,7 +820,7 @@ struct VoiceCommandSheet: View {
 
     @ViewBuilder private func missingNote(_ missing: [String], lead: String = "Couldn't find: ") -> some View {
         if !missing.isEmpty {
-            Label(lead + missing.joined(separator: ", "), systemImage: "questionmark.circle")
+            Label(lead.localizedForApp + missing.joined(separator: ", "), systemImage: "questionmark.circle")
                 .font(.footnote)
                 .foregroundStyle(Color.brandDanger)
                 .fixedSize(horizontal: false, vertical: true)

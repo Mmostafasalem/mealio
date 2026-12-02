@@ -114,7 +114,7 @@ struct LogFoodSheet: View {
                                 }
                                 .accessibilityIdentifier("logFood.browseRecipes")
                             } footer: {
-                                Text("Paste, link or photograph a recipe you're cooking and Nourlo works out a serving. Or log one of \(cookbook.isEmpty ? "about 1,500" : "\(cookbook.count)") Wikibooks recipes per serving. Nutrition is estimated from USDA values for the ingredients." as String)
+                                Text(String(localized: "Paste, link or photograph a recipe you're cooking and Nourlo works out a serving. Or log one of about \((cookbook.isEmpty ? 1500 : cookbook.count).formatted()) Wikibooks recipes per serving. Nutrition is estimated from USDA values for the ingredients.", bundle: .app))
                                     .font(.footnote).foregroundStyle(Color.labelSecondary)
                             }
                         }
@@ -373,16 +373,16 @@ struct LogFoodSheet: View {
                 HStack(spacing: Spacing.md) {
                     Image(systemName: "fork.knife")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(slot.accent)
+                        .foregroundStyle(Color.labelPrimary)
                         .frame(width: rowBadge, height: rowBadge)
-                        .background(slot.accent.opacity(0.12), in: Circle())
+                        .background(Color.surfaceSecondary, in: Circle())
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                         Text(food.name).font(.subheadline).fontWeight(.medium)
                             .foregroundStyle(Color.labelPrimary)
                             .rowTitle()
-                        Text(food.source == .usda ? "\(food.subtitle) · \(food.dataset == "survey" ? "as eaten" : food.dataset == "foundation" ? "lab-measured" : "reference")" : food.source == .reference ? "\(food.subtitle) · \(food.referenceCountry)" : food.subtitle)
+                        Text(verbatim: Self.rowDetail(food))
                             .font(.caption2).foregroundStyle(Color.labelSecondary)
                             .lineLimit(1)
                     }
@@ -401,7 +401,7 @@ struct LogFoodSheet: View {
             } label: {
                 Image(systemName: "plus.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(slot.accent)
+                    .foregroundStyle(Color.labelPrimary)
                     .minTapTarget()
                     .contentShape(Rectangle())
             }
@@ -409,6 +409,21 @@ struct LogFoodSheet: View {
             .accessibilityLabel("Add \(Self.amountText(food.defaultAmount, basis: food.basis)) of \(food.name.localizedForApp)")
         }
         .padding(.vertical, Spacing.xs / 2)
+    }
+
+    /// The small line under a result: its basis and where it comes from. A recipe says what
+    /// kind of recipe it is ("per serving" is already beside its calories).
+    static func rowDetail(_ food: NutritionFood) -> String {
+        let basis = food.subtitle.localizedForApp
+        switch food.source {
+        case .usda:
+            let kind = food.dataset == "survey" ? "as eaten" : food.dataset == "foundation" ? "lab-measured" : "reference"
+            return "\(basis) · \(kind.localizedForApp)"
+        case .reference: return "\(basis) · \(food.referenceCountry)"
+        case .cookbook where food.brand == nil: return "Wikibooks recipe".localizedForApp
+        case .regional where food.brand == nil: return "Nourlo recipe estimate".localizedForApp
+        default: return basis
+        }
     }
 
     // MARK: - Toast
@@ -444,8 +459,11 @@ struct LogFoodSheet: View {
         }
         LogFoodTip().invalidate(reason: .actionPerformed)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        showToast(String(localized: "Added \(Self.amountText(food.defaultAmount, basis: food.basis)) · \(food.name.localizedForApp)", bundle: .app)
-                  + (summary.inStock ? " · from your stock" : ""))
+        let amount = Self.amountText(food.defaultAmount, basis: food.basis)
+        let name = food.name.localizedForApp
+        showToast(summary.inStock
+                  ? String(localized: "Added \(amount) · \(name) · from your stock", bundle: .app)
+                  : String(localized: "Added \(amount) · \(name)", bundle: .app))
     }
 
     /// A planned meal, logged in one tap: each food's planned portion (taken out of My Stock
@@ -458,15 +476,18 @@ struct LogFoodSheet: View {
             var logged = 0
             for ingredient in ingredients where vm.logFood(ingredient.food, slot: slot, amount: ingredient.amount) { logged += 1 }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            showToast(logged == 0 ? String(localized: "Couldn't log \(entry.foodName)", bundle: .app) : String(localized: "Logged \(entry.foodName) · \((entry.calories).formatted()) kcal", bundle: .app)
-                      + (inStock > 0 ? " · from your stock" : ""))
+            let name = entry.foodName.localizedForApp
+            let kcal = entry.calories.formatted()
+            showToast(logged == 0 ? String(localized: "Couldn't log \(name)", bundle: .app)
+                      : inStock > 0 ? String(localized: "Logged \(name) · \(kcal) kcal · from your stock", bundle: .app)
+                      : String(localized: "Logged \(name) · \(kcal) kcal", bundle: .app))
         } label: {
             HStack(spacing: Spacing.md) {
                 Image(systemName: "calendar")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(slot.accent)
+                    .foregroundStyle(Color.labelPrimary)
                     .frame(width: rowBadge, height: rowBadge)
-                    .background(slot.accent.opacity(0.12), in: Circle())
+                    .background(Color.surfaceSecondary, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xs / 2) {
                     Text(entry.foodName).font(.subheadline.weight(.medium)).foregroundStyle(Color.labelPrimary)
@@ -476,7 +497,7 @@ struct LogFoodSheet: View {
                 Spacer(minLength: Spacing.sm)
                 Image(systemName: "plus.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(ingredients.isEmpty ? Color.labelTertiary : slot.accent)
+                    .foregroundStyle(ingredients.isEmpty ? Color.labelTertiary : Color.labelPrimary)
                     .minTapTarget()
             }
             .contentShape(Rectangle())
@@ -493,7 +514,7 @@ struct LogFoodSheet: View {
         switch basis {
         case .serving:
             let number = amount.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
-            return "\(number) \(amount > 1 ? "servings" : "serving")"
+            return amount > 1 ? String(localized: "\(number) servings", bundle: .app) : String(localized: "\(number) serving", bundle: .app)
         case .grams, .millilitres: return NumberText.amount(amount, unit: basis.rawValue, locale: locale)
         }
     }
@@ -900,7 +921,7 @@ struct ServingDetailView: View {
                                 .multilineTextAlignment(.trailing)
                                 .fixedSize(horizontal: true, vertical: false)
                                 .frame(minWidth: 44)
-                                .accessibilityLabel("Amount in " + (food.basis == .serving ? "servings" : food.basis.rawValue))
+                                .accessibilityLabel(amountLabel)
                                 .accessibilityIdentifier("logFood.amount.field")
                                 .onSubmit { commitTypedAmount() }
                                 .onChange(of: amountFocused) { _, focused in if !focused { commitTypedAmount() } }
@@ -997,7 +1018,10 @@ struct ServingDetailView: View {
                     if food.packageAmount != nil || food.servingLabel != nil || food.servingAmount != nil {
                         packageFacts
                     }
+                    // A card like every other section on this screen, not loose text on the canvas.
                     sourceDetails
+                        .padding(Spacing.lg)
+                        .premiumCard()
                 }
             }
             .padding(Spacing.lg)
@@ -1058,7 +1082,17 @@ struct ServingDetailView: View {
             }
             Text(String(localized: "\(food.referenceLabel): \(Self.oneDecimal(food.kcal)) kcal · Protein \(Self.oneDecimal(food.protein)) g · Carbs \(Self.oneDecimal(food.carbs)) g · Fat \(Self.oneDecimal(food.fat)) g", bundle: .app))
                 .font(.footnote)
-            if let url = food.sourceURL { Link(food.source == .cookbook ? "Open the recipe on Wikibooks (CC BY-SA 4.0)" : "View original nutrition record", destination: url) }
+            if let url = food.sourceURL {
+                // Reads as a link (an outward arrow), not as one more line of body text.
+                Link(destination: url) {
+                    Label(food.source == .cookbook ? "Open the recipe on Wikibooks (CC BY-SA 4.0)" : "View original nutrition record",
+                          systemImage: "arrow.up.right.square")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.labelPrimary)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+            }
             if let recipe = food.recipeDetails {
                 Text(String(localized: "Final weighed yield: \(recipe.cookedYieldG.formatted(.number.grouping(.never))) g", bundle: .app)).font(.footnote)
                 ForEach(recipe.ingredients) { ingredient in
@@ -1117,10 +1151,10 @@ struct ServingDetailView: View {
         var out: [Preset] = []
         let unit = food.basis.rawValue
         if let package = food.packageAmount, package >= food.minimumAmount, package <= food.maximumAmount {
-            out.append(Preset(id: "package", title: "Whole package · \(Self.oneDecimal(package)) \(unit)", amount: package.rounded()))
+            out.append(Preset(id: "package", title: String(localized: "Whole package · \(Self.oneDecimal(package)) \(unit)", bundle: .app), amount: package.rounded()))
         }
         if let serving = food.servingAmount, serving >= food.minimumAmount, serving <= food.maximumAmount {
-            out.append(Preset(id: "serving", title: "One serving · \(Self.oneDecimal(serving)) \(unit)", amount: serving.rounded()))
+            out.append(Preset(id: "serving", title: String(localized: "One serving · \(Self.oneDecimal(serving)) \(unit)", bundle: .app), amount: serving.rounded()))
         }
         // Household portions from the food's table ("1 slice · 21 g", "1 piece, large pizza · 86 g").
         if !isStocking, food.basis == .grams {
@@ -1154,7 +1188,7 @@ struct ServingDetailView: View {
                 Text(String(localized: "Package: \(Self.oneDecimal(package)) \(food.basis.rawValue)", bundle: .app)).font(.footnote)
             }
             if let serving = food.servingAmount {
-                Text("Serving: \(food.servingLabel ?? "\(Self.oneDecimal(serving)) \(food.basis.rawValue)") · \(Self.oneDecimal(food.portion(serving).kcal)) kcal" as String)
+                Text(String(localized: "Serving: \(food.servingLabel ?? "\(Self.oneDecimal(serving)) \(food.basis.rawValue)") · \(Self.oneDecimal(food.portion(serving).kcal)) kcal", bundle: .app))
                     .font(.footnote)
             } else if let label = food.servingLabel {
                 Text(String(localized: "Serving: \(label)", bundle: .app)).font(.footnote)
