@@ -4587,6 +4587,59 @@
         }
       }
     },
+    "%@, starred" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mit Stern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, destacado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, favori"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, в избранном"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pažymėta žvaigždute"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، مميّز بنجمة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，已加星标"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、スター付き"
+          }
+        }
+      }
+    },
     "%@. %@. %@. %@ priority" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7710,6 +7763,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld/%lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld At home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld zu Hause"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld en casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sur %lld à la maison"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дома: %lld из %lld"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namuose: %lld iš %lld"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في المنزل: %lld من %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家：%lld/%lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自宅に%lld/%lld"
           }
         }
       }
@@ -18791,6 +18897,59 @@
         }
       }
     },
+    "Add %lld ml of water" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ml Wasser hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %lld ml de agua"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %lld ml d'eau"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить %lld мл воды"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridėti %lld ml vandens"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف %lld مل من الماء"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 %lld 毫升水"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水を%lld ml追加"
+          }
+        }
+      }
+    },
     "Add %lld to At home" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19529,6 +19688,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべてチェックリストに追加"
+          }
+        }
+      }
+    },
+    "Add all to shopping list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle zur Einkaufsliste hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir todo a la lista de la compra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ajouter à la liste de courses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить всё в список покупок"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridėti viską į pirkinių sąrašą"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف الكل إلى قائمة التسوق"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部加入购物清单"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて買い物リストに追加"
           }
         }
       }
@@ -22285,6 +22497,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@を追加 · %@"
+          }
+        }
+      }
+    },
+    "Added %@ · %@ · from your stock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ hinzugefügt · aus deinem Vorrat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ añadido · de tu despensa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ ajouté · depuis ton stock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлено: %@ · %@ · из твоих запасов"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridėta: %@ · %@ · iš tavo atsargų"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة %@ · %@ · من مخزونك"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加 %@ · %@ · 来自你的库存"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@を追加 · 在庫から"
           }
         }
       }
@@ -26366,6 +26631,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "量（%@）"
+          }
+        }
+      }
+    },
+    "Amount and use-by date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge und Verbrauchsdatum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad y fecha de consumo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantité et date limite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество и срок годности"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiekis ir tinka vartoti iki"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكمية وتاريخ الاستهلاك"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数量和保质期"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "量と消費期限"
           }
         }
       }
@@ -47782,6 +48100,112 @@
         }
       }
     },
+    "Built by you · %lld exercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dir erstellt · %lld Übungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creado por ti · %lld ejercicios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé par toi · %lld exercices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано тобой · упражнений: %lld"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sukūrei tu · pratimų: %lld"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من إنشائك · عدد التمارين: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你创建的 · %lld 个动作"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自作 · %lld種目"
+          }
+        }
+      }
+    },
+    "Built by you · 1 exercise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dir erstellt · 1 Übung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creado por ti · 1 ejercicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé par toi · 1 exercice"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано тобой · 1 упражнение"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sukūrei tu · 1 pratimas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من إنشائك · تمرين واحد"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你创建的 · 1 个动作"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自作 · 1種目"
+          }
+        }
+      }
+    },
     "Built-in rules" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -50481,6 +50905,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "これらの材料の分量から計算しています。記録する前に調理法と量を確認してください。記録すると、この分量が家の在庫から差し引かれます。"
+          }
+        }
+      }
+    },
+    "Calculated from these ingredient portions. Review the preparation and quantities before logging. Logging takes these amounts from At home." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus diesen Zutatenmengen berechnet. Prüf Zubereitung und Mengen vor dem Eintragen. Beim Eintragen werden diese Mengen von „Zu Hause“ abgezogen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado con estas cantidades de ingredientes. Revisa la preparación y las cantidades antes de registrar. Al registrar se descuentan estas cantidades de En casa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé à partir de ces quantités d'ingrédients. Vérifie la préparation et les quantités avant d'enregistrer. L'enregistrement retire ces quantités de À la maison."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассчитано по этим порциям ингредиентов. Проверь приготовление и количества перед записью. При записи эти количества списываются из раздела «Дома»."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apskaičiuota pagal šiuos ingredientų kiekius. Prieš įrašydamas patikrink paruošimą ir kiekius. Įrašius šie kiekiai atimami iš skilties „Namuose“."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محسوبة من حصص المكوّنات هذه. راجع طريقة التحضير والكميات قبل التسجيل. التسجيل يخصم هذه الكميات من «في المنزل»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据这些配料份量计算。记录前请检查做法和用量。记录时会从“在家”中扣除这些用量。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの材料の分量から計算しています。記録する前に作り方と分量を確認してください。記録すると、この分量が「自宅」から差し引かれます。"
           }
         }
       }
@@ -62622,6 +63099,59 @@
         }
       }
     },
+    "Choose them, tap Generate workout, then follow along set by set." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl sie aus, tippe auf „Workout erstellen“ und mach dann Satz für Satz mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elígelos, toca Generar entrenamiento y sigue serie a serie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis-les, touche Générer une séance, puis suis série par série."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери их, нажми «Составить тренировку» и выполняй подход за подходом."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasirink juos, bakstelėk „Sudaryti treniruotę“ ir sek seriją po serijos."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اخترها، ثم انقر «إنشاء تمرين» وتابع مجموعة بعد مجموعة."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选好后点按“生成训练”，然后逐组跟练。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んで「ワークアウトを作成」をタップし、1セットずつ進めましょう。"
+          }
+        }
+      }
+    },
     "Choose what you use Nourlo for. Turned-off parts leave the tab bar, Home and quick actions; your data stays." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -72851,6 +73381,59 @@
         }
       }
     },
+    "Couldn't update At home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Zu Hause“ konnte nicht aktualisiert werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo actualizar En casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de mettre à jour À la maison"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить «Дома»"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepavyko atnaujinti skilties „Namuose“"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحديث «في المنزل»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新“在家”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自宅」を更新できませんでした"
+          }
+        }
+      }
+    },
     "Couscous" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -80956,6 +81539,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プッシュアップを1回行い、ハイプランクの姿勢から左右の手で反対の肩をタッチします。足幅を広げ、タッチする間は腰を動かさないようにします。"
+          }
+        }
+      }
+    },
+    "Do all %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld ausführen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer los %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout faire (%lld)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить все (%lld)"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlikti visus (%lld)"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نفّذ الكل (%lld)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部执行（%lld）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件すべて実行"
           }
         }
       }
@@ -92355,6 +92991,59 @@
         }
       }
     },
+    "Estimate %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzt %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка: %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apytiksliai %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقديري %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估计 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推定 %@"
+          }
+        }
+      }
+    },
     "Estimate a portion" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -95796,6 +96485,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在庫から食品を探す"
+          }
+        }
+      }
+    },
+    "Find recipes with %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezepte mit %@ finden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar recetas con %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver des recettes avec %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти рецепты с %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rasti receptų su %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن وصفات بـ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找含 %@ 的食谱"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を使うレシピを探す"
           }
         }
       }
@@ -134013,6 +134755,59 @@
         }
       }
     },
+    "How many %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viele %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuántos %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько: %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiek: %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كم %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多少%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の数"
+          }
+        }
+      }
+    },
     "How many did you eat?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -143708,6 +144503,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大えび"
+          }
+        }
+      }
+    },
+    "Kitchen basics are assumed: salt, pepper, oil, water, sugar, flour, baking powder and soda, vinegar, stock, and dried spices and herbs. Everything else must be At home." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küchengrundlagen werden vorausgesetzt: Salz, Pfeffer, Öl, Wasser, Zucker, Mehl, Backpulver und Natron, Essig, Brühe sowie getrocknete Gewürze und Kräuter. Alles andere muss „Zu Hause“ sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se dan por hechos los básicos de cocina: sal, pimienta, aceite, agua, azúcar, harina, levadura química y bicarbonato, vinagre, caldo, y especias y hierbas secas. Todo lo demás debe estar En casa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les basiques de cuisine sont supposés acquis : sel, poivre, huile, eau, sucre, farine, levure chimique et bicarbonate, vinaigre, bouillon, épices et herbes séchées. Tout le reste doit être À la maison."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Базовые продукты считаются уже имеющимися: соль, перец, масло, вода, сахар, мука, разрыхлитель и сода, уксус, бульон, сушёные специи и травы. Всё остальное должно быть в разделе «Дома»."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laikoma, kad virtuvės pagrindai jau yra: druska, pipirai, aliejus, vanduo, cukrus, miltai, kepimo milteliai ir soda, actas, sultinys, džiovinti prieskoniai ir žolelės. Visa kita turi būti skiltyje „Namuose“."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نفترض توفّر أساسيات المطبخ: الملح والفلفل والزيت والماء والسكر والدقيق والبيكنغ باودر والصودا والخل والمرق والتوابل والأعشاب المجففة. كل ما عدا ذلك يجب أن يكون في «في المنزل»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认已有厨房基础用品：盐、胡椒、油、水、糖、面粉、泡打粉和小苏打、醋、高汤，以及干香料和香草。其他食材都必须在“在家”中。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キッチンの基本食材はあるものとします：塩、こしょう、油、水、砂糖、小麦粉、ベーキングパウダーと重曹、酢、だし、乾燥スパイスとハーブ。それ以外はすべて「自宅」にある必要があります。"
           }
         }
       }
@@ -161732,6 +162580,59 @@
         }
       }
     },
+    "Log meal from At home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mahlzeit aus „Zu Hause“ eintragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar comida de En casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer un repas depuis À la maison"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать блюдо из «Дома»"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įrašyti patiekalą iš „Namuose“"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل وجبة من «في المنزل»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从“在家”记录一餐"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自宅」から食事を記録"
+          }
+        }
+      }
+    },
     "Log meal from stock" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -162364,6 +163265,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@を記録しました · %@ kcal"
+          }
+        }
+      }
+    },
+    "Logged %@ · %@ kcal · from your stock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ kcal eingetragen · aus deinem Vorrat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ kcal registrado · de tu despensa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ kcal enregistré · depuis ton stock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано: %@ · %@ ккал · из твоих запасов"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įrašyta: %@ · %@ kcal · iš tavo atsargų"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل %@ · %@ سعرة · من مخزونك"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记录 %@ · %@ 千卡 · 来自你的库存"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ kcalを記録 · 在庫から"
           }
         }
       }
@@ -175989,6 +176943,59 @@
         }
       }
     },
+    "Muscle groups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muskelgruppen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupos musculares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groupes musculaires"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Группы мышц"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumenų grupės"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموعات العضلات"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肌肉群"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筋肉群"
+          }
+        }
+      }
+    },
     "Muscle snatch" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -186385,6 +187392,59 @@
         }
       }
     },
+    "Nourlo recipe estimate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nourlo-Rezeptschätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación de receta de Nourlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation de recette Nourlo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка рецепта Nourlo"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nourlo recepto įvertis"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقدير وصفة Nourlo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nourlo 食谱估算"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nourloのレシピ推定"
+          }
+        }
+      }
+    },
     "Nourlo recipe estimate · USDA ingredients" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -191367,6 +192427,59 @@
         }
       }
     },
+    "One %@ is about %@. The grams and calories follow the number." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein(e) %@ entspricht etwa %@. Gramm und Kalorien richten sich nach der Anzahl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un(a) %@ son unos %@. Los gramos y las calorías siguen al número."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un(e) %@ fait environ %@. Les grammes et les calories suivent le nombre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один %@ — это примерно %@. Граммы и калории меняются вместе с числом."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vienas %@ yra apie %@. Gramai ir kalorijos keičiasi pagal skaičių."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الـ%@ الواحد يعادل نحو %@. الغرامات والسعرات تتبع العدد."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一%@约为 %@。克数和热量随数量变化。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@1つは約%@です。グラムとカロリーは数に合わせて変わります。"
+          }
+        }
+      }
+    },
     "One arm dumbbell preacher curl" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -192370,6 +193483,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "クエスト1つで今日も記録に。"
+          }
+        }
+      }
+    },
+    "One serving · %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Portion · %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una porción · %@ %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une portion · %@ %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна порция · %@ %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viena porcija · %@ %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حصة واحدة · %@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一份 · %@ %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1人分 · %@ %@"
           }
         }
       }
@@ -193907,6 +195073,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nourloで${screen}を開く"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atidaryti %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を開く"
           }
         }
       }
@@ -199949,6 +201168,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "貼り付け、リンク、写真"
+          }
+        }
+      }
+    },
+    "Paste, link or photograph a recipe you're cooking and Nourlo works out a serving. Or log one of about %@ Wikibooks recipes per serving. Nutrition is estimated from USDA values for the ingredients." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge ein Rezept ein, verlinke oder fotografiere es, während du kochst, und Nourlo berechnet eine Portion. Oder trag eines von etwa %@ Wikibooks-Rezepten pro Portion ein. Die Nährwerte werden aus USDA-Werten der Zutaten geschätzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega, enlaza o fotografía una receta que estés cocinando y Nourlo calcula una porción. O registra una de unas %@ recetas de Wikibooks por porción. La nutrición se estima con valores del USDA de los ingredientes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colle, partage le lien ou photographie une recette que tu cuisines et Nourlo calcule une portion. Ou enregistre l'une des quelque %@ recettes Wikibooks par portion. Les valeurs nutritionnelles sont estimées à partir des données USDA des ingrédients."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставь, дай ссылку или сфотографируй рецепт, который готовишь, и Nourlo рассчитает порцию. Или запиши один из примерно %@ рецептов Wikibooks на порцию. Пищевая ценность оценивается по данным USDA для ингредиентов."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įklijuok, pridėk nuorodą ar nufotografuok receptą, kurį gamini, ir Nourlo apskaičiuos porciją. Arba įrašyk vieną iš maždaug %@ Wikibooks receptų porcija. Maistinė vertė įvertinama pagal ingredientų USDA duomenis."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصق وصفة تطبخها أو أرسل رابطها أو صوّرها، وسيحسب Nourlo الحصة. أو سجّل حصة من إحدى وصفات Wikibooks البالغ عددها نحو %@. تُقدَّر القيم الغذائية من بيانات USDA للمكوّنات."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴、链接或拍下你正在做的食谱，Nourlo 会算出一份的量。也可以按份记录约 %@ 个 Wikibooks 食谱之一。营养根据配料的 USDA 数据估算。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作っているレシピを貼り付け、リンク、または撮影すると、Nourloが1人分を計算します。約%@件のWikibooksレシピから1人分を記録することもできます。栄養は材料のUSDA値から推定しています。"
           }
         }
       }
@@ -230852,6 +232124,59 @@
         }
       }
     },
+    "Save changes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar cambios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer les modifications"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изменения"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Išsaugoti pakeitimus"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ التغييرات"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存更改"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を保存"
+          }
+        }
+      }
+    },
     "Save remaining amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -236417,6 +237742,59 @@
         }
       }
     },
+    "Serving: %@ · %@ kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portion: %@ · %@ kcal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porción: %@ · %@ kcal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portion : %@ · %@ kcal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порция: %@ · %@ ккал"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcija: %@ · %@ kcal"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحصة: %@ · %@ سعرة"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一份：%@ · %@ 千卡"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1人分：%@ · %@ kcal"
+          }
+        }
+      }
+    },
     "Servings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -240339,6 +241717,59 @@
         }
       }
     },
+    "Set your weight to %@ kg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht auf %@ kg setzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner tu peso en %@ kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler ton poids sur %@ kg"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать вес %@ кг"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nustatyti svorį %@ kg"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضبط وزنك على %@ كغ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将体重设为 %@ 公斤"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体重を%@ kgに設定"
+          }
+        }
+      }
+    },
     "Sets" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -242508,6 +243939,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${exercise}を表示"
+          }
+        }
+      }
+    },
+    "Show %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodyti %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعرض %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を表示"
           }
         }
       }
@@ -281255,6 +282739,59 @@
         }
       }
     },
+    "Take %@ off today's log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aus dem heutigen Protokoll entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@ del registro de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@ du journal du jour"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать %@ из сегодняшнего дневника"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pašalinti %@ iš šiandienos žurnalo"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف %@ من سجل اليوم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从今天的记录中删除%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の記録から%@を削除"
+          }
+        }
+      }
+    },
     "Take a long step, drop the back knee toward the floor and push through the front heel." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -282209,6 +283746,59 @@
         }
       }
     },
+    "Takes the amounts you cooked (scaled) from the matching foods At home. Undo puts them back." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieht die gekochten Mengen (umgerechnet) von den passenden Lebensmitteln „Zu Hause“ ab. Rückgängig legt sie zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descuenta las cantidades que cocinaste (a escala) de los alimentos que coinciden En casa. Deshacer las devuelve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire les quantités cuisinées (ajustées) des aliments correspondants À la maison. Annuler les remet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списывает приготовленные количества (пересчитанные) с подходящих продуктов в разделе «Дома». «Отменить» возвращает их."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atima pagamintus kiekius (perskaičiuotus) iš atitinkamų produktų skiltyje „Namuose“. Anuliavus jie grąžinami."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يخصم الكميات التي طبختها (بعد التعديل) من الأطعمة المطابقة في «في المنزل». التراجع يعيدها."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从“在家”中匹配的食物里扣除你做的用量（按比例）。撤销即可放回。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作った分量（換算済み）を「自宅」の該当する食品から差し引きます。取り消すと元に戻ります。"
+          }
+        }
+      }
+    },
     "Takes the amounts you cooked (scaled) from the matching foods in stock. Undo puts them back." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -282258,6 +283848,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "作った分量（調整後）を、在庫の一致する食品から差し引きます。取り消すと元に戻ります。"
+          }
+        }
+      }
+    },
+    "Takes the whole recipe's amounts from the matching foods At home. Kitchen basics are left alone. Undo puts them back." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieht die Mengen des ganzen Rezepts von den passenden Lebensmitteln „Zu Hause“ ab. Küchengrundlagen bleiben unberührt. Rückgängig legt sie zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descuenta las cantidades de toda la receta de los alimentos que coinciden En casa. Los básicos de cocina no se tocan. Deshacer las devuelve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire les quantités de toute la recette des aliments correspondants À la maison. Les basiques de cuisine ne sont pas touchés. Annuler les remet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списывает количества всего рецепта с подходящих продуктов в разделе «Дома». Базовые продукты не трогаются. «Отменить» возвращает их."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atima viso recepto kiekius iš atitinkamų produktų skiltyje „Namuose“. Virtuvės pagrindai nekeičiami. Anuliavus jie grąžinami."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يخصم كميات الوصفة كاملة من الأطعمة المطابقة في «في المنزل». لا تُمس أساسيات المطبخ. التراجع يعيدها."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从“在家”中匹配的食物里扣除整份食谱的用量。厨房基础用品不受影响。撤销即可放回。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピ全体の分量を「自宅」の該当する食品から差し引きます。キッチンの基本食材はそのままです。取り消すと元に戻ります。"
           }
         }
       }
@@ -299699,6 +301342,59 @@
         }
       }
     },
+    "Types of training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsarten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipos de entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Types d'entraînement"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виды тренировок"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treniruočių tipai"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنواع التدريب"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练类型"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トレーニングの種類"
+          }
+        }
+      }
+    },
     "Typewriter push-up" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -312525,6 +314221,59 @@
         }
       }
     },
+    "Whole package · %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Packung · %@ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquete entero · %@ %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquet entier · %@ %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вся упаковка · %@ %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa pakuotė · %@ %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العبوة كاملة · %@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整包 · %@ %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1パッケージ · %@ %@"
+          }
+        }
+      }
+    },
     "Whole recipe: %lld kcal, %lld g of ingredients" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -313210,6 +314959,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wikibooks Cookbookのレシピ · USDA材料"
+          }
+        }
+      }
+    },
+    "Wikibooks recipe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wikibooks-Rezept"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta de Wikibooks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recette Wikibooks"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рецепт Wikibooks"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wikibooks receptas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وصفة من Wikibooks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wikibooks 食谱"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wikibooksのレシピ"
           }
         }
       }
@@ -320365,6 +322167,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あなたの価格 "
+          }
+        }
+      }
+    },
+    "Your price %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Preis %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu precio %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton prix %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя цена %@"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavo kaina %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سعرك %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的价格 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの価格 %@"
           }
         }
       }
