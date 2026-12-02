@@ -16,10 +16,11 @@ final class PolishShopShotTests: XCTestCase {
 
     private var styleArguments: [String] {
         switch style {
-        case "dark": return ["-AppleInterfaceStyle", "Dark"]
-        case "large": return ["-AppleInterfaceStyle", "Light", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
-        case "de", "ar": return ["-AppleInterfaceStyle", "Light", "-voiceLanguage_v1", style]
-        default: return ["-AppleInterfaceStyle", "Light"]
+        // The app's own appearance setting: the system style argument no longer reaches it.
+        case "dark": return ["-appearanceOverride_v1", "dark"]
+        case "large": return ["-appearanceOverride_v1", "light", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
+        case "de", "ar": return ["-appearanceOverride_v1", "light", "-voiceLanguage_v1", style]
+        default: return ["-appearanceOverride_v1", "light"]
         }
     }
 
@@ -139,6 +140,90 @@ final class PolishShopShotTests: XCTestCase {
             shot("checklist-2", app)
             app.buttons["groceries.done"].tap()
         }
+    }
+
+    /// The list's states: "2 ×" open, the Bought group, the put-At-home offer, the menu, an Undo
+    /// toast, the currency page and a catalogue search.
+    func testShopListStates() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-NourloUITesting", "YES", "-hasSeenWelcome", "YES", "-hasCompletedOnboarding", "YES",
+                               "-enabledFeatures_v1", "tracking,meals,groceries,workouts", "-aiSharingConsent_v1", "NO",
+                               "-weeklyBudget", "40", "-NourloEmptyKitchen", "-NourloSeedLegacyList", "YES",
+                               "-askPutAtHome_v1", "YES"] + styleArguments
+        app.launch()
+        guard openShop(app) else { return XCTFail("Shop did not open") }
+        pause(2)
+        shot("list-1", app)
+        let amount = element("shoppingList.quantity.chicken-breast", app)
+        if amount.waitForExistence(timeout: 5) {
+            amount.tap()
+            shot("list-stepper", app)
+            amount.tap()
+        }
+        let milk = element("shoppingList.bought.milk-25", app)
+        if milk.waitForExistence(timeout: 5) {
+            milk.tap()
+            pause(0.5)
+            shot("list-offer", app)
+            let notNow = app.buttons["shoppingList.notNow"].firstMatch
+            if notNow.waitForExistence(timeout: 3) { notNow.tap() }
+        }
+        app.swipeUp(velocity: .slow)
+        shot("list-2", app)
+        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
+        let menu = app.buttons["shoppingList.menu"].firstMatch
+        if menu.waitForExistence(timeout: 5) {
+            menu.tap()
+            shot("list-menu", app)
+            let clearBought = app.buttons["shoppingList.clearBought"].firstMatch
+            if clearBought.waitForExistence(timeout: 3) {
+                clearBought.tap()
+                shot("list-undo", app)
+            } else {
+                app.tap()
+            }
+        }
+        let currency = element("shop.currency", app)
+        for _ in 0..<8 where !(currency.exists && currency.isHittable) { app.swipeUp(velocity: .slow) }
+        shot("list-bottom", app)
+        if currency.exists {
+            currency.tap()
+            pause(1)
+            shot("currency", app)
+            back(app)
+        }
+        let catalogue = element("shop.catalog", app)
+        for _ in 0..<6 where !(catalogue.exists && catalogue.isHittable) { app.swipeDown(velocity: .slow) }
+        if catalogue.exists {
+            catalogue.tap()
+            let search = app.searchFields.firstMatch
+            if search.waitForExistence(timeout: 8) {
+                search.tap()
+                search.typeText("chick")
+                pause(1)
+                shot("catalogue-search", app)
+                search.typeText("zzqq")
+                pause(1)
+                shot("catalogue-noresult", app)
+            }
+        }
+    }
+
+    /// The spring switch's off track (Profile › Reminders, off by default), to check it shows in dark mode.
+    func testSwitchTrack() {
+        let app = launch(empty: true)
+        guard openShop(app) else { return XCTFail("Shop did not open") }
+        app.buttons["navigation.quickActions"].firstMatch.tap()
+        let profile = app.buttons["quickActions.profile"].firstMatch
+        guard profile.waitForExistence(timeout: 6) else { return XCTFail("No Profile pill") }
+        pause(0.6)
+        profile.tap()
+        let row = element("profile.reminders", app)
+        guard row.waitForExistence(timeout: 10) else { return XCTFail("No Reminders row") }
+        for _ in 0..<12 where !row.isHittable { app.swipeUp() }
+        row.tap()
+        pause(1.5)
+        shot("switch-off", app)
     }
 
     func testShopEmpty() {
