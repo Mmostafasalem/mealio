@@ -50,6 +50,8 @@ struct ProgramsSection: View {
                         .accessibilityIdentifier("program." + program.id)
                     }
                 }
+                // Every card as tall as the tallest one.
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, Spacing.xs)
             }
             .scrollClipDisabled()
@@ -143,14 +145,20 @@ private struct ProgramCard: View {
                 .font(.headline)
                 .foregroundStyle(Color.labelPrimary)
                 .multilineTextAlignment(.leading)
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            // The facts sit at the foot of every card, so a one-line name leaves no hole
+            // and the cards in the row end on one line.
+            Spacer(minLength: 0)
             Text(program.facts)
                 .font(.footnote)
                 .foregroundStyle(Color.labelSecondary)
-                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Spacing.md)
         .frame(width: min(width, 280), alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
         .premiumCard(radius: Radius.tile)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -181,25 +189,26 @@ struct ProgramListView: View {
             ForEach(ProgramCategory.allCases) { category in
                 let items = WorkoutProgram.all.filter { $0.category == category }
                 if !items.isEmpty {
-                    Section(category.title) {
+                    // The group's symbol sits once in its header, not on every row: rows of the
+                    // same tile repeated eight times only added noise.
+                    Section {
                         ForEach(items) { program in
                             NavigationLink { ProgramDetailView(program: program) } label: {
-                                HStack(alignment: .top, spacing: Spacing.md) {
-                                    ProgramSymbol(symbol: program.symbol)
-                                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                                        Text(program.name).font(.headline)
-                                        Text(program.facts)
-                                            .font(.footnote.weight(.medium))
-                                            .foregroundStyle(Color.labelSecondary)
-                                        Text(program.summary)
-                                            .font(.footnote)
-                                            .foregroundStyle(Color.labelSecondary)
-                                            .lineLimit(3)
-                                        if programs.isCurrent(program) {
-                                            Label("Following", systemImage: "checkmark.circle.fill")
-                                                .font(.footnote.weight(.semibold))
-                                                .foregroundStyle(Color.labelPrimary)
-                                        }
+                                VStack(alignment: .leading, spacing: Spacing.xs) {
+                                    Text(program.name).font(.headline)
+                                        .foregroundStyle(Color.labelPrimary)
+                                    Text(program.facts)
+                                        .font(.subheadline)
+                                        .foregroundStyle(Color.labelSecondary)
+                                    Text(program.summary)
+                                        .font(.footnote)
+                                        .foregroundStyle(Color.labelSecondary)
+                                        .lineLimit(2)
+                                    if programs.isCurrent(program) {
+                                        Label("Following", systemImage: "checkmark.circle.fill")
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(Color.labelPrimary)
+                                            .padding(.top, Spacing.xs)
                                     }
                                 }
                                 .padding(.vertical, Spacing.xs)
@@ -207,6 +216,8 @@ struct ProgramListView: View {
                             }
                             .accessibilityIdentifier("programList." + program.id)
                         }
+                    } header: {
+                        Label(category.title, systemImage: category.symbol)
                     }
                 }
             }

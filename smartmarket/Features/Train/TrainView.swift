@@ -312,7 +312,11 @@ private struct ExerciseBrowserCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            // A heading like the page's other sections, so the switch below doesn't read as
+            // part of My workouts.
+            Text("Exercises").font(.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
             Picker("Group exercises", selection: $byMuscle) {
                 Text("By muscle").tag(true)
                 Text("By type").tag(false)
@@ -343,7 +347,7 @@ private struct ExerciseBrowserCard: View {
         var pages: [String: StackPanelPage] = [:]
 
         // By muscle: each exercise under its main muscle group.
-        pages["muscles"] = StackPanelPage(title: "Exercises", sections: [
+        pages["muscles"] = StackPanelPage(title: "Muscle groups", sections: [
             StackPanelSection(rows: MuscleGroup.allCases.compactMap { group in
                 guard let count = byGroup[group]?.count, count > 0 else { return nil }
                 return StackPanelRow(id: "muscle." + group.rawValue, label: group.title, symbol: group.symbol,
@@ -368,7 +372,7 @@ private struct ExerciseBrowserCard: View {
         }
 
         // By type.
-        pages["root"] = StackPanelPage(title: "Exercises", sections: [
+        pages["root"] = StackPanelPage(title: "Types of training", sections: [
             StackPanelSection(rows: ExerciseKind.allCases.map { kind in
                 StackPanelRow(id: kind.rawValue, label: kind.title, symbol: kind.symbol,
                               detail: "\(byKind[kind]?.count ?? 0)", to: "kind." + kind.rawValue)
