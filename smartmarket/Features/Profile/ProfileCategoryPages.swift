@@ -188,12 +188,8 @@ struct AIAccountPage: View {
     var body: some View {
         List {
             Section {
-                Toggle(isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent) {
-                    // With an icon, so its name lines up with Privacy policy under it.
-                    Label("Online AI for chat and recipes", systemImage: "sparkles")
-                        // Takes the row's width; beside the switch's spacer it wrapped at half.
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                // No icon: with one, this switch's label wrapped at half the row.
+                Toggle("Online AI for chat and recipes", isOn: OwnerAITestConfiguration.current == nil ? $aiSharingConsent : $ownerAISharingConsent)
                     .toggleStyle(.spring)
                     .accessibilityIdentifier("profile.aiConsent")
                 NavigationLink {
@@ -300,8 +296,7 @@ struct DataICloudPage: View {
                     set: { enabled in Task { await sync.setEnabled(enabled) } }
                 )) {
                     // With an icon, so its name lines up with What's synced and Apple Health.
-                    Label("Sync with iCloud", systemImage: "icloud")
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    SwitchTitle("Sync with iCloud", systemImage: "icloud")
                 }
                 .toggleStyle(.spring)
                 .disabled(sync.isSyncing)
@@ -651,6 +646,32 @@ struct AboutPricesNote: View {
         .padding(.vertical, compact ? 0 : Spacing.xs)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("prices.about")
+    }
+}
+
+// MARK: - Switch title
+
+/// A switch's name with its icon, in the list's Label column (28 pt icon + 12), so it lines up
+/// with the link rows under it. A `Label` here wrapped its text at about half the row.
+private struct SwitchTitle: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    @ScaledMetric(relativeTo: .body) private var iconColumn: CGFloat = 28
+
+    init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: systemImage)
+                .foregroundStyle(Color.labelPrimary)
+                .frame(width: iconColumn)
+                .accessibilityHidden(true)
+            Text(title)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
