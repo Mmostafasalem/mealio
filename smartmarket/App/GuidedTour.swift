@@ -12,12 +12,12 @@ import UIKit
 // Next / Back / Skip and "n of N"; only the features the person chose; Reduce
 // Motion: no walking, each step fades in; VoiceOver reads each step.
 //
-// UX review N06 (owner, 30 Nov 2026): the tour no longer starts by itself after
-// onboarding. New people get one short hello from Nourlo on Home (`NourloWelcome`)
-// and one-time tips where a feature is first used (`NourloTips`). The tour runs
-// for one page from the quick actions ("Help with this page", `startPage`), and
-// whole from Profile › Help & legal ("Take the tour", `ReplayTourRow`).
-// `-NourloShowTour YES` still starts the whole tour at launch for the UI tests.
+// Owner, 2 Dec 2026: the whole tour (ten steps at most, `tourOrder`) starts by itself
+// the first time the main screens open, with Skip on every step; one-time tips
+// (`NourloTips`) wait until it ends. It runs for one page from the quick actions
+// ("Help with this page", `startPage`), and whole again from Profile › Help & legal
+// ("Take the tour", `ReplayTourRow`). UI tests hide it unless they pass
+// `-NourloShowTour YES`.
 
 /// Which screen a step is on. The tour opens it itself.
 enum TourPage: String, Equatable, Sendable {
@@ -180,7 +180,7 @@ struct GuidedTourStep: Equatable, Identifiable {
                             how: "Tap See all, start one, and I'll keep track of the next day.", mood: .flex, scrollTo: .programmes, scrollAnchor: .top), has(.workouts)),
             (GuidedTourStep(id: "buildWorkout", page: .train, target: .buildWorkout, title: "Build a workout",
                             what: "A workout made for you from a type, a level and a length.",
-                            how: "Choose them, tap Build, then follow along set by set.", mood: .flex,
+                            how: "Choose them, tap Generate workout, then follow along set by set.", mood: .flex,
                             scrollTo: .buildWorkout, scrollAnchor: .top), has(.workouts)),
             (GuidedTourStep(id: "exercises", page: .train, target: .exercises, title: "Exercises by muscle",
                             what: "Every exercise, with pictures of how to do it.",

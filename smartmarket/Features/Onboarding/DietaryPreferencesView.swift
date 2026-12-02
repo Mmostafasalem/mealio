@@ -26,9 +26,10 @@ struct DietaryPreferencesView: View {
         let chosen = vm.selectedPreferences.ordered
         return HStack(spacing: Spacing.sm) {
             Image(systemName: chosen.isEmpty ? "info.circle" : "checkmark.shield.fill")
-            Text(chosen.isEmpty
-                 ? "Nothing chosen: every kind of food is included."
-                 : chosen.count <= 3 ? chosen.map(\.displayName).joined(separator: ", ")
+            // Each diet's name in the app's language (the joined line is no key of its own).
+            Text(verbatim: chosen.isEmpty
+                 ? "Nothing chosen: every kind of food is included.".localizedForApp
+                 : chosen.count <= 3 ? chosen.map(\.displayName.localizedForApp).joined(separator: ", ")
                  : String(localized: "\(chosen.count) chosen", bundle: .app))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

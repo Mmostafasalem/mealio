@@ -208,7 +208,8 @@ struct QuickActionsMenu: View {
         .buttonStyle(PillPressStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("More actions")
-        .accessibilityHint("Shows \(rest.map(\.title).joined(separator: ", "))" as String)
+        // The hidden pills' names in the app's language, as a list ("Log food, Shopping list and At home").
+        .accessibilityHint(String(localized: "Shows \(rest.map(\.title.localizedForApp).formatted(.list(type: .and)))", bundle: .app))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("quickActions.more")
     }

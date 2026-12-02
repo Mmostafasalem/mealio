@@ -131,9 +131,13 @@ struct AlertsStepView: View {
                                 var next = reminder; next.isOn.toggle(); reminders.update(next)
                             }
                         }
-                        AlertChip(symbol: "bolt.heart", title: "Streak nudge", detail: nil,
-                                  isOn: reminders.streakNudgeOn, identifier: "onboarding.alerts.streak") {
-                            Task { await reminders.setStreakNudge(!reminders.streakNudgeOn) }
+                        // The evening nudge belongs to daily quests (off for new people, UX review
+                        // N15), and has the name Profile › Reminders gives it; never a "streak".
+                        if DailyQuestsSetting.shared.isOn {
+                            AlertChip(symbol: "bolt.heart", title: "Quest nudge", detail: nil,
+                                      isOn: reminders.streakNudgeOn, identifier: "onboarding.alerts.streak") {
+                                Task { await reminders.setStreakNudge(!reminders.streakNudgeOn) }
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

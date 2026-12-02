@@ -73,6 +73,9 @@ struct WelcomeView: View {
         .overlay(alignment: .topTrailing) { languageMenu }
         // One screen that never scrolls, like onboarding: very large text is capped here.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // The page is always dark, so the phone's dark status bar text vanished on it in light
+        // mode; it is a full-screen start page, so the bar steps aside until Get started.
+        .statusBarHidden(true)
         .onAppear { animate() }
         .task {
             // A fresh hello every few seconds; the bowl rests in between.
@@ -103,7 +106,9 @@ struct WelcomeView: View {
             .foregroundStyle(Color.almond)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 44)
-            .background(.ultraThinMaterial, in: Capsule())
+            // A plain tint of the wordmark's colour: no blur behind text (DESIGN.md, Elevation).
+            .background(Color.almond.opacity(0.14), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.almond.opacity(0.22), lineWidth: 1))
         }
         .padding(.trailing, Spacing.lg)
         .padding(.top, Spacing.sm)
